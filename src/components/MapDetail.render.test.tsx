@@ -33,6 +33,8 @@ const fakes = vi.hoisted(() => {
     removeSource(id: string) { this.sources.delete(id) }
     removeLayer(id: string) { this.layers.delete(id) }
     resize() { this.resized++ }
+    controls: { control: { options?: unknown }; position?: string }[] = []
+    addControl(control: { options?: unknown }, position?: string) { this.controls.push({ control, position }) }
     remove() { this.removed = true }
   }
   class FakeMarker {
@@ -44,11 +46,12 @@ const fakes = vi.hoisted(() => {
     addTo() { return this }
     remove() { FakeMarker.live = FakeMarker.live.filter(m => m !== this) }
   }
+  class FakeNavigationControl { constructor(public options?: unknown) {} }
   const workerUrls: string[] = []
-  return { FakeMap, FakeMarker, flags, workerUrls }
+  return { FakeMap, FakeMarker, FakeNavigationControl, flags, workerUrls }
 })
 const { FakeMap, FakeMarker } = fakes
-vi.mock('maplibre-gl', () => ({ Map: fakes.FakeMap, Marker: fakes.FakeMarker, setWorkerUrl: (u: string) => fakes.workerUrls.push(u) }))
+vi.mock('maplibre-gl', () => ({ Map: fakes.FakeMap, Marker: fakes.FakeMarker, NavigationControl: fakes.FakeNavigationControl, setWorkerUrl: (u: string) => fakes.workerUrls.push(u) }))
 
 import MapDetail, { basemapStyle, circlePolygon, OPENFREEMAP_STYLES } from './MapDetail'
 
@@ -64,6 +67,15 @@ describe('the detail map on OpenFreeMap', () => {
                                             onClose={() => {}} />)
     expect(container.querySelectorAll('button')).toHaveLength(1)   // the close button, no rows, no "show more"
     expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('has a + and a − for the zoom, and no compass (the user, 2026-11-29)', () => {
+    render(<MapDetail data={data} onClose={() => {}} />)
+    const { controls } = FakeMap.maps[0]
+    expect(controls).toHaveLength(1)
+    expect(controls[0].control).toBeInstanceOf(fakes.FakeNavigationControl)
+    expect(controls[0].control.options).toEqual({ showCompass: false })
+    expect(controls[0].position).toBe('top-right')
   })
 
   it('opens on the light Liberty style at the address, street-level zoom for a precise pin', () => {
