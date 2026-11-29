@@ -1403,10 +1403,44 @@ describe('a stale community assertion', () => {
     return (await screen.findByText('Community Holdings')).closest('.rel-item') as HTMLElement
   }
 
-  it('is dimmed, with the reason on hover', async () => {
+  it('is dimmed, with the general hint on hover when no reason was recorded', async () => {
     const row = await withOwnerRel({ stale: true })
     expect(row.className).toContain('rel-item--stale')
-    expect(row.getAttribute('title')).toMatch(/not confirmed by any source/i)
+    expect(row.getAttribute('title')).toMatch(/^No source confirms this any more/)
+  })
+
+  it('says the recorded reason on hover, not "six months" (Barclays on Mercer International)', async () => {
+    // a 13G/A at 4.0 % filed three weeks ago: its last report, dimmed the day it is filed
+    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30',
+                                     stake_percent: 4.0 })
+    const title = row.getAttribute('title') ?? ''
+    expect(title).toMatch(/puts it at 5 % or less and is its last/)
+    expect(title).toMatch(/2026/)
+    expect(title).not.toMatch(/six months|No source confirms/)
+  })
+
+  it.each([
+    ['13f_not_confirmed', /13F report for the quarter ending/],
+    ['not_restated', /older than the window/],
+    ['lei_lapsed', /register record behind it lapsed/],
+    ['a_reason_from_the_future', /No newer source confirms this/],
+  ])('words the reason %s as the Timeline does', async (reason, text) => {
+    const row = await withOwnerRel({ stale: true, stale_reason: reason, stale_since: '2026-06-30' })
+    expect(row.getAttribute('title')).toMatch(text)
+  })
+
+  it('gives the reason in the row\'s menu too, where there is no hover', async () => {
+    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30' })
+    fireEvent.contextMenu(row.closest('.rel-row') as HTMLElement)
+    const d = document.querySelector('.action-menu__details')?.textContent ?? ''
+    expect(d).toContain('Dimmed')
+    expect(d).toMatch(/puts it at 5 % or less and is its last/)
+  })
+
+  it('has no such menu line on a row that is not dimmed', async () => {
+    const row = await withOwnerRel({ stale: false, stake_percent: 7 })
+    fireEvent.contextMenu(row.closest('.rel-row') as HTMLElement)
+    expect(document.querySelector('.action-menu__details')?.textContent).not.toContain('Dimmed')
   })
 
   it('is still there and still navigable', async () => {

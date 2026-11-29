@@ -396,7 +396,7 @@
     "community": "Community",
     "communityHint": "Nur eine Community-Quelle (Wikidata) nennt diese Beziehung — kein Register und keine Pflichtmeldung bestätigt sie bisher.",
     "corroboratedHint": "Unabhängig bestätigt durch: {{sources}}",
-    "staleHint": "Seit über sechs Monaten von keiner Quelle bestätigt — abgeblendet dargestellt, bleibt bestehen, bis eine Quelle sie bestätigt oder zurückzieht.",
+    "staleHint": "Von keiner Quelle mehr bestätigt — abgeblendet dargestellt, bleibt bestehen, bis eine Quelle sie bestätigt oder zurückzieht. Den Grund nennen der Tooltip und das Menü der Zeile.",
     "readFrom": {
       "field": "strukturiertes Feld",
       "table": "Tabellenzelle",
@@ -827,7 +827,8 @@
     "countedInVia": "Über",
     "countedInQuote": "Wortlaut",
     "countedInRead": "Gelesen von",
-    "countedInSource": "Meldung, aus der das gelesen wurde"
+    "countedInSource": "Meldung, aus der das gelesen wurde",
+    "dimmed": "Abgeblendet"
   },
   "health": {
     "title": "Quellen-Status",
