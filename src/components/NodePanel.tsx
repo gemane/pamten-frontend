@@ -29,7 +29,7 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
-import { keepsEdge, effectiveStakePct, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
+import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -1648,8 +1648,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   // but a party founded later is decided here) goes; one the sources do not
   // document for the day stays, dimmed — the same answer the canvas gives.
   const unknownYear = asOf ? asOfYear(asOf) : null
+  // An insider holding stated as a count alone is judged by the share total a
+  // neighbour's filing states (borrowedTotal) — the owners are all holders of
+  // this one company.
+  const ownerFacts = owners.map(o => stakeFacts(o.relationship))
   const ownersShown = owners
-    .filter(o => keepsEdge(effectiveStakePct(o.relationship?.stake_percent, o.relationship?.shares, o.relationship?.shares_outstanding), stakeFilter))
+    .filter((_, i) => keepsEdge(stakePctAmong(ownerFacts[i], ownerFacts), stakeFilter))
     .filter(o => rowPresence(o.owner, o.relationship, asOf) !== 'absent')
   // Owners whose shares are counted in another owner's stake: the other's
   // name for the row, and how many shown rows the total left out for it.

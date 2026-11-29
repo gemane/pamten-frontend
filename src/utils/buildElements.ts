@@ -166,6 +166,9 @@ function ownershipElements(
       // null stake (see effectiveStakePct); not displayed.
       shares:            rel?.shares ?? null,
       sharesOutstanding: rel?.shares_outstanding ?? null,
+      // …and what a count-only insider holding is judged by (borrowedTotal)
+      shareClass:        rel?.share_class ?? null,
+      filingType:        rel?.filing_type ?? null,
       votingPowerPct: vote ?? null,
       directOrIndirect: rel?.direct_or_indirect ?? '',
       // What hangs below the company reached: the line's label adds it.

@@ -95,6 +95,31 @@ describe('NodePanel (render)', () => {
     expect(screen.getByText('Undisclosed Holder')).toBeInTheDocument() // no shares → kept
   })
 
+  it('hides an officer whose count is tiny against the total another holder\'s filing states', async () => {
+    // findings item 172: an insider report states a count and no percentage
+    const gte1 = STAKE_FILTERS.find(f => f.id === 'gte1')!
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'e1', name: 'Sports Co', type: 'company' } as Entity,
+      owners: [
+        { owner: { id: 'o1', name: 'Fund With A Total', type: 'company' } as Entity,
+          relationship: { stake_percent: 10.16, shares: 6_640_299, shares_outstanding: 65_351_241, filing_type: '13G/A', share_class: 'Common Stock' } },
+        { owner: { id: 'p1', full_name: 'Small Officer' },
+          relationship: { stake_percent: null, shares: 321_763, filing_type: 'Form 4', share_class: 'Common Stock' } },
+        { owner: { id: 'p2', full_name: 'Founding Officer' },
+          relationship: { stake_percent: null, shares: 12_000_000, filing_type: 'Form 4', share_class: 'Common Stock' } },
+        { owner: { id: 'p3', full_name: 'Receipt Holder' },
+          relationship: { stake_percent: null, shares: 250, filing_type: 'Form 4', share_class: 'American Depositary Shares' } },
+      ],
+      subsidiaries: [], executives: [],
+    } } as never)
+    render(<NodePanel node={entityNode('e1', 'Sports Co')} refreshKey={0} stakeFilter={gte1} />)
+    await screen.findByText('Sports Co')
+    expect(screen.getByText('Fund With A Total')).toBeInTheDocument()
+    expect(screen.queryByText('Small Officer')).toBeNull()              // 0.49 % of 65.4m
+    expect(screen.getByText('Founding Officer')).toBeInTheDocument()    // 18 %
+    expect(screen.getByText('Receipt Holder')).toBeInTheDocument()      // a count of receipts: unknown, kept
+  })
+
   it('applies the stake filter to the subsidiary list', async () => {
     const gte1 = STAKE_FILTERS.find(f => f.id === 'gte1')!
     mockProfile.mockResolvedValue({ data: {
