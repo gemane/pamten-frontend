@@ -204,14 +204,18 @@ export default function MapView({
   const [tooltip,    setTooltip]    = useState<TooltipState | null>(null)
   const [detail,     setDetail]     = useState<MapDetailData | null>(null)
   // The address under the company's name in the map panel opens its street
-  // map (the user, 2026-11-22). Only a NEW request opens it: the pins change
-  // with every selection, and an old request must not reopen the popup.
+  // map (the user, 2026-11-22), and a second click on it closes the map again
+  // (2026-11-29) — while another company's map is open, it opens this one's.
+  // Only a NEW request acts: the pins change with every selection, and an old
+  // request must not reopen the popup.
   const pinsRef = useRef(contextCountries)
   pinsRef.current = contextCountries
   useEffect(() => {
     if (openPrimaryPin <= 0) return
     const pin = primaryPin(pinsRef.current)
-    if (pin) setDetail(pinDetail(pin))
+    if (!pin) return
+    const next = pinDetail(pin)
+    setDetail(open => open && open.label === next.label && open.lat === next.lat && open.lng === next.lng ? null : next)
   }, [openPrimaryPin])
   const [resetKey,   setResetKey]   = useState<number>(0)
   // Pin markers are sized as radius / zoom, so this has to track the real zoom.

@@ -93,6 +93,10 @@ function Basemap({ lat, lng, zoom, precise }: Target) {
       return
     }
     mapRef.current = map
+    // + and − (the user, 2026-11-29): the wheel and a pinch zoom too, but
+    // neither says so, and a trackpad scroll over the pop-up is easy to miss.
+    // No compass: the map is never turned.
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
     // the popup is sized only after it appeared: measure again once mounted
     const sized = setTimeout(() => map.resize(), 0)
     // a style (re)load drops the marks: draw them again whenever one finishes

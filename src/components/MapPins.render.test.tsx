@@ -213,6 +213,24 @@ describe('opening the selected company\'s pin on request', () => {
     cleanup()
   })
 
+  it('closes the street map on a second request, and opens it on a third (the user, 2026-11-29)', async () => {
+    const { rerender } = render(view(1, [sub, london]))
+    await screen.findByTestId('street-map')
+    rerender(view(2, [sub, london]))
+    expect(screen.queryByTestId('street-map')).toBeNull()
+    rerender(view(3, [sub, london]))
+    expect(await screen.findByTestId('street-map')).toHaveTextContent(london.label)
+    cleanup()
+  })
+
+  it('opens this company\'s street map while another one\'s is open', async () => {
+    const { rerender } = render(view(1, [london]))
+    await screen.findByTestId('street-map')
+    rerender(view(2, [grandCayman]))
+    expect(await screen.findByTestId('street-map')).toHaveTextContent(grandCayman.label)
+    cleanup()
+  })
+
   it('does not reopen for another company without a new request', async () => {
     const { rerender } = render(view(1, [london]))
     await screen.findByTestId('street-map')
