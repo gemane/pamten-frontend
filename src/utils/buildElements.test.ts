@@ -45,6 +45,17 @@ describe('buildElements', () => {
     expect(ids(edges(els)).sort()).toEqual(['acme__owns__sub', 'owner__owns__acme'])
   })
 
+  it('carries what the stake filter judges a count-only holding by', () => {
+    // findings item 172: the class and the kind of filing, beside the counts
+    const profile = makeProfile(entity('acme'), {
+      owners: [{ owner: person('officer'), relationship: rel({
+        stake_percent: null, shares: 321_763, shares_outstanding: null, share_class: 'Common Stock', filing_type: 'Form 4' }) }],
+    })
+    const edge = edges(buildElements(profile, new Set()))[0].data as EdgeData
+    expect([edge.shares, edge.sharesOutstanding, edge.shareClass, edge.filingType])
+      .toEqual([321_763, null, 'Common Stock', 'Form 4'])
+  })
+
   it('emits a separate votes edge only when voting power differs from stake', () => {
     const withDiff = buildElements(makeProfile(entity('acme'), {
       owners: [{ owner: entity('o'), relationship: rel({ stake_percent: 30, voting_power_pct: 55 }) }],

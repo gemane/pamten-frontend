@@ -134,6 +134,8 @@ export interface OwnsRelationship {
   /** Which security this percentage is a percentage OF — from the filing's
    *  cover page. Absent on pre-2024 SEC filings and on non-SEC sources. */
   share_class?: string | null
+  /** Which kind of record states the holding: "13G/A", "Form 4", "13F", "RR"… */
+  filing_type?: string | null
   /** When the record behind this edge was filed/published by its source. */
   source_date?: string | null
   /** The counts behind the percentage: a stake is `shares / shares_outstanding`.
@@ -514,6 +516,11 @@ export interface EdgeData {
    *  percentage for a below-floor null stake. Not displayed. */
   shares?: number | null
   sharesOutstanding?: number | null
+  /** The security the count is of and the kind of filing it is from: a
+   *  count-only insider holding is judged by a neighbour's share total
+   *  (GraphStakeFilter.borrowedTotal). Not displayed. */
+  shareClass?: string | null
+  filingType?: string | null
   /** 'indirect' here means an ultimate-parent link that survived the shortcut
    *  filter because nothing else reaches that company — drawn dashed, since it is
    *  still not a direct holding. */

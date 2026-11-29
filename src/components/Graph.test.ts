@@ -491,6 +491,33 @@ describe('applyTreeRoutes — a centred person who owns and runs a company', () 
   })
 })
 
+describe('classifyElements — a count-only insider holding', () => {
+  // findings item 172: judged by the share total another holding in the SAME company states
+  const node = (id: string) => ({ data: { id, label: id, nodeType: 'entity', raw: {} } }) as unknown as GraphElement
+  const owns = (source: string, target: string, data: Record<string, unknown>) =>
+    ({ data: { id: `${source}__owns__${target}`, source, target, label: '', edgeType: 'owns',
+               edgeDir: 'in', stakePct: null, ...data } }) as unknown as GraphElement
+  const gte1 = { id: 'gte1', min: 1, inclusive: true }
+  const els = [
+    node('co'), node('other'), node('fund'), node('officer'), node('founder'),
+    owns('fund', 'co', { stakePct: 10.16, shares: 6_640_299, sharesOutstanding: 65_351_241, filingType: '13G/A' }),
+    owns('officer', 'co', { shares: 321_763, filingType: 'Form 4', shareClass: 'Common Stock' }),
+    owns('founder', 'co', { shares: 12_000_000, filingType: 'Form 4', shareClass: 'Common Stock' }),
+    // the same officer's count in a company nobody states a total for: unknown, kept
+    owns('officer', 'other', { shares: 500, filingType: 'Form 4', shareClass: 'Common Stock' }),
+  ]
+
+  it('hides the tiny one and keeps the large one and the one nobody can judge', () => {
+    const shown = classifyElements(els, gte1, 'co', null).visible.map(el => el.data.id)
+    expect(shown).not.toContain('officer__owns__co')
+    expect(shown).toEqual(expect.arrayContaining(['fund__owns__co', 'founder__owns__co', 'officer__owns__other']))
+  })
+
+  it('shows them all under Any', () => {
+    expect(classifyElements(els, ANY_STAKE, 'co', null).visible.map(el => el.data.id)).toContain('officer__owns__co')
+  })
+})
+
 describe('classifyElements — the as-of view', () => {
   const node = (id: string, raw: Record<string, unknown> = {}) =>
     ({ data: { id, label: id, nodeType: 'entity', raw } }) as unknown as GraphElement

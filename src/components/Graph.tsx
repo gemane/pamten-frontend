@@ -5,7 +5,7 @@ import cytoscape from 'cytoscape'
 import type { EdgeData, Entity, GraphElement, NodeData } from '../types'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
 import { getStats, type StatsResponse } from '../services/api'
-import { keepsEdge, effectiveStakePct, filterLabel, type StakeFilter } from './GraphStakeFilter'
+import { keepsEdge, stakePctAmong, filterLabel, type StakeFilter, type StakeFacts } from './GraphStakeFilter'
 import GraphFilters from './GraphFilters'
 import { DEFAULT_ASPECT, computeTreeLayout, nodeSize, routePoints, segmentStyle, type Measure, type Route, type TreeLayout } from '../utils/treeLayout'
 import { arcSpacing, layoutArc, rowCentres } from '../utils/arcPack'
@@ -315,11 +315,23 @@ export function classifyElements(
     const d = el.data
     if (!('source' in d)) exists.set(d.id, nodeExists(d.raw as Lifespan, asOf))
   }
+  // The holdings in each company, side by side: a count-only insider holding
+  // is judged by the share total a neighbour's filing states (borrowedTotal).
+  const factsOf = (d: EdgeData): StakeFacts => ({
+    stake: d.stakePct, shares: d.shares, sharesOutstanding: d.sharesOutstanding,
+    shareClass: d.shareClass, filingType: d.filingType, past: !!(d.until || d.stale) })
+  const holdingsIn = new Map<string, StakeFacts[]>()
+  for (const el of elements) {
+    const d = el.data
+    if ('source' in d && d.edgeType === 'owns') {
+      holdingsIn.set(d.target, [...(holdingsIn.get(d.target) ?? []), factsOf(d)])
+    }
+  }
   const presence = new Map<string, Presence>()
   const edgeVisible = (d: EdgeData): boolean => {
     if (exists.get(d.source) === false || exists.get(d.target) === false) return false
     if (d.edgeType !== 'role') {
-      const eff = effectiveStakePct(d.stakePct ?? null, d.shares, d.sharesOutstanding)
+      const eff = stakePctAmong(factsOf(d), holdingsIn.get(d.target) ?? [])
       if (!keepsEdge(eff, filter)) return false
     }
     const p = edgePresence(tenureOfEdge(d), asOf)

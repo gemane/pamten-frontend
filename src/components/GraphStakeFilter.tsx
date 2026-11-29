@@ -71,6 +71,72 @@ export function effectiveStakePct(
   return null
 }
 
+/** What the filter reads of one ownership link. */
+export interface StakeFacts {
+  stake?: number | null
+  shares?: number | null
+  sharesOutstanding?: number | null
+  /** the security the count is of, as the filing words it */
+  shareClass?: string | null
+  filingType?: string | null
+  /** closed (`until`) or dimmed (`stale`): its share total is not borrowed */
+  past?: boolean
+}
+
+/** The filter's facts of a relationship as the API returns it. */
+export function stakeFacts(rel: {
+  stake_percent?: number | null, shares?: number | null, shares_outstanding?: number | null,
+  share_class?: string | null, filing_type?: string | null, until?: string | null, stale?: boolean | null,
+} | null | undefined): StakeFacts {
+  return { stake: rel?.stake_percent, shares: rel?.shares, sharesOutstanding: rel?.shares_outstanding,
+           shareClass: rel?.share_class, filingType: rel?.filing_type, past: !!(rel?.until || rel?.stale) }
+}
+
+// A title that names a bundle of shares — a depositary receipt, Televisa's
+// CPO (117 shares), a unit. Its count over a total of shares is too small by
+// what one bundle holds, so such a row keeps its unknown size.
+const BUNDLE = /depositar|\b(?:ADS|ADR|GDS|GDR|CPO)s?\b|participation\s+certificate|certificados?\s+de\s+participaci|\bunits?\b/i
+
+/** "Class B Common Stock", "Series C Liberty Live Group Common Stock" → the letter. */
+function classLetter(title: string | null | undefined): string | null {
+  const m = /\b(?:class|series)\s+([A-Z])\b/i.exec(title ?? '')
+  return m ? m[1].toUpperCase() : null
+}
+
+/**
+ * The share total to judge a count-only insider holding by: the one another
+ * holder's filing about the same company states.
+ *
+ * An insider report (Form 4) states a number of shares and never a
+ * percentage; the server adds one where it knows the company's share count
+ * for that class, and where it does not the row had no size at all — so the
+ * sixteen directors and officers of Dick's Sporting Goods, the largest with
+ * 321,763 of 65 million shares, stayed in the list under every band while
+ * funds holding ten times as much were hidden. Their neighbours' 13D/G
+ * filings state the total.
+ *
+ * Careful in three ways, since this only ever HIDES a row:
+ * - the total of the same class letter where a neighbour names it, else the
+ *   SMALLEST total stated — the row's share is then at most what is computed;
+ * - never for a count of receipts or another bundle;
+ * - never from a closed or dimmed neighbour, whose total may predate a split.
+ * Used for filtering only; the row still shows its count and no percentage.
+ */
+export function borrowedTotal(row: StakeFacts, others: StakeFacts[]): number | null {
+  if (row.stake != null || row.shares == null || row.sharesOutstanding) return null
+  if (row.filingType !== 'Form 4' || BUNDLE.test(row.shareClass ?? '')) return null
+  const stated = others.filter(o => !o.past && o.sharesOutstanding)
+  if (!stated.length) return null
+  const letter = classLetter(row.shareClass)
+  const same = letter ? stated.filter(o => classLetter(o.shareClass) === letter) : []
+  return Math.min(...(same.length ? same : stated).map(o => o.sharesOutstanding as number))
+}
+
+/** `effectiveStakePct` of a row among the other holdings in the same company. */
+export function stakePctAmong(row: StakeFacts, others: StakeFacts[]): number | null {
+  return effectiveStakePct(row.stake, row.shares, row.sharesOutstanding || borrowedTotal(row, others))
+}
+
 /** "Any", "≥25%", ">50%" — the label on the button and in the list. */
 export function filterLabel(filter: StakeFilter, anyLabel: string): string {
   if (filter.min === 0) return anyLabel
