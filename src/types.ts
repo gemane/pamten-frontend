@@ -212,6 +212,24 @@ export interface OwnsRelationship {
   /** Time travel only: the stake shown is the one the source stated on this
    *  day, read off the history, not the edge's current number. */
   stake_as_of?: string | null
+  /** These shares are counted in ANOTHER owner's stake of the same company:
+   *  `counted_in` is that owner's id. Read by a language model off a filing
+   *  and checked by code against it — `counted_in_read_from` says which kind
+   *  ('table': the footnotes of the issuer's own ownership table; 'statement':
+   *  the holders' own filings), `counted_in_basis` whether the filing says so
+   *  ('stated') or it follows from what it says ('inferred'),
+   *  `counted_in_quote` the filing's words, `counted_in_via` the holders in
+   *  between that have no node, `counted_in_source_url` the filing. The stake
+   *  stays as filed; whether the TOTAL leaves it out is the backend's call
+   *  (`OwnershipSummary.counted_in`), never derived from these fields. */
+  counted_in?: string | null
+  counted_in_extent?: 'full' | 'same_block' | null
+  counted_in_basis?: 'stated' | 'inferred' | null
+  counted_in_quote?: string | null
+  counted_in_via?: string | null
+  counted_in_model?: string | null
+  counted_in_source_url?: string | null
+  counted_in_read_from?: 'table' | 'statement' | null
 }
 
 /** One kept stake statement of a holding (`/relationships/stake-history`):
@@ -372,6 +390,10 @@ interface OwnershipSummary {
    *  null when this is set; `by_class` carries the per-security totals. */
   multi_class?: boolean
   by_class?: ShareClassTotal[]
+  /** The owners the sums leave out because their shares are counted in
+   *  another listed owner's stake, each with that owner (ids). They are still
+   *  in the list with their own percent — this is why the total is lower. */
+  counted_in?: { owner: string; in: string }[]
 }
 
 /** Disclosed ownership of ONE security. A 13D/G percentage is always a percent

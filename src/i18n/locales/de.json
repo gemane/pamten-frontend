@@ -217,7 +217,11 @@
     "sameAddress": "An derselben Adresse eingetragen",
     "sameAddressHint": "Firmen mit demselben eingetragenen Sitz – oft die Adresse eines Treuhänders oder einer Kanzlei, nicht der Ort, von dem aus eine Firma geführt wird.",
     "sameAddressMore": "Mehr zeigen ({{shown}} von {{count}})",
-    "sameAddressLess": "Weniger anzeigen"
+    "sameAddressLess": "Weniger anzeigen",
+    "notAdded": "nicht addiert",
+    "notAddedHint": "Diese Aktien sind im Anteil von {{name}} mitgezählt, deshalb wird dieser Prozentsatz nicht zur Summe addiert.",
+    "countedInNote_one": "Die Aktien von {{count}} Inhaber sind im Anteil eines anderen Inhabers mitgezählt; sein Prozentsatz wird angezeigt, aber nicht zur Summe addiert.",
+    "countedInNote_other": "Die Aktien von {{count}} Inhabern sind im Anteil eines anderen Inhabers mitgezählt; ihre Prozentsätze werden angezeigt, aber nicht zur Summe addiert."
   },
   "identity": {
     "title": "Wie dieser Eintrag entstanden ist",
@@ -405,6 +409,15 @@
       "layout": "Aus dem Seitenlayout gelesen (eine Einrückung, eine Überschrift, eine fortgesetzte Tabelle), nicht aus einem beschrifteten Feld — Meldung prüfen.",
       "prose": "Aus einer als Textzeilen geschriebenen Liste gelesen, nicht aus einem beschrifteten Feld oder einer Tabelle — Meldung prüfen.",
       "narrative": "Aus Fließtext herausgelesen — ein Name, ein Datum, eine Zahl in einem Satz — die unsicherste Lesart; Meldung prüfen."
+    },
+    "countedInRead": {
+      "table": "einem Sprachmodell, aus den Fußnoten der Eigentümertabelle des Unternehmens",
+      "statement": "einem Sprachmodell, aus den eigenen Meldungen der Inhaber",
+      "unknown": "einem Sprachmodell, aus einer Meldung"
+    },
+    "countedInBasis": {
+      "stated": "steht so in der Meldung",
+      "inferred": "aus der Meldung abgeleitet"
     }
   },
   "tooltip": {
@@ -808,7 +821,13 @@
     "votingShares": "Stimmrechtsaktien",
     "readFrom": "Gelesen aus",
     "stakeHistory": "Anteilsverlauf",
-    "stakeAsOf": "Anteil laut Angabe vom"
+    "stakeAsOf": "Anteil laut Angabe vom",
+    "countedIn": "Mitgezählt bei",
+    "countedInNotAdded": "{{name}} — dieser Anteil wird nicht zur Summe addiert",
+    "countedInVia": "Über",
+    "countedInQuote": "Wortlaut",
+    "countedInRead": "Gelesen von",
+    "countedInSource": "Meldung, aus der das gelesen wurde"
   },
   "health": {
     "title": "Quellen-Status",
