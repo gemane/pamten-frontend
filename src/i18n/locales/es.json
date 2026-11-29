@@ -396,7 +396,7 @@
     "community": "comunidad",
     "communityHint": "Solo una fuente comunitaria (Wikidata) afirma esta relación — ningún registro ni declaración obligatoria la confirma todavía.",
     "corroboratedHint": "Confirmada de forma independiente por: {{sources}}",
-    "staleHint": "Sin confirmación de ninguna fuente desde hace más de seis meses — se muestra atenuada y se conserva hasta que una fuente la confirme o la retire.",
+    "staleHint": "Ya no la confirma ninguna fuente — se muestra atenuada y se conserva hasta que una fuente la confirme o la retire. El motivo está en la descripción emergente y en el menú de la fila.",
     "readFrom": {
       "field": "campo estructurado",
       "table": "celda de tabla",
@@ -827,7 +827,8 @@
     "countedInVia": "A través de",
     "countedInQuote": "El documento dice",
     "countedInRead": "Leído por",
-    "countedInSource": "Documento del que se leyó"
+    "countedInSource": "Documento del que se leyó",
+    "dimmed": "Atenuada"
   },
   "health": {
     "title": "Estado de las fuentes",

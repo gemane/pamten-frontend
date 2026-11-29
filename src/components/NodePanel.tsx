@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiDollarSign, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getStakeHistory, type MediaImage } from '../services/api'
@@ -1054,6 +1055,11 @@ interface RelTarget {
   /** The staleness mark: a community assertion nothing has confirmed for
    *  months. Dims the row — kept, never hidden. */
   stale?: boolean | null
+  /** Why it is dimmed and the day that evidence is dated (see
+   *  OwnsRelationship.stale_reason) — the row says it on hover and in its
+   *  menu. Absent on roles and on edges marked before reasons existed. */
+  staleReason?: string | null
+  staleSince?: string | null
   /** Companies below the owned company at any level; `descendantsBound` when
    *  the walk behind it was capped and the figure is a floor, not a count. */
   descendants?: number | null
@@ -1146,6 +1152,8 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     sourceName: ids.sourceName ?? undefined,
     assertedBy: rel?.asserted_by,
     stale: rel?.stale,
+    staleReason: rel?.stale_reason,
+    staleSince: rel?.stale_since,
     shareClass: rel?.share_class,
     stake: rel?.stake_percent,
     votingPct: rel?.voting_power_pct,
@@ -1285,8 +1293,15 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // hover. Still clickable, still reportable: dimming is a statement about
   // confidence, not a removal.
   const staleCls = (rel?.stale ? ' rel-item--stale' : '') + (unknownFor ? ' rel-item--unknown' : '')
-  const staleTitle = unknownFor ? t('asOf.rowHint', { year: unknownFor })
-                   : rel?.stale ? t('trust.staleHint') : undefined
+  // The reason the backend recorded, in the Timeline's words — a holder's
+  // last report at 5 % or less is dimmed the day it is filed, and "not
+  // confirmed for over six months" on a three-week-old filing was wrong
+  // (Barclays on Mercer International). Without a reason, the general hint.
+  const staleWhy = !rel?.stale ? undefined
+    : rel.staleReason && rel.staleSince
+      ? t(staleReasonKey(rel.staleReason), { date: formatDate(rel.staleSince, i18n.language) })
+      : t('trust.staleHint')
+  const staleTitle = unknownFor ? t('asOf.rowHint', { year: unknownFor }) : staleWhy
   const focusAttr = focusId ? { [FOCUS_ATTR]: focusId } : {}
   const row = (node && node.id && onNavigate)
     ? <button type="button" className={`rel-item rel-item--clickable${staleCls}`}
@@ -1352,6 +1367,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // names every one, so a reader can see that a silent row is a structured
   // field and not merely ungraded.
   if (rel.readFrom) details.push({ label: t('menu.readFrom'), value: t(`trust.readFrom.${rel.readFrom}`) })
+  // Why the row is dimmed — in the menu too: a touch screen has no hover.
+  if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy })
   // Shares counted in another owner's stake: whose, whether the total left
   // this one out for it, the filing's own words, and that a model read them —
   // the reader must be able to check a reading no parser made.

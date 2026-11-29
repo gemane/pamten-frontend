@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle } from 'react-icons/fi'
 import { getHistory } from '../services/api'
@@ -71,11 +72,7 @@ export function formatUsd(v: number): string {
   return unit ? `$${s} ${unit}` : `$${s}`
 }
 
-/** The reasons the backend writes (edge_schema.STALE_REASONS); anything else
- *  reads as the generic one. */
-const KNOWN_REASONS = new Set(['13f_not_confirmed', 'ex21_not_listed', 'unconfirmed', 'lei_lapsed', 'not_restated', 'final_report'])
-const reasonKey = (reason: string | null | undefined): string =>
-  `timeline.reason.${reason && KNOWN_REASONS.has(reason) ? reason : 'unknown'}`
+const reasonKey = staleReasonKey
 
 /** The timeline tells transitions, never states. A row from the API is the
  *  start of a holding or a role; this adds the other transitions it implies,
