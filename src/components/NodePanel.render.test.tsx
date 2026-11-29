@@ -1493,6 +1493,123 @@ describe('a company whose filings measure different securities', () => {
   })
 })
 
+describe("shares counted in another owner's stake", () => {
+  // América Móvil's shape: the CEO's count contains the family trust's.
+  const MARK = { counted_in: 'ceo', counted_in_extent: 'full', counted_in_basis: 'stated',
+                 counted_in_quote: 'includes the shares held by the Control Trust',
+                 counted_in_read_from: 'statement',
+                 counted_in_source_url: 'https://www.sec.gov/Archives/edgar/data/1/form3.txt' }
+  const show = async (trustRel: Record<string, unknown>, ownership: Record<string, unknown>,
+                      withCeo = true) => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'e1', name: 'América Móvil', type: 'company' } as Entity,
+      subsidiaries: [], executives: [],
+      owners: [
+        ...(withCeo ? [{ owner: { id: 'ceo', full_name: 'Daniel Hajj' }, relationship: { stake_percent: 47.9 } }] : []),
+        { owner: { id: 'trust', name: 'Control Trust', type: 'company' },
+          relationship: { stake_percent: 23.2, source_url: 'https://www.sec.gov/own.htm', ...trustRel } },
+      ],
+      ownership,
+    } } as never)
+    render(<NodePanel node={entityNode('e1', 'América Móvil')} refreshKey={0} />)
+    return (await screen.findByText('Control Trust')).closest('.rel-row') as HTMLElement
+  }
+  const LEFT_OUT = { disclosed_pct: 47.9, exceeds_100: false, unknown_owners: 0,
+                     counted_in: [{ owner: 'trust', in: 'ceo' }] }
+  const menuOf = (row: HTMLElement) => {
+    fireEvent.contextMenu(row)
+    return row.querySelector('.action-menu__list') as HTMLElement
+  }
+
+  it('keeps the holder in the list with its own percent, marked as not added', async () => {
+    const row = await show(MARK, LEFT_OUT)
+    expect(row.textContent).toContain('23.2%')
+    const badge = row.querySelector('.counted-badge') as HTMLElement
+    expect(badge.textContent).toBe('not added')
+    expect(badge.getAttribute('title')).toContain("Daniel Hajj's stake")
+  })
+
+  it('marks only the holder left out, not the one whose stake holds it', async () => {
+    await show(MARK, LEFT_OUT)
+    expect(document.querySelectorAll('.counted-badge')).toHaveLength(1)
+    const ceo = screen.getByText('Daniel Hajj').closest('.rel-row') as HTMLElement
+    expect(ceo.querySelector('.counted-badge')).toBeNull()
+  })
+
+  it('says under the list why the total is lower than the rows', async () => {
+    await show(MARK, LEFT_OUT)
+    expect(screen.getByTestId('counted-in-note').textContent)
+      .toBe("1 holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.")
+  })
+
+  it("names whose stake, the filing's words and that a model read them, in the row's menu", async () => {
+    const text = menuOf(await show(MARK, LEFT_OUT)).textContent ?? ''
+    expect(text).toContain('Daniel Hajj — this stake is not added to the total')
+    expect(text).toContain('“includes the shares held by the Control Trust”')
+    expect(text).toContain("a language model, from the holders' own filings · stated in the filing")
+    expect(text).toContain('Filing this was read from')
+  })
+
+  it("says when the mark was read from the company's table and only inferred", async () => {
+    const text = menuOf(await show({ ...MARK, counted_in_read_from: 'table', counted_in_basis: 'inferred',
+                                     counted_in_via: 'AI Entertainment Holdings' }, LEFT_OUT)).textContent ?? ''
+    expect(text).toContain("from the footnotes of the company's ownership table · inferred from what the filing says")
+    expect(text).toContain('AI Entertainment Holdings')
+  })
+
+  it('opens the filing the mark was read from', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const menu = menuOf(await show(MARK, LEFT_OUT))
+    fireEvent.click(within(menu).getByText('Filing this was read from'))
+    expect(open).toHaveBeenCalledWith(MARK.counted_in_source_url, '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
+
+  it('offers that filing once when it is the row\'s own source', async () => {
+    const menu = menuOf(await show({ ...MARK, source_url: MARK.counted_in_source_url }, LEFT_OUT))
+    expect(within(menu).queryByText('Filing this was read from')).toBeNull()
+  })
+
+  it('does not call a marked holder "not added" when the total added it', async () => {
+    // the backend decides (a larger stake, another security, a ring): the mark alone proves nothing
+    const row = await show(MARK, { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0, counted_in: [] })
+    expect(row.querySelector('.counted-badge')).toBeNull()
+    expect(screen.queryByTestId('counted-in-note')).toBeNull()
+    const text = menuOf(row).textContent ?? ''
+    expect(text).toContain('Daniel Hajj')
+    expect(text).not.toContain('not added to the total')
+  })
+
+  it('says nothing when the owner the mark names is not in the list', async () => {
+    const row = await show(MARK, { disclosed_pct: 23.2, exceeds_100: false, unknown_owners: 0, counted_in: [] }, false)
+    expect(row.querySelector('.counted-badge')).toBeNull()
+    expect(menuOf(row).textContent).not.toContain('Counted in')
+  })
+
+  it('leaves an unmarked row as it was', async () => {
+    const row = await show({}, { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0 })
+    expect(row.querySelector('.counted-badge')).toBeNull()
+    expect(menuOf(row).textContent).not.toContain('Counted in')
+  })
+
+  it('counts several holders in the note', async () => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'e1', name: 'Warner Music', type: 'company' } as Entity,
+      subsidiaries: [], executives: [],
+      owners: [
+        { owner: { id: 'b', full_name: 'Len Blavatnik' }, relationship: { stake_percent: 99.8 } },
+        { owner: { id: 'a', name: 'AIEH', type: 'company' }, relationship: { stake_percent: 99.3, counted_in: 'b' } },
+        { owner: { id: 'x', name: 'EH', type: 'company' }, relationship: { stake_percent: 33.3, counted_in: 'a' } },
+      ],
+      ownership: { disclosed_pct: 99.8, counted_in: [{ owner: 'x', in: 'a' }, { owner: 'a', in: 'b' }] },
+    } } as never)
+    render(<NodePanel node={entityNode('e1', 'Warner Music')} refreshKey={0} />)
+    await screen.findByText('AIEH')
+    expect(screen.getByTestId('counted-in-note').textContent).toMatch(/^2 holders' shares/)
+    expect(document.querySelectorAll('.counted-badge')).toHaveLength(2)
+  })
+})
+
 describe("a relationship's own facts, in its menu", () => {
   const openMenuFor = async (relationship: Record<string, unknown>) => {
     mockProfile.mockResolvedValue({ data: {

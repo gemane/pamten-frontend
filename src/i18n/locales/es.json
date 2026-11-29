@@ -217,7 +217,11 @@
     "sameAddress": "Registradas en la misma dirección",
     "sameAddressHint": "Empresas con el mismo domicilio social: a menudo la dirección de un agente o de un despacho de abogados, no el lugar desde donde se dirige la empresa.",
     "sameAddressMore": "Mostrar más ({{shown}} de {{count}})",
-    "sameAddressLess": "Mostrar menos"
+    "sameAddressLess": "Mostrar menos",
+    "notAdded": "no sumado",
+    "notAddedHint": "Estas acciones están contadas en la participación de {{name}}, por eso este porcentaje no se suma al total.",
+    "countedInNote_one": "Las acciones de {{count}} titular están contadas en la participación de otro titular; su porcentaje se muestra, pero no se suma al total.",
+    "countedInNote_other": "Las acciones de {{count}} titulares están contadas en la participación de otro titular; sus porcentajes se muestran, pero no se suman al total."
   },
   "identity": {
     "title": "Cómo se formó este registro",
@@ -405,6 +409,15 @@
       "layout": "Leído del diseño de la página (una sangría, un encabezado, una tabla continuada), no de un campo etiquetado — compruebe la declaración.",
       "prose": "Leído de una lista escrita como líneas de texto, no de un campo etiquetado ni de una tabla — compruebe la declaración.",
       "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; compruebe la declaración."
+    },
+    "countedInRead": {
+      "table": "un modelo de lenguaje, de las notas de la tabla de propiedad de la empresa",
+      "statement": "un modelo de lenguaje, de las declaraciones de los propios titulares",
+      "unknown": "un modelo de lenguaje, de un documento"
+    },
+    "countedInBasis": {
+      "stated": "lo dice el documento",
+      "inferred": "deducido de lo que dice el documento"
     }
   },
   "tooltip": {
@@ -808,7 +821,13 @@
     "votingShares": "Acciones votadas",
     "readFrom": "Leído de",
     "stakeHistory": "Historial de participación",
-    "stakeAsOf": "Participación declarada el"
+    "stakeAsOf": "Participación declarada el",
+    "countedIn": "Contado en",
+    "countedInNotAdded": "{{name}} — esta participación no se suma al total",
+    "countedInVia": "A través de",
+    "countedInQuote": "El documento dice",
+    "countedInRead": "Leído por",
+    "countedInSource": "Documento del que se leyó"
   },
   "health": {
     "title": "Estado de las fuentes",

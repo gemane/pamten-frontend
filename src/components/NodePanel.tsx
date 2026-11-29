@@ -1076,6 +1076,37 @@ interface RelTarget {
   /** How surely the parser read this relationship (see types.ReadFrom). Every
    *  grade is listed in the menu — the row itself badges only layout/prose. */
   readFrom?: ReadFrom | null
+  /** These shares are counted in another owner's stake (see
+   *  OwnsRelationship.counted_in): that owner's name, whether the total left
+   *  this stake out for it (the backend's call), and what the mark rests on. */
+  countedIn?: CountedIn | null
+}
+
+/** What a row says about shares counted in another owner's stake. */
+interface CountedIn {
+  name: string
+  leftOut: boolean
+  basis?: 'stated' | 'inferred' | null
+  quote?: string | null
+  via?: string | null
+  readFrom?: 'table' | 'statement' | null
+  sourceUrl?: string | null
+}
+
+/** The mark on an owner's edge, for its row — null when the edge carries none
+ *  or the owner it names is not in the list (nothing to point at, and the
+ *  total does not act on such a mark either). */
+export function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
+                            names: Map<string, string>,
+                            leftOut: { owner: string; in: string }[] | undefined): CountedIn | null {
+  const name = rel?.counted_in ? names.get(rel.counted_in) : undefined
+  if (!rel?.counted_in || !name) return null
+  return {
+    name,
+    leftOut: !!leftOut?.some(c => c.owner === ownerId && c.in === rel.counted_in),
+    basis: rel.counted_in_basis, quote: rel.counted_in_quote, via: rel.counted_in_via,
+    readFrom: rel.counted_in_read_from, sourceUrl: rel.counted_in_source_url,
+  }
 }
 
 
@@ -1105,6 +1136,7 @@ export function sourceNames(sources: { id: string; name: string }[]): Map<string
  *  being added here, once. */
 function relFromOwns(rel: OwnsRelationship | undefined, ids: {
   fromId: string; toId: string; label?: string; sourceName?: string | null; descendantsBound?: boolean
+  countedIn?: CountedIn | null
 }): RelTarget {
   return {
     targetKind: 'owns',
@@ -1126,6 +1158,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     readFrom: rel?.read_from,
     stakeHistory: rel?.stake_history,
     stakeAsOf: rel?.stake_as_of,
+    countedIn: ids.countedIn,
   }
 }
 
@@ -1319,6 +1352,21 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // names every one, so a reader can see that a silent row is a structured
   // field and not merely ungraded.
   if (rel.readFrom) details.push({ label: t('menu.readFrom'), value: t(`trust.readFrom.${rel.readFrom}`) })
+  // Shares counted in another owner's stake: whose, whether the total left
+  // this one out for it, the filing's own words, and that a model read them —
+  // the reader must be able to check a reading no parser made.
+  const counted = rel.countedIn
+  if (counted) {
+    details.push({ label: t('menu.countedIn'),
+                   value: counted.leftOut ? t('menu.countedInNotAdded', { name: counted.name }) : counted.name })
+    if (counted.via) details.push({ label: t('menu.countedInVia'), value: counted.via })
+    if (counted.quote) details.push({ label: t('menu.countedInQuote'), value: `“${counted.quote}”` })
+    details.push({
+      label: t('menu.countedInRead'),
+      value: t(`trust.countedInRead.${counted.readFrom ?? 'unknown'}`)
+             + (counted.basis ? ` · ${t(`trust.countedInBasis.${counted.basis}`)}` : ''),
+    })
+  }
 
   // Provenance first, then the record, then the complaint — the order you would
   // read it in: where did this come from, let me see it, this is wrong.
@@ -1330,6 +1378,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       label: linkHost(rel.sourceUrl) ?? t('menu.viewSource'),
       icon: <FiExternalLink size={12} />,
       onSelect: () => window.open(rel.sourceUrl as string, '_blank', 'noopener,noreferrer'),
+    }] : []),
+    // The filing the "counted in" mark was read from — the issuer's table or
+    // the other holder's statement, which need not be this row's own source.
+    ...(counted?.sourceUrl && counted.sourceUrl !== rel.sourceUrl ? [{
+      key: 'counted-source',
+      label: t('menu.countedInSource'),
+      icon: <FiExternalLink size={12} />,
+      onSelect: () => window.open(counted.sourceUrl as string, '_blank', 'noopener,noreferrer'),
     }] : []),
     // The series behind the stake — only where a source changed its number
     // (the backend marks those rows), so the item never opens an empty list.
@@ -1578,6 +1634,11 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   const ownersShown = owners
     .filter(o => keepsEdge(effectiveStakePct(o.relationship?.stake_percent, o.relationship?.shares, o.relationship?.shares_outstanding), stakeFilter))
     .filter(o => rowPresence(o.owner, o.relationship, asOf) !== 'absent')
+  // Owners whose shares are counted in another owner's stake: the other's
+  // name for the row, and how many shown rows the total left out for it.
+  const ownerNames = new Map(owners.flatMap(o => o.owner ? [[o.owner.id, ownerName(o.owner)] as [string, string]] : []))
+  const countedShown = ownersShown.filter(o =>
+    countedInOf(o.relationship, o.owner?.id, ownerNames, ownership?.counted_in)?.leftOut).length
   // A person owner is never a namesake company; only entities can carry a country
   const ownerPlaces = namesakeCountries(
     ownersShown.map(o => (o.owner && 'name' in o.owner ? o.owner : null)), i18n.language)
@@ -1758,14 +1819,17 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             o => o.relationship?.stake_percent,
             o => o.owner ? ownerName(o.owner) : '',
             o => o.relationship?.shares,
-          )).map((o, i) => (
+          )).map((o, i) => {
+            const counted = countedInOf(o.relationship, o.owner?.id, ownerNames, ownership?.counted_in)
+            return (
             <RelRow key={i} node={o.owner ? ownerToNode(o.owner) : null} onNavigate={onNavigate}
               focusId={o.owner?.id} unknownFor={unknownRow(o.owner, o.relationship)}
               rel={o.owner
                 ? relFromOwns(o.relationship, {
                     fromId: o.owner.id, toId: entity.id,
                     label: ownerName(o.owner),
-                    sourceName: sourceName.get(o.relationship?.source_id ?? '') })
+                    sourceName: sourceName.get(o.relationship?.source_id ?? ''),
+                    countedIn: counted })
                 : undefined}>
               <span className="rel-item__name"
                     title={o.owner && 'name' in o.owner ? displayName(o.owner).secondary ?? undefined : undefined}>
@@ -1781,6 +1845,13 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               </span>
               <CorroborationBadge rel={o.relationship} />
               <ReadingBadge rel={o.relationship} />
+              {/* Listed with its own percent, but not added: without a word on
+                  the row the total reads as a mistake in the list. */}
+              {counted?.leftOut && (
+                <span className="counted-badge" title={t('panel.notAddedHint', { name: counted.name })}>
+                  {t('panel.notAdded')}
+                </span>
+              )}
               <OwnershipBadge
                 type={o.relationship?.ownership_type}
                 percent={o.relationship?.stake_percent}
@@ -1792,7 +1863,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                              ? null : o.relationship?.voting_power_pct}
               />
             </RelRow>
-          ))}
+            )
+          })}
           {ownership?.free_float_pct != null && (
             <div className="rel-item">
               <span className="rel-item__name rel-item__name--muted">{t('panel.freeFloat')}</span>
@@ -1816,6 +1888,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               given percentage measures is on that relationship's own menu. */}
           {ownership?.multi_class && (
             <div className="ownership-note">{t('panel.multiClassHint')}</div>
+          )}
+          {/* Why the total is lower than the rows add up to. */}
+          {countedShown > 0 && (
+            <div className="ownership-note" data-testid="counted-in-note">
+              {t('panel.countedInNote', { count: countedShown })}
+            </div>
           )}
         </Section>
       )}

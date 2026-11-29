@@ -1666,6 +1666,22 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 [data-theme="light"] .reading-badge--prose { color: #b7791f; }
 [data-theme="light"] .reading-badge--narrative { color: #c05621; }
 
+/* An owner listed with its own percent that the total leaves out: its shares
+   are counted in another owner's stake. Solid and square-cornered, to differ
+   from the two trust chips beside it — this one is about the sum, not about
+   how far to trust the row. */
+.counted-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #8b95a7;
+  border: 1px solid rgba(139,149,167,0.5);
+}
+[data-theme="light"] .counted-badge { color: #718096; }
+
 /* Computed (not sourced) rows/badges — e.g. free-float residual */
 /* The country that tells a company from a namesake in the same list. */
 .rel-item__place { color: #8b95a7; font-weight: 400; }

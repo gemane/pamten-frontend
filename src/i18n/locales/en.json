@@ -217,7 +217,11 @@
     "sameAddress": "Registered at the same address",
     "sameAddressHint": "Companies that give the same registered office — often an agent's or a law firm's address rather than where a company is run.",
     "sameAddressMore": "Show more ({{shown}} of {{count}})",
-    "sameAddressLess": "Show less"
+    "sameAddressLess": "Show less",
+    "notAdded": "not added",
+    "notAddedHint": "These shares are counted in {{name}}'s stake, so this percentage is not added to the total.",
+    "countedInNote_one": "{{count}} holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.",
+    "countedInNote_other": "{{count}} holders' shares are counted in another holder's stake; their percentages are listed but not added to the total."
   },
   "identity": {
     "title": "How this record was put together",
@@ -405,6 +409,15 @@
       "layout": "Read from the page's layout (an indentation, a heading, a continued table), not from a labelled field — check the filing.",
       "prose": "Read from a list written as lines of text, not from a labelled field or a table — check the filing.",
       "narrative": "Picked out of running text — a name, a date, a figure in a sentence — the least certain reading; check the filing."
+    },
+    "countedInRead": {
+      "table": "a language model, from the footnotes of the company's ownership table",
+      "statement": "a language model, from the holders' own filings",
+      "unknown": "a language model, from a filing"
+    },
+    "countedInBasis": {
+      "stated": "stated in the filing",
+      "inferred": "inferred from what the filing says"
     }
   },
   "tooltip": {
@@ -808,7 +821,13 @@
     "votingShares": "Voted shares",
     "readFrom": "Read from",
     "stakeHistory": "Stake history",
-    "stakeAsOf": "Stake as stated on"
+    "stakeAsOf": "Stake as stated on",
+    "countedIn": "Counted in",
+    "countedInNotAdded": "{{name}} — this stake is not added to the total",
+    "countedInVia": "Through",
+    "countedInQuote": "Filing says",
+    "countedInRead": "Read by",
+    "countedInSource": "Filing this was read from"
   },
   "health": {
     "title": "Source health",
