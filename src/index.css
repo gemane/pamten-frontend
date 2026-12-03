@@ -3084,19 +3084,27 @@ a.source-item__name:hover { color: #4A90D9; }
 }
 
 /* ── Graph action bar (expand / navigate / clear) ───────── */
-/* The canvas's top-left corner, top to bottom: the Ownership / Voting power
-   switch, Expand graph (once a company is selected), Clear (the user,
-   2026-12-03). A column also keeps the corner clear of Filters on a phone,
-   where a row of three ran into it. */
+/* The canvas's top-left corner (the user, 2026-12-03): the Ownership / Voting
+   power switch with Expand graph beside it (once a company is selected), and
+   Clear always on the line below. `__break` ends the first line; its negative
+   margin takes back the second row gap a zero-height line would add. On a
+   phone everything is one column — switch, Expand, Clear — which also keeps
+   the corner clear of Filters, where a row of three ran into it. */
 .graph-actions {
   position: absolute;
   top: 12px;
   left: 12px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   z-index: 10;
+}
+.graph-actions__break { flex-basis: 100%; height: 0; margin-top: -6px; }
+@media (max-width: 640px) {
+  .graph-actions { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .graph-actions__break { display: none; }
 }
 
 /* A <button> does not inherit the page's font — these fell back to the

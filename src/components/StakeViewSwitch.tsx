@@ -6,7 +6,8 @@ import type { StakeView } from '../utils/stakeView'
  * panel show (findings item 176, utils/stakeView). A way of READING the graph
  * rather than a filter of what it shows, so it sits on the canvas, in the
  * look of the map's Registered / Headquarters switch (the user, 2026-12-03):
- * at the top of the canvas's top-left corner, Expand and Clear below it.
+ * at the top of the canvas's top-left corner: Expand beside it (below it on a
+ * phone), Clear always on the line below.
  */
 export default function StakeViewSwitch({ view, onChange }: { view: StakeView; onChange: (view: StakeView) => void }) {
   const { t } = useTranslation()

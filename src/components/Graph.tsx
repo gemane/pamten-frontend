@@ -1254,8 +1254,9 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
         <div className="graph-actions">
           {/* Ownership or voting power: a way of READING the graph, not a
               filter of what it shows — at the top of this corner, where the
-              map has its Registered / Headquarters switch; Expand below it,
-              Clear at the bottom (the user, 2026-12-03). */}
+              map has its Registered / Headquarters switch; Expand beside it
+              on a wide screen and below it on a phone, Clear always on the
+              line below (the user, 2026-12-03). */}
           {onStakeViewChange && <StakeViewSwitch view={stakeView} onChange={onStakeViewChange} />}
           {/* One action: Expand graph. Centring on a box is the panel row's
               click (and a person's double-click); the button for it only
@@ -1269,6 +1270,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
               <FiPlusCircle /> {t('graph.expandGraph')}
             </button>
           )}
+          {/* Clear is always on the line below (the user, 2026-12-03) */}
+          <div className="graph-actions__break" aria-hidden="true" />
           {onClear && (
             <button className="graph-action-btn graph-action-btn--clear" onClick={onClear}
                     title={t('graph.clear')} aria-label={t('graph.clear')}>
