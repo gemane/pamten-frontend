@@ -3324,12 +3324,21 @@ a.source-item__name:hover { color: #4A90D9; }
   margin: 0; padding: 6px 14px 8px;
   border-bottom: 1px solid #2d2d50; max-width: 260px;
 }
-.action-menu__detail { display: flex; gap: 8px; align-items: baseline; padding: 1px 0; }
+/* The value sits beside its label when it fits there whole, and otherwise
+   wraps onto the next line at the menu's full width: beside a long label
+   ("Tochtergesellschaften (alle Ebenen)") the column left was a sliver, and
+   "≥ 907" stood one character a line. The value's basis is its own width, so
+   the wrap happens before any squeezing. */
+.action-menu__detail {
+  display: flex; flex-wrap: wrap; column-gap: 8px; row-gap: 1px;
+  align-items: baseline; padding: 1px 0;
+}
 .action-menu__detail dt {
-  flex: 0 0 auto; min-width: 46px; font-size: 10px; text-transform: uppercase;
-  letter-spacing: 0.05em; color: #6b7a90;
+  flex: 0 1 auto; min-width: 46px; max-width: 100%; font-size: 10px; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #6b7a90; overflow-wrap: anywhere;
 }
 .action-menu__detail dd {
+  flex: 1 0 auto; max-width: 100%;
   margin: 0; font-size: 11px; color: #c8d0dc;
   overflow-wrap: anywhere; white-space: normal;
 }

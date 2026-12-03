@@ -305,3 +305,20 @@ describe('the search pop-up opens over the graph icons', () => {
     expect(zIndex('.graph-topbar')).toBeGreaterThan(0)
   })
 })
+
+describe("a menu fact's value never shrinks to a sliver beside a long label", () => {
+  // Vanguard → Becton Dickinson: beside "Tochtergesellschaften (alle Ebenen)"
+  // the value "≥ 907" stood one character a line. It wraps under the label.
+  const row = () => rulesFor('.action-menu__detail').join('')
+  const dd = () => rulesFor('.action-menu__detail dd').join('')
+  it('the row wraps', () => {
+    expect(row()).toMatch(/flex-wrap:\s*wrap/)
+  })
+  it('the value keeps its own width as its basis and may not shrink', () => {
+    expect(dd()).toMatch(/flex:\s*1 0 auto/)
+    expect(dd()).toMatch(/max-width:\s*100%/)
+  })
+  it('a label longer than the menu wraps itself', () => {
+    expect(rulesFor('.action-menu__detail dt').join('')).toMatch(/max-width:\s*100%/)
+  })
+})
