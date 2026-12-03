@@ -1669,6 +1669,97 @@ describe("shares counted in another owner's stake", () => {
   })
 })
 
+describe('the reading a row is in — ownership or voting power (findings item 176)', () => {
+  // as utils/stakeView hands a relationship on: Thomas Bradbury of Smith Douglas Homes,
+  // 81.2 % of Class A as filed, 75.17 % of the company, 88 % of the vote
+  const OWNERSHIP = { stake_percent: 75.17, ownership_type: 'majority', voting_power_pct: 88, stake_view: 'ownership',
+                      stake_basis: 'company', filed_percent: 81.2, other_percent: 88, share_class: 'Class A Common Stock' }
+  const VOTING = { ...OWNERSHIP, stake_percent: 88, stake_view: 'voting', stake_basis: 'stated', other_percent: 75.17 }
+  const panel = async (relationship: Record<string, unknown>, ownership?: Record<string, unknown>, stakeView?: 'ownership' | 'voting') => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'sdh', name: 'Smith Douglas Homes', type: 'company' } as Entity,
+      subsidiaries: [], executives: [], ownership,
+      owners: [{ owner: { id: 'b', full_name: 'Thomas L. Bradbury' }, relationship }],
+    } } as never)
+    const view = render(<NodePanel node={entityNode('sdh', 'Smith Douglas Homes')} refreshKey={0} stakeView={stakeView} />)
+    const row = (await screen.findByText('Thomas L. Bradbury')).closest('.rel-row') as HTMLElement
+    return { row, view }
+  }
+  const menu = (row: HTMLElement) => { fireEvent.contextMenu(row); return document.querySelector('.action-menu__details')!.textContent ?? '' }
+
+  it('ownership: the share of the whole company, what was filed, and the vote', async () => {
+    const { row } = await panel(OWNERSHIP)
+    expect(row.textContent).toContain('75.17%')
+    const said = menu(row)
+    expect(said).toContain('Ownership75.17% of the whole company')
+    expect(said).toContain('As filed81.2%')
+    expect(said).toMatch(/Voting88% — more than the 75\.17% held/)
+  })
+
+  it('voting power: the vote, what is owned, and what was filed', async () => {
+    const { row } = await panel(VOTING)
+    expect(row.textContent).toContain('88%')
+    const said = menu(row)
+    expect(said).toContain('Voting power88%')
+    expect(said).toContain('Ownership75.17%')
+    expect(said).toContain('As filed81.2%')
+    expect(said).not.toMatch(/more than/)
+  })
+
+  it('voting power of a one-class company says it is the ownership, and repeats nothing', async () => {
+    const { row } = await panel({ stake_percent: 7.3, voting_power_pct: 7.3, stake_view: 'voting', stake_basis: 'ownership',
+                                  filed_percent: 7.3, other_percent: 7.3 })
+    const said = menu(row)
+    expect(said).toContain('Voting power7.3% — one share class, votes as owned')
+    expect(said).not.toContain('As filed')
+    expect(said).not.toContain('Ownership')
+  })
+
+  it('a filed percentage in the ownership reading is just the ownership', async () => {
+    const { row } = await panel({ stake_percent: 7.3, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 7.3, other_percent: 7.3 })
+    const said = menu(row)
+    expect(said).toContain('Ownership7.3%')
+    expect(said).not.toContain('whole company')
+    expect(said).not.toContain('As filed')
+  })
+
+  it('in the voting reading the filed number is not repeated when it is the ownership shown beside it', async () => {
+    const { row } = await panel({ stake_percent: 51.9, voting_power_pct: 51.9, stake_view: 'voting', stake_basis: 'stated',
+                                  filed_percent: 8.1, other_percent: 8.1 })
+    const said = menu(row)
+    expect(said).toContain('Ownership8.1%')
+    expect(said).not.toContain('As filed')
+  })
+
+  it('a row without a reading keeps the menu it always had', async () => {
+    const { row } = await panel({ stake_percent: 9.7 })
+    expect(menu(row)).toContain('Stake9.7%')
+  })
+
+  it('says that voting power is shown, and for how many holders nobody states it', async () => {
+    await panel(VOTING, { stake_view: 'voting', unknown_owners: 3 })
+    expect(screen.getByTestId('voting-reading-note').textContent)
+      .toBe('Shown: voting power. Nobody states it for 3 holders, so there is no total.')
+  })
+
+  it('says only that voting power is shown when every holder has one', async () => {
+    await panel(VOTING, { stake_view: 'voting', unknown_owners: 0, free_float_pct: 2 })
+    expect(screen.getByTestId('voting-reading-note').textContent).toBe('Shown: voting power.')
+  })
+
+  it('says nothing of the kind in the ownership reading', async () => {
+    await panel(OWNERSHIP, { stake_view: 'ownership', unknown_owners: 3 })
+    expect(screen.queryByTestId('voting-reading-note')).toBeNull()
+  })
+
+  it('fetches the profile again when the switch is turned', async () => {
+    const { view } = await panel(OWNERSHIP, undefined, 'ownership')
+    const before = mockProfile.mock.calls.length
+    view.rerender(<NodePanel node={entityNode('sdh', 'Smith Douglas Homes')} refreshKey={0} stakeView="voting" />)
+    await waitFor(() => expect(mockProfile.mock.calls.length).toBe(before + 1))
+  })
+})
+
 describe("a relationship's own facts, in its menu", () => {
   const openMenuFor = async (relationship: Record<string, unknown>) => {
     mockProfile.mockResolvedValue({ data: {

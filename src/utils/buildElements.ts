@@ -170,6 +170,11 @@ function ownershipElements(
       shareClass:        rel?.share_class ?? null,
       filingType:        rel?.filing_type ?? null,
       votingPowerPct: vote ?? null,
+      // The reading the line is in and the other reading's number
+      // (utils/stakeView): in the voting-power reading the label adds what is
+      // owned; in the ownership reading the voting line below carries the vote.
+      stakeView:      rel?.stake_view ?? null,
+      otherPct:       rel?.other_percent ?? null,
       directOrIndirect: rel?.direct_or_indirect ?? '',
       // What hangs below the company reached: the line's label adds it.
       descendants:      rel?.descendants ?? null,
@@ -177,6 +182,10 @@ function ownershipElements(
     } })
   }
 
+  // The voting line, where the vote is another number than the one the owns
+  // line shows. In the voting-power reading the owns line shows the vote
+  // itself (utils/stakeView), so there is none — the label names what is
+  // owned instead (`withOtherReading`).
   if (vote != null && vote !== stake) {
     const votesId = `${source}__votes__${target}`
     if (!loadedIds.has(votesId)) {

@@ -56,6 +56,7 @@ import {
   exportSpreadsheet,
 } from './services/api'
 import { readMapBasis, MAP_BASIS_KEY, NO_COUNTRY, type MapBasis } from './utils/mapBasis'
+import { currentStakeView, readStakeView, setStakeView, type StakeView } from './utils/stakeView'
 import { isSubdivision } from './utils/isoSubdivisions'
 import { buildContextCountries } from './utils/contextCountries'
 import { anchorOf, fitView } from './utils/mapFit'
@@ -136,6 +137,9 @@ function AppInner() {
   // in a ref too, because the load/expand callbacks read it outside React's
   // dependency tracking (handleExpand's deps are deliberately narrow).
   const [asOf,            setAsOf]            = useState<string | null>(null)
+  // Which reading of a holding the app shows — what the holder owns of the
+  // company, or what it controls of the vote (utils/stakeView)
+  const [stakeView,       setStakeViewState]  = useState<StakeView>(readStakeView)
   const asOfRef = useRef<string | null>(null)
   asOfRef.current = asOf
   const reloadCentreRef = useRef<null | (() => Promise<void>)>(null)
@@ -1054,6 +1058,18 @@ function AppInner() {
     void reloadCentre()
   }, [reloadCentre])
 
+  // Ownership or voting power. Every profile is read through the reading in
+  // force (services/api), so what is on screen is loaded again — and the
+  // choice is kept for the next visit.
+  const handleStakeViewChange = useCallback((view: StakeView) => {
+    if (view === currentStakeView()) return
+    // which of the two people actually read the graph in (as for the map's basis)
+    reportEvent({ kind: 'usage', event: view === 'voting' ? 'graph.view.voting' : 'graph.view.ownership' })
+    setStakeView(view)
+    setStakeViewState(view)
+    void reloadCentre()
+  }, [reloadCentre])
+
   // "All levels" on or off. The switch persists across navigation until turned off.
   const handleAllLevelsChange = useCallback((on: boolean) => {
     if (on === allLevelsRef.current) return
@@ -1215,6 +1231,7 @@ function AppInner() {
                   onReScrape={handleReScrape} canReScrape={userCanScrape}
                   stakeFilter={stakeFilter}
                   allLevels={allLevels}
+                  stakeView={stakeView}
                   asOf={asOf}
                   onYearSelect={handleAsOfChange}
                   onGraphFocus={setGraphFocusId}
@@ -1297,6 +1314,8 @@ function AppInner() {
                     onStakeFilterChange={setStakeFilter}
                     allLevels={allLevels}
                     onAllLevelsChange={handleAllLevelsChange}
+                    stakeView={stakeView}
+                    onStakeViewChange={handleStakeViewChange}
                     asOf={asOf}
                     onAsOfChange={handleAsOfChange}
                     country={searchCountry}
@@ -1320,6 +1339,7 @@ function AppInner() {
                     onReScrape={handleReScrape} canReScrape={userCanScrape}
                     stakeFilter={stakeFilter}
                     allLevels={allLevels}
+                    stakeView={stakeView}
                     asOf={asOf}
                     onYearSelect={handleAsOfChange}
                     onGraphFocus={setGraphFocusId}
@@ -1428,6 +1448,8 @@ function AppInner() {
                     onStakeFilterChange={setStakeFilter}
                     allLevels={allLevels}
                     onAllLevelsChange={handleAllLevelsChange}
+                    stakeView={stakeView}
+                    onStakeViewChange={handleStakeViewChange}
                     asOf={asOf}
                     onAsOfChange={handleAsOfChange}
                     country={searchCountry}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
+import { MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { GraphElement } from '../types'
@@ -639,5 +639,28 @@ describe('syncLabels', () => {
     cy.$id('us').remove()
     syncLabels(cy, relabelNamesakes([node('jp', 'JP')] as never, 'en'))
     expect(cy.$id('jp').data('label')).toBe('Perfect Corp.')
+  })
+})
+
+describe('readingOf — the reading the elements on the canvas are in', () => {
+  const owns = (over: Record<string, unknown>) =>
+    ({ data: { id: 'a__owns__b', source: 'a', target: 'b', edgeType: 'owns', ...over } }) as never
+  const node = { data: { id: 'a', label: 'A', nodeType: 'entity', raw: {} } } as never
+
+  it('is what the holdings carry', () => {
+    expect(readingOf([node, owns({ stakeView: 'voting' })])).toBe('voting')
+    expect(readingOf([node, owns({ stakeView: 'ownership' })])).toBe('ownership')
+  })
+
+  it('is none where no holding carries one — an empty canvas, a group\'s holdings, an older server', () => {
+    expect(readingOf([])).toBeNull()
+    expect(readingOf([node, owns({})])).toBeNull()
+    expect(readingOf([node, owns({ stakeView: null })])).toBeNull()
+  })
+
+  it('is read off holdings only: a role line or a voting line says nothing', () => {
+    expect(readingOf([owns({ id: 'p__role__b', edgeType: 'role', stakeView: 'voting' })])).toBeNull()
+    expect(readingOf([owns({ id: 'a__votes__b', edgeType: 'votes', stakeView: 'voting' }),
+                      owns({ stakeView: 'ownership' })])).toBe('ownership')
   })
 })

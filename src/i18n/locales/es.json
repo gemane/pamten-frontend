@@ -92,7 +92,13 @@
     "filtersYear": "Año",
     "filtersPresent": "Presente",
     "filtersYearHint": "El grafo tal como estaba al final de un año. La pestaña «Cronología» muestra qué ocurrió y cuándo.",
-    "filtersCountry": "Buscar en"
+    "filtersCountry": "Buscar en",
+    "viewLabel": "Mostrar",
+    "viewOwnership": "Propiedad",
+    "viewVoting": "Poder de voto",
+    "viewOwnershipHint": "Lo que cada titular posee de la empresa",
+    "viewVotingHint": "Lo que cada titular controla de los votos",
+    "labelOwns": "posee {{pct}}%"
   },
   "legend": {
     "nodes": "Nodos",
@@ -221,7 +227,10 @@
     "notAdded": "no sumado",
     "notAddedHint": "Estas acciones están contadas en la participación de {{name}}, por eso este porcentaje no se suma al total.",
     "countedInNote_one": "Las acciones de {{count}} titular están contadas en la participación de otro titular; su porcentaje se muestra, pero no se suma al total.",
-    "countedInNote_other": "Las acciones de {{count}} titulares están contadas en la participación de otro titular; sus porcentajes se muestran, pero no se suman al total."
+    "countedInNote_other": "Las acciones de {{count}} titulares están contadas en la participación de otro titular; sus porcentajes se muestran, pero no se suman al total.",
+    "votingReading": "Se muestra: poder de voto.",
+    "votingReadingPartial_one": "Se muestra: poder de voto. Nadie lo declara para {{count}} titular, por lo que no hay total.",
+    "votingReadingPartial_other": "Se muestra: poder de voto. Nadie lo declara para {{count}} titulares, por lo que no hay total."
   },
   "identity": {
     "title": "Cómo se formó este registro",
@@ -828,7 +837,12 @@
     "countedInQuote": "El documento dice",
     "countedInRead": "Leído por",
     "countedInSource": "Documento del que se leyó",
-    "dimmed": "Atenuada"
+    "dimmed": "Atenuada",
+    "ownership": "Propiedad",
+    "votingPower": "Poder de voto",
+    "asFiled": "Según la declaración",
+    "ofWholeCompany": "{{pct}}% de toda la empresa",
+    "votesAsOwned": "{{pct}}% — una sola clase de acciones, vota como posee"
   },
   "health": {
     "title": "Estado de las fuentes",

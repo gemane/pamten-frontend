@@ -92,7 +92,13 @@
     "filtersYear": "Year",
     "filtersPresent": "Present",
     "filtersYearHint": "The graph as it stood at the end of a year. The Timeline tab shows what happened when.",
-    "filtersCountry": "Search in"
+    "filtersCountry": "Search in",
+    "viewLabel": "Show",
+    "viewOwnership": "Ownership",
+    "viewVoting": "Voting power",
+    "viewOwnershipHint": "What each holder owns of the company",
+    "viewVotingHint": "What each holder controls of the vote",
+    "labelOwns": "owns {{pct}}%"
   },
   "legend": {
     "nodes": "Nodes",
@@ -221,7 +227,10 @@
     "notAdded": "not added",
     "notAddedHint": "These shares are counted in {{name}}'s stake, so this percentage is not added to the total.",
     "countedInNote_one": "{{count}} holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.",
-    "countedInNote_other": "{{count}} holders' shares are counted in another holder's stake; their percentages are listed but not added to the total."
+    "countedInNote_other": "{{count}} holders' shares are counted in another holder's stake; their percentages are listed but not added to the total.",
+    "votingReading": "Shown: voting power.",
+    "votingReadingPartial_one": "Shown: voting power. Nobody states it for {{count}} holder, so there is no total.",
+    "votingReadingPartial_other": "Shown: voting power. Nobody states it for {{count}} holders, so there is no total."
   },
   "identity": {
     "title": "How this record was put together",
@@ -828,7 +837,12 @@
     "countedInQuote": "Filing says",
     "countedInRead": "Read by",
     "countedInSource": "Filing this was read from",
-    "dimmed": "Dimmed"
+    "dimmed": "Dimmed",
+    "ownership": "Ownership",
+    "votingPower": "Voting power",
+    "asFiled": "As filed",
+    "ofWholeCompany": "{{pct}}% of the whole company",
+    "votesAsOwned": "{{pct}}% — one share class, votes as owned"
   },
   "health": {
     "title": "Source health",

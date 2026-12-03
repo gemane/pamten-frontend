@@ -2228,6 +2228,11 @@ a.source-item__name:hover { color: #4A90D9; }
 }
 .map-basis-btn:hover { color: #eaeaea; }
 .map-basis-btn--active { background: #24304f; color: #eaeaea; }
+/* The graph's Ownership / Voting power switch: the map switch's look, at the
+   top of the canvas's top-left corner (`.graph-actions`, a column), where the
+   map has its own (findings item 176). The column places it, so the map
+   switch's own corner position is dropped. */
+.graph-actions .graph-view-switch { position: static; }
 
 /* A subsidiary the current basis cannot place — shown, but visibly not a place. */
 .map-entity-type--unknown { font-style: italic; opacity: 0.7; }
@@ -3079,14 +3084,27 @@ a.source-item__name:hover { color: #4A90D9; }
 }
 
 /* ── Graph action bar (expand / navigate / clear) ───────── */
+/* The canvas's top-left corner (the user, 2026-12-03): the Ownership / Voting
+   power switch with Expand graph beside it (once a company is selected), and
+   Clear always on the line below. `__break` ends the first line; its negative
+   margin takes back the second row gap a zero-height line would add. On a
+   phone everything is one column — switch, Expand, Clear — which also keeps
+   the corner clear of Filters, where a row of three ran into it. */
 .graph-actions {
   position: absolute;
   top: 12px;
   left: 12px;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   z-index: 10;
+}
+.graph-actions__break { flex-basis: 100%; height: 0; margin-top: -6px; }
+@media (max-width: 640px) {
+  .graph-actions { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .graph-actions__break { display: none; }
 }
 
 /* A <button> does not inherit the page's font — these fell back to the

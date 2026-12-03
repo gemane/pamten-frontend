@@ -6,6 +6,8 @@ import type { EdgeData, Entity, GraphElement, NodeData } from '../types'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
 import { getStats, type StatsResponse } from '../services/api'
 import { keepsEdge, stakePctAmong, filterLabel, type StakeFilter, type StakeFacts } from './GraphStakeFilter'
+import type { StakeView } from '../utils/stakeView'
+import StakeViewSwitch from './StakeViewSwitch'
 import GraphFilters from './GraphFilters'
 import { DEFAULT_ASPECT, computeTreeLayout, nodeSize, routePoints, segmentStyle, type Measure, type Route, type TreeLayout } from '../utils/treeLayout'
 import { arcSpacing, layoutArc, rowCentres } from '../utils/arcPack'
@@ -13,7 +15,7 @@ import { byStakeDesc } from '../utils/ordering'
 import { displayName } from '../utils/displayName'
 import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
-import { withLineLabels } from '../utils/lineLabels'
+import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
 import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
@@ -829,6 +831,10 @@ interface GraphProps {
    *  which indents its list. */
   allLevels?: boolean
   onAllLevelsChange?: (on: boolean) => void
+  /** Which reading of a holding is on screen — ownership or voting power
+   *  (utils/stakeView); the switch is in the Filters panel. */
+  stakeView?: StakeView
+  onStakeViewChange?: (view: StakeView) => void
   /** The day the graph shows (time travel), YYYY-MM-DD; null = the present. */
   asOf?: string | null
   /** A year chosen (as its 31 December) or null = back to the present. */
@@ -856,8 +862,22 @@ export function syncLabels(cy: cytoscape.Core, elements: GraphElement[]): void {
   }
 }
 
+/** The reading the elements are in — ownership or voting power — as their
+ *  holdings carry it (utils/stakeView); null where none does. An element
+ *  already on the canvas keeps the data it was added with, so when the
+ *  reading changes every line's number, label, width and colour is stale:
+ *  the canvas is then drawn anew, as for a new centre. Read off the ELEMENTS,
+ *  not the switch: the switch flips at once and its elements arrive later. */
+export function readingOf(elements: GraphElement[]): 'ownership' | 'voting' | null {
+  for (const el of elements) {
+    const d = el.data
+    if ('source' in d && d.edgeType === 'owns' && d.stakeView) return d.stakeView
+  }
+  return null
+}
+
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
-  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
+  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
 ) {
   const { t, i18n } = useTranslation()
@@ -866,12 +886,15 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   // ("Agrointegral Andina S.A.S. (Ecuador)") — before the layout measures them.
   // Names told apart, then each holding's line label completed with what hangs
   // below the company it reaches — the same wording as the panel's chip.
-  const elements = useMemo(() => withLineLabels(relabelNamesakes(rawElements, i18n.language), belowLabel),
-                           [rawElements, i18n.language, belowLabel])
+  const otherReading = useCallback((pct: number) => t('graph.labelOwns', { pct }), [t])
+  const elements = useMemo(
+    () => withLineLabels(withOtherReading(relabelNamesakes(rawElements, i18n.language), otherReading), belowLabel),
+    [rawElements, i18n.language, belowLabel, otherReading])
   const containerRef    = useRef<HTMLDivElement>(null)
   const cyRef           = useRef<cytoscape.Core | null>(null)
   const prevCenterIdRef = useRef<string | null | undefined>(null)
   const layoutModeRef = useRef<boolean>(allLevels)   // the mode the elements on screen belong to (sets the zoom floor)
+  const readingRef = useRef<'ownership' | 'voting' | null>(null)   // the reading the elements on screen are in
   const prevFocusIdRef  = useRef<string | null>(null)
   // The handlers are bound once when the graph is created; a ref keeps them
   // calling the current callback rather than the one from the first render.
@@ -1009,8 +1032,12 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
 
     const centerChanged = centerId !== prevCenterIdRef.current
     prevCenterIdRef.current = centerId
+    // … and a changed reading (ownership ↔ voting power) is a new picture too
+    const reading = readingOf(elements)
+    const readingChanged = reading !== readingRef.current
+    readingRef.current = reading
     const existingIds = new Set(cy.elements().map(el => el.id()))
-    const { isReset, toAdd, toRemove, dropped } = diffElements(existingIds, elements, centerChanged)
+    const { isReset, toAdd, toRemove, dropped } = diffElements(existingIds, elements, centerChanged || readingChanged)
     if (dropped.length > 0) console.warn('Graph: left out elements whose ends are missing or ids repeat', dropped)
     // The mode follows the ELEMENTS, not the switch: the switch flips at once,
     // its elements arrive a moment later, and re-fitting the old elements to
@@ -1225,12 +1252,12 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
 
       {elements.length > 0 && (
         <div className="graph-actions">
-          {onClear && (
-            <button className="graph-action-btn graph-action-btn--clear" onClick={onClear}
-                    title={t('graph.clear')} aria-label={t('graph.clear')}>
-              <FiX /> <span className="graph-action-btn__label">{t('graph.clear')}</span>
-            </button>
-          )}
+          {/* Ownership or voting power: a way of READING the graph, not a
+              filter of what it shows — at the top of this corner, where the
+              map has its Registered / Headquarters switch; Expand beside it
+              on a wide screen and below it on a phone, Clear always on the
+              line below (the user, 2026-12-03). */}
+          {onStakeViewChange && <StakeViewSwitch view={stakeView} onChange={onStakeViewChange} />}
           {/* One action: Expand graph. Centring on a box is the panel row's
               click (and a person's double-click); the button for it only
               repeated that and crowded the corner. */}
@@ -1243,8 +1270,17 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
               <FiPlusCircle /> {t('graph.expandGraph')}
             </button>
           )}
+          {/* Clear is always on the line below (the user, 2026-12-03) */}
+          <div className="graph-actions__break" aria-hidden="true" />
+          {onClear && (
+            <button className="graph-action-btn graph-action-btn--clear" onClick={onClear}
+                    title={t('graph.clear')} aria-label={t('graph.clear')}>
+              <FiX /> <span className="graph-action-btn__label">{t('graph.clear')}</span>
+            </button>
+          )}
         </div>
       )}
+
 
       {/* One button for everything that decides WHAT is shown. Also without a
           graph: the country scopes the search, which starts on the empty canvas. */}

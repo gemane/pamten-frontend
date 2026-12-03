@@ -355,6 +355,37 @@ describe('the voting relationship is drawn from both ends', () => {
     expect((votes[0].data as EdgeData).votingPowerPct).toBe(51.9)
   })
 
+  it('in the voting-power reading the owns line IS the vote: no second line, and what is owned rides along', () => {
+    // utils/stakeView has put the vote in `stake_percent` (findings item 176)
+    const els = buildElements(makeProfile(entity('sdh', 'Smith Douglas Homes'), {
+      owners: [{ owner: entity('bradbury', 'Bradbury'),
+                 relationship: rel({ stake_percent: 88, voting_power_pct: 88, stake_view: 'voting', other_percent: 75.17 }) }],
+    }), new Set())
+    expect(els.filter(e => (e.data as EdgeData).edgeType === 'votes')).toHaveLength(0)
+    const owns = els.find(e => (e.data as EdgeData).edgeType === 'owns')!.data as EdgeData
+    expect([owns.label, owns.stakePct, owns.stakeView, owns.otherPct]).toEqual(['88%', 88, 'voting', 75.17])
+  })
+
+  it('in the ownership reading the vote keeps its dashed line beside the share of the company', () => {
+    const els = buildElements(makeProfile(entity('sdh', 'Smith Douglas Homes'), {
+      owners: [{ owner: entity('bradbury', 'Bradbury'),
+                 relationship: rel({ stake_percent: 75.17, voting_power_pct: 88, stake_view: 'ownership', other_percent: 88 }) }],
+    }), new Set())
+    const votes = els.filter(e => (e.data as EdgeData).edgeType === 'votes')
+    expect(votes).toHaveLength(1)
+    expect((votes[0].data as EdgeData).label).toBe('88%')
+    const owns = els.find(e => (e.data as EdgeData).edgeType === 'owns')!.data as EdgeData
+    expect([owns.label, owns.stakeView, owns.otherPct]).toEqual(['75.17%', 'ownership', 88])
+  })
+
+  it('an edge without a reading carries none', () => {
+    const els = buildElements(makeProfile(entity('abi', 'AB InBev'), {
+      owners: [{ owner: entity('altria', 'Altria'), relationship: rel({ stake_percent: 8.1 }) }],
+    }), new Set())
+    const owns = els.find(e => (e.data as EdgeData).edgeType === 'owns')!.data as EdgeData
+    expect([owns.stakeView, owns.otherPct]).toEqual([null, null])
+  })
+
   it('adds no votes edge when voting equals the stake', () => {
     const els = buildElements(makeProfile(entity('altria'), {
       subsidiaries: [{ entity: entity('abi'),

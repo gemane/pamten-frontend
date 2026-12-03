@@ -30,6 +30,7 @@ import { namesakeCountries } from '../utils/namesakes'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
+import type { StakeView } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -291,6 +292,9 @@ interface NodePanelProps {
   stakeFilter?: StakeFilter
   /** "All levels": the subsidiary list shows the whole tree, indented by level. */
   allLevels?: boolean
+  /** Ownership or voting power (utils/stakeView): the profile is read in it,
+   *  so the panel fetches again when it changes. */
+  stakeView?: StakeView
   /** Time travel: the day the graph shows; the profile is fetched as of it and
    *  the lists hide what was absent and dim what is undocumented for it. */
   asOf?: string | null
@@ -797,7 +801,9 @@ function ReScrapeButton({ node, onReScrape, refreshing, allowed }: {
   )
 }
 
-function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true, refreshingId, stakeFilter = ANY_STAKE, asOf = null }: {
+function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true, refreshingId, stakeFilter = ANY_STAKE, asOf = null, stakeView = 'ownership' }: {
+  /** Ownership or voting power: the profile is read in it (services/api), so a change fetches again. */
+  stakeView?: StakeView
   node: NodeData
   onNavigate?: (n: NodeData) => void
   onShare?: () => void
@@ -829,7 +835,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
       .then(({ data }) => { if (active) setSources(data) })
       .catch(() => { if (active) setSources([]) })
     return () => { active = false }
-  }, [node.id])
+  }, [node.id, stakeView])
   // The profile carries a person's whole history now, ended roles included, so
   // the timeline can draw a career. The overview splits it: what they do *now*,
   // then what they used to do, each ended role carrying its years.
@@ -1071,6 +1077,12 @@ interface RelTarget {
   shareClass?: string | null
   stake?: number | null
   votingPct?: number | null
+  /** The reading the row is in, what its number stands on, the percentage
+   *  the source filed and the other reading's (utils/stakeView). */
+  stakeView?: 'ownership' | 'voting'
+  stakeBasis?: string | null
+  filedPct?: number | null
+  otherPct?: number | null
   filedDate?: string | null
   shares?: number | null
   sharesOutstanding?: number | null
@@ -1157,6 +1169,10 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     shareClass: rel?.share_class,
     stake: rel?.stake_percent,
     votingPct: rel?.voting_power_pct,
+    stakeView: rel?.stake_view,
+    stakeBasis: rel?.stake_basis,
+    filedPct: rel?.filed_percent,
+    otherPct: rel?.other_percent,
     filedDate: rel?.source_date,
     shares: rel?.shares,
     sharesOutstanding: rel?.shares_outstanding,
@@ -1313,12 +1329,32 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // stated it, so a Wikidata edge shows none of them and its menu is unchanged.
   const details: { label: string; value: string }[] = []
   if (rel.shareClass) details.push({ label: t('menu.class'), value: rel.shareClass })
-  if (rel.stake != null) details.push({ label: t('menu.stake'), value: `${rel.stake}%` })
+  // The number the row shows, named for the reading it is in (the Ownership /
+  // Voting power switch, utils/stakeView) and for what it stands on: a share
+  // of the whole company is not the percentage the filing states.
+  if (rel.stake != null) {
+    details.push(rel.stakeView === 'voting'
+      ? { label: t('menu.votingPower'),
+          value: rel.stakeBasis === 'ownership' ? t('menu.votesAsOwned', { pct: rel.stake }) : `${rel.stake}%` }
+      : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
+          value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake }) : `${rel.stake}%` })
+  }
+  // … the other reading, where it is another number …
+  if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
+    details.push({ label: t('menu.ownership'), value: `${rel.otherPct}%` })
+  }
+  // … and what the source filed, where neither line above is that number:
+  // "81.2 % of Class A" beside the 75.17 % of the company it comes to.
+  if (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
+      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct)) {
+    details.push({ label: t('menu.asFiled'), value: `${rel.filedPct}%` })
+  }
   // Only when it differs from the stake: on a lone filer the two are the same
   // number and repeating it would imply a distinction that isn't there. When it
   // exceeds the stake the row shows a ⚡ marker and nothing else, so this line
   // carries the comparison the marker stands for — Altria votes 51.9% of AB
   // InBev while holding 8.1% of it.
+  // (In the voting-power reading the row's number IS the vote, so this never fires there.)
   if (rel.votingPct != null && rel.votingPct !== rel.stake) {
     const exceeds = rel.stake != null && rel.votingPct > rel.stake
     details.push({
@@ -1910,6 +1946,16 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {ownership?.multi_class && (
             <div className="ownership-note">{t('panel.multiClassHint')}</div>
           )}
+          {/* The voting-power reading: say that it is one, and how many of
+              the holders nobody states a voting power for — they are listed
+              without a number and there is no total. */}
+          {ownership?.stake_view === 'voting' && (
+            <div className="ownership-note" data-testid="voting-reading-note">
+              {(ownership.unknown_owners ?? 0) > 0
+                ? t('panel.votingReadingPartial', { count: ownership.unknown_owners })
+                : t('panel.votingReading')}
+            </div>
+          )}
           {/* Why the total is lower than the rows add up to. */}
           {countedShown > 0 && (
             <div className="ownership-note" data-testid="counted-in-note">
@@ -2149,7 +2195,7 @@ function PanelTabs({ active, onChange }: { active: string; onChange: (tab: strin
   )
 }
 
-export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onViewOnMap, onShare, onNavigate, onReScrape, canReScrape = true, refreshingId, refreshKey, stakeFilter = ANY_STAKE, allLevels = false, asOf = null, onYearSelect, onGraphFocus, graphFocusMode = 'hover', graphHoverId = null, graphFocusId = null, graphPickId = null, onPickMiss }: NodePanelProps) {
+export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onViewOnMap, onShare, onNavigate, onReScrape, canReScrape = true, refreshingId, refreshKey, stakeFilter = ANY_STAKE, allLevels = false, stakeView = 'ownership', asOf = null, onYearSelect, onGraphFocus, graphFocusMode = 'hover', graphHoverId = null, graphFocusId = null, graphPickId = null, onPickMiss }: NodePanelProps) {
   const { t } = useTranslation()
   const [profile,    setProfile]    = useState<FullProfile | null>(null)
   const [sources,    setSources]    = useState<Source[]>([])
@@ -2223,7 +2269,7 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
       .catch(() => { if (active && idChanged) setProfile(null) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [node?.id, refreshKey, allLevels, asOf]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [node?.id, refreshKey, allLevels, asOf, stakeView]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!node) {
     return (
@@ -2236,7 +2282,7 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
 
 
   if (node.nodeType === 'person') {
-    return <PersonView refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf}
+    return <PersonView refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
                        onReScrape={onReScrape} canReScrape={canReScrape} stakeFilter={stakeFilter} />
   }
 
