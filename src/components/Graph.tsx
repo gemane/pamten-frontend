@@ -861,6 +861,20 @@ export function syncLabels(cy: cytoscape.Core, elements: GraphElement[]): void {
   }
 }
 
+/** The reading the elements are in — ownership or voting power — as their
+ *  holdings carry it (utils/stakeView); null where none does. An element
+ *  already on the canvas keeps the data it was added with, so when the
+ *  reading changes every line's number, label, width and colour is stale:
+ *  the canvas is then drawn anew, as for a new centre. Read off the ELEMENTS,
+ *  not the switch: the switch flips at once and its elements arrive later. */
+export function readingOf(elements: GraphElement[]): 'ownership' | 'voting' | null {
+  for (const el of elements) {
+    const d = el.data
+    if ('source' in d && d.edgeType === 'owns' && d.stakeView) return d.stakeView
+  }
+  return null
+}
+
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
@@ -879,6 +893,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   const cyRef           = useRef<cytoscape.Core | null>(null)
   const prevCenterIdRef = useRef<string | null | undefined>(null)
   const layoutModeRef = useRef<boolean>(allLevels)   // the mode the elements on screen belong to (sets the zoom floor)
+  const readingRef = useRef<'ownership' | 'voting' | null>(null)   // the reading the elements on screen are in
   const prevFocusIdRef  = useRef<string | null>(null)
   // The handlers are bound once when the graph is created; a ref keeps them
   // calling the current callback rather than the one from the first render.
@@ -1016,8 +1031,12 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
 
     const centerChanged = centerId !== prevCenterIdRef.current
     prevCenterIdRef.current = centerId
+    // … and a changed reading (ownership ↔ voting power) is a new picture too
+    const reading = readingOf(elements)
+    const readingChanged = reading !== readingRef.current
+    readingRef.current = reading
     const existingIds = new Set(cy.elements().map(el => el.id()))
-    const { isReset, toAdd, toRemove, dropped } = diffElements(existingIds, elements, centerChanged)
+    const { isReset, toAdd, toRemove, dropped } = diffElements(existingIds, elements, centerChanged || readingChanged)
     if (dropped.length > 0) console.warn('Graph: left out elements whose ends are missing or ids repeat', dropped)
     // The mode follows the ELEMENTS, not the switch: the switch flips at once,
     // its elements arrive a moment later, and re-fitting the old elements to
