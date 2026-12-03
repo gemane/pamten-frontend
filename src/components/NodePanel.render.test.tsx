@@ -1609,6 +1609,22 @@ describe("shares counted in another owner's stake", () => {
     expect(text).toContain('Filing this was read from')
   })
 
+  it('puts the sentences under their labels, across the menu, and keeps short facts beside theirs', async () => {
+    const menu = menuOf(await show(MARK, LEFT_OUT))
+    const wide = [...menu.querySelectorAll('.action-menu__detail--wide dd')].map(d => d.textContent)
+    expect(wide).toEqual(['Daniel Hajj — this stake is not added to the total',
+                          '“includes the shares held by the Control Trust”',
+                          "a language model, from the holders' own filings · stated in the filing"])
+    const pct = [...menu.querySelectorAll('.action-menu__detail')].find(d => d.textContent?.includes('23.2%'))
+    expect(pct?.classList.contains('action-menu__detail--wide')).toBe(false)
+  })
+
+  it('keeps a bare name beside its label when the total added the holder', async () => {
+    const menu = menuOf(await show(MARK, { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0, counted_in: [] }))
+    const name = [...menu.querySelectorAll('.action-menu__detail')].find(d => d.querySelector('dd')?.textContent === 'Daniel Hajj')
+    expect(name?.classList.contains('action-menu__detail--wide')).toBe(false)
+  })
+
   it("says when the mark was read from the company's table and only inferred", async () => {
     const text = menuOf(await show({ ...MARK, counted_in_read_from: 'table', counted_in_basis: 'inferred',
                                      counted_in_via: 'AI Entertainment Holdings' }, LEFT_OUT)).textContent ?? ''

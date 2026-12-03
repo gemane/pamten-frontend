@@ -222,3 +222,15 @@ describe('the header', () => {
     expect(container.querySelector('.action-menu__list')).toBeNull()
   })
 })
+
+describe('details', () => {
+  it('puts a wide fact under its label and a short one beside it', async () => {
+    anchored({ details: [{ label: 'Class', value: 'Class B' },
+                         { label: 'Quote', value: '“Represents shares held by entities …”', wide: true }] })
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    const rows = document.querySelectorAll('.action-menu__detail')
+    expect(rows[0].classList.contains('action-menu__detail--wide')).toBe(false)
+    expect(rows[1].classList.contains('action-menu__detail--wide')).toBe(true)
+    expect(rows[1].querySelector('dt')?.textContent).toBe('Quote')
+  })
+})

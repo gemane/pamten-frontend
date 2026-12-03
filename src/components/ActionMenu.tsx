@@ -53,7 +53,7 @@ interface ActionMenuProps {
    *  thing you pressed rather than to every row. The relationship menu states
    *  which security a percentage measures here — a fact too long and too rare
    *  to sit on the row itself, and meaningless anywhere but on its own edge. */
-  details?: { label: string; value: string }[]
+  details?: MenuDetail[]
   /** The button that opens it. Omit when opening at a point. */
   trigger?: ReactNode
   triggerLabel?: string
@@ -62,6 +62,12 @@ interface ActionMenuProps {
   onClose?: () => void
   className?: string
 }
+
+/** One label/value fact of a menu. `wide`: the value is prose (a filing's own
+ *  words, a sentence) — it starts on the line under its label and takes the
+ *  menu's full width, instead of a narrow column beside it that wraps it to a
+ *  word a line on a phone. */
+export interface MenuDetail { label: string; value: string; wide?: boolean }
 
 export default function ActionMenu({
   items, header, details, trigger, triggerLabel, position, onClose, className = '',
@@ -128,7 +134,8 @@ export default function ActionMenu({
       {details && details.length > 0 && (
         <dl className="action-menu__details">
           {details.map(d => (
-            <div className="action-menu__detail" key={d.label}>
+            <div className={d.wide ? 'action-menu__detail action-menu__detail--wide' : 'action-menu__detail'}
+                 key={d.label}>
               <dt>{d.label}</dt><dd>{d.value}</dd>
             </div>
           ))}
