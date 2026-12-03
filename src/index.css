@@ -3333,6 +3333,9 @@ a.source-item__name:hover { color: #4A90D9; }
   margin: 0; font-size: 11px; color: #c8d0dc;
   overflow-wrap: anywhere; white-space: normal;
 }
+/* A prose value under its label, across the menu's width. */
+.action-menu__detail--wide { display: block; padding-top: 4px; }
+.action-menu__detail--wide dd { margin-top: 1px; }
 [data-theme="light"] .action-menu__details { border-bottom-color: #e2e8f0; }
 [data-theme="light"] .action-menu__detail dt { color: #718096; }
 [data-theme="light"] .action-menu__detail dd { color: #2d3748; }

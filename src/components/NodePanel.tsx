@@ -17,7 +17,7 @@ import NodeFlags      from './NodeFlags'
 import PersonTimeline, { hasDatedRows } from './PersonTimeline'
 import { useAddressPages } from '../hooks/useAddressPages'
 import PersonIdentitySection from './PersonIdentity'
-import ActionMenu     from './ActionMenu'
+import ActionMenu, { type MenuDetail } from './ActionMenu'
 import ReportModal    from './ReportModal'
 import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
@@ -1327,7 +1327,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
 
   // What this particular filing says. Each line appears only if the filing
   // stated it, so a Wikidata edge shows none of them and its menu is unchanged.
-  const details: { label: string; value: string }[] = []
+  const details: MenuDetail[] = []
   if (rel.shareClass) details.push({ label: t('menu.class'), value: rel.shareClass })
   // The number the row shows, named for the reading it is in (the Ownership /
   // Voting power switch, utils/stakeView) and for what it stands on: a share
@@ -1404,17 +1404,21 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // field and not merely ungraded.
   if (rel.readFrom) details.push({ label: t('menu.readFrom'), value: t(`trust.readFrom.${rel.readFrom}`) })
   // Why the row is dimmed — in the menu too: a touch screen has no hover.
-  if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy })
+  if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy, wide: true })
   // Shares counted in another owner's stake: whose, whether the total left
   // this one out for it, the filing's own words, and that a model read them —
   // the reader must be able to check a reading no parser made.
   const counted = rel.countedIn
   if (counted) {
+    // the sentences go under their labels, across the menu: beside a label they
+    // wrapped to a word a line on a phone
     details.push({ label: t('menu.countedIn'),
-                   value: counted.leftOut ? t('menu.countedInNotAdded', { name: counted.name }) : counted.name })
+                   value: counted.leftOut ? t('menu.countedInNotAdded', { name: counted.name }) : counted.name,
+                   wide: counted.leftOut })
     if (counted.via) details.push({ label: t('menu.countedInVia'), value: counted.via })
-    if (counted.quote) details.push({ label: t('menu.countedInQuote'), value: `“${counted.quote}”` })
+    if (counted.quote) details.push({ label: t('menu.countedInQuote'), value: `“${counted.quote}”`, wide: true })
     details.push({
+      wide: true,
       label: t('menu.countedInRead'),
       value: t(`trust.countedInRead.${counted.readFrom ?? 'unknown'}`)
              + (counted.basis ? ` · ${t(`trust.countedInBasis.${counted.basis}`)}` : ''),
