@@ -92,7 +92,14 @@
     "filtersYear": "Jahr",
     "filtersPresent": "Gegenwart",
     "filtersYearHint": "Der Graph zum Ende eines Jahres. Der Reiter „Zeitverlauf“ zeigt, was wann geschah.",
-    "filtersCountry": "Suchen in"
+    "filtersCountry": "Suchen in",
+    "viewLabel": "Anzeigen",
+    "viewOwnership": "Eigentum",
+    "viewVoting": "Stimmrechte",
+    "viewOwnershipHint": "Was jedem Inhaber vom Unternehmen gehört",
+    "viewVotingHint": "Welchen Anteil der Stimmen jeder Inhaber kontrolliert",
+    "viewVotingNote": "Hat ein Unternehmen mehrere Aktienklassen und nennt niemand die Stimmrechte eines Inhabers, wird er ohne Zahl angezeigt.",
+    "labelOwns": "Eigentum {{pct}} %"
   },
   "legend": {
     "nodes": "Knoten",
@@ -221,7 +228,10 @@
     "notAdded": "nicht addiert",
     "notAddedHint": "Diese Aktien sind im Anteil von {{name}} mitgezählt, deshalb wird dieser Prozentsatz nicht zur Summe addiert.",
     "countedInNote_one": "Die Aktien von {{count}} Inhaber sind im Anteil eines anderen Inhabers mitgezählt; sein Prozentsatz wird angezeigt, aber nicht zur Summe addiert.",
-    "countedInNote_other": "Die Aktien von {{count}} Inhabern sind im Anteil eines anderen Inhabers mitgezählt; ihre Prozentsätze werden angezeigt, aber nicht zur Summe addiert."
+    "countedInNote_other": "Die Aktien von {{count}} Inhabern sind im Anteil eines anderen Inhabers mitgezählt; ihre Prozentsätze werden angezeigt, aber nicht zur Summe addiert.",
+    "votingReading": "Angezeigt: Stimmrechte.",
+    "votingReadingPartial_one": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe.",
+    "votingReadingPartial_other": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe."
   },
   "identity": {
     "title": "Wie dieser Eintrag entstanden ist",
@@ -828,7 +838,12 @@
     "countedInQuote": "Wortlaut",
     "countedInRead": "Gelesen von",
     "countedInSource": "Meldung, aus der das gelesen wurde",
-    "dimmed": "Abgeblendet"
+    "dimmed": "Abgeblendet",
+    "ownership": "Eigentum",
+    "votingPower": "Stimmrechte",
+    "asFiled": "Laut Meldung",
+    "ofWholeCompany": "{{pct}} % des gesamten Unternehmens",
+    "votesAsOwned": "{{pct}} % — eine Aktienklasse, Stimmen wie Eigentum"
   },
   "health": {
     "title": "Quellen-Status",

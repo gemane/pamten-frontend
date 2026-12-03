@@ -6,6 +6,7 @@ import type { EdgeData, Entity, GraphElement, NodeData } from '../types'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
 import { getStats, type StatsResponse } from '../services/api'
 import { keepsEdge, stakePctAmong, filterLabel, type StakeFilter, type StakeFacts } from './GraphStakeFilter'
+import type { StakeView } from '../utils/stakeView'
 import GraphFilters from './GraphFilters'
 import { DEFAULT_ASPECT, computeTreeLayout, nodeSize, routePoints, segmentStyle, type Measure, type Route, type TreeLayout } from '../utils/treeLayout'
 import { arcSpacing, layoutArc, rowCentres } from '../utils/arcPack'
@@ -13,7 +14,7 @@ import { byStakeDesc } from '../utils/ordering'
 import { displayName } from '../utils/displayName'
 import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
-import { withLineLabels } from '../utils/lineLabels'
+import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
 import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
@@ -829,6 +830,10 @@ interface GraphProps {
    *  which indents its list. */
   allLevels?: boolean
   onAllLevelsChange?: (on: boolean) => void
+  /** Which reading of a holding is on screen — ownership or voting power
+   *  (utils/stakeView); the switch is in the Filters panel. */
+  stakeView?: StakeView
+  onStakeViewChange?: (view: StakeView) => void
   /** The day the graph shows (time travel), YYYY-MM-DD; null = the present. */
   asOf?: string | null
   /** A year chosen (as its 31 December) or null = back to the present. */
@@ -857,7 +862,7 @@ export function syncLabels(cy: cytoscape.Core, elements: GraphElement[]): void {
 }
 
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
-  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
+  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
 ) {
   const { t, i18n } = useTranslation()
@@ -866,8 +871,10 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   // ("Agrointegral Andina S.A.S. (Ecuador)") — before the layout measures them.
   // Names told apart, then each holding's line label completed with what hangs
   // below the company it reaches — the same wording as the panel's chip.
-  const elements = useMemo(() => withLineLabels(relabelNamesakes(rawElements, i18n.language), belowLabel),
-                           [rawElements, i18n.language, belowLabel])
+  const otherReading = useCallback((pct: number) => t('graph.labelOwns', { pct }), [t])
+  const elements = useMemo(
+    () => withLineLabels(withOtherReading(relabelNamesakes(rawElements, i18n.language), otherReading), belowLabel),
+    [rawElements, i18n.language, belowLabel, otherReading])
   const containerRef    = useRef<HTMLDivElement>(null)
   const cyRef           = useRef<cytoscape.Core | null>(null)
   const prevCenterIdRef = useRef<string | null | undefined>(null)
@@ -1252,6 +1259,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
                     stake={stakeFilter} onStakeChange={onStakeFilterChange}
                     stated={stakeCoverage.stated} total={stakeCoverage.total}
                     allLevels={allLevels} onAllLevelsChange={onAllLevelsChange}
+                    stakeView={stakeView} onStakeViewChange={onStakeViewChange}
                     asOf={asOf} onAsOfChange={onAsOfChange} centerId={centerId}
                     country={country} onCountryChange={onCountryChange} countries={countries} />
 

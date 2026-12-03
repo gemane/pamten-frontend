@@ -1,0 +1,107 @@
+/**
+ * The "Ownership / Voting power" switch (findings item 176).
+ *
+ * A holding has two readings and the backend serves both on every
+ * relationship (`relationship.views`, app/stake_views.py): what the holder
+ * OWNS of the company — its share of the whole company where the company has
+ * several share classes, else the percentage as filed — and what it controls
+ * of the VOTE. Each adds up only on its own, so the app shows one at a time.
+ *
+ * The rest of the app reads `stake_percent` and `ownership_type` wherever it
+ * shows, filters, sorts or draws a holding. Rather than teach every one of
+ * those places about readings, the API layer hands them the relationship AS
+ * THE CHOSEN READING SEES IT (`relAsRead`): `stake_percent` and
+ * `ownership_type` are the reading's, and what the source filed, the other
+ * reading and the basis ride along for the row menu and the edge label.
+ * Changing the switch reloads what is on screen, like the year and the
+ * "all levels" setting.
+ */
+import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
+
+export type StakeView = 'ownership' | 'voting'
+
+/** localStorage key — the reading survives a reload, like the map's basis. */
+export const STAKE_VIEW_KEY = 'stake-view'
+
+export function readStakeView(): StakeView {
+  try {
+    return localStorage.getItem(STAKE_VIEW_KEY) === 'voting' ? 'voting' : 'ownership'
+  } catch {
+    return 'ownership'
+  }
+}
+
+// The reading in force. Module state, not React state: the API layer applies
+// it to every profile it returns, outside any component. App owns the React
+// copy and sets this before it reloads (`setStakeView`).
+let current: StakeView = readStakeView()
+
+export const currentStakeView = (): StakeView => current
+
+export function setStakeView(view: StakeView): void {
+  current = view
+  try { localStorage.setItem(STAKE_VIEW_KEY, view) } catch { /* private mode: the session keeps it */ }
+}
+
+/** A derived percentage carries four decimals from the division; two say
+ *  everything a row or a line can use. A filed number stays as filed. */
+function shown(pct: number | null | undefined, basis: string | null | undefined): number | null {
+  if (pct == null) return null
+  return basis === 'company' && pct >= 0.01 ? Math.round(pct * 100) / 100 : pct
+}
+
+/**
+ * A relationship as `view` reads it. A relationship the server sent without
+ * readings (an older backend, a timeline row) comes back untouched in the
+ * ownership reading; in the voting reading it shows its stated voting power,
+ * or nothing — the client makes no number up.
+ */
+export function relAsRead<T extends OwnsRelationship>(rel: T, view: StakeView): T
+export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null, view: StakeView): T | undefined | null
+export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null, view: StakeView): T | undefined | null {
+  if (!rel || rel.stake_view) return rel
+  const filed = { filed_percent: rel.stake_percent ?? null, filed_type: rel.ownership_type ?? null, stake_view: view }
+  const v = rel.views?.[view]
+  if (!v) {
+    if (view === 'ownership') return { ...rel, ...filed, stake_basis: rel.stake_percent != null ? 'filed' : null }
+    return { ...rel, ...filed, stake_percent: rel.voting_power_pct ?? null,
+             stake_basis: rel.voting_power_pct != null ? 'stated' : null,
+             other_percent: rel.stake_percent ?? null, other_basis: rel.stake_percent != null ? 'filed' : null }
+  }
+  const other = rel.views?.[view === 'ownership' ? 'voting' : 'ownership']
+  const pct = shown(v.pct, v.basis)
+  return {
+    ...rel, ...filed,
+    stake_percent: pct,
+    ownership_type: (v.type ?? rel.ownership_type) as T['ownership_type'],
+    stake_basis: v.basis ?? null,
+    other_percent: shown(other?.pct, other?.basis),
+    other_basis: other?.basis ?? null,
+    // In the voting reading the number shown IS the voting power: nothing
+    // "votes more than it owns" beside it (the ⚡ marker, a second line).
+    voting_power_pct: view === 'voting' ? pct : rel.voting_power_pct,
+  }
+}
+
+/** A company's profile as `view` reads it: every owner's and subsidiary's
+ *  relationship, and the summary of that reading in place of the filed one
+ *  (kept under `filed`). */
+export function profileAsRead(profile: FullProfile, view: StakeView): FullProfile {
+  const summary = profile.ownership
+  const read = summary?.views?.[view]
+  return {
+    ...profile,
+    owners: profile.owners?.map(o => ({ ...o, relationship: relAsRead(o.relationship, view) })),
+    subsidiaries: profile.subsidiaries?.map(s => ({ ...s, relationship: relAsRead(s.relationship, view) })),
+    ownership: summary && read ? { ...summary, ...read, filed: summary, stake_view: view } : summary,
+  }
+}
+
+export function personAsRead(profile: PersonProfile, view: StakeView): PersonProfile {
+  return { ...profile,
+           holdings: profile.holdings?.map(h => ({ ...h, relationship: relAsRead(h.relationship, view) })) }
+}
+
+export function treeAsRead(tree: SubsidiaryTree, view: StakeView): SubsidiaryTree {
+  return { ...tree, edges: tree.edges?.map(e => ({ ...e, relationship: relAsRead(e.relationship, view) })) }
+}

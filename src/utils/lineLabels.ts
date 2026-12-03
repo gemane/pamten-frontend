@@ -17,3 +17,23 @@ export function withLineLabels(elements: GraphElement[], below: (n: number) => s
     return { data: { ...d, label: base ? `${base} · ${below(n)}` : below(n) } }
   })
 }
+
+/** In the voting-power reading, add what the holder OWNS to its line:
+ *  "88% · owns 75.17%" (findings item 176). The ownership reading needs no
+ *  such addition — there the vote has a line of its own, the dashed voting
+ *  line (`buildElements`), wherever it is another number. Only where it says
+ *  something: the ownership is known and is not the number already shown (a
+ *  company with one share class votes as it is owned). A holder nobody states
+ *  a voting power for still gets it: "owns 2.66%" on a line without a vote.
+ *  `owns` words the number in the viewer's language. Before `withLineLabels`,
+ *  so the subsidiaries count stays last. */
+export function withOtherReading(elements: GraphElement[], owns: (pct: number) => string): GraphElement[] {
+  return elements.map(el => {
+    const d = el.data
+    if (!('source' in d) || d.edgeType !== 'owns' || d.stakeView !== 'voting') return el
+    const other = d.otherPct
+    if (typeof other !== 'number' || other === d.stakePct) return el
+    const base = String(d.label ?? '')
+    return { data: { ...d, label: base ? `${base} · ${owns(other)}` : owns(other) } }
+  })
+}

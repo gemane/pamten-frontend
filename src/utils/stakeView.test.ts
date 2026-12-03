@@ -1,0 +1,154 @@
+/**
+ * The two readings of a holding — ownership and voting power — as the client
+ * applies them (utils/stakeView, findings item 176). Smith Douglas Homes: the
+ * founders' filings say 81.2 % and 32.4 % of the Class A stock; they own
+ * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
+ */
+import { describe, it, expect, beforeEach } from 'vitest'
+import { STAKE_VIEW_KEY, currentStakeView, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
+         treeAsRead } from './stakeView'
+import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
+
+const BENNETT: OwnsRelationship = {
+  stake_percent: 32.4, ownership_type: 'controlling', share_class: 'Class A Common Stock', voting_power_pct: 10,
+  company_percent: 8.3523,
+  views: { ownership: { pct: 8.3523, basis: 'company', type: 'minority' },
+           voting: { pct: 10, basis: 'stated', type: 'minority' } },
+}
+const CONIFER: OwnsRelationship = {
+  stake_percent: 15, ownership_type: 'minority', company_percent: 2.6562,
+  views: { ownership: { pct: 2.6562, basis: 'company', type: 'minority' },
+           voting: { pct: null, basis: null, type: 'minority' } },
+}
+const ONE_CLASS: OwnsRelationship = {
+  stake_percent: 7.3, ownership_type: 'minority',
+  views: { ownership: { pct: 7.3, basis: 'filed', type: 'minority' }, voting: { pct: 7.3, basis: 'ownership', type: 'minority' } },
+}
+
+beforeEach(() => { localStorage.clear(); setStakeView('ownership'); localStorage.clear() })
+
+describe('one holding, as a reading sees it', () => {
+  it('ownership: the share of the whole company, its type, and what was filed kept beside it', () => {
+    const r = relAsRead(BENNETT, 'ownership')
+    expect(r.stake_percent).toBe(8.35)                       // two decimals of a derived number
+    expect(r.ownership_type).toBe('minority')                // "controlling" on the filed 32.4
+    expect([r.filed_percent, r.filed_type, r.stake_basis, r.stake_view]).toEqual([32.4, 'controlling', 'company', 'ownership'])
+    expect([r.other_percent, r.other_basis]).toEqual([10, 'stated'])
+    expect(r.voting_power_pct).toBe(10)                      // the voting line still has its number
+  })
+
+  it('voting: the stated voting power is the number shown, and nothing votes "more" beside it', () => {
+    const r = relAsRead(BENNETT, 'voting')
+    expect([r.stake_percent, r.stake_basis, r.ownership_type]).toEqual([10, 'stated', 'minority'])
+    expect(r.voting_power_pct).toBe(10)
+    expect([r.other_percent, r.other_basis, r.filed_percent]).toEqual([8.35, 'company', 32.4])
+  })
+
+  it('voting, several classes and nothing stated: no number — and what is owned stays known', () => {
+    const r = relAsRead(CONIFER, 'voting')
+    expect([r.stake_percent, r.stake_basis, r.voting_power_pct]).toEqual([null, null, null])
+    expect(r.other_percent).toBe(2.66)
+  })
+
+  it('one share class: the same number in both readings', () => {
+    expect(relAsRead(ONE_CLASS, 'voting').stake_percent).toBe(7.3)
+    expect(relAsRead(ONE_CLASS, 'voting').stake_basis).toBe('ownership')
+    expect(relAsRead(ONE_CLASS, 'ownership').other_percent).toBe(7.3)
+  })
+
+  it('a filed percentage keeps every decimal it was filed with', () => {
+    const rel: OwnsRelationship = { stake_percent: 10.9568,
+      views: { ownership: { pct: 10.9568, basis: 'filed', type: 'minority' }, voting: { pct: null, basis: null, type: 'minority' } } }
+    expect(relAsRead(rel, 'ownership').stake_percent).toBe(10.9568)
+  })
+
+  it('a share of the company too small for two decimals is not rounded away', () => {
+    const rel: OwnsRelationship = { stake_percent: 0.02, company_percent: 0.0034,
+      views: { ownership: { pct: 0.0034, basis: 'company', type: 'minority' }, voting: { pct: null, basis: null, type: 'minority' } } }
+    expect(relAsRead(rel, 'ownership').stake_percent).toBe(0.0034)
+  })
+
+  it('a relationship the server sent without readings is itself in the ownership reading', () => {
+    const old: OwnsRelationship = { stake_percent: 8.1, voting_power_pct: 51.9, ownership_type: 'minority' }
+    const r = relAsRead(old, 'ownership')
+    expect([r.stake_percent, r.ownership_type, r.voting_power_pct, r.stake_basis]).toEqual([8.1, 'minority', 51.9, 'filed'])
+  })
+
+  it('… and in the voting reading shows its stated voting power, or nothing — no number is made up', () => {
+    const old: OwnsRelationship = { stake_percent: 8.1, voting_power_pct: 51.9 }
+    expect(relAsRead(old, 'voting').stake_percent).toBe(51.9)
+    const none = relAsRead({ stake_percent: 8.1 } as OwnsRelationship, 'voting')
+    expect([none.stake_percent, none.other_percent]).toEqual([null, 8.1])
+  })
+
+  it('is applied once: a relationship already read is returned as it is', () => {
+    const once = relAsRead(BENNETT, 'voting')
+    expect(relAsRead(once, 'ownership')).toBe(once)
+  })
+
+  it('passes nothing through', () => {
+    expect(relAsRead(undefined, 'voting')).toBeUndefined()
+    expect(relAsRead(null, 'voting')).toBeNull()
+  })
+})
+
+describe('a whole answer of the server', () => {
+  const profile = {
+    entity: { id: 'sdh', name: 'Smith Douglas Homes' },
+    owners: [{ owner: { id: 'bennett' }, relationship: BENNETT }],
+    subsidiaries: [{ entity: { id: 'sub' }, relationship: ONE_CLASS }],
+    executives: [],
+    ownership: {
+      disclosed_pct: 128.6, exceeds_100: true, free_float_pct: null, unknown_owners: 0,
+      views: { ownership: { disclosed_pct: 86.18, exceeds_100: false, free_float_pct: 13.82, unknown_owners: 0 },
+               voting: { disclosed_pct: 98, exceeds_100: false, free_float_pct: null, unknown_owners: 1 } },
+    },
+  } as unknown as FullProfile
+
+  it('a company profile: every owner and subsidiary, and the summary of the reading', () => {
+    const p = profileAsRead(profile, 'ownership')
+    expect(p.owners[0].relationship.stake_percent).toBe(8.35)
+    expect(p.subsidiaries[0].relationship.stake_view).toBe('ownership')
+    expect([p.ownership?.exceeds_100, p.ownership?.free_float_pct, p.ownership?.stake_view]).toEqual([false, 13.82, 'ownership'])
+    expect(p.ownership?.filed?.disclosed_pct).toBe(128.6)                    // the filed sum is kept
+    expect(profile.owners[0].relationship.stake_percent).toBe(32.4)          // the answer itself is not changed
+  })
+
+  it('the voting reading of the same profile', () => {
+    const p = profileAsRead(profile, 'voting')
+    expect(p.owners[0].relationship.stake_percent).toBe(10)
+    expect([p.ownership?.unknown_owners, p.ownership?.disclosed_pct, p.ownership?.stake_view]).toEqual([1, 98, 'voting'])
+  })
+
+  it('a profile from a server without readings keeps its filed summary', () => {
+    const old = { ...profile, ownership: { disclosed_pct: 128.6, exceeds_100: true } } as unknown as FullProfile
+    expect(profileAsRead(old, 'voting').ownership).toEqual({ disclosed_pct: 128.6, exceeds_100: true })
+  })
+
+  it('a person\'s holdings and a subsidiary tree\'s edges', () => {
+    const person = { person: { id: 'p' }, positions: [], holdings: [{ entity: { id: 'sdh' }, relationship: BENNETT }] } as unknown as PersonProfile
+    expect(personAsRead(person, 'voting').holdings[0].relationship.stake_percent).toBe(10)
+    const tree = { root_id: 'r', nodes: [], truncated: false,
+                   edges: [{ from_id: 'r', to_id: 'sdh', depth: 1, relationship: BENNETT }] } as unknown as SubsidiaryTree
+    expect(treeAsRead(tree, 'ownership').edges[0].relationship.stake_percent).toBe(8.35)
+  })
+})
+
+describe('the reading in force', () => {
+  it('is ownership until somebody chooses otherwise', () => {
+    expect(readStakeView()).toBe('ownership')
+    expect(currentStakeView()).toBe('ownership')
+  })
+
+  it('is kept for the next visit', () => {
+    setStakeView('voting')
+    expect(currentStakeView()).toBe('voting')
+    expect(localStorage.getItem(STAKE_VIEW_KEY)).toBe('voting')
+    expect(readStakeView()).toBe('voting')
+  })
+
+  it('anything else in storage is ownership', () => {
+    localStorage.setItem(STAKE_VIEW_KEY, 'both')
+    expect(readStakeView()).toBe('ownership')
+  })
+})

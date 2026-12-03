@@ -186,6 +186,26 @@ export interface OwnsRelationship {
   stake_percent?: number | null
   voting_power_pct?: number | null
   ownership_type?: OwnershipType | null
+  /** The holding as a share of the WHOLE company, where the company has
+   *  several classes of shares — the holder's count over every ordinary share
+   *  (`company_shares`, counted on `company_as_of`). Beside `stake_percent`,
+   *  which stays the filed percentage of one class. */
+  company_percent?: number | null
+  company_shares?: number | null
+  company_as_of?: string | null
+  /** The two readings the server gives every holding (app/stake_views.py):
+   *  what the holder owns of the company and what it controls of the vote,
+   *  each with what it stands on and the ownership type it makes. */
+  views?: { ownership: StakeReading; voting: StakeReading }
+  /** Set by the client once it has applied a reading (utils/stakeView.ts):
+   *  `stake_percent` and `ownership_type` above are then THAT reading's.
+   *  `filed_*` keep what the source stated, `other_*` the other reading. */
+  stake_view?: 'ownership' | 'voting'
+  stake_basis?: string | null
+  filed_percent?: number | null
+  filed_type?: OwnershipType | null
+  other_percent?: number | null
+  other_basis?: string | null
   since?: string | null
   until?: string | null
   /** How `since` is known when the source does not state the start. Every value
@@ -316,6 +336,16 @@ export interface SearchResult {
   type: 'Entity' | 'Person'
 }
 
+/** One reading of a holding. `basis`: `company` (the share of the whole
+ *  company) or `filed` for ownership; `stated` (a source states the voting
+ *  power) or `ownership` (one share class: one share, one vote) for voting;
+ *  null with no number. */
+export interface StakeReading {
+  pct: number | null
+  basis: string | null
+  type: OwnershipType | null
+}
+
 export interface OwnerEntry {
   owner: Entity | Person
   relationship: OwnsRelationship
@@ -396,6 +426,12 @@ interface OwnershipSummary {
    *  another listed owner's stake, each with that owner (ids). They are still
    *  in the list with their own percent — this is why the total is lower. */
   counted_in?: { owner: string; in: string }[]
+  /** The same summary of each reading (app/stake_views.py). The fields above
+   *  are the filed sum as the server sends them; the client replaces them by
+   *  the chosen reading's (utils/stakeView.ts) and keeps the filed ones here. */
+  views?: { ownership: OwnershipSummary; voting: OwnershipSummary }
+  filed?: OwnershipSummary
+  stake_view?: 'ownership' | 'voting'
 }
 
 /** Disclosed ownership of ONE security. A 13D/G percentage is always a percent
@@ -511,6 +547,10 @@ export interface EdgeData {
   edgeDir?: 'in' | 'out'
   ownershipType?: OwnershipType | string | null
   votingPowerPct?: number | null
+  /** The reading `stakePct` is in, and the other reading's percentage — the
+   *  line's label adds it (utils/lineLabels `withOtherReading`). */
+  stakeView?: 'ownership' | 'voting' | null
+  otherPct?: number | null
   stakePct?: number | null
   /** Counts behind the stake, carried so the filter can compute an effective
    *  percentage for a below-floor null stake. Not displayed. */

@@ -5,6 +5,7 @@ import { countryName } from '../utils/isoCountries'
 import { asOfFromYear, asOfYear } from '../utils/asOf'
 import { getHistory } from '../services/api'
 import { DEFAULT_STAKE, STAKE_FILTERS, filterLabel, type StakeFilter } from './GraphStakeFilter'
+import type { StakeView } from '../utils/stakeView'
 
 /**
  * Every control over WHAT the graph shows, behind one button.
@@ -32,6 +33,10 @@ interface GraphFiltersProps {
   total: number
   allLevels: boolean
   onAllLevelsChange?: (on: boolean) => void
+  /** Which reading of a holding the graph and the panel show — what the
+   *  holder owns of the company, or what it controls of the vote. */
+  stakeView?: StakeView
+  onStakeViewChange?: (view: StakeView) => void
   asOf: string | null
   /** A year chosen (as its 31 December) or null = back to the present. */
   onAsOfChange?: (asOf: string | null) => void
@@ -60,16 +65,18 @@ const BOTTOM_NAV = 84        // the phone's bottom navigation, plus a margin
 
 /** How many filters are off their default — what the badge shows. */
 export function activeFilterCount(
-  p: Pick<GraphFiltersProps, 'hasGraph' | 'stake' | 'allLevels' | 'asOf' | 'country'>,
+  p: Pick<GraphFiltersProps, 'hasGraph' | 'stake' | 'allLevels' | 'asOf' | 'country' | 'stakeView'>,
 ): number {
   return (p.country ? 1 : 0)
     + (p.hasGraph && p.stake.id !== DEFAULT_STAKE.id ? 1 : 0)
+    // voting power is the other reading: the badge says the numbers on screen are not ownership
+    + (p.hasGraph && p.stakeView === 'voting' ? 1 : 0)
     + (p.hasGraph && p.allLevels ? 1 : 0)
     + (p.hasGraph && p.asOf ? 1 : 0)
 }
 
 export default function GraphFilters(props: GraphFiltersProps) {
-  const { hasGraph, stake, onStakeChange, stated, total, allLevels, onAllLevelsChange,
+  const { hasGraph, stake, onStakeChange, stated, total, allLevels, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange,
           asOf, onAsOfChange, centerId, country, onCountryChange, countries } = props
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -170,6 +177,25 @@ export default function GraphFilters(props: GraphFiltersProps) {
                   </button>
                 ))}
               </div>
+            </section>
+          )}
+
+          {hasGraph && onStakeViewChange && (
+            <section className="graph-filters__row" role="radiogroup" aria-label={t('graph.viewLabel')}>
+              <h4 className="graph-filters__label">{t('graph.viewLabel')}</h4>
+              <div className="graph-filters__segments">
+                {([['ownership', 'graph.viewOwnership', 'graph.viewOwnershipHint'],
+                   ['voting', 'graph.viewVoting', 'graph.viewVotingHint']] as const).map(([value, label, hint]) => (
+                  <button
+                    key={value} type="button" role="radio" aria-checked={stakeView === value} title={t(hint)}
+                    className={`graph-filters__segment ${stakeView === value ? 'graph-filters__segment--active' : ''}`}
+                    onClick={() => { if (stakeView !== value) onStakeViewChange(value); setOpen(false) }}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+              {stakeView === 'voting' && <p className="graph-filters__note">{t('graph.viewVotingNote')}</p>}
             </section>
           )}
 

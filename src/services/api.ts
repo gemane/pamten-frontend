@@ -1,6 +1,7 @@
 import axios from 'axios'
 import i18n from '../i18n'
 import type { MapBasis } from '../utils/mapBasis'
+import { currentStakeView, personAsRead, profileAsRead, treeAsRead } from '../utils/stakeView'
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios'
 import type {
   RegisteredAddress,
@@ -209,7 +210,9 @@ export const getStats = (): Promise<AxiosResponse<StatsResponse>> =>
 /** `asOf` (YYYY-MM-DD) asks for the profile as it stood on that day — the
  *  time-travel view; omitted, the present. */
 export const getFullProfile = (id: string, asOf?: string | null): Promise<AxiosResponse<FullProfile>> =>
-  client.get(`/search/entity/${id}/full-profile`, asOf ? { params: { as_of: asOf } } : undefined)
+  client.get<FullProfile>(`/search/entity/${id}/full-profile`, asOf ? { params: { as_of: asOf } } : undefined)
+    // every holding as the chosen reading sees it — ownership or voting power (utils/stakeView)
+    .then(r => ({ ...r, data: profileAsRead(r.data, currentStakeView()) }))
 
 /** Every company registered at one address, by name, paged — an address
  *  node's list. `key` as the profile's `registered_address.key` gives it. */
@@ -218,10 +221,12 @@ export const getCompaniesAtAddress = (key: string, offset = 0, limit = 100): Pro
 
 /** The whole tree below a company — the "all levels" view. */
 export const getSubsidiaryTree = (id: string, asOf?: string | null): Promise<AxiosResponse<SubsidiaryTree>> =>
-  client.get(`/relationships/subsidiary-tree/${id}`, asOf ? { params: { as_of: asOf } } : undefined)
+  client.get<SubsidiaryTree>(`/relationships/subsidiary-tree/${id}`, asOf ? { params: { as_of: asOf } } : undefined)
+    .then(r => ({ ...r, data: treeAsRead(r.data, currentStakeView()) }))
 
 export const getPersonProfile = (id: string): Promise<AxiosResponse<PersonProfile>> =>
-  client.get(`/search/person/${id}/full-profile`)
+  client.get<PersonProfile>(`/search/person/${id}/full-profile`)
+    .then(r => ({ ...r, data: personAsRead(r.data, currentStakeView()) }))
 
 export const getHistory = (id: string): Promise<AxiosResponse<HistoryEntry[]>> =>
   client.get(`/relationships/history/${id}`)

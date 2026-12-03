@@ -243,3 +243,44 @@ describe('on a phone', () => {
     expect((await open()).className).not.toContain('--sheet')
   })
 })
+
+describe('ownership or voting power', () => {
+  it('offers the two readings, ownership chosen', async () => {
+    show({ stakeView: 'ownership', onStakeViewChange: vi.fn() })
+    const group = within(await open()).getByRole('radiogroup', { name: 'Show' })
+    expect(within(group).getByRole('radio', { name: 'Ownership' })).toHaveAttribute('aria-checked', 'true')
+    expect(within(group).getByRole('radio', { name: 'Voting power' })).toHaveAttribute('aria-checked', 'false')
+    expect(within(group).queryByText(/without a number/)).toBeNull()
+  })
+
+  it('turning it tells the app and closes the panel', async () => {
+    const props = show({ stakeView: 'ownership', onStakeViewChange: vi.fn() })
+    await userEvent.click(within(await open()).getByRole('radio', { name: 'Voting power' }))
+    expect(props.onStakeViewChange).toHaveBeenCalledWith('voting')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('choosing the reading already on screen changes nothing', async () => {
+    const props = show({ stakeView: 'voting', onStakeViewChange: vi.fn() })
+    await userEvent.click(within(await open()).getByRole('radio', { name: 'Voting power' }))
+    expect(props.onStakeViewChange).not.toHaveBeenCalled()
+  })
+
+  it('in the voting reading it says what a holder without a number means, and counts as a filter', async () => {
+    show({ stakeView: 'voting', onStakeViewChange: vi.fn() })
+    expect(screen.getByLabelText('1 filter active')).toBeInTheDocument()
+    expect(within(await open()).getByText(/shown without a number/)).toBeInTheDocument()
+  })
+
+  it('is not offered without a graph, or to a caller that cannot change it', async () => {
+    show({ stakeView: 'ownership' })
+    expect(within(await open()).queryByRole('radiogroup', { name: 'Show' })).toBeNull()
+  })
+
+  it('ownership is the default and is not counted', () => {
+    const base = { hasGraph: true, allLevels: false, asOf: null, country: '', stake: DEFAULT_STAKE }
+    expect(activeFilterCount({ ...base, stakeView: 'ownership' })).toBe(0)
+    expect(activeFilterCount({ ...base, stakeView: 'voting' })).toBe(1)
+    expect(activeFilterCount({ ...base, hasGraph: false, stakeView: 'voting' })).toBe(0)
+  })
+})
