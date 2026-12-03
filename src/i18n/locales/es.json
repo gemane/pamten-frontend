@@ -98,7 +98,6 @@
     "viewVoting": "Poder de voto",
     "viewOwnershipHint": "Lo que cada titular posee de la empresa",
     "viewVotingHint": "Lo que cada titular controla de los votos",
-    "viewVotingNote": "Cuando una empresa tiene varias clases de acciones y nadie declara el poder de voto de un titular, este se muestra sin cifra.",
     "labelOwns": "posee {{pct}}%"
   },
   "legend": {

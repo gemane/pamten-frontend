@@ -98,7 +98,6 @@
     "viewVoting": "Voting power",
     "viewOwnershipHint": "What each holder owns of the company",
     "viewVotingHint": "What each holder controls of the vote",
-    "viewVotingNote": "Where a company has several share classes and nobody states a holder's voting power, the holder is shown without a number.",
     "labelOwns": "owns {{pct}}%"
   },
   "legend": {

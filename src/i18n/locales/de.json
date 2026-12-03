@@ -98,7 +98,6 @@
     "viewVoting": "Stimmrechte",
     "viewOwnershipHint": "Was jedem Inhaber vom Unternehmen gehört",
     "viewVotingHint": "Welchen Anteil der Stimmen jeder Inhaber kontrolliert",
-    "viewVotingNote": "Hat ein Unternehmen mehrere Aktienklassen und nennt niemand die Stimmrechte eines Inhabers, wird er ohne Zahl angezeigt.",
     "labelOwns": "Eigentum {{pct}} %"
   },
   "legend": {

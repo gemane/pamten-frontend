@@ -7,6 +7,7 @@ import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
 import { getStats, type StatsResponse } from '../services/api'
 import { keepsEdge, stakePctAmong, filterLabel, type StakeFilter, type StakeFacts } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
+import StakeViewSwitch from './StakeViewSwitch'
 import GraphFilters from './GraphFilters'
 import { DEFAULT_ASPECT, computeTreeLayout, nodeSize, routePoints, segmentStyle, type Measure, type Route, type TreeLayout } from '../utils/treeLayout'
 import { arcSpacing, layoutArc, rowCentres } from '../utils/arcPack'
@@ -1251,12 +1252,11 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
 
       {elements.length > 0 && (
         <div className="graph-actions">
-          {onClear && (
-            <button className="graph-action-btn graph-action-btn--clear" onClick={onClear}
-                    title={t('graph.clear')} aria-label={t('graph.clear')}>
-              <FiX /> <span className="graph-action-btn__label">{t('graph.clear')}</span>
-            </button>
-          )}
+          {/* Ownership or voting power: a way of READING the graph, not a
+              filter of what it shows — at the top of this corner, where the
+              map has its Registered / Headquarters switch; Expand below it,
+              Clear at the bottom (the user, 2026-12-03). */}
+          {onStakeViewChange && <StakeViewSwitch view={stakeView} onChange={onStakeViewChange} />}
           {/* One action: Expand graph. Centring on a box is the panel row's
               click (and a person's double-click); the button for it only
               repeated that and crowded the corner. */}
@@ -1269,8 +1269,15 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
               <FiPlusCircle /> {t('graph.expandGraph')}
             </button>
           )}
+          {onClear && (
+            <button className="graph-action-btn graph-action-btn--clear" onClick={onClear}
+                    title={t('graph.clear')} aria-label={t('graph.clear')}>
+              <FiX /> <span className="graph-action-btn__label">{t('graph.clear')}</span>
+            </button>
+          )}
         </div>
       )}
+
 
       {/* One button for everything that decides WHAT is shown. Also without a
           graph: the country scopes the search, which starts on the empty canvas. */}
@@ -1278,7 +1285,6 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
                     stake={stakeFilter} onStakeChange={onStakeFilterChange}
                     stated={stakeCoverage.stated} total={stakeCoverage.total}
                     allLevels={allLevels} onAllLevelsChange={onAllLevelsChange}
-                    stakeView={stakeView} onStakeViewChange={onStakeViewChange}
                     asOf={asOf} onAsOfChange={onAsOfChange} centerId={centerId}
                     country={country} onCountryChange={onCountryChange} countries={countries} />
 

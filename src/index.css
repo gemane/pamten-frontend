@@ -2228,6 +2228,11 @@ a.source-item__name:hover { color: #4A90D9; }
 }
 .map-basis-btn:hover { color: #eaeaea; }
 .map-basis-btn--active { background: #24304f; color: #eaeaea; }
+/* The graph's Ownership / Voting power switch: the map switch's look, at the
+   top of the canvas's top-left corner (`.graph-actions`, a column), where the
+   map has its own (findings item 176). The column places it, so the map
+   switch's own corner position is dropped. */
+.graph-actions .graph-view-switch { position: static; }
 
 /* A subsidiary the current basis cannot place — shown, but visibly not a place. */
 .map-entity-type--unknown { font-style: italic; opacity: 0.7; }
@@ -3079,12 +3084,17 @@ a.source-item__name:hover { color: #4A90D9; }
 }
 
 /* ── Graph action bar (expand / navigate / clear) ───────── */
+/* The canvas's top-left corner, top to bottom: the Ownership / Voting power
+   switch, Expand graph (once a company is selected), Clear (the user,
+   2026-12-03). A column also keeps the corner clear of Filters on a phone,
+   where a row of three ran into it. */
 .graph-actions {
   position: absolute;
   top: 12px;
   left: 12px;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
   z-index: 10;
 }
