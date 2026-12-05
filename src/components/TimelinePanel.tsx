@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
-import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart } from 'react-icons/fi'
 import { getHistory } from '../services/api'
 import OwnershipBadge from './OwnershipBadge'
 import { asOfFromYear, asOfYear } from '../utils/asOf'
@@ -62,6 +62,13 @@ interface TimelineEvent {
   direction?: 'in' | 'out' | null
   previous_percent?: number | null
   source_id?: string | null
+  /** 'share_total': a new total of the company's shares, against which its
+   *  holders' 13D/G percentages were recalculated — told once, with no party;
+   *  the percentages that follow from it are no events of their own. `since`
+   *  is the day of the total, `holders` how many holdings it moved. */
+  shares_outstanding?: number | null
+  share_class?: string | null
+  holders?: number | null
 }
 
 /** A deal price as the panel says it: "$29.5 bn", "$2.7 m", "$950,000". */
@@ -135,6 +142,7 @@ const KIND_COLOR: Record<string, string> = {
   renamed:       '#B7791F',
   stake_reached: '#2F855A',
   stake_dropped: '#C05621',
+  share_total:   '#4A5568',
   dissolved:     '#718096',
   merged:        '#718096',
   split:         '#718096',
@@ -149,6 +157,7 @@ const KIND_ICON: Record<string, React.ElementType> = {
   renamed:       FiTag,
   stake_reached: FiTrendingUp,
   stake_dropped: FiTrendingDown,
+  share_total:   FiPieChart,
   dissolved:     FiXCircle,
   merged:        FiGitMerge,
   split:         FiGitBranch,
@@ -188,6 +197,38 @@ function StakeCrossingRow({ ev }: { ev: TimelineEvent }) {
               </a>
             </>
           )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** A new total of the company's shares, under the year it is of: "Share
+ *  total", the count with its class, then what it did — the percentages of
+ *  so many holdings were recalculated against it. One entry for the total:
+ *  a holder whose 7.3 % became 7.45 % that day filed nothing, and a row per
+ *  holder would tell a movement nobody made. */
+function ShareTotalRow({ ev }: { ev: TimelineEvent }) {
+  const { t, i18n } = useTranslation()
+  const color = KIND_COLOR.share_total
+  const count = ev.shares_outstanding != null
+    ? t('timeline.shareTotalCount', { count: ev.shares_outstanding, shares: ev.shares_outstanding.toLocaleString(i18n.language) })
+    : null
+  return (
+    <div className="tl-event tl-event--share-total" data-testid="tl-share-total">
+      <div className="tl-event__dot" style={{ background: color }} />
+      <div className="tl-event__body">
+        <div className="tl-event__row">
+          <span className="tl-event__kind" style={{ color }}>
+            <FiPieChart />
+            {t('timeline.shareTotal')}
+          </span>
+        </div>
+        <div className="tl-event__name">
+          {[count, ev.share_class].filter(Boolean).join(' · ')}
+        </div>
+        <div className="tl-event__meta tl-event__reason">
+          {t('timeline.shareTotalMeta', { date: ev.since ?? '', count: ev.holders ?? 0 })}
         </div>
       </div>
     </div>
@@ -371,6 +412,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
   if (kind === 'dissolved' || kind === 'merged' || kind === 'split') return <EndRow ev={ev} />
   if (kind === 'legal_event') return <LegalEventRow ev={ev} />
   if (kind === 'stake_reached' || kind === 'stake_dropped') return <StakeCrossingRow ev={ev} />
+  if (kind === 'share_total') return <ShareTotalRow ev={ev} />
   const color     = KIND_COLOR[kind] || KIND_COLOR.role
   const Icon      = KIND_ICON[kind]  || FiUser
   // "Owns" / "Owned by", not "Acquired": most sources say a holding existed at

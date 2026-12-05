@@ -524,7 +524,12 @@
     "stakeReachedOut": "Una participación alcanza el 5 %",
     "stakeDroppedOut": "Una participación baja del 5 %",
     "stakeMove": "{{from}} → {{to}}, según declaración del {{date}}",
-    "stakeNotStated": "no declarada"
+    "stakeNotStated": "no declarada",
+    "shareTotal": "Total de acciones",
+    "shareTotalCount_one": "{{shares}} acción",
+    "shareTotalCount_other": "{{shares}} acciones",
+    "shareTotalMeta_one": "El total comunicado para el {{date}}. El porcentaje de {{count}} participación se recalculó con él.",
+    "shareTotalMeta_other": "El total comunicado para el {{date}}. Los porcentajes de {{count}} participaciones se recalcularon con él."
   },
   "toast": {
     "personGraphError": "No se pudo cargar el grafo de la persona.",
@@ -927,6 +932,9 @@
     "error": "No se pudo cargar el historial de participación.",
     "empty": "No se registró ningún cambio de participación.",
     "was": "antes {{pct}}",
-    "notStated": "no declarada"
+    "notStated": "no declarada",
+    "restated": "recalculado",
+    "restatedOf": "recalculado · de {{shares}} acciones",
+    "restatedHint": "No declarado por el titular: el mismo número de acciones, dividido entre un total más reciente de las acciones de la empresa."
   }
 }

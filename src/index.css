@@ -339,6 +339,8 @@ body {
 .stake-history__date { color: #8b95a7; min-width: 78px; }
 .stake-history__stake { font-weight: 600; }
 .stake-history__prev { color: #8892a4; }
+/* a number the holder did not file: the same count over a newer share total (item 213) */
+.stake-history__restated { color: #8892a4; font-style: italic; }
 .stake-history__source { color: #8892a4; margin-left: auto; }
 .stake-history__source a { color: inherit; }
 /* Bars without an edge-report action (dual-listed, succession) reserve the same
