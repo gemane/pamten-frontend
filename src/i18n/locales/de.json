@@ -524,7 +524,12 @@
     "stakeReachedOut": "Beteiligung erreicht 5 %",
     "stakeDroppedOut": "Beteiligung fällt unter 5 %",
     "stakeMove": "{{from}} → {{to}}, laut Angabe vom {{date}}",
-    "stakeNotStated": "nicht angegeben"
+    "stakeNotStated": "nicht angegeben",
+    "shareTotal": "Aktienanzahl",
+    "shareTotalCount_one": "{{shares}} Aktie",
+    "shareTotalCount_other": "{{shares}} Aktien",
+    "shareTotalMeta_one": "Die für den {{date}} gemeldete Gesamtzahl. Der Prozentsatz von {{count}} Beteiligung wurde damit neu berechnet.",
+    "shareTotalMeta_other": "Die für den {{date}} gemeldete Gesamtzahl. Die Prozentsätze von {{count}} Beteiligungen wurden damit neu berechnet."
   },
   "toast": {
     "personGraphError": "Personendiagramm konnte nicht geladen werden.",
@@ -927,6 +932,9 @@
     "error": "Der Anteilsverlauf konnte nicht geladen werden.",
     "empty": "Keine Änderung des Anteils erfasst.",
     "was": "vorher {{pct}}",
-    "notStated": "nicht angegeben"
+    "notStated": "nicht angegeben",
+    "restated": "neu berechnet",
+    "restatedOf": "neu berechnet · von {{shares}} Aktien",
+    "restatedHint": "Nicht vom Inhaber gemeldet: dieselbe Aktienzahl, geteilt durch eine neuere Gesamtzahl der Aktien des Unternehmens."
   }
 }

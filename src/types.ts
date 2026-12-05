@@ -298,6 +298,12 @@ export interface StakeHistoryRow {
   filing_type?: string | null
   source_url?: string | null
   recorded_at?: string | null
+  /** A 13D/G stake recalculated against a newer total of the class — a number
+   *  the holder did not file; the same statement's filed percent is the row
+   *  before it. With the total it was divided by, and the class. */
+  restated?: boolean | null
+  shares_outstanding?: number | null
+  share_class?: string | null
 }
 
 export interface RoleRelationship {

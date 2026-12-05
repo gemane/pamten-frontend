@@ -524,7 +524,12 @@
     "stakeReachedOut": "Holding reached 5 %",
     "stakeDroppedOut": "Holding fell below 5 %",
     "stakeMove": "{{from}} → {{to}}, as stated on {{date}}",
-    "stakeNotStated": "not stated"
+    "stakeNotStated": "not stated",
+    "shareTotal": "Share total",
+    "shareTotalCount_one": "{{shares}} share",
+    "shareTotalCount_other": "{{shares}} shares",
+    "shareTotalMeta_one": "The total reported for {{date}}. The percentage of {{count}} holding was recalculated against it.",
+    "shareTotalMeta_other": "The total reported for {{date}}. The percentages of {{count}} holdings were recalculated against it."
   },
   "toast": {
     "personGraphError": "Could not load person graph.",
@@ -927,6 +932,9 @@
     "error": "Could not load the stake history.",
     "empty": "No change of stake recorded.",
     "was": "was {{pct}}",
-    "notStated": "not stated"
+    "notStated": "not stated",
+    "restated": "recalculated",
+    "restatedOf": "recalculated · of {{shares}} shares",
+    "restatedHint": "Not filed by the holder: the same share count, divided by a newer total of the company's shares."
   }
 }

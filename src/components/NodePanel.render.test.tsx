@@ -2938,6 +2938,25 @@ describe('the stake history behind a holding\'s row', () => {
     expect(screen.queryByTestId('stake-history')).toBeNull()
   })
 
+  it('a recalculated number says so, with the share total it is of — the filed one does not', async () => {
+    // findings item 213: one statement, two dated numbers — what the holder
+    // filed, and the same count over the company's newer share total
+    mockProfile.mockResolvedValue(twoOwners() as never)
+    mockStakeHistory.mockResolvedValue({ data: [
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 7.447, previous_percent: 7.3,
+        as_of: '2026-11-16', filing_type: '13G', restated: true, shares_outstanding: 52000000, share_class: 'Common Stock' },
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 7.3, previous_percent: null,
+        as_of: '2026-09-30', filing_type: '13G', restated: false },
+    ] } as never)
+    render(<NodePanel node={entityNode('ms', 'Microsoft')} refreshKey={0} />)
+    await screen.findByText('BlackRock')
+    await userEvent.click(screen.getByRole('button', { name: 'Stake history' }))
+    const rows = await within(await screen.findByTestId('stake-history')).findAllByRole('listitem')
+    expect(rows[0]).toHaveTextContent('7.447 %')
+    expect(within(rows[0]).getByTestId('stake-history-restated')).toHaveTextContent('recalculated · of 52,000,000 shares')
+    expect(within(rows[1]).queryByTestId('stake-history-restated')).toBeNull()
+  })
+
   it('an empty series and a failed fetch each say so', async () => {
     mockProfile.mockResolvedValue(twoOwners() as never)
     mockStakeHistory.mockResolvedValueOnce({ data: [] } as never)

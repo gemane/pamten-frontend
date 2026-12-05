@@ -1217,6 +1217,14 @@ function StakeHistoryList({ fromId, toId }: { fromId: string; toId: string }) {
                 {r.previous_percent != null && (
                   <span className="stake-history__prev">{t('stakeHistory.was', { pct: pct(r.previous_percent) })}</span>
                 )}
+                {r.restated && (
+                  <span className="stake-history__restated" data-testid="stake-history-restated"
+                        title={t('stakeHistory.restatedHint')}>
+                    {r.shares_outstanding != null
+                      ? t('stakeHistory.restatedOf', { shares: r.shares_outstanding.toLocaleString(i18n.language) })
+                      : t('stakeHistory.restated')}
+                  </span>
+                )}
                 <span className="stake-history__source">
                   {[r.source_name || r.source_id, r.filing_type].filter(Boolean).join(' · ')}
                   {r.source_url && (

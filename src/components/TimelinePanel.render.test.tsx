@@ -115,6 +115,34 @@ describe('a real acquisition, and a running holding', () => {
     expect(ended.some(r => r.textContent?.includes("Ended by the company's dissolution on 2023-03-15"))).toBe(true)
   })
 
+  it('a new share total is one entry of its own: the count, its class, how many holdings it moved', async () => {
+    // findings item 213: State Street's 5.5 % of a company became 3.93 % the day
+    // the company reported more shares — the holder filed nothing, so the
+    // timeline tells the total once and no "dropped below 5 %"
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'share_total', party: null, direction: null, since: '2026-11-16', until: null, active: null,
+        shares_outstanding: 140000000, share_class: 'Common Stock', holders: 2, source_id: 'sec-edgar' },
+      ev({ kind: 'ownership_in', since: '2026-02-09', party: { id: 'ss', name: 'State Street Corp' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const row = await screen.findByTestId('tl-share-total')
+    expect(row).toHaveTextContent('Share total')
+    expect(row).toHaveTextContent('140,000,000 shares · Common Stock')
+    expect(row).toHaveTextContent('The total reported for 2026-11-16. The percentages of 2 holdings were recalculated against it.')
+    expect(screen.queryByTestId('tl-crossing')).toBeNull()
+  })
+
+  it('a share total that moved one holding, with no class named', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'share_total', party: null, since: '2026-11-16', shares_outstanding: 52000000, share_class: null, holders: 1 },
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const row = await screen.findByTestId('tl-share-total')
+    expect(row).toHaveTextContent('52,000,000 shares')
+    expect(row).not.toHaveTextContent('·')
+    expect(row).toHaveTextContent('The percentage of 1 holding was recalculated against it.')
+  })
+
   it('a rename reads "Renamed", the old name then the new, under the year the old name ended', async () => {
     mockHistory.mockResolvedValue({ data: [
       { kind: 'renamed', party: null, since: '2021-08-20', until: null, active: false,
