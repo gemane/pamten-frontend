@@ -40,6 +40,38 @@ beforeEach(() => {
   mockSources.mockResolvedValue({ data: [] } as never)
 })
 
+describe('the officers list reads the register where there is one', () => {
+  const p = (id: string, name: string) => ({ id, first_name: '', last_name: '', full_name: name })
+  it('leaves out Wikidata-only officers beside a register officer; founders stay; the count follows', async () => {
+    mockProfile.mockResolvedValue({ data: {
+      ...profile('co', 'Acme'), counts: { executives: 4 },
+      executives: [
+        { person: p('f', 'Fay Founder'), role: { role: 'Founder', source_id: 'wikidata' } },
+        { person: p('a', 'Ann Filed'), role: { role: 'CEO', source_id: 'sec-edgar' } },
+        { person: p('b', 'Bob Wiki'), role: { role: 'Chairman', source_id: 'wikidata' } },
+        { person: p('c', 'Cy Both'), role: { role: 'Director', source_id: 'wikidata', asserted_by: ['SEC EDGAR', 'Wikidata'] } },
+      ],
+    } } as never)
+    const { container } = render(<NodePanel node={entityNode('co', 'Acme')} refreshKey={0} />)
+    await screen.findByText('Ann Filed')
+    expect(screen.getByText('Fay Founder')).toBeTruthy()
+    expect(screen.getByText('Cy Both')).toBeTruthy()
+    expect(screen.queryByText('Bob Wiki')).toBeNull()
+    expect(container.textContent).toMatch(/Executives\s*\(?2\)?/)
+  })
+  it('lists Wikidata\u2019s officers where no register names one', async () => {
+    mockProfile.mockResolvedValue({ data: {
+      ...profile('co', 'Acme'),
+      executives: [
+        { person: p('f', 'Fay Founder'), role: { role: 'Founder', source_id: 'sec-edgar' } },
+        { person: p('b', 'Bob Wiki'), role: { role: 'Chairman', source_id: 'wikidata' } },
+      ],
+    } } as never)
+    render(<NodePanel node={entityNode('co', 'Acme')} refreshKey={0} />)
+    expect(await screen.findByText('Bob Wiki')).toBeTruthy()
+  })
+})
+
 describe('a person who has died is marked on every list', () => {
   it('founder, officer and owner rows all carry "† year", the living none', async () => {
     const allen = { id: 'pa', first_name: 'Paul', last_name: 'Allen', full_name: 'Paul Allen', death_date: '2018-10-15' }

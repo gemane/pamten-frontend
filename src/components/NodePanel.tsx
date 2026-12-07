@@ -27,6 +27,7 @@ import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
 import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
+import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
@@ -1728,7 +1729,10 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
     seenFounders.add(e.person.id)
     return true
   })
-  const otherExecutives = executivesShown.filter(e => e.role?.role !== 'Founder')
+  // Founders above come from every source; the officers are the register's
+  // list where there is one (`listedExecutives`).
+  const otherExecutives = listedExecutives(executivesShown)
+  const wikidataLeftOut = executivesShown.filter(e => e.role?.role !== 'Founder').length - otherExecutives.length
 
   // The panel's only branch on entity type. A voting group's "owners" are the
   // parties to the agreement and its "subsidiaries" are the company the bloc
@@ -2095,10 +2099,11 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
       {otherExecutives.length > 0 && (
         // counts.executives counts every current HAS_ROLE person, founders
         // included — but this list renders otherExecutives, so the raw count
-        // over-stated it whenever founders existed.
+        // over-stated it whenever founders existed. Nor does it know the
+        // Wikidata-only seats a register's list leaves out.
         <Section title={t('panel.executives')}
                  count={counts?.executives != null
-                          ? Math.max(counts.executives - founders.length, 0)
+                          ? Math.max(counts.executives - founders.length - wikidataLeftOut, otherExecutives.length)
                           : undefined}>
           {[...otherExecutives].sort(byRoleImportance(e => e.role?.role, e => e.person?.full_name ?? '')).map((e, i) => (
             <RelRow key={i} node={personToNode(e.person)} onNavigate={onNavigate}
