@@ -61,7 +61,7 @@
 
 .search-spinner {
   width: 14px; height: 14px;
-  border: 2px solid var(--border-2);
+  border: 2px solid var(--border-soft);
   border-top-color: var(--accent-strong);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -129,7 +129,7 @@
 .panel-rescrape__btn:disabled { opacity: 0.5; cursor: progress; }
 /* Not signed in: the button stays, muted, and a click opens the sign-in. */
 .panel-rescrape__btn--locked { opacity: 0.55; }
-.panel-rescrape__note { font-size: 11px; color: var(--text-soft-2); margin: 6px 0 0; }
+.panel-rescrape__note { font-size: 11px; color: var(--text-soft); margin: 6px 0 0; }
 
 .search-item__name {
   flex: 1;

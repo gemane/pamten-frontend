@@ -126,7 +126,7 @@
    series beneath the row. Only rows with history get it. */
 .rel-row__history {
   flex: none; width: 22px; height: 22px; border: none; border-radius: 6px;
-  background: transparent; color: var(--mist); cursor: pointer;
+  background: transparent; color: var(--steel); cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center;
 }
 .rel-row__history:hover, .rel-row__history[aria-expanded="true"] { background: #253454; color: var(--text-bright); }
@@ -138,7 +138,7 @@
 .stake-history__note { color: var(--steel); }
 .stake-history__rows { list-style: none; margin: 0; padding: 0; }
 .stake-history__row { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; padding: 2px 0; }
-.stake-history__date { color: var(--mist); min-width: 78px; }
+.stake-history__date { color: var(--steel); min-width: 78px; }
 .stake-history__stake { font-weight: 600; }
 .stake-history__prev { color: var(--steel); }
 /* a number the holder did not file: the same count over a newer share total (item 213) */
@@ -154,7 +154,7 @@
 .dup-modal { display: flex; flex-direction: column; max-height: 86vh; }
 .dup-modal__head { margin-bottom: 14px; }
 .dup-modal__title { margin: 0 0 4px; font-size: 17px; color: var(--text); }
-.dup-modal__desc { margin: 0; font-size: 12.5px; color: var(--text-muted-4); line-height: 1.4; }
+.dup-modal__desc { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.4; }
 .dup-modal__toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 
 .dup-auto-btn {
@@ -169,8 +169,8 @@
   background: #16351f; border: 1px solid #2e6a3f; border-radius: 8px; color: #7ee29b; font-size: 12.5px;
 }
 .dup-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
-.dup-empty { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 28px; color: var(--text-muted-4); font-size: 13px; }
-.dup-group { border: 1px solid var(--border-4); border-radius: 10px; padding: 12px; background: #12203c; }
+.dup-empty { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 28px; color: var(--text-muted); font-size: 13px; }
+.dup-group { border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; background: #12203c; }
 .dup-group--high   { border-left: 3px solid #e0524a; }
 .dup-group--medium { border-left: 3px solid #e0a83a; }
 .dup-group--low    { border-left: 3px solid #5a6b8a; }
@@ -180,7 +180,7 @@
 .dup-conf--medium { background: #3a2c12; color: #f0c060; }
 .dup-conf--low    { background: #22304a; color: #9db0d0; }
 .dup-distinct { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #e0a83a; }
-.dup-group__reason { font-size: 11.5px; color: var(--text-muted-4); }
+.dup-group__reason { font-size: 11.5px; color: var(--text-muted); }
 .dup-group__members { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
 .dup-member {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
@@ -189,14 +189,14 @@
 }
 .dup-member:hover:not(:disabled) { border-color: var(--accent-bright); }
 .dup-member--keep { background: #16351f; border-color: #2e6a3f; color: #eafff0; }
-.dup-member__star { color: var(--text-success-2); font-size: 12px; }
+.dup-member__star { color: var(--text-success); font-size: 12px; }
 .dup-member__wd { font-size: 9px; font-weight: 700; color: #7aa2e0; background: #1c2e52; padding: 1px 4px; border-radius: 3px; }
-.dup-member__links { font-size: 10px; color: var(--text-soft-3); }
+.dup-member__links { font-size: 10px; color: var(--text-dim); }
 .dup-group__actions { display: flex; align-items: center; gap: 10px; }
-.dup-group__hint { font-size: 11px; color: var(--text-soft-3); }
+.dup-group__hint { font-size: 11px; color: var(--text-dim); }
 .dup-merge-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; margin-left: auto;
-  background: #24304a; color: #dbe4f0; border: 1px solid var(--border-strong-2); border-radius: 7px;
+  background: #24304a; color: #dbe4f0; border: 1px solid var(--border-bold); border-radius: 7px;
   font-size: 12.5px; font-weight: 600; cursor: pointer; transition: background 0.15s;
 }
 .dup-merge-btn:hover:not(:disabled) { background: #2e3c5c; }
@@ -210,15 +210,15 @@
 .scraper-dup-link__badge { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #7ee29b; background: #16351f; padding: 2px 6px; border-radius: 4px; }
 
 /* ── Duplicate modal: tabs + history/separate rows ──────────────────────────── */
-.dup-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border-4); }
+.dup-tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
 .dup-tab {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
   background: transparent; border: none; border-bottom: 2px solid transparent;
-  color: var(--text-muted-4); font-size: 13px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+  color: var(--text-muted); font-size: 13px; cursor: pointer; transition: color 0.15s, border-color 0.15s;
 }
 .dup-tab:hover { color: var(--text-body); }
 .dup-tab--active { color: var(--text); border-bottom-color: var(--accent-bright); }
-.dup-tab__n { font-size: 10.5px; font-weight: 700; color: var(--text-muted-6); background: var(--surface-chip); padding: 1px 6px; border-radius: 8px; }
+.dup-tab__n { font-size: 10.5px; font-weight: 700; color: var(--text-subtle); background: var(--surface-chip); padding: 1px 6px; border-radius: 8px; }
 .dup-sep-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
   background: transparent; color: #e0a83a; border: 1px solid #6a531f; border-radius: 7px;
@@ -228,18 +228,18 @@
 .dup-sep-btn:disabled { opacity: 0.6; cursor: default; }
 .dup-row {
   display: flex; align-items: center; gap: 9px; padding: 9px 12px;
-  background: #12203c; border: 1px solid var(--border-4); border-radius: 8px; font-size: 13px; color: #c3ccda;
+  background: #12203c; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 13px; color: #c3ccda;
 }
 .dup-row__icon { font-size: 14px; flex-shrink: 0; }
-.dup-row__icon--merged { color: var(--text-success-2); }
+.dup-row__icon--merged { color: var(--text-success); }
 .dup-row__icon--sep { color: #e0a83a; }
-.dup-row__from { color: var(--text-muted-4); }
-.dup-row__arrow { color: var(--text-soft-3); }
+.dup-row__from { color: var(--text-muted); }
+.dup-row__arrow { color: var(--text-dim); }
 .dup-row__to { color: var(--text); font-weight: 500; }
-.dup-row__badge { font-size: 10.5px; font-weight: 700; color: var(--text-muted-6); background: var(--surface-chip); padding: 1px 6px; border-radius: 6px; }
+.dup-row__badge { font-size: 10.5px; font-weight: 700; color: var(--text-subtle); background: var(--surface-chip); padding: 1px 6px; border-radius: 6px; }
 .dup-undo-btn {
   display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 4px 10px;
-  background: transparent; color: var(--text-muted-2); border: 1px solid var(--border-strong-2); border-radius: 6px;
+  background: transparent; color: var(--text-subtle); border: 1px solid var(--border-bold); border-radius: 6px;
   font-size: 11.5px; cursor: pointer; transition: background 0.15s;
 }
 .dup-undo-btn:hover:not(:disabled) { background: var(--surface-chip); }
@@ -247,13 +247,13 @@
 /* The review list by pages, and one group's records side by side */
 .dup-pager {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-4);
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft);
 }
 .dup-pager .dup-undo-btn { margin-left: 0; }
-.dup-pager__range { font-size: 12px; color: var(--text-muted-4); }
+.dup-pager__range { font-size: 12px; color: var(--text-muted); }
 .dup-compare-btn {
   margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
-  background: transparent; color: var(--text-muted-2); border: 1px solid var(--border-strong); border-radius: 6px;
+  background: transparent; color: var(--text-subtle); border: 1px solid var(--border-strong); border-radius: 6px;
   padding: 3px 9px; font-size: 11.5px; cursor: pointer;
 }
 .dup-compare-btn:hover, .dup-compare-btn--on { color: var(--text); border-color: #3d7cef; }
@@ -271,7 +271,7 @@
 }
 .dup-compare__table tr:last-child th, .dup-compare__table tr:last-child td { border-bottom: 0; }
 .dup-compare__table thead th { background: #16264a; color: var(--text); font-weight: 600; }
-.dup-compare__table th[scope="row"] { width: 108px; color: var(--text-muted-4); font-weight: 500; }
+.dup-compare__table th[scope="row"] { width: 108px; color: var(--text-muted); font-weight: 500; }
 .dup-compare__name { margin-right: 6px; }
 .dup-compare__open { color: #7aa2e0; vertical-align: middle; }
 .dup-compare__open:hover { color: #a9c4f5; }
@@ -279,8 +279,8 @@
 .dup-compare__companies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dup-compare__companies li { display: flex; flex-direction: column; padding-left: 7px; border-left: 2px solid transparent; }
 .dup-compare__company { color: var(--text); }
-.dup-compare__what { font-size: 11px; color: var(--text-muted-4); }
-.dup-compare__company--shared { border-left-color: var(--text-success-2) !important; }
+.dup-compare__what { font-size: 11px; color: var(--text-muted); }
+.dup-compare__company--shared { border-left-color: var(--text-success) !important; }
 .dup-compare__company--shared .dup-compare__company { color: #7ee29b; }
 /* on a phone the row labels take a third of the box: narrower labels and
    columns, so the second record starts inside the view */
@@ -324,7 +324,7 @@
 .merge-question { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
 .merge-question__merge {
   display: flex; flex-direction: column; gap: 4px; padding: 10px 12px;
-  border: 1px solid var(--border-strong-2); border-radius: 8px;
+  border: 1px solid var(--border-bold); border-radius: 8px;
 }
 .merge-question__names { font-size: 13.5px; }
 .merge-question__meta, .merge-question__whose { font-size: 12px; color: #9db0d0; }

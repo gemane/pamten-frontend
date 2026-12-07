@@ -229,7 +229,7 @@
   text-align: left;
   background: none;
   border: none;
-  color: var(--text-body-2);
+  color: var(--text-body);
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;

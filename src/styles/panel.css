@@ -92,7 +92,7 @@
 .panel-name-alt {
   margin: -4px 0 10px;
   font-size: 14px;
-  color: var(--text-body-3);
+  color: var(--text-body);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -126,7 +126,7 @@
 
 .meta-icon { color: var(--text-faint); font-size: 13px; flex-shrink: 0; }
 .meta-label { color: var(--text-muted); min-width: 70px; }
-.meta-value { color: var(--text-body-4); font-weight: 500; }
+.meta-value { color: var(--text-body); font-weight: 500; }
 .meta-value--link { color: #6aaae3; text-decoration: none; display: inline-flex;
                     align-items: center; gap: 3px; }
 .meta-value--link:hover { text-decoration: underline; }
@@ -154,7 +154,7 @@
   gap: 6px;
   font-size: 13px;
   line-height: 1.5;
-  color: var(--text-body-4);
+  color: var(--text-body);
   padding-left: calc(var(--depth, 0) * 14px);
 }
 .sector-tree__row--child::before {
@@ -230,7 +230,7 @@
   gap: 8px;
   margin: 0 0 6px;
   font-size: 13px;
-  color: var(--text-muted-3);
+  color: var(--text-subtle);
 }
 .identity__list { list-style: none; margin: 4px 0 10px; padding: 0; }
 .identity__row {
@@ -243,8 +243,8 @@
   font-size: 13px;
 }
 .identity__name { font-weight: 600; color: var(--text-bright); }
-.identity__basis { flex: 1 1 100%; font-size: 12px; color: var(--text-soft-2); }
-.identity__note { margin: 6px 0; font-size: 12px; color: var(--text-soft-2); }
+.identity__basis { flex: 1 1 100%; font-size: 12px; color: var(--text-soft); }
+.identity__note { margin: 6px 0; font-size: 12px; color: var(--text-soft); }
 .identity__link {
   padding: 0;
   background: none;
@@ -263,7 +263,7 @@
   padding: 2px 8px;
   border-radius: 99px;
   white-space: nowrap;
-  color: var(--mist);
+  color: var(--steel);
   background: var(--mist-15);
 }
 .identity__tier--proof, .identity__tier--confirmed { color: #48bb78; background: rgba(72,187,120,0.15); }
@@ -295,7 +295,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 7px 10px;
-  background: var(--surface-hover-2);
+  background: var(--surface-hover);
   border-radius: 8px;
   margin-bottom: 4px;
 }
@@ -408,13 +408,13 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 /* A role that has ended: same badge, stated more quietly than a current one, so
    a long career does not read as a wall of live positions. */
 .role-badge--former {
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   background: var(--mist-15);
 }
 
 .rel-item__year {
   font-size: 11px;
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -441,7 +441,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .ownership-note {
   margin-top: 8px; padding-top: 6px;
   border-top: 1px dashed rgba(139,149,167,0.3);
-  font-size: 11px; line-height: 1.4; color: var(--text-soft-2);
+  font-size: 11px; line-height: 1.4; color: var(--text-soft);
 }
 
 /* A stale community assertion: dimmed, still present, still clickable. Removal
@@ -482,7 +482,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   border: 1px solid rgba(46,204,113,0.4);
 }
 .corroboration-badge--community {
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   border: 1px dashed rgba(139,149,167,0.5);
 }
 
@@ -498,7 +498,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   border-radius: 99px;
   white-space: nowrap;
   flex-shrink: 0;
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   border: 1px dotted rgba(139,149,167,0.6);
 }
 .reading-badge--prose {
@@ -523,17 +523,17 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   border-radius: 4px;
   white-space: nowrap;
   flex-shrink: 0;
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   border: 1px solid rgba(139,149,167,0.5);
 }
 
 /* Computed (not sourced) rows/badges — e.g. free-float residual */
 /* The country that tells a company from a namesake in the same list. */
-.rel-item__place { color: var(--text-soft-2); font-weight: 400; }
+.rel-item__place { color: var(--text-soft); font-weight: 400; }
 /* what a voting group's bloc controls, on its own line under the group's name */
 .rel-item__controls { display: block; font-size: 12px; margin-top: 2px; }
 /* "† 2018" after a person who has died — the same on every list */
-.rel-item__died { color: var(--text-soft-2); font-weight: 400; white-space: nowrap; }
+.rel-item__died { color: var(--text-soft); font-weight: 400; white-space: nowrap; }
 .rel-item__name--muted { color: #8b95a7; font-style: italic; font-weight: 400; }
 [data-theme="light"] .rel-item__name--muted { color: #718096; }
 
@@ -597,7 +597,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .source-item__name {
   font-size: 12px;
-  color: var(--text-body-2);
+  color: var(--text-body);
   text-decoration: none;
   font-weight: 500;
   display: flex;
@@ -663,7 +663,7 @@ a.source-item__name:hover { color: var(--accent); }
 .source-statements__id {
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 10px;
-  color: var(--text-soft-2);
+  color: var(--text-soft);
   word-break: break-all;
 }
 

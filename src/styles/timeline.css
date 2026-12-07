@@ -82,8 +82,8 @@
 .tl-event__badge--dimmed { background: rgba(136,146,164,0.15); color: var(--text-muted); }
 .tl-event--dimmed .tl-event__name { color: var(--text-muted); }
 .tl-event__reason { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
-.tl-event__deal { font-size: 12px; color: var(--text-muted-3); }
-.tl-event--ended .tl-event__name { color: var(--text-muted-3); }
+.tl-event__deal { font-size: 12px; color: var(--text-subtle); }
+.tl-event--ended .tl-event__name { color: var(--text-subtle); }
 .tl-event__deal a { color: inherit; text-decoration: underline; }
 .tl-event__reason a { color: inherit; text-decoration: underline; }
 
