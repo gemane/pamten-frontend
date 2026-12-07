@@ -21,8 +21,9 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { join } from 'path'
+import { readStyles } from './readStyles'
 
-const css = readFileSync(join(__dirname, '..', 'index.css'), 'utf-8')
+const css = readStyles()
 
 /** Every rule body for a selector, comments stripped. Several selectors here are
  *  declared more than once — a base rule plus a media-query override — so taking

@@ -1,0 +1,510 @@
+/* ── Map ───────────────────────────────────────────────── */
+.map-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #111827;
+  overflow: hidden;
+}
+
+.map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  color: var(--text-bright);
+  white-space: nowrap;
+  z-index: 10;
+}
+
+/* Street-level detail popup for one company, over the world map */
+.map-detail {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: min(380px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  background: #1e2a45;
+  border: 1px solid #2a3a5a;
+  border-radius: 10px;
+  box-shadow: 0 8px 28px var(--shadow-45);
+  overflow: hidden;
+  z-index: 20;
+}
+.map-detail__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.map-detail__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.map-detail__name  { color: var(--text); font-size: 14px; line-height: 1.25; }
+.map-detail__place { color: #9fb3d1; font-size: 12px; }
+.map-detail__addr  { color: #7f8ea8; font-size: 11px; line-height: 1.3; }
+.map-detail__addr--legal { color: #6b7688; font-style: italic; }
+.map-detail__approx {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 10px;
+  color: #f0b45e;
+  border: 1px solid #6b4f2a;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.map-detail__close {
+  margin-left: auto;
+  flex: none;
+  background: transparent;
+  border: none;
+  color: #9fb3d1;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+}
+.map-detail__close:hover { color: #eaeaea; }
+/* a fixed height: MapLibre sizes its canvas from the box, and a percentage
+   height inside the pop-up's flex column collapses to nothing */
+.map-detail__map { width: 100%; height: 240px; background: #1a2338; }
+.map-detail__map .maplibregl-map { width: 100%; height: 100%; }
+/* the + and − follow the dark theme: MapLibre's own are white with dark glyphs */
+[data-theme="dark"] .map-detail__map .maplibregl-ctrl-group { background: #1f2937; }
+[data-theme="dark"] .map-detail__map .maplibregl-ctrl-group button + button { border-top-color: #374151; }
+[data-theme="dark"] .map-detail__map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
+/* the HQ pin on a street-level map: amber dot, dark rim */
+.map-detail__unsupported { margin: 0; padding: 16px; font-size: 13px; color: var(--mist); }
+.map-detail__pin { width: 18px; height: 18px; border-radius: 50%; background: #fcd34d; border: 2px solid #b45309; box-shadow: 0 0 0 2px rgba(0,0,0,0.25); }
+.map-detail__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  font-size: 12px;
+  color: #7cb0f0;
+  text-decoration: none;
+}
+.map-detail__link:hover { text-decoration: underline; }
+
+[data-theme="light"] .map-detail { background: #ffffff; border-color: #b8c4d4; }
+[data-theme="light"] .map-detail__place { color: #45536b; }
+[data-theme="light"] .map-detail__addr  { color: #6b7688; }
+[data-theme="light"] .map-detail__close { color: #45536b; }
+[data-theme="light"] .map-detail__close:hover { color: #1a202c; }
+
+/* Mobile: full overlay of the map, closed with the X (not a small corner popup) */
+@media (max-width: 640px) {
+  .map-detail {
+    inset: 0;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 0;
+  }
+  .map-detail__map { flex: 1 1 auto; height: auto; }
+}
+
+.map-reset-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: color 0.15s, background 0.15s;
+}
+
+.map-reset-btn:hover { background: #2a3a5a; color: var(--text); }
+
+/* Registered / Headquarters switch. Top-LEFT, so it never collides with the
+   reset button opposite it, and the map stays usable at phone width where the
+   panel below can be scrolled out of sight. */
+.map-basis {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background: var(--surface-raised);
+  border: 1px solid #2a3a5a;
+  border-radius: 8px;
+}
+.map-basis-btn {
+  padding: 4px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: #8892a4;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.map-basis-btn:hover { color: #eaeaea; }
+.map-basis-btn--active { background: #24304f; color: #eaeaea; }
+/* The graph's Ownership / Voting power switch: the map switch's look, at the
+   top of the canvas's top-left corner (`.graph-actions`, a column), where the
+   map has its own (findings item 176). The column places it, so the map
+   switch's own corner position is dropped. */
+.graph-actions .graph-view-switch { position: static; }
+
+/* A subsidiary the current basis cannot place — shown, but visibly not a place. */
+.map-entity-type--unknown { font-style: italic; opacity: 0.7; }
+
+.map-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  color: #374151;
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 10;
+}
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.map-empty p {
+  font-size: 14px;
+  color: #4a5568;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ── Map panel (left sidebar) ──────────────────────────── */
+.map-panel {
+  padding: 16px;
+  /* Fills its container, but does NOT scroll: the container already does, on
+     both layouts (.left-panel__detail on desktop, .mobile-panel on mobile). A
+     scroller inside a scroller ends where the outer one's padding starts —
+     height: 100% resolves against the content box — so the list was cut off
+     mid-row with a dead band of panel background beneath it. */
+  min-height: 100%;
+}
+
+.map-panel__loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 0;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+.map-panel__hint {
+  font-size: 12px;
+  color: var(--text-faint);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.map-sort-toggle {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-hover-2);
+  border-radius: 8px;
+  padding: 3px;
+  margin-bottom: 12px;
+  width: fit-content;
+}
+
+.map-sort-btn {
+  padding: 4px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.map-sort-btn--active {
+  background: #24304f;
+  color: #eaeaea;
+}
+
+[data-theme="light"] .map-sort-btn--active { background: #ffffff; color: #2d3748; }
+
+.map-panel__country-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.map-country-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-strong);
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.map-country-row:hover { background: var(--surface-hover); }
+
+.map-country-row__pin { color: var(--accent); font-size: 13px; flex-shrink: 0; }
+
+.map-country-row__name { flex: 1; }
+
+.map-country-row__count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(74,144,217,0.12);
+  padding: 1px 7px;
+  border-radius: 99px;
+}
+
+/* Back out of a state map. Sits where the reset button sits — it replaces it, so
+   the corner never holds two controls that both mean "undo my navigation" — and
+   is wider because it carries a label: an unlabelled arrow on a map of the United
+   States reads as "pan west" at least as readily as "leave". */
+.map-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* A country that states subdivisions carries two controls: the chevron opens its
+   breakdown, the rest of the row selects the whole country. Separate targets
+   because opening "United States" and selecting it are different intentions —
+   one row doing both would make the breakdown unreachable without also loading
+   500 companies. */
+.map-country-row__main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-country-row__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.map-country-row__toggle:hover { background: rgba(74,144,217,0.18); }
+.map-country-row--open { background: var(--surface-hover); }
+
+.map-subdivision-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 1px 0 4px 27px;
+}
+
+.map-subdivision-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 5px 10px;
+  background: transparent;
+  border: none;
+  border-left: 2px solid rgba(74,144,217,0.25);
+  border-radius: 0 6px 6px 0;
+  color: #94a3b8;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.map-subdivision-row:hover:not(:disabled) { background: var(--surface-hover); color: var(--text-strong); }
+.map-subdivision-row__name { flex: 1; }
+
+/* The "not stated" remainder is a count, not a place: it is shown so the numbers
+   add up, but there is nothing to open. */
+.map-subdivision-row:disabled { cursor: default; font-style: italic; opacity: 0.75; }
+
+.map-panel__back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 0 12px;
+  transition: color 0.12s;
+}
+
+.map-panel__back:hover { color: var(--text); }
+
+.map-panel__country-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+
+.map-panel__country-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-bright);
+}
+
+.map-panel__country-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* The address the pin stands on. Wraps rather than truncating — an address cut
+   off mid-street is worth less than the two lines it saves — but stays quiet
+   enough that the company name is still what the eye lands on. */
+.map-panel__address {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #7a8496;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
+/* the same line as a button: it opens the street map of the company's pin */
+.map-panel__address--link { display: block; padding: 0; background: none; border: 0; font-family: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.map-panel__address--link:hover { color: #b794f4; text-decoration-style: solid; }
+[data-theme="light"] .map-panel__address--link:hover { color: #6b46c1; }
+
+.map-panel__entity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.map-entity-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+
+.map-entity-item:hover { background: var(--surface-hover); }
+
+/* The truncation note under the list. Was the one class in this panel with no
+   rule at all, so it rendered as a default paragraph — 16px, full-strength text,
+   1em margins — under 13px muted rows. */
+.map-panel__limit-note {
+  margin: 10px 0 0;
+  padding: 8px 10px 0;
+  border-top: 1px solid var(--grey-25);
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* The letterbox list under a selected company: who else is registered there */
+/* The companies at the same registered office: the one place that lists them
+   (2026-11-22), so it is a framed block with its own accent, not a footnote
+   under the subsidiaries. */
+.map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid rgba(159, 122, 234, 0.45); border-left: 3px solid #9f7aea; border-radius: 8px; background: rgba(159, 122, 234, 0.08); }
+.map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--text-bright); }
+.map-panel__door-icon { color: #b794f4; flex-shrink: 0; }
+.map-panel__door-label { flex: 1; min-width: 0; }
+.map-panel__door-count { font-size: 12px; font-weight: 700; color: #1a202c; background: #b794f4; padding: 1px 9px; border-radius: 99px; }
+.map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: 11px; line-height: 1.4; color: var(--text-muted-3); }
+.map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 600; color: #b794f4; cursor: pointer; text-decoration: underline; }
+.map-panel__door-more:disabled { opacity: .6; cursor: default; }
+[data-theme="light"] .map-panel__door { background: rgba(128, 90, 213, 0.07); border-color: rgba(128, 90, 213, 0.4); border-left-color: #805ad5; }
+[data-theme="light"] .map-panel__door-icon { color: #805ad5; }
+[data-theme="light"] .map-panel__door-count { color: #ffffff; background: #805ad5; }
+[data-theme="light"] .map-panel__door-more { color: #6b46c1; }
+
+.map-entity-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.map-entity-name {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-entity-type {
+  font-size: 10px;
+  color: var(--text-faint);
+  text-transform: capitalize;
+}
+
+/* ── Light theme ───────────────────────────────────────── */
+[data-theme="light"] .map-basis { border-color: #d7dee8; }
+[data-theme="light"] .map-basis-btn { color: #5a6b80; }
+[data-theme="light"] .map-basis-btn:hover { color: #1a202c; }
+[data-theme="light"] .map-basis-btn--active { background: #e6edf6; color: #1a202c; }
+
+[data-theme="light"] .map-wrapper { background: #dde3ec; }
+[data-theme="light"] .map-reset-btn:hover { background: #eef2f7; }
+[data-theme="light"] .map-hint { color: #718096; }
+[data-theme="light"] .map-empty p { color: #718096; }
+[data-theme="light"] .map-subdivision-row { color: #4a5568; }
+[data-theme="light"] .map-panel__address { color: #5a6474; }

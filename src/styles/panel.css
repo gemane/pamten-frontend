@@ -1,0 +1,774 @@
+/* ── Node panel ────────────────────────────────────────── */
+.panel-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  gap: 12px;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.panel-empty-icon {
+  font-size: 40px;
+  opacity: 0.1;
+}
+
+.panel-empty p {
+  font-size: 13px;
+  color: #4a5568;
+  line-height: 1.6;
+}
+
+.panel-spinner {
+  display: block;
+  width: 24px; height: 24px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent-strong);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.panel-body {
+  padding: 20px 16px;
+}
+
+.panel-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: var(--white);
+  padding: 5px 10px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  box-sizing: border-box;
+}
+
+.panel-avatar {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.node-type-badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 99px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 10px;
+}
+
+.node-type-badge--company { background: rgba(74,144,217,0.2); color: var(--accent); }
+.node-type-badge--brand   { background: rgba(230,126, 34,0.2); color: var(--warning); }
+.node-type-badge--holding { background: rgba(142, 68,173,0.2); color: var(--purple); }
+.node-type-badge--government { background: rgba(176, 58, 46,0.2); color: #B03A2E; }
+.node-type-badge--foundation { background: rgba(22,160,133,0.2); color: #16A085; }
+.node-type-badge--fund       { background: rgba(183,149, 11,0.2); color: #8a7009; }
+.node-type-badge--nonprofit  { background: rgba(192, 57,139,0.2); color: #C0398B; }
+.node-type-badge--voting_group  { background: rgba(192, 57,139,0.2); color: #C0398B; }
+.node-type-badge--person  { background: rgba(39,174, 96,0.2); color: #27AE60; }
+
+.panel-name {
+  font-size: 18px;
+  font-weight: 700;
+  color: #f0f4f8;
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+
+/* The company's other name under the title — the legal one, or the
+   register's Latin one — and which it is. */
+.panel-name-alt {
+  margin: -4px 0 10px;
+  font-size: 14px;
+  color: var(--text-body-3);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.panel-name-alt__kind {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--text-soft);
+  white-space: nowrap;
+}
+
+.panel-desc {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-bottom: 16px;
+}
+
+.panel-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+
+.meta-icon { color: var(--text-faint); font-size: 13px; flex-shrink: 0; }
+.meta-label { color: var(--text-muted); min-width: 70px; }
+.meta-value { color: var(--text-body-4); font-weight: 500; }
+.meta-value--link { color: #6aaae3; text-decoration: none; display: inline-flex;
+                    align-items: center; gap: 3px; }
+.meta-value--link:hover { text-decoration: underline; }
+.panel-map-link {
+  margin-left: 8px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-map-link:hover { text-decoration: underline; }
+
+/* ── Sector tree ───────────────────────────────────────── */
+.sector-tree {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.sector-tree__row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-body-4);
+  padding-left: calc(var(--depth, 0) * 14px);
+}
+.sector-tree__row--child::before {
+  content: '└';
+  color: var(--text-faint);
+  font-size: 11px;
+}
+.sector-tree__row--root::before {          /* a section: a bullet, like a list */
+  content: '•';
+  color: var(--text-faint);
+  font-size: 13px;
+}
+.sector-tree__label { flex: 1; }                       /* the codes line up on the right */
+.sector-tree__code { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+.sector-tree__row--leaf .sector-tree__label { font-style: italic; }
+.sector-stated {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.sector-stated__codes { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+
+/* ── Sections ──────────────────────────────────────────── */
+.panel-section {
+  margin-bottom: 18px;
+}
+
+.panel-section__title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+  margin-bottom: 8px;
+}
+
+/* A section nested inside another (the GLEIF parent statement inside Details) ends
+   the outer one, so its own bottom margin — and its last paragraph's — would stack
+   into ~34px of dead space before whatever follows the collapsible. Scoped to the
+   nested case so the spacing between top-level sections is untouched. */
+.panel-section .panel-section:last-child { margin-bottom: 0; }
+.panel-section .panel-section > .panel-desc:last-child { margin-bottom: 0; }
+
+/* Collapsible section header (e.g. Sources) */
+.panel-section__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  background: none;
+  border: none;
+  color: var(--slate);
+  cursor: pointer;
+}
+.panel-section__toggle:hover { color: var(--text-muted); }
+/* a title with its number and nothing to open (same address) */
+.panel-section__toggle--static, .panel-section__toggle--static:hover { cursor: default; color: var(--slate); }
+/* the same title as a link to the map */
+.panel-section__toggle--link:hover .panel-section__title { text-decoration: underline; }
+
+.panel-section__title--inline { margin-bottom: 0; }
+
+/* "How this record was put together" (PersonIdentity): the summary lines stay
+   visible, the lists open with the section. */
+.identity__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--text-muted-3);
+}
+.identity__list { list-style: none; margin: 4px 0 10px; padding: 0; }
+.identity__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--mist-15);
+  font-size: 13px;
+}
+.identity__name { font-weight: 600; color: var(--text-bright); }
+.identity__basis { flex: 1 1 100%; font-size: 12px; color: var(--text-soft-2); }
+.identity__note { margin: 6px 0; font-size: 12px; color: var(--text-soft-2); }
+.identity__link {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--indigo);
+  cursor: pointer;
+  text-align: left;
+}
+.identity__link:hover { text-decoration: underline; }
+/* How sure a merge is. Worded, never colour alone: the badge carries its label. */
+.identity__tier {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  color: var(--mist);
+  background: var(--mist-15);
+}
+.identity__tier--proof, .identity__tier--confirmed { color: #48bb78; background: rgba(72,187,120,0.15); }
+.identity__tier--strong { color: #6c7ae0; background: rgba(108,122,224,0.15); }
+.identity__tier--likely { color: #d69e2e; background: rgba(214,158,46,0.15); }
+[data-theme="light"] .identity__tier--proof, [data-theme="light"] .identity__tier--confirmed { color: #276749; }
+[data-theme="light"] .identity__tier--strong { color: #434190; }
+[data-theme="light"] .identity__tier--likely { color: #975a16; }
+
+.panel-section__cut {
+  margin: 6px 0 2px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-top: 1px dashed rgba(136,146,164,0.35);
+  padding-top: 6px;
+}
+
+.panel-section__count {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  background: rgba(74,144,217,0.12);
+  padding: 1px 7px;
+  border-radius: 99px;
+}
+
+.rel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  background: var(--surface-hover-2);
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+
+/* Clickable relationship row (navigates like a graph node) */
+button.rel-item--clickable {
+  width: 100%;
+  border: none;
+  gap: 8px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* its own hover stays quick; the graph-hover glow below fades slower */
+  transition: background 0.12s, box-shadow 0.25s ease;
+}
+button.rel-item--clickable:hover { background: #253454; }
+[data-theme="light"] button.rel-item--clickable:hover { background: #e2e8f4; }
+
+/* The row of the graph node under the mouse (desktop): the list lights up the
+   line a box stands for. Lighter than a hover and ringed in the company blue,
+   faded in and out so moving across the graph reads as a glow travelling
+   down the list rather than rows blinking. */
+.rel-item { transition: background 0.25s ease, box-shadow 0.25s ease; }
+/* …and the row of the box last TAPPED keeps the same light until the next
+   tap: on a phone there is no hover, and a tap is how a box finds its line. */
+.rel-item.rel-item--graph-hover,
+.rel-item.rel-item--graph-pick {
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+  background: #2d4170;
+  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px rgba(74, 144, 217, 0.35);
+}
+[data-theme="light"] .rel-item.rel-item--graph-hover,
+[data-theme="light"] .rel-item.rel-item--graph-pick {
+  background: #d6e4f7;
+  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px rgba(74, 144, 217, 0.25);
+}
+/* The row whose graph node is in focus — under the mouse on a desktop, at
+   the panel's centre on a phone: a shade darker, as the graph draws its box
+   darker and larger at the same moment, so list and picture answer each
+   other. Wins over the lighter hover shade: in focus IS the hover. */
+.rel-item.rel-item--graph-focus,
+button.rel-item--clickable.rel-item--graph-focus:hover {
+  background: #111a30;
+  box-shadow: inset 0 0 0 1px #2d4170;
+}
+[data-theme="light"] .rel-item.rel-item--graph-focus,
+[data-theme="light"] button.rel-item--clickable.rel-item--graph-focus:hover {
+  background: #d5dde9;
+  box-shadow: inset 0 0 0 1px #b8c4d6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rel-item, button.rel-item--clickable, .rel-item.rel-item--graph-hover, .rel-item.rel-item--graph-pick { transition: none; }
+}
+
+.rel-item__name {
+  font-size: 13px;
+  color: #e2e8f0;
+  font-weight: 500;
+  /* Absorb the row's free space so the marker stays tucked against the name and
+     the stake badge is what gets pushed to the right edge. Without this, the
+     row's `justify-content: space-between` spreads all three apart. */
+  flex: 1;
+  min-width: 0;
+}
+
+/* Node-type marker: same palette as the graph (see utils/entityColors.ts), and
+   the same shape language — round for a person, rounded-square for an entity.
+   Shape as well as colour, because person-green vs government-red is the
+   classic red/green confusion pair. */
+.rel-item__marker {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-right: 8px;
+  border-radius: 2px;
+  border: 1px solid;
+}
+
+.rel-item__marker--person { border-radius: 50%; }
+
+.ownership-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.voting-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: #f6c90e;
+  background: rgba(246,201,14,0.12);
+  border: 1px solid rgba(246,201,14,0.35);
+  white-space: nowrap;
+}
+
+.role-badge {
+  font-size: 11px;
+  color: var(--indigo);
+  background: rgba(108,122,224,0.15);
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+/* A role that has ended: same badge, stated more quietly than a current one, so
+   a long career does not read as a wall of live positions. */
+.role-badge--former {
+  color: var(--text-soft-2);
+  background: var(--mist-15);
+}
+
+.rel-item__year {
+  font-size: 11px;
+  color: var(--text-soft-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* "12 subsidiaries" — the companies under a subsidiary, at any level. A framed
+   chip like the ownership badge beside it, but quiet: grey, not bold. */
+.rel-item__below {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a3adbf;
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(163,173,191,0.6);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+[data-theme="light"] .rel-item__below { color: #4a5568; border-color: rgba(74,85,104,0.6); }
+/* the ownership badge with the chip beneath it */
+.rel-item__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+
+/* Said in place of a total the data cannot support — e.g. filings measuring
+   different share classes, whose percentages are not addable. */
+.ownership-note {
+  margin-top: 8px; padding-top: 6px;
+  border-top: 1px dashed rgba(139,149,167,0.3);
+  font-size: 11px; line-height: 1.4; color: var(--text-soft-2);
+}
+
+/* A stale community assertion: dimmed, still present, still clickable. Removal
+   would assert something no source stated; full opacity would vouch for a fact
+   nobody has confirmed in months. */
+.rel-item--stale { opacity: 0.5; }
+/* As-of view: a row the sources do not document for that year. */
+.rel-item--unknown { opacity: 0.5; }
+.rel-item--unknown .rel-item__name { font-style: italic; }
+
+/* A timeline year you can travel to. Inherits the heading's look; the
+   pressed state marks the year the graph shows. */
+.tl-group__label--btn {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.tl-group__label--btn:hover { color: var(--accent); }
+.tl-group__label--btn[aria-pressed="true"] { color: var(--accent); text-decoration: underline; }
+
+/* Trust cues on a relationship row. Confirmed is quiet green — reassurance, not
+   celebration; community is the grey of the rest of the muted vocabulary, a
+   texture difference rather than a warning. */
+.corroboration-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.corroboration-badge--confirmed {
+  color: var(--success);
+  border: 1px solid rgba(46,204,113,0.4);
+}
+.corroboration-badge--community {
+  color: var(--text-soft-2);
+  border: 1px dashed rgba(139,149,167,0.5);
+}
+
+/* How surely WE read the value (not who said it). Only the three grades worth
+   a hint are ever rendered, warmer the weaker: "inferred" (layout) in the
+   muted grey, "from text" (prose) amber, "from narrative" a red-brown so the
+   weakest reading is the one the eye lands on. Dotted, to differ from the
+   dashed community marker beside it. */
+.reading-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--text-soft-2);
+  border: 1px dotted rgba(139,149,167,0.6);
+}
+.reading-badge--prose {
+  color: #d4a24c;
+  border-color: rgba(212,162,76,0.55);
+}
+.reading-badge--narrative {
+  color: #e0875a;
+  border-color: rgba(224,135,90,0.6);
+}
+[data-theme="light"] .reading-badge--prose { color: #b7791f; }
+[data-theme="light"] .reading-badge--narrative { color: #c05621; }
+
+/* An owner listed with its own percent that the total leaves out: its shares
+   are counted in another owner's stake. Solid and square-cornered, to differ
+   from the two trust chips beside it — this one is about the sum, not about
+   how far to trust the row. */
+.counted-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--text-soft-2);
+  border: 1px solid rgba(139,149,167,0.5);
+}
+
+/* Computed (not sourced) rows/badges — e.g. free-float residual */
+/* The country that tells a company from a namesake in the same list. */
+.rel-item__place { color: var(--text-soft-2); font-weight: 400; }
+/* what a voting group's bloc controls, on its own line under the group's name */
+.rel-item__controls { display: block; font-size: 12px; margin-top: 2px; }
+/* "† 2018" after a person who has died — the same on every list */
+.rel-item__died { color: var(--text-soft-2); font-weight: 400; white-space: nowrap; }
+.rel-item__name--muted { color: #8b95a7; font-style: italic; font-weight: 400; }
+[data-theme="light"] .rel-item__name--muted { color: #718096; }
+
+.ownership-badge--computed {
+  border-color: var(--steel);
+  color: var(--steel);
+  border-style: dashed;
+}
+
+.ownership-warning {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #d69e2e;
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+
+/* Golden share / super-voting: voting control far above the economic stake */
+/* Just the bolt: an owner whose votes outrun its shareholding. Sized so it
+   reads as a mark beside the stake rather than a second value. */
+.voting-badge--marker { padding: 1px 5px; font-size: 11px; letter-spacing: 0; }
+
+/* Nominee / custodian marker — a holder of record, not a beneficial owner */
+.nominee-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #b7791f;
+  background: rgba(214, 158, 46, 0.16);
+  border: 1px solid rgba(214, 158, 46, 0.5);
+  padding: 1px 6px;
+  border-radius: 99px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+/* ── Source credibility ─────────────────────────────────── */
+.source-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+.source-item:last-child { margin-bottom: 0; }
+
+.source-item__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.source-item__name {
+  font-size: 12px;
+  color: var(--text-body-2);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.source-item__name:hover { color: var(--accent); }
+
+.source-type-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: rgba(108,122,224,0.15);
+  color: var(--indigo);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.credibility-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+
+.credibility-bar__fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+.credibility-score {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.source-item__prov {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #6b7688;
+}
+
+[data-theme="light"] .source-item__prov { color: #718096; }
+
+.source-statements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.source-statements__id {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 10px;
+  color: var(--text-soft-2);
+  word-break: break-all;
+}
+
+.panel-export {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.panel-export__btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: rgba(26,26,46,0.6);
+  border: 1px solid #2d2d50;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.panel-export__btn:hover {
+  color: var(--text);
+  border-color: rgba(255,255,255,0.2);
+}
+
+.panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--accent);
+  text-decoration: none;
+  margin-top: 4px;
+}
+
+.panel-link:hover { text-decoration: underline; }
+
+.panel-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.expand-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  padding: 10px;
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.expand-btn:hover:not(:disabled) { background: var(--accent-dark); }
+.expand-btn:disabled { opacity: 0.6; cursor: default; }
+
+/* ── Panel tabs (Overview / Timeline) ─────────────────── */
+.panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  /* Above the panel's scrolling body (.node-panel__scroll), not inside it:
+     the bar stays put, the scrollbar starts beneath it. */
+  background: var(--surface);
+}
+
+.panel-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-faint);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+
+.panel-tab:hover { color: var(--text); }
+
+.panel-tab--active {
+  color: var(--accent-strong);
+  border-bottom-color: var(--accent-strong);
+}
+
+/* ── Light theme ───────────────────────────────────────── */
+[data-theme="light"] .panel-empty p { color: #718096; }
+[data-theme="light"] .panel-name { color: #1a202c; }
+[data-theme="light"] .meta-value--link { color: #2563ab; }
+[data-theme="light"] .rel-item__name { color: #1a202c; }

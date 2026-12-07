@@ -1,0 +1,148 @@
+/* ── Search ────────────────────────────────────────────── */
+.search-wrap {
+  padding: 14px 16px 0;
+  position: relative;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #1e2a45;
+  border: 1px solid #2a3a5a;
+  border-radius: 10px;
+  padding: 8px 12px;
+  transition: border-color 0.15s;
+  position: relative;
+}
+
+.search-box:focus-within { border-color: var(--accent); }
+
+.search-icon {
+  color: var(--text-muted);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text);
+  font-size: 14px;
+  min-width: 0;
+}
+
+.search-input::placeholder { color: var(--text-faint); }
+
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  padding: 2px;
+  border-radius: 4px;
+  line-height: 1;
+  transition: color 0.15s;
+  flex-shrink: 0;
+}
+
+.search-clear-btn:hover { color: var(--text); }
+
+.search-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid var(--border-2);
+  border-top-color: var(--accent-strong);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.search-dropdown {
+  position: absolute;
+  top: calc(100% - 0px);
+  left: 16px; right: 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  /* Cap the height and scroll when there are more results than fit, instead of
+     running off the bottom of the viewport. */
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  z-index: 100;
+}
+
+.search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.search-item:hover, .search-item--active { background: #253454; }
+
+/* The node badge is shared with the panel header, where it sits on its own line
+   above the name and needs the gap below it. In a search row it is one flex item
+   of three, so drop the margin and stop it being squashed by a long name. */
+.search-item .node-type-badge { margin-bottom: 0; flex-shrink: 0; }
+
+/* No-results "scrape X?" affordance + its sign-in hint */
+.search-item--scrape { color: #6aaae3; font-weight: 600; }
+.search-item--hint { cursor: default; color: var(--steel); font-size: 13px; }
+.search-item--hint:hover { background: transparent; }
+
+/* Node-panel force-rescrape button */
+/* Sits between the Details and Sources sections: tighten the gap above (Details already
+   has an 18px bottom margin) and open up the gap below so it isn't glued to Sources. */
+.panel-rescrape { padding: 0 16px 16px; margin-top: -8px; }
+.panel-rescrape__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--navy-line);
+  border-radius: 8px;
+  color: #6aaae3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+.panel-rescrape__btn:hover:not(:disabled) { border-color: var(--accent); color: #8fc1ee; }
+.panel-rescrape__btn:disabled { opacity: 0.5; cursor: progress; }
+/* Not signed in: the button stays, muted, and a click opens the sign-in. */
+.panel-rescrape__btn--locked { opacity: 0.55; }
+.panel-rescrape__note { font-size: 11px; color: var(--text-soft-2); margin: 6px 0 0; }
+
+.search-item__name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+.search-item__country {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* ── Light theme ───────────────────────────────────────── */
+[data-theme="light"] .search-dropdown { box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+[data-theme="light"] .search-item:hover, [data-theme="light"] .search-item--active { background: #eef2f7; }
