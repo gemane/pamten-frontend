@@ -215,17 +215,6 @@
 }
 .settings-legal a:hover { color: #cfe3f2; text-decoration: underline; }
 
-.settings-theme-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.settings-theme-label {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
 .settings-account {
   display: flex;
   flex-direction: column;
@@ -329,27 +318,6 @@
 
 .login-btn:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
 
-.user-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 8px;
-  background: var(--surface-hover);
-  border: 1px solid var(--border-2);
-  border-radius: 7px;
-  font-size: 12px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.user-badge__email {
-  color: var(--text-strong);
-  font-weight: 500;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .user-badge__role {
   font-size: 10px;
   font-weight: 700;
@@ -362,22 +330,6 @@
 .user-badge__role--admin       { background: rgba(74,144,217,0.2); color: var(--accent); }
 .user-badge__role--contributor { background: var(--success-15); color: var(--success); }
 .user-badge__role--viewer      { background: rgba(255,255,255,0.06); color: var(--slate); }
-
-.user-badge__logout {
-  background: transparent;
-  border: none;
-  color: #4a5568;
-  font-size: 13px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  margin-left: 2px;
-  border-radius: 4px;
-  transition: color 0.15s;
-}
-
-.user-badge__logout:hover { color: var(--danger-soft); }
 
 /* ── User management (admin Settings panel) ─────────────────────── */
 .user-list { display: flex; flex-direction: column; gap: 6px; }
@@ -426,7 +378,6 @@
 }
 [data-theme="light"] .modal__input::placeholder { color: #718096; }
 
-[data-theme="light"] .user-badge__logout { color: #718096; }
 [data-theme="light"] .settings-legal a { color: #4a6b85; }
 [data-theme="light"] .settings-legal a:hover { color: #1a202c; }
 [data-theme="light"] .settings-logout-btn:hover { border-color: #e53e3e; color: #e53e3e; }

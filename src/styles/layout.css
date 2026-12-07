@@ -229,16 +229,6 @@
 .left-panel__detail::-webkit-scrollbar-track { background: transparent; }
 .left-panel__detail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
 
-.error-msg {
-  margin: 8px 16px;
-  padding: 8px 12px;
-  background: rgba(231, 76, 60, 0.15);
-  border: 1px solid rgba(231, 76, 60, 0.3);
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--danger-soft);
-}
-
 /* ── Right panel ───────────────────────────────────────── */
 .right-panel {
   flex: 1;

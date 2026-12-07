@@ -706,32 +706,6 @@ a.source-item__name:hover { color: var(--accent); }
 
 .panel-link:hover { text-decoration: underline; }
 
-.panel-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.expand-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex: 1;
-  padding: 10px;
-  background: var(--accent);
-  color: var(--white);
-  border: none;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.expand-btn:hover:not(:disabled) { background: var(--accent-dark); }
-.expand-btn:disabled { opacity: 0.6; cursor: default; }
-
 /* ── Panel tabs (Overview / Timeline) ─────────────────── */
 .panel-tabs {
   display: flex;

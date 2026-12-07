@@ -193,24 +193,6 @@ body {
 
 .toast__close:hover { color: var(--text); }
 
-/* ── Theme toggle ──────────────────────────────────────── */
-.theme-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  color: var(--text-muted);
-  font-size: 15px;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: color 0.15s, border-color 0.15s;
-}
-.theme-toggle:hover { color: var(--text); border-color: var(--border); }
-
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] {
   color-scheme: light;
