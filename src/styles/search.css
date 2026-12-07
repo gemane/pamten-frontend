@@ -82,7 +82,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--black) 50%, transparent);
   z-index: 100;
 }
 
@@ -144,5 +144,5 @@
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .search-dropdown { box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+[data-theme="light"] .search-dropdown { box-shadow: 0 8px 32px color-mix(in srgb, var(--black) 15%, transparent); }
 [data-theme="light"] .search-item:hover, [data-theme="light"] .search-item--active { background: #eef2f7; }

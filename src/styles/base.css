@@ -142,7 +142,7 @@ body {
   letter-spacing: 0.05em;
 }
 .lang-btn:hover { color: var(--text-max); }
-.lang-btn--active { color: #fff; border-color: #4A90D9; background: rgba(74,144,217,0.15); }
+.lang-btn--active { color: #fff; border-color: #4A90D9; background: color-mix(in srgb, var(--accent) 15%, transparent); }
 
 /* ── Toast ─────────────────────────────────────────────── */
 .toast {
