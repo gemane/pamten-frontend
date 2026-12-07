@@ -63,6 +63,15 @@ beside it, is either used once or twice, or could not be moved safely: its light
 also overrides another rule of the same element (a `:hover`, an `--active` modifier),
 so removing it would change the light theme.
 
+A translucent tint is written from its base token, not as a new colour:
+
+```css
+background: color-mix(in srgb, var(--accent) 15%, transparent);   /* the accent at 15 % */
+```
+
+That is the same pixel as `rgba(74,144,217,0.15)`, and it follows the token. A tint used
+three times or more has a token of its own (`--danger-10`, `--shadow-45`).
+
 `src/styles/tokens.test.ts` fails on a `var()` that names no token, a token nothing
 uses, and a light override equal to its dark value.
 

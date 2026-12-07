@@ -44,7 +44,7 @@
   background: var(--white);
   padding: 5px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--black) 20%, transparent);
   box-sizing: border-box;
 }
 
@@ -55,7 +55,7 @@
   object-fit: cover;
   border-radius: 10px;
   margin-bottom: 14px;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--black) 30%, transparent);
 }
 
 .node-type-badge {
@@ -69,9 +69,9 @@
   margin-bottom: 10px;
 }
 
-.node-type-badge--company { background: rgba(74,144,217,0.2); color: var(--accent); }
-.node-type-badge--brand   { background: rgba(230,126, 34,0.2); color: var(--warning); }
-.node-type-badge--holding { background: rgba(142, 68,173,0.2); color: var(--purple); }
+.node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+.node-type-badge--holding { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
 .node-type-badge--government { background: rgba(176, 58, 46,0.2); color: #B03A2E; }
 .node-type-badge--foundation { background: rgba(22,160,133,0.2); color: #16A085; }
 .node-type-badge--fund       { background: rgba(183,149, 11,0.2); color: #8a7009; }
@@ -267,7 +267,7 @@
   background: var(--mist-15);
 }
 .identity__tier--proof, .identity__tier--confirmed { color: #48bb78; background: rgba(72,187,120,0.15); }
-.identity__tier--strong { color: #6c7ae0; background: rgba(108,122,224,0.15); }
+.identity__tier--strong { color: #6c7ae0; background: color-mix(in srgb, var(--indigo) 15%, transparent); }
 .identity__tier--likely { color: #d69e2e; background: rgba(214,158,46,0.15); }
 [data-theme="light"] .identity__tier--proof, [data-theme="light"] .identity__tier--confirmed { color: #276749; }
 [data-theme="light"] .identity__tier--strong { color: #434190; }
@@ -277,7 +277,7 @@
   margin: 6px 0 2px;
   font-size: 11px;
   color: var(--text-muted);
-  border-top: 1px dashed rgba(136,146,164,0.35);
+  border-top: 1px dashed color-mix(in srgb, var(--steel) 35%, transparent);
   padding-top: 6px;
 }
 
@@ -285,7 +285,7 @@
   font-size: 10px;
   font-weight: 700;
   color: var(--accent);
-  background: rgba(74,144,217,0.12);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 1px 7px;
   border-radius: 99px;
 }
@@ -325,12 +325,12 @@ button.rel-item--clickable:hover { background: #253454; }
 .rel-item.rel-item--graph-pick {
   transition: background 0.25s ease, box-shadow 0.25s ease;
   background: #2d4170;
-  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px rgba(74, 144, 217, 0.35);
+  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 [data-theme="light"] .rel-item.rel-item--graph-hover,
 [data-theme="light"] .rel-item.rel-item--graph-pick {
   background: #d6e4f7;
-  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px rgba(74, 144, 217, 0.25);
+  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 /* The row whose graph node is in focus — under the mouse on a desktop, at
    the panel's centre on a phone: a shade darker, as the graph draws its box
@@ -399,7 +399,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .role-badge {
   font-size: 11px;
   color: var(--indigo);
-  background: rgba(108,122,224,0.15);
+  background: color-mix(in srgb, var(--indigo) 15%, transparent);
   padding: 2px 8px;
   border-radius: 99px;
   font-weight: 600;
@@ -432,7 +432,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   white-space: nowrap;
   flex-shrink: 0;
 }
-[data-theme="light"] .rel-item__below { color: #4a5568; border-color: rgba(74,85,104,0.6); }
+[data-theme="light"] .rel-item__below { color: #4a5568; border-color: color-mix(in srgb, var(--slate) 60%, transparent); }
 /* the ownership badge with the chip beneath it */
 .rel-item__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 
@@ -479,7 +479,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 .corroboration-badge--confirmed {
   color: var(--success);
-  border: 1px solid rgba(46,204,113,0.4);
+  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 .corroboration-badge--community {
   color: var(--text-soft);
@@ -580,7 +580,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   flex-direction: column;
   gap: 5px;
   padding: 8px 10px;
-  background: rgba(255,255,255,0.04);
+  background: color-mix(in srgb, var(--white) 4%, transparent);
   border-radius: 8px;
   margin-bottom: 6px;
 }
@@ -613,7 +613,7 @@ a.source-item__name:hover { color: var(--accent); }
   font-size: 10px;
   padding: 2px 6px;
   border-radius: 99px;
-  background: rgba(108,122,224,0.15);
+  background: color-mix(in srgb, var(--indigo) 15%, transparent);
   color: var(--indigo);
   font-weight: 600;
   text-transform: uppercase;
@@ -625,7 +625,7 @@ a.source-item__name:hover { color: var(--accent); }
 .credibility-bar {
   height: 4px;
   border-radius: 2px;
-  background: rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--white) 8%, transparent);
   overflow: hidden;
 }
 
@@ -689,7 +689,7 @@ a.source-item__name:hover { color: var(--accent); }
 
 .panel-export__btn:hover {
   color: var(--text);
-  border-color: rgba(255,255,255,0.2);
+  border-color: color-mix(in srgb, var(--white) 20%, transparent);
 }
 
 .panel-link {

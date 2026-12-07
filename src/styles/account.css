@@ -2,7 +2,7 @@
 .modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.6);
+  background: color-mix(in srgb, var(--black) 60%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,8 +275,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px 14px;
   padding: 10px 12px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--white) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 8%, transparent);
   border-radius: 8px;
 }
 .mfa-recovery code { font-size: 13px; letter-spacing: 1px; color: var(--cloud); }
@@ -327,9 +327,9 @@
   letter-spacing: 0.04em;
 }
 
-.user-badge__role--admin       { background: rgba(74,144,217,0.2); color: var(--accent); }
+.user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
 .user-badge__role--contributor { background: var(--success-15); color: var(--success); }
-.user-badge__role--viewer      { background: rgba(255,255,255,0.06); color: var(--slate); }
+.user-badge__role--viewer      { background: color-mix(in srgb, var(--white) 6%, transparent); color: var(--slate); }
 
 /* ── User management (admin Settings panel) ─────────────────────── */
 .user-list { display: flex; flex-direction: column; gap: 6px; }
@@ -339,8 +339,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.07);
+  background: color-mix(in srgb, var(--white) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 7%, transparent);
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -349,8 +349,8 @@
 .user-row__select-wrap { position: relative; display: flex; align-items: center; }
 .user-row__role-select {
   appearance: none;
-  background: rgba(255,255,255,0.07);
-  border: 1px solid rgba(255,255,255,0.12);
+  background: color-mix(in srgb, var(--white) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--white) 12%, transparent);
   border-radius: 4px;
   color: var(--pale);
   font-size: 12px;

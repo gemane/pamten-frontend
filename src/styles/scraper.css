@@ -34,7 +34,7 @@
 }
 
 .scraper-status--on  { background: var(--success-15); color: var(--success); }
-.scraper-status--off { background: rgba(231,76, 60,0.15);  color: var(--danger); }
+.scraper-status--off { background: color-mix(in srgb, var(--danger) 15%, transparent);  color: var(--danger); }
 
 .scraper-status__dot {
   width: 6px;
@@ -57,7 +57,7 @@
 }
 
 .scraper-disabled-msg code {
-  background: rgba(255,255,255,0.08);
+  background: color-mix(in srgb, var(--white) 8%, transparent);
   padding: 1px 5px;
   border-radius: 4px;
   font-family: monospace;
@@ -383,7 +383,7 @@
 }
 
 .scraper-source-result--disabled .scraper-source-result__count {
-  background: rgba(255,255,255,0.05);
+  background: color-mix(in srgb, var(--white) 5%, transparent);
   color: var(--slate);
 }
 
@@ -440,15 +440,15 @@
 /* White like the filter and ⓘ buttons across the canvas — the grey-blue these
    had made one row of controls look like two different kinds. */
 [data-theme="light"] .graph-action-btn {
-  background: rgba(255,255,255,0.9);
-  border-color: rgba(0,0,0,0.12);
+  background: color-mix(in srgb, var(--white) 90%, transparent);
+  border-color: color-mix(in srgb, var(--black) 12%, transparent);
 }
-[data-theme="light"] .graph-action-btn:hover { border-color: rgba(0,0,0,0.25); }
+[data-theme="light"] .graph-action-btn:hover { border-color: color-mix(in srgb, var(--black) 25%, transparent); }
 [data-theme="light"] .graph-action-btn--clear:hover { color: #c0392b; border-color: rgba(192,57,43,0.4); }
 
-[data-theme="light"] .source-item { background: rgba(0,0,0,0.04); }
-[data-theme="light"] .source-type-badge { background: rgba(108,122,224,0.12); }
-[data-theme="light"] .credibility-bar { background: rgba(0,0,0,0.08); }
+[data-theme="light"] .source-item { background: color-mix(in srgb, var(--black) 4%, transparent); }
+[data-theme="light"] .source-type-badge { background: color-mix(in srgb, var(--indigo) 12%, transparent); }
+[data-theme="light"] .credibility-bar { background: color-mix(in srgb, var(--black) 8%, transparent); }
 
 [data-theme="light"] .panel-export__btn {
   background: rgba(240,244,248,0.6);
@@ -694,7 +694,7 @@
   white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
 }
-.graph-filters__toggle:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+.graph-filters__toggle:hover { color: #fff; border-color: color-mix(in srgb, var(--white) 30%, transparent); }
 .graph-filters__toggle--on { color: #cfe3fa; border-color: #4A90D9; }
 .graph-filters__badge {
   min-width: 17px;
@@ -714,14 +714,14 @@
   max-height: min(70vh, 520px);
   overflow-y: auto;
   background: rgba(20, 20, 40, 0.96);
-  border: 1px solid rgba(255,255,255,0.1);
+  border: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
   border-radius: 10px;
   padding: 4px 14px;
   backdrop-filter: blur(8px);
-  box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--black) 35%, transparent);
 }
 .graph-filters__row { padding: 11px 0; }
-.graph-filters__row + .graph-filters__row { border-top: 1px solid rgba(255,255,255,0.08); }
+.graph-filters__row + .graph-filters__row { border-top: 1px solid color-mix(in srgb, var(--white) 8%, transparent); }
 .graph-filters__label {
   margin: 0 0 7px;
   font-size: 10px;
@@ -746,7 +746,7 @@
 .graph-filters__segment:first-child { border-radius: 8px 0 0 8px; }
 .graph-filters__segment:last-child  { border-radius: 0 8px 8px 0; border-left: 0; }
 .graph-filters__chip:hover,
-.graph-filters__segment:hover { color: #fff; border-color: rgba(255,255,255,0.3); }
+.graph-filters__segment:hover { color: #fff; border-color: color-mix(in srgb, var(--white) 30%, transparent); }
 .graph-filters__chip--active,
 .graph-filters__chip--active:hover,
 .graph-filters__segment--active,
@@ -829,7 +829,7 @@ select.graph-filters__select {
   text-align: left;
   cursor: pointer;
 }
-.graph-filters__item:hover { background: rgba(255,255,255,0.06); }
+.graph-filters__item:hover { background: color-mix(in srgb, var(--white) 6%, transparent); }
 .graph-filters__item--active { color: var(--accent-strong); font-weight: 700; }
 .graph-filters__count { color: var(--text-soft); font-variant-numeric: tabular-nums; }
 
@@ -841,7 +841,7 @@ select.graph-filters__select {
   flex-shrink: 0;
   max-width: 45%;
   padding: 3px 8px;
-  background: rgba(74,144,217,0.16);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   border: 1px solid var(--accent);
   border-radius: 12px;
   color: #cfe3fa;
@@ -852,23 +852,23 @@ select.graph-filters__select {
 }
 .search-country-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-[data-theme="light"] .graph-filters__toggle { background: rgba(255,255,255,0.9); border-color: rgba(0,0,0,0.12); color: #4a5568; }
-[data-theme="light"] .graph-filters__toggle:hover { color: #1a202c; border-color: rgba(0,0,0,0.25); }
+[data-theme="light"] .graph-filters__toggle { background: color-mix(in srgb, var(--white) 90%, transparent); border-color: color-mix(in srgb, var(--black) 12%, transparent); color: #4a5568; }
+[data-theme="light"] .graph-filters__toggle:hover { color: #1a202c; border-color: color-mix(in srgb, var(--black) 25%, transparent); }
 [data-theme="light"] .graph-filters__toggle--on { color: #2b6cb0; border-color: #4A90D9; }
-[data-theme="light"] .graph-filters__panel { background: rgba(255,255,255,0.98); border-color: rgba(0,0,0,0.1); box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
-[data-theme="light"] .graph-filters__row + .graph-filters__row { border-top-color: rgba(0,0,0,0.08); }
+[data-theme="light"] .graph-filters__panel { background: color-mix(in srgb, var(--white) 98%, transparent); border-color: color-mix(in srgb, var(--black) 10%, transparent); box-shadow: 0 8px 28px color-mix(in srgb, var(--black) 14%, transparent); }
+[data-theme="light"] .graph-filters__row + .graph-filters__row { border-top-color: color-mix(in srgb, var(--black) 8%, transparent); }
 [data-theme="light"] .graph-filters__chip,
 [data-theme="light"] .graph-filters__segment,
 [data-theme="light"] .graph-filters__select,
 [data-theme="light"] .graph-filters__clear { border-color: #cbd5e0; color: #4a5568; }
 [data-theme="light"] .graph-filters__chip:hover,
-[data-theme="light"] .graph-filters__segment:hover { color: #1a202c; border-color: rgba(0,0,0,0.3); }
+[data-theme="light"] .graph-filters__segment:hover { color: #1a202c; border-color: color-mix(in srgb, var(--black) 30%, transparent); }
 [data-theme="light"] .graph-filters__chip--active,
 [data-theme="light"] .graph-filters__chip--active:hover,
 [data-theme="light"] .graph-filters__segment--active,
 [data-theme="light"] .graph-filters__segment--active:hover { background: #4A90D9; border-color: #4A90D9; color: #fff; }
-[data-theme="light"] .graph-filters__item:hover { background: rgba(0,0,0,0.05); }
-[data-theme="light"] .search-country-chip { background: rgba(74,144,217,0.12); color: #2b6cb0; }
+[data-theme="light"] .graph-filters__item:hover { background: color-mix(in srgb, var(--black) 5%, transparent); }
+[data-theme="light"] .search-country-chip { background: color-mix(in srgb, var(--accent) 12%, transparent); color: #2b6cb0; }
 
 /* On a phone the panel lies over the page (see GraphFilters): the short canvas
    would clip it. `top` and `max-height` come from the component. */
@@ -924,10 +924,10 @@ select.graph-filters__select {
 .image-zoom__figure .panel-image-credit { margin: 10px 0 0; font-size: 12px; color: #b8c2d6; text-align: center; }
 .image-zoom__close {
   position: absolute; top: 10px; right: 14px; width: 36px; height: 36px;
-  border: none; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
+  border: none; border-radius: 50%; background: color-mix(in srgb, var(--white) 12%, transparent);
   color: var(--text-max); font-size: 24px; line-height: 1; cursor: pointer;
 }
-.image-zoom__close:hover { background: rgba(255, 255, 255, 0.22); }
+.image-zoom__close:hover { background: color-mix(in srgb, var(--white) 22%, transparent); }
 [data-theme="light"] .image-zoom { background: rgba(240, 244, 248, 0.94); }
 [data-theme="light"] .image-zoom__figure .panel-image-credit { color: #4a5568; }
-[data-theme="light"] .image-zoom__close { background: rgba(0, 0, 0, 0.08); }
+[data-theme="light"] .image-zoom__close { background: color-mix(in srgb, var(--black) 8%, transparent); }
