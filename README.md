@@ -45,7 +45,7 @@ VITE_API_URL=http://localhost:8000
 src/
 ├── App.tsx                  # Root component, layout, tab routing
 ├── types.ts                 # Shared TypeScript types (single source of truth)
-├── index.css                # All styles (dark theme)
+├── index.css                # All styles; the design tokens at the top
 ├── main.tsx                 # React entry point
 ├── vite-env.d.ts            # Module declarations (react-simple-maps)
 ├── components/
