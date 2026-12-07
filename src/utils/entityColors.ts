@@ -3,7 +3,7 @@
  *
  * These colours were duplicated in five places — the cytoscape selectors in
  * Graph.tsx, the inline styles in GraphLegend.tsx, the `.node-type-badge--*`
- * rules in index.css, and partial three-entry copies in ScraperPanel.tsx and
+ * rules in styles/panel.css, and partial three-entry copies in ScraperPanel.tsx and
  * MapPanel.tsx. The partial ones were already wrong: they knew about company,
  * brand and holding, so funds, foundations, governments and nonprofits rendered
  * neutral grey.

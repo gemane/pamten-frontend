@@ -14,11 +14,44 @@ Keep the two repos in step — a frontend change that needs a backend change sho
 
 ## Styling
 
-All styles are plain CSS in `src/index.css`; there is no CSS framework and no CSS-in-JS.
+All styles are plain CSS; there is no CSS framework and no CSS-in-JS. Class names are
+global, so a class has one meaning in the whole app.
+
+### The files
+
+`src/index.css` is only a list: one `@import` per file of `src/styles/`. Vite bundles
+them into one stylesheet in that order.
+
+| File | Holds |
+|---|---|
+| `tokens.css` | the design tokens (below) |
+| `base.css` | reset, app shell, loading bar, toast, update gate, theme and language switches |
+| `layout.css` | the two panels, tabs, bottom navigation, breadcrumb, welcome overlay |
+| `search.css` | the search field and its results |
+| `panel.css` | the node panel: details, sections, industry tree, sources, action menus |
+| `timeline.css` | the timeline |
+| `graph.css` | the graph canvas and its controls: top bar, legend, filters, tooltips |
+| `map.css` | the map and its panel |
+| `account.css` | login, settings, two-factor, user management |
+| `moderation.css` | reports, the flag queue, the duplicate review |
+| `scraper.css` | the Scraper tab: sources, runs, imports, federation, coverage |
+| `mobile.css` | the phone layout: what changes below 640 px, across all areas |
+
+**The order matters.** Two rules of the same specificity are decided by which comes
+later, so a file further down the list wins. `tokens.css` is first and `mobile.css` is
+last, because the phone layout overrides the areas above it. A new rule goes into the
+file of its area; a new file goes into the list in `index.css`
+(`src/styles/tokens.test.ts` fails when a file is missing from it).
+
+A `[data-theme="light"]` rule sits in the file of the class it restyles: beside its
+base rule, or under the heading "Light theme" further down in that file.
+
+The tests that assert on the stylesheet's text (`layout.test.ts`, `tokens.test.ts`) read
+all the files in list order through `src/styles/readStyles.ts`.
 
 ### Design tokens
 
-The colours used three times or more are custom properties at the top of the file:
+The colours used three times or more are custom properties in `src/styles/tokens.css`:
 
 - `:root` holds the dark theme, which is the default.
 - `[data-theme="light"]`, right below it, overrides the names whose light value differs.
