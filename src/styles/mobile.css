@@ -121,13 +121,12 @@
     letter-spacing: 0.01em;
   }
 
-  .bottom-nav-btn:hover { color: #c0c8d8; }
+  .bottom-nav-btn:hover { color: var(--text-strong); }
 
   .bottom-nav-btn--active { color: var(--accent-strong); }
 }
 
 /* ── Light theme ───────────────────────────────────────── */
 @media (max-width: 640px) {
-  [data-theme="light"] .bottom-nav-btn:hover { color: #1a202c; }
 }
 

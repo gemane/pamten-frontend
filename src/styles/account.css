@@ -58,7 +58,7 @@
   background: transparent;
   border: none;
   border-bottom: 2px solid transparent;
-  color: #4a5568;
+  color: var(--text-faint);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -66,7 +66,7 @@
   transition: color 0.15s, border-color 0.15s;
 }
 
-.modal__tab:hover { color: #eaeaea; }
+.modal__tab:hover { color: var(--text); }
 .modal__tab--active { color: var(--accent); border-bottom-color: var(--accent); }
 
 .modal__form {
@@ -84,18 +84,18 @@
 
 .modal__input {
   width: 100%;
-  background: #1e2a45;
-  border: 1px solid #2a3a5a;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   padding: 10px 12px;
-  color: #eaeaea;
+  color: var(--text);
   font-size: 14px;
   outline: none;
   transition: border-color 0.15s;
 }
 
 .modal__input:focus { border-color: var(--accent); }
-.modal__input::placeholder { color: #4a5568; }
+.modal__input::placeholder { color: var(--text-faint); }
 
 .modal__error {
   display: flex;
@@ -213,7 +213,7 @@
   text-decoration: none;
   width: fit-content;
 }
-.settings-legal a:hover { color: #cfe3f2; text-decoration: underline; }
+.settings-legal a:hover { color: var(--text-strong); text-decoration: underline; }
 
 .settings-account {
   display: flex;
@@ -352,7 +352,7 @@
   background: rgba(255,255,255,0.07);
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 4px;
-  color: #e2e8f0;
+  color: var(--pale);
   font-size: 12px;
   padding: 3px 22px 3px 7px;
   cursor: pointer;
@@ -369,15 +369,6 @@
 
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] .modal__close:hover { background: #eef2f7; }
-[data-theme="light"] .modal__tab { color: #718096; }
-[data-theme="light"] .modal__tab:hover { color: #1a202c; }
-[data-theme="light"] .modal__input {
-  background: #ffffff;
-  border-color: #b8c4d4;
-  color: #1a202c;
-}
-[data-theme="light"] .modal__input::placeholder { color: #718096; }
 
 [data-theme="light"] .settings-legal a { color: #4a6b85; }
-[data-theme="light"] .settings-legal a:hover { color: #1a202c; }
 [data-theme="light"] .settings-logout-btn:hover { border-color: #e53e3e; color: #e53e3e; }

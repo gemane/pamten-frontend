@@ -60,7 +60,7 @@ body {
   gap: 10px;
   width: min(420px, 90%);
   padding: 28px 32px;
-  background: #16223c;
+  background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 14px;
   box-shadow: 0 12px 40px var(--shadow-45);
@@ -74,7 +74,7 @@ body {
   height: 5px;
   margin-top: 6px;
   border-radius: 4px;
-  background: #22314f;
+  background: var(--surface-chip);
   overflow: hidden;
 }
 .scrape-overlay__bar span {
@@ -90,8 +90,6 @@ body {
   100% { left: 100%; }
 }
 [data-theme="light"] .scrape-overlay { background: rgba(230, 236, 245, 0.6); }
-[data-theme="light"] .scrape-overlay__card { background: #ffffff; }
-[data-theme="light"] .scrape-overlay__bar { background: #dbe3ef; }
 
 /* ── Minimum-app-version check (components/UpdateGate.tsx) ─────────────────── */
 /* Required: covers everything, on purpose — this build must not keep running. */
@@ -102,7 +100,7 @@ body {
 }
 .update-gate__card {
   max-width: 360px; width: 100%; padding: 24px; border-radius: 14px;
-  background: #16213a; color: #e8edf5; text-align: center;
+  background: var(--surface); color: var(--text-bright); text-align: center;
   box-shadow: 0 12px 40px var(--shadow-40);
 }
 .update-gate__card h2 { margin: 0 0 10px; font-size: 20px; }
@@ -112,22 +110,20 @@ body {
   background: var(--accent); color: var(--white); cursor: pointer;
 }
 [data-theme="light"] .update-gate { background: rgba(240, 244, 248, 0.94); }
-[data-theme="light"] .update-gate__card { background: #fff; color: #1a202c; }
 [data-theme="light"] .update-gate__card p { color: #4a5568; }
 
 /* Available: a dismissible strip above the bottom navigation. */
 .update-banner {
   position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
   z-index: 9000; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  padding: 10px 12px; border-radius: 10px; background: #16213a; color: #e8edf5;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35); font-size: 13px;
+  padding: 10px 12px; border-radius: 10px; background: var(--surface); color: var(--text-bright);
+  box-shadow: 0 6px 24px var(--shadow-40); font-size: 13px;
 }
 .update-banner__text { flex: 1; min-width: 160px; }
 .update-banner__button { padding: 7px 12px; }
 .update-banner__later {
   border: none; background: none; color: var(--text-muted); font: inherit; cursor: pointer; padding: 7px 6px;
 }
-[data-theme="light"] .update-banner { background: #fff; color: #1a202c; }
 
 /* ── Language switcher ──────────────────────────────────── */
 .lang-switcher {
@@ -138,14 +134,14 @@ body {
   background: none;
   border: 1px solid transparent;
   border-radius: 6px;
-  color: #8892a4;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   padding: 3px 7px;
   cursor: pointer;
   letter-spacing: 0.05em;
 }
-.lang-btn:hover { color: #fff; }
+.lang-btn:hover { color: var(--text-max); }
 .lang-btn--active { color: #fff; border-color: #4A90D9; background: rgba(74,144,217,0.15); }
 
 /* ── Toast ─────────────────────────────────────────────── */

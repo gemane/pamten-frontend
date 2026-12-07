@@ -15,7 +15,7 @@
   font-size: 11px;
   font-weight: 600;
   color: var(--danger);
-  background: rgba(231, 76, 60, 0.12);
+  background: var(--danger-10);
 }
 .report-btn {
   display: inline-flex;
@@ -132,8 +132,7 @@
 .rel-row__history:hover, .rel-row__history[aria-expanded="true"] { background: #253454; color: var(--text-bright); }
 [data-theme="light"] .rel-row__history:hover,
 [data-theme="light"] .rel-row__history[aria-expanded="true"] { background: #e2e8f4; }
-.stake-history { margin: -2px 0 6px 10px; padding: 6px 10px; border-left: 2px solid #253454; font-size: 12px; }
-[data-theme="light"] .stake-history { border-left-color: #cbd5e0; }
+.stake-history { margin: -2px 0 6px 10px; padding: 6px 10px; border-left: 2px solid var(--border-soft); font-size: 12px; }
 .stake-history__title { font-weight: 600; color: #a0aec0; margin-bottom: 4px; }
 .stake-history__note { color: var(--steel); }
 .stake-history__rows { list-style: none; margin: 0; padding: 0; }
@@ -170,21 +169,21 @@
 }
 .dup-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
 .dup-empty { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 28px; color: var(--text-muted); font-size: 13px; }
-.dup-group { border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; background: #12203c; }
-.dup-group--high   { border-left: 3px solid #e0524a; }
+.dup-group { border: 1px solid var(--border-soft); border-radius: 10px; padding: 12px; background: var(--surface-card); }
+.dup-group--high   { border-left: 3px solid var(--danger-strong); }
 .dup-group--medium { border-left: 3px solid #e0a83a; }
 .dup-group--low    { border-left: 3px solid #5a6b8a; }
 .dup-group__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
 .dup-conf { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px; }
 .dup-conf--high   { background: #3a1714; color: #f0837a; }
 .dup-conf--medium { background: #3a2c12; color: #f0c060; }
-.dup-conf--low    { background: #22304a; color: #9db0d0; }
+.dup-conf--low    { background: var(--surface-chip); color: #9db0d0; }
 .dup-distinct { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #e0a83a; }
 .dup-group__reason { font-size: 12px; color: var(--text-muted); }
 .dup-group__members { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
 .dup-member {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
-  background: #1a2c4a; border: 1px solid var(--border-strong); border-radius: 8px;
+  background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 8px;
   color: var(--text-body); font-size: 13px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
 .dup-member:hover:not(:disabled) { border-color: var(--accent-bright); }
@@ -196,7 +195,7 @@
 .dup-group__hint { font-size: 11px; color: var(--text-dim); }
 .dup-merge-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; margin-left: auto;
-  background: #24304a; color: #dbe4f0; border: 1px solid var(--border-bold); border-radius: 8px;
+  background: var(--surface-raised); color: var(--text-bright); border: 1px solid var(--border-bold); border-radius: 8px;
   font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.15s;
 }
 .dup-merge-btn:hover:not(:disabled) { background: #2e3c5c; }
@@ -204,7 +203,7 @@
 .scraper-dup-link {
   display: inline-flex; align-items: center; gap: 7px; margin: 4px 0 12px; padding: 8px 12px;
   background: #16213e; border: 1px solid var(--navy-line); border-radius: 8px;
-  color: #c3ccda; font-size: 13px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  color: var(--cloud); font-size: 13px; cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
 .scraper-dup-link:hover { border-color: var(--accent-bright); background: #1a2848; }
 .scraper-dup-link__badge { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #7ee29b; background: #16351f; padding: 2px 6px; border-radius: 4px; }
@@ -224,11 +223,11 @@
   background: transparent; color: #e0a83a; border: 1px solid #6a531f; border-radius: 8px;
   font-size: 12px; cursor: pointer; transition: background 0.15s;
 }
-.dup-sep-btn:hover:not(:disabled) { background: #2a2410; }
+.dup-sep-btn:hover:not(:disabled) { background: var(--surface-warning); }
 .dup-sep-btn:disabled { opacity: 0.6; cursor: default; }
 .dup-row {
   display: flex; align-items: center; gap: 9px; padding: 9px 12px;
-  background: #12203c; border: 1px solid var(--border-soft); border-radius: 8px; font-size: 13px; color: #c3ccda;
+  background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 8px; font-size: 13px; color: var(--cloud);
 }
 .dup-row__icon { font-size: 14px; flex-shrink: 0; }
 .dup-row__icon--merged { color: var(--text-success); }
@@ -256,17 +255,17 @@
   background: transparent; color: var(--text-subtle); border: 1px solid var(--border-strong); border-radius: 6px;
   padding: 3px 9px; font-size: 12px; cursor: pointer;
 }
-.dup-compare-btn:hover, .dup-compare-btn--on { color: var(--text); border-color: #3d7cef; }
-.dup-compare { overflow-x: auto; margin-bottom: 10px; border: 1px solid #22304a; border-radius: 8px; }
+.dup-compare-btn:hover, .dup-compare-btn--on { color: var(--text); border-color: var(--accent-bright); }
+.dup-compare { overflow-x: auto; margin-bottom: 10px; border: 1px solid var(--border-soft); border-radius: 8px; }
 /* a column keeps a readable width however many records the group has (13 of
    one name on dev): the table grows sideways and the box scrolls, the row
    labels staying in view */
 .dup-compare__table { min-width: 100%; width: max-content; border-collapse: collapse; font-size: 12px; }
 .dup-compare__table thead th:not(:first-child), .dup-compare__table td { min-width: 150px; max-width: 220px; }
-.dup-compare__table th:first-child { position: sticky; left: 0; background: #12203c; z-index: 1; }
+.dup-compare__table th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .dup-compare__table thead th:first-child { background: #16264a; }
 .dup-compare__table th, .dup-compare__table td {
-  text-align: left; vertical-align: top; padding: 6px 9px; border-bottom: 1px solid #22304a; color: var(--text-body);
+  text-align: left; vertical-align: top; padding: 6px 9px; border-bottom: 1px solid var(--border-soft); color: var(--text-body);
   overflow-wrap: anywhere;
 }
 .dup-compare__table tr:last-child th, .dup-compare__table tr:last-child td { border-bottom: 0; }
@@ -288,11 +287,7 @@
   .dup-compare__table th[scope="row"] { width: auto; max-width: 84px; padding-right: 4px; }
   .dup-compare__table thead th:not(:first-child), .dup-compare__table td { min-width: 128px; max-width: 170px; }
 }
-[data-theme="light"] .dup-compare-btn:hover, [data-theme="light"] .dup-compare-btn--on { border-color: #3d7cef; }
-[data-theme="light"] .dup-compare { border-color: #d0d8e4; }
-[data-theme="light"] .dup-compare__table th, [data-theme="light"] .dup-compare__table td { border-bottom-color: #d0d8e4; }
 [data-theme="light"] .dup-compare__table thead th { background: #e2e8f4; }
-[data-theme="light"] .dup-compare__table th:first-child { background: #ffffff; }
 [data-theme="light"] .dup-compare__table thead th:first-child { background: #e2e8f4; }
 [data-theme="light"] .dup-compare__company--shared .dup-compare__company { color: #1f6b3a; }
 /* The rest of the duplicates modal in the light theme: until November 2026 only
@@ -300,21 +295,17 @@
    near-white on it and every card stayed dark, so the comparison's dark text
    stood on a dark card. */
 [data-theme="light"] .dup-notice { background: #e6f6ec; border-color: #9fd3b0; color: #1f6b3a; }
-[data-theme="light"] .dup-group, [data-theme="light"] .dup-row { background: #f4f7fb; color: #2d3748; }
-[data-theme="light"] .dup-group--high   { border-left-color: #d0453c; }
+[data-theme="light"] .dup-group, [data-theme="light"] .dup-row { color: #2d3748; }
 [data-theme="light"] .dup-group--medium { border-left-color: #c98a1a; }
 [data-theme="light"] .dup-group--low    { border-left-color: #8a9ab8; }
 [data-theme="light"] .dup-conf--high   { background: #fbe4e2; color: #a8322a; }
 [data-theme="light"] .dup-conf--medium { background: #fbefd5; color: #8a5a08; }
-[data-theme="light"] .dup-conf--low    { background: #e2e8f4; color: #3a4a66; }
+[data-theme="light"] .dup-conf--low    { color: #3a4a66; }
 [data-theme="light"] .dup-distinct { color: #8a5a08; }
-[data-theme="light"] .dup-member { background: #ffffff; }
 [data-theme="light"] .dup-member--keep { background: #e6f6ec; border-color: #6fb98a; color: #14522b; }
 [data-theme="light"] .dup-member__wd { color: #2a5cb8; background: #dde8fb; }
-[data-theme="light"] .dup-merge-btn { background: #ffffff; color: #1a202c; }
 [data-theme="light"] .dup-merge-btn:hover:not(:disabled) { background: #e2e8f4; }
 [data-theme="light"] .dup-sep-btn { color: #8a5a08; border-color: #d9b565; }
-[data-theme="light"] .dup-sep-btn:hover:not(:disabled) { background: #fbefd5; }
 [data-theme="light"] .dup-row__icon--sep { color: #a8700e; }
 [data-theme="light"] .dup-compare { background: #ffffff; }
 [data-theme="light"] .dup-compare__open { color: #2a5cb8; }
