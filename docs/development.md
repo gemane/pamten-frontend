@@ -71,6 +71,16 @@ background: color-mix(in srgb, var(--accent) 15%, transparent);   /* the accent 
 
 That is the same pixel as `rgba(74,144,217,0.15)`, and it follows the token. A tint used
 three times or more has a token of its own (`--danger-10`, `--shadow-45`).
+A status has one set of colours, whatever shows it (a badge, a row's marker, a button):
+
+| Status | Text | Fill | Line |
+|---|---|---|---|
+| success | `--text-success` | `--surface-success` | `--border-success` |
+| warning | `--text-warning` | `--surface-warning` | `--border-warning` |
+| danger | `--text-danger` | `--surface-danger` | `--border-danger` |
+| info | `--text-link` | `--surface-info` | `--border-info` |
+
+A new badge takes these, not a green of its own.
 
 `src/styles/tokens.test.ts` fails on a `var()` that names no token, a token nothing
 uses, and a light override equal to its dark value.
