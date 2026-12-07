@@ -82,7 +82,7 @@
 .panel-name {
   font-size: 18px;
   font-weight: 700;
-  color: #f0f4f8;
+  color: var(--text);
   margin-bottom: 8px;
   line-height: 1.3;
 }
@@ -646,10 +646,9 @@ a.source-item__name:hover { color: var(--accent); }
   gap: 4px 12px;
   margin-top: 4px;
   font-size: 10px;
-  color: #6b7688;
+  color: var(--grey);
 }
 
-[data-theme="light"] .source-item__prov { color: #718096; }
 
 .source-statements {
   list-style: none;
@@ -743,6 +742,5 @@ a.source-item__name:hover { color: var(--accent); }
 
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] .panel-empty p { color: #718096; }
-[data-theme="light"] .panel-name { color: #1a202c; }
 [data-theme="light"] .meta-value--link { color: #2563ab; }
 [data-theme="light"] .rel-item__name { color: #1a202c; }

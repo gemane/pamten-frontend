@@ -97,7 +97,7 @@
   border-radius: 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;            /* overlap the header border so the underline replaces it */
-  color: #6b7590;
+  color: var(--grey);
   font-size: 16px;
 }
 

@@ -76,10 +76,10 @@
 }
 
 /* A start date that is only a lower bound (oldest Exhibit 21 listing) — neutral, not a status. */
-.tl-event__badge--bound { background: rgba(136,146,164,0.15); color: var(--text-muted); font-style: italic; }
+.tl-event__badge--bound { background: var(--mist-15); color: var(--text-muted); font-style: italic; }
 .tl-event__badge--closed { background: rgba(255,255,255,0.06); color: var(--slate); }
 /* Dimmed: no newer list or quarter confirms the holding — the dated entry says why. */
-.tl-event__badge--dimmed { background: rgba(136,146,164,0.15); color: var(--text-muted); }
+.tl-event__badge--dimmed { background: var(--mist-15); color: var(--text-muted); }
 .tl-event--dimmed .tl-event__name { color: var(--text-muted); }
 .tl-event__reason { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
 .tl-event__deal { font-size: 12px; color: var(--text-subtle); }
