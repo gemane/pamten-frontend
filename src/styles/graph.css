@@ -334,7 +334,6 @@
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .search-box { background: #ffffff; border-color: #b8c4d4; }
 
 [data-theme="light"] .graph-topbar { background: rgba(248, 250, 252, 0.97); border-color: #d1d9e6; }
 

@@ -177,7 +177,7 @@
 .dup-conf { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px; }
 .dup-conf--high   { background: #3a1714; color: #f0837a; }
 .dup-conf--medium { background: #3a2c12; color: #f0c060; }
-.dup-conf--low    { background: #22304a; color: #9db0d0; }
+.dup-conf--low    { background: var(--surface-chip); color: #9db0d0; }
 .dup-distinct { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #e0a83a; }
 .dup-group__reason { font-size: 12px; color: var(--text-muted); }
 .dup-group__members { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
@@ -300,7 +300,7 @@
 [data-theme="light"] .dup-group--low    { border-left-color: #8a9ab8; }
 [data-theme="light"] .dup-conf--high   { background: #fbe4e2; color: #a8322a; }
 [data-theme="light"] .dup-conf--medium { background: #fbefd5; color: #8a5a08; }
-[data-theme="light"] .dup-conf--low    { background: #e2e8f4; color: #3a4a66; }
+[data-theme="light"] .dup-conf--low    { color: #3a4a66; }
 [data-theme="light"] .dup-distinct { color: #8a5a08; }
 [data-theme="light"] .dup-member--keep { background: #e6f6ec; border-color: #6fb98a; color: #14522b; }
 [data-theme="light"] .dup-member__wd { color: #2a5cb8; background: #dde8fb; }
