@@ -97,6 +97,9 @@ export default defineConfig(({ mode }) => {
       // behaviour against this reserved-domain example.
       env: { VITE_FEEDBACK_EMAIL: 'feedback@example.com' },
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
+      // Stylesheets are empty in tests, with one exception: styles/tokens.ts reads
+      // the text of tokens.css (`?raw`), and the graph's colours come from it.
+      css: { include: [/styles\/tokens\.css/] },
     },
     plugins: [react(), cspPlugin(apiUrl), versionMetaPlugin(appVersion), devSiteHtmlPlugin(env.VITE_DEPLOY_ENV)],
     // The product version, from the release tag (scripts/app-version.mjs).

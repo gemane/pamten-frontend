@@ -4,6 +4,7 @@ import { FiX, FiPlusCircle } from 'react-icons/fi'
 import cytoscape from 'cytoscape'
 import type { EdgeData, Entity, GraphElement, NodeData } from '../types'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
+import { token } from '../styles/tokens'
 import { getStats, type StatsResponse } from '../services/api'
 import { keepsEdge, stakePctAmong, filterLabel, type StakeFilter, type StakeFacts } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
@@ -40,16 +41,17 @@ interface TooltipState {
 export const MIN_LABEL_PX = 4
 
 export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetStyle[] {
-  const edgeLabelBg = theme === 'dark' ? '#1a1a2e' : '#f0f4f8'
-  const edgeColor   = theme === 'dark' ? '#8892a4' : '#4a5568'
-  const edgeLine    = theme === 'dark' ? '#3a3a5c' : '#9ca3b8'
+  // Colours come from styles/tokens.css: a canvas cannot use var(--name).
+  const edgeLabelBg = token('page', theme)
+  const edgeColor   = token('text-muted', theme)
+  const edgeLine    = token('edge', theme)
   return [
     // ── Nodes ──────────────────────────────────────────────
     {
       selector: 'node',
       style: {
         label: 'data(label)',
-        color: '#fff',
+        color: token('white'),
         'text-valign': 'center',
         'text-halign': 'center',
         'font-size': '12px',
@@ -100,8 +102,8 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
       // percentage on it — there is no share to state.
       selector: 'edge[edgeType = "member"]',
       style: {
-        'line-color': '#b7791f', 'line-style': 'dotted', width: 1.5,
-        'target-arrow-color': '#b7791f', 'target-arrow-shape': 'none',
+        'line-color': token('entity-group'), 'line-style': 'dotted', width: 1.5,
+        'target-arrow-color': token('entity-group'), 'target-arrow-shape': 'none',
         opacity: 0.85,
       },
     },
@@ -139,11 +141,11 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     },
     {
       selector: 'node:selected',
-      style: { 'border-width': 3, 'border-color': '#f1c40f' },
+      style: { 'border-width': 3, 'border-color': token('node-selected') },
     },
     {
       selector: 'node.expanding',
-      style: { 'border-width': 3, 'border-color': '#f1c40f', 'border-style': 'dashed' },
+      style: { 'border-width': 3, 'border-color': token('node-selected'), 'border-style': 'dashed' },
     },
 
     // ── Edges ──────────────────────────────────────────────
@@ -168,7 +170,7 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     {
       // Held long enough to be moved: a halo says so until it is let go.
       selector: 'node.movable',
-      style: { 'overlay-color': '#4A90D9', 'overlay-opacity': 0.2, 'overlay-padding': 6 },
+      style: { 'overlay-color': token('accent'), 'overlay-opacity': 0.2, 'overlay-padding': 6 },
     },
     {
       // The subsidiary tree: a line it already explains (the holder is further
@@ -194,32 +196,32 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     },
     {
       selector: 'edge[ownershipType = "full"], edge[ownershipType = "majority"]',
-      style: { 'line-color': '#2ECC71', 'target-arrow-color': '#2ECC71' },
+      style: { 'line-color': token('edge-majority'), 'target-arrow-color': token('edge-majority') },
     },
     {
       selector: 'edge[ownershipType = "minority"]',
-      style: { 'line-color': '#F39C12', 'target-arrow-color': '#F39C12' },
+      style: { 'line-color': token('edge-minority'), 'target-arrow-color': token('edge-minority') },
     },
     {
       selector: 'edge[ownershipType = "controlling"]',
-      style: { 'line-color': '#E74C3C', 'target-arrow-color': '#E74C3C' },
+      style: { 'line-color': token('edge-controlling'), 'target-arrow-color': token('edge-controlling') },
     },
     {
       selector: 'edge[edgeType = "role"]',
       style: {
         'line-style': 'dashed',
-        'line-color': '#6c7ae0',
-        'target-arrow-color': '#6c7ae0',
+        'line-color': token('edge-role'),
+        'target-arrow-color': token('edge-role'),
       },
     },
     {
       selector: 'edge[edgeType = "votes"]',
       style: {
-        'line-color': '#9B59B6',
-        'target-arrow-color': '#9B59B6',
+        'line-color': token('edge-votes'),
+        'target-arrow-color': token('edge-votes'),
         'line-style': 'dashed',
         width: 'mapData(votingPowerPct, 0, 100, 2, 7)' as unknown as number,
-        color: '#c39bd3',
+        color: token('edge-votes-text'),
       },
     },
     {
@@ -1166,7 +1168,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     exportPng: async () => {
       const cy = cyRef.current
       if (!cy) return
-      const uri = cy.png({ output: 'base64uri', bg: theme === 'dark' ? '#1a1a2e' : '#f0f4f8', full: true, scale: EXPORT_SCALE })
+      const uri = cy.png({ output: 'base64uri', bg: token('page', theme), full: true, scale: EXPORT_SCALE })
       // The graph in a white frame with the logo and the name on it; the bare
       // graph when the page cannot compose it (no canvas, image blocked).
       const [graph, logo] = await Promise.all([loadImage(uri), loadImage(LOGO_SRC)])

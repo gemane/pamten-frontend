@@ -234,7 +234,7 @@ describe('legendItems — only what the picture draws', () => {
       e('a', 'b', { edgeType: 'role' }), e('a', 'b', { edgeType: 'votes' })], t)
     expect(items.map(i => i.label)).toEqual(['legend.company', 'legend.fullMajority', 'legend.minority', 'legend.votingPower', 'legend.ultimateParent', 'legend.role'])
     expect(items.find(i => i.label === 'legend.role')).toMatchObject({ kind: 'line', color: '#6c7ae0', dashed: true })
-    expect(items.find(i => i.label === 'legend.fullMajority')).toMatchObject({ kind: 'line', color: '#2ECC71' })
+    expect(items.find(i => i.label === 'legend.fullMajority')).toMatchObject({ kind: 'line', color: '#2ecc71' })
     expect((items.find(i => i.label === 'legend.fullMajority') as { dashed?: boolean }).dashed).toBeUndefined()
   })
 

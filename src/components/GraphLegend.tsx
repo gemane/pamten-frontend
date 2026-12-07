@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiInfo } from 'react-icons/fi'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
+import { token } from '../styles/tokens'
 
 export default function GraphLegend() {
   const { t } = useTranslation()
@@ -50,16 +51,16 @@ export default function GraphLegend() {
           ))}
 
           <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.ownership')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: '#2ECC71' }} />{t('legend.fullMajority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: '#F39C12' }} />{t('legend.minority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: '#E74C3C' }} />{t('legend.controlling')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed #9B59B6' }} />{t('legend.votingPower')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed #8892a4' }} />{t('legend.ultimateParent')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed #6c7ae0' }} />{t('legend.role')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-majority') }} />{t('legend.fullMajority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-minority') }} />{t('legend.minority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-controlling') }} />{t('legend.controlling')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-votes')}` }} />{t('legend.votingPower')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-parent')}` }} />{t('legend.ultimateParent')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-role')}` }} />{t('legend.role')}</div>
 
           <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.edgeWidth')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 2, background: '#8892a4' }} />{t('legend.lowPct')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 5, background: '#8892a4' }} />{t('legend.highPct')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 2, background: token('edge-parent') }} />{t('legend.lowPct')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 5, background: token('edge-parent') }} />{t('legend.highPct')}</div>
         </div>
       )}
     </div>

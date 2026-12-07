@@ -40,15 +40,16 @@ export const FOOTER_MIN_FONT = 10
 const ROW_1 = 0.35
 const ROW_2 = 0.8
 /** The wordmark's orange, as in the sidebar. */
-export const BRAND_COLOR = '#E67E22'
+export const BRAND_COLOR = token('warning')
 /** The graph's background per theme (Graph.tsx's cy.png `bg`), and the text on it. */
-export const EXPORT_BG: Record<'dark' | 'light', string> = { dark: '#1a1a2e', light: '#f0f4f8' }
-export const EXPORT_TEXT: Record<'dark' | 'light', string> = { dark: '#eaeaea', light: '#1a2234' }
-export const EXPORT_MUTED: Record<'dark' | 'light', string> = { dark: '#8892a4', light: '#5b6578' }
+export const EXPORT_BG: Record<'dark' | 'light', string> = { dark: token('page', 'dark'), light: token('page', 'light') }
+export const EXPORT_TEXT: Record<'dark' | 'light', string> = { dark: token('text', 'dark'), light: token('text', 'light') }
+export const EXPORT_MUTED: Record<'dark' | 'light', string> = { dark: token('text-muted', 'dark'), light: token('text-muted', 'light') }
 /** The mark, where the export looks it up. */
 export const LOGO_SRC = '/icons/logo-128.png'
 
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from './entityColors'
+import { token } from '../styles/tokens'
 import type { GraphElement } from '../types'
 
 type Rect = { x: number; y: number; w: number; h: number }
@@ -276,9 +277,9 @@ export function legendItems(
   const nodes: LegendItem[] = [...['company'], ...ENTITY_SUBTYPES, 'person'].filter(k => nodeTypes.has(k))
     .map(k => ({ kind: 'node', label: t(`legend.${k}`), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border, round: k === 'person' }))
   const LINES: Record<string, { color: string; dashed?: boolean }> = {
-    fullMajority: { color: '#2ECC71' }, minority: { color: '#F39C12' }, controlling: { color: '#E74C3C' },
-    votingPower: { color: '#9B59B6', dashed: true }, ultimateParent: { color: '#8892a4', dashed: true },
-    role: { color: '#6c7ae0', dashed: true }, voting_group: { color: '#b7791f', dashed: true },
+    fullMajority: { color: token('edge-majority') }, minority: { color: token('edge-minority') }, controlling: { color: token('edge-controlling') },
+    votingPower: { color: token('edge-votes'), dashed: true }, ultimateParent: { color: token('edge-parent'), dashed: true },
+    role: { color: token('edge-role'), dashed: true }, voting_group: { color: token('entity-group'), dashed: true },
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))
     .map(k => ({ kind: 'line', label: t(`legend.${k}`), ...LINES[k] }))

@@ -66,6 +66,31 @@ so removing it would change the light theme.
 `src/styles/tokens.test.ts` fails on a `var()` that names no token, a token nothing
 uses, and a light override equal to its dark value.
 
+### Colours on the graph's canvas
+
+A canvas does not see the stylesheet: Cytoscape and the PNG export take a colour as a
+string. They read it from the same file through `src/styles/tokens.ts`:
+
+```ts
+import { token } from '../styles/tokens'
+token('edge', theme)      // the value of --edge in that theme
+token('edge-majority')    // no light value: the same in both
+```
+
+- `tokens.ts` parses the text of `tokens.css` (bundled with `?raw`), so there is one
+  definition and no copy to keep in step. The theme is an argument, because the export
+  draws for the theme it is told.
+- The graph's own colours are the `--entity-*` (a node type's fill and its `-line`),
+  `--edge*` and `--node-selected` tokens. `src/utils/entityColors.ts` builds the node
+  palette from them; the legend, the panel's row markers and the export read that.
+- A colour for the graph goes into `tokens.css`, never into `Graph.tsx`,
+  `GraphLegend.tsx`, `exportPng.ts` or `entityColors.ts`: the test fails on a literal
+  there, on a `token()` that names no token, and on a token nothing reads.
+- In tests every stylesheet is empty except `tokens.css` (`test.css.include` in
+  `vite.config.ts`).
+
+The map (`MapView.tsx`) and the timeline's event colours still hold their own literals.
+
 ### Sizes
 
 There are no tokens for sizes, but one scale; use a value from it:

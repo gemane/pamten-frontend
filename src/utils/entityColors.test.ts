@@ -21,27 +21,27 @@ describe('the palette', () => {
 
 describe('colorFor', () => {
   it('resolves each entity subtype', () => {
-    expect(colorFor('entity', 'fund').fill).toBe('#B7950B')
-    expect(colorFor('entity', 'holding').fill).toBe('#8E44AD')
-    expect(colorFor('entity', 'government').fill).toBe('#B03A2E')
+    expect(colorFor('entity', 'fund').fill).toBe('#b7950b')
+    expect(colorFor('entity', 'holding').fill).toBe('#8e44ad')
+    expect(colorFor('entity', 'government').fill).toBe('#b03a2e')
   })
 
   it('treats a person as a person whatever the subtype says', () => {
     // Mirrors the cytoscape rule order: the person selector comes last and wins.
-    expect(colorFor('person').fill).toBe('#27AE60')
-    expect(colorFor('person', 'holding').fill).toBe('#27AE60')
+    expect(colorFor('person').fill).toBe('#27ae60')
+    expect(colorFor('person', 'holding').fill).toBe('#27ae60')
   })
 
   it('falls back to the company style for a plain entity', () => {
-    expect(colorFor('entity').fill).toBe('#4A90D9')
-    expect(colorFor('entity', null).fill).toBe('#4A90D9')
+    expect(colorFor('entity').fill).toBe('#4a90d9')
+    expect(colorFor('entity', null).fill).toBe('#4a90d9')
   })
 
   it('gives an entity with an unknown subtype the base entity colour', () => {
     // Matches what the graph does: an unrecognised subtype matches none of the
     // subtype selectors, so cytoscape leaves the base `node[nodeType="entity"]`
     // style in place. The marker must agree with the node it describes.
-    expect(colorFor('entity', 'spaceship').fill).toBe('#4A90D9')
+    expect(colorFor('entity', 'spaceship').fill).toBe('#4a90d9')
   })
 
   it('is neutral only when there is no type at all', () => {
