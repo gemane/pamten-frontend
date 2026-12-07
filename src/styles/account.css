@@ -246,7 +246,7 @@
   padding: 6px 12px;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
@@ -307,7 +307,7 @@
   padding: 5px 11px;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
@@ -344,7 +344,7 @@
   border-radius: 6px;
   padding: 6px 10px;
 }
-.user-row__email { font-size: 0.8rem; color: #a0aec0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.user-row__email { font-size: 13px; color: #a0aec0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .user-row__actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
 .user-row__select-wrap { position: relative; display: flex; align-items: center; }
 .user-row__role-select {
@@ -353,19 +353,19 @@
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 4px;
   color: #e2e8f0;
-  font-size: 0.72rem;
+  font-size: 12px;
   padding: 3px 22px 3px 7px;
   cursor: pointer;
 }
 .user-row__role-select:focus { outline: none; border-color: var(--accent); }
-.user-row__select-icon { position: absolute; right: 5px; pointer-events: none; font-size: 0.7rem; color: var(--grey); }
+.user-row__select-icon { position: absolute; right: 5px; pointer-events: none; font-size: 11px; color: var(--grey); }
 .user-row__delete {
   background: none; border: none; cursor: pointer;
   color: var(--grey); display: flex; align-items: center;
-  padding: 2px; border-radius: 3px; transition: color 0.15s;
+  padding: 2px; border-radius: 4px; transition: color 0.15s;
 }
 .user-row__delete:hover { color: var(--danger-soft); }
-.settings-error { font-size: 0.78rem; color: var(--danger-soft); margin: 4px 0; }
+.settings-error { font-size: 12px; color: var(--danger-soft); margin: 4px 0; }
 
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] .modal__close:hover { background: #eef2f7; }
