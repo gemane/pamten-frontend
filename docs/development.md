@@ -11,3 +11,33 @@ Keep the two repos in step — a frontend change that needs a backend change sho
 ## Security updates
 
 **Security updates** (since 2026-10-24). The CI job `Dependency audit` runs `npm audit` on every push and PR: production dependencies at high or critical fail the job (that is what ships — the web bundle and the Android app), the dev tree (vite, vitest, the Capacitor CLI) only warns, since those advisories are frequent and reach no user. It is not a required check, so an advisory without a fixed release does not block unrelated work. Dependabot opens a PR against `develop` for a locked package with a known vulnerability (`.github/dependabot.yml`: security updates only, no version-bump PRs). To clear a finding by hand run `npm audit fix` — with a current npm (`npx -y npm@latest audit fix`) if the installed one crashes in its peer resolver, and never with `--legacy-peer-deps`, which drops peer packages such as `@testing-library/dom` from the lock. When the only fix `npm audit` offers is a breaking change to the package that pulls the vulnerable one in, pin the patched version under that package in `overrides` instead — e.g. `"xcode": { "uuid": "^11.1.1" }` (2026-10-27, GHSA-w5hq-g745-h8pq: the Capacitor CLI's `xcode@3` locks `uuid@7`, and the offered fix was a CLI downgrade; `xcode` only calls `uuid.v4()`, which 11 still exports for `require`). Also `"tar": "^8.1.0"` (2026-12-03, Dependabot alerts 8–10 and 14–27, fifteen of them high: path escapes through symlinks, PAX header forgery, extraction deadlocks; every fix is in tar 8.0.x). The Capacitor CLI asks for `tar@^7.5.3`, and its newest release (9.0.0) still does, so only an override reaches 8. The CLI makes one call, `tar.extract({ file, cwd })`, on its own bundled template archives (`util/template.js`, `util/spm.js`); all five of them unpack to the same files with the same modes under 7.5.22 and 8.1.0, and `npx cap sync android` runs through. tar 8 needs Node 22, which every workflow uses. Check this override again when the CLI moves to tar 8 itself.
+
+## Styling
+
+All styles are plain CSS in `src/index.css`; there is no CSS framework and no CSS-in-JS.
+
+### Design tokens
+
+The colours used three times or more are custom properties at the top of the file:
+
+- `:root` holds the dark theme, which is the default.
+- `[data-theme="light"]`, right below it, overrides the names whose light value differs.
+  A name without a light value is the same colour in both themes (`--accent`, `--danger`).
+- A rule uses `var(--text-muted)` and needs no light-theme rule of its own.
+- A numbered name (`--text-body-2`) is a near-duplicate of the un-numbered one, kept
+  exact when the tokens were introduced. Use the un-numbered name in new rules.
+
+A colour that is still written as a literal, with a `[data-theme="light"] .x { … }` rule
+beside it, is either used once or twice, or could not be moved safely: its light rule
+also overrides another rule of the same element (a `:hover`, an `--active` modifier),
+so removing it would change the light theme.
+
+`src/styles/tokens.test.ts` fails on a `var()` that names no token, a token nothing
+uses, and a light override equal to its dark value.
+
+### Adding a colour
+
+1. Use an existing token when one fits.
+2. Otherwise add the name to `:root`, and to the light block when the light theme needs
+   another value.
+3. Do not add a `[data-theme="light"]` rule for a colour a token can carry.
