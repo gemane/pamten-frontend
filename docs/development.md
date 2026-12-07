@@ -57,8 +57,6 @@ The colours used three times or more are custom properties in `src/styles/tokens
 - `[data-theme="light"]`, right below it, overrides the names whose light value differs.
   A name without a light value is the same colour in both themes (`--accent`, `--danger`).
 - A rule uses `var(--text-muted)` and needs no light-theme rule of its own.
-- A numbered name (`--text-body-2`) is a near-duplicate of the un-numbered one, kept
-  exact when the tokens were introduced. Use the un-numbered name in new rules.
 
 A colour that is still written as a literal, with a `[data-theme="light"] .x { … }` rule
 beside it, is either used once or twice, or could not be moved safely: its light rule
@@ -67,6 +65,14 @@ so removing it would change the light theme.
 
 `src/styles/tokens.test.ts` fails on a `var()` that names no token, a token nothing
 uses, and a light override equal to its dark value.
+
+### Sizes
+
+There are no tokens for sizes, but one scale; use a value from it:
+
+- **Font sizes:** whole pixels, 10 to 14 for most text; no half pixels, no `rem`.
+- **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
+- **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 
 ### Adding a colour
 
