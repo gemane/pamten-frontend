@@ -8,8 +8,10 @@
  * brand and holding, so funds, foundations, governments and nonprofits rendered
  * neutral grey.
  *
- * Values are taken verbatim from Graph.tsx, which was the de-facto source of
- * truth. The `border` is the darker outline the graph draws around each node.
+ * The values are the `--entity-*` tokens of styles/tokens.css, read through
+ * styles/tokens.ts because a canvas takes a colour as a string. The `border`
+ * is the darker outline the graph draws around each node; the palette is the
+ * same in both themes.
  *
  * Not covered here on purpose: the `.node-type-badge--*` CSS. Those sit on a
  * translucent background and one of them is deliberately off-palette —
@@ -18,27 +20,33 @@
  * colour-as-fill; leave those in CSS.
  */
 
+import { token } from '../styles/tokens'
+
 interface NodeColor {
   fill: string
   border: string
 }
 
+/** A type's pair of tokens: `--entity-<name>` and `--entity-<name>-line`. */
+const pair = (name: string): NodeColor =>
+  ({ fill: token(`entity-${name}`), border: token(`entity-${name}-line`) })
+
 /** Neutral for a type we do not recognise — matches the existing fallbacks. */
-export const NEUTRAL: NodeColor = { fill: '#8892a4', border: '#6b7688' }
+export const NEUTRAL: NodeColor = pair('neutral')
 
 export const ENTITY_COLORS: Record<string, NodeColor> = {
-  company:    { fill: '#4A90D9', border: '#2d6aa8' },
-  brand:      { fill: '#E67E22', border: '#b05a0d' },
-  holding:    { fill: '#8E44AD', border: '#622d7a' },
-  government: { fill: '#B03A2E', border: '#7a2820' },
-  foundation: { fill: '#16A085', border: '#0e6b59' },
-  fund:       { fill: '#B7950B', border: '#7d6608' },
-  nonprofit:  { fill: '#C0398B', border: '#84265f' },
+  company:    pair('company'),
+  brand:      pair('brand'),
+  holding:    pair('holding'),
+  government: pair('government'),
+  foundation: pair('foundation'),
+  fund:       pair('fund'),
+  nonprofit:  pair('nonprofit'),
   // Not an organisation but an agreement between them: a set of parties
   // filing one SEC Schedule 13D. Amber, to read as a construct rather than
   // another firm.
-  voting_group: { fill: '#b7791f', border: '#ecc94b' },
-  person:     { fill: '#27AE60', border: '#1a7a42' },
+  voting_group: pair('group'),
+  person:     pair('person'),
 }
 
 /**
