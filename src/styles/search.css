@@ -2,7 +2,7 @@
 .search-wrap {
   padding: 14px 16px 0;
   position: relative;
-  z-index: 50;
+  z-index: var(--z-search);
   flex-shrink: 0;
 }
 
@@ -82,8 +82,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  box-shadow: 0 8px 32px color-mix(in srgb, var(--black) 50%, transparent);
-  z-index: 100;
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-dropdown);
 }
 
 .search-item {
@@ -144,4 +144,3 @@
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .search-dropdown { box-shadow: 0 8px 32px color-mix(in srgb, var(--black) 15%, transparent); }
