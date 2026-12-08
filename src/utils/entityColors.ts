@@ -25,11 +25,17 @@ import { token } from '../styles/tokens'
 interface NodeColor {
   fill: string
   border: string
+  /** The same two as `var(--…)`, for the DOM: an element's inline style names the
+   *  token, so it follows the stylesheet and reads as a token in the inspector. The
+   *  canvas and the exported picture take `fill` and `border`, the values. */
+  fillVar: string
+  borderVar: string
 }
 
 /** A type's pair of tokens: `--entity-<name>` and `--entity-<name>-line`. */
 const pair = (name: string): NodeColor =>
-  ({ fill: token(`entity-${name}`), border: token(`entity-${name}-line`) })
+  ({ fill: token(`entity-${name}`), border: token(`entity-${name}-line`),
+     fillVar: `var(--entity-${name})`, borderVar: `var(--entity-${name}-line)` })
 
 /** Neutral for a type we do not recognise — matches the existing fallbacks. */
 export const NEUTRAL: NodeColor = pair('neutral')

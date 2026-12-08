@@ -39,8 +39,8 @@ export default function GraphLegend() {
               <span
                 className="graph-legend__node"
                 style={{
-                  background: ENTITY_COLORS[type].fill,
-                  borderColor: ENTITY_COLORS[type].border,
+                  background: ENTITY_COLORS[type].fillVar,
+                  borderColor: ENTITY_COLORS[type].borderVar,
                   ...(type === 'person' ? { borderRadius: '50%' } : {}),
                   // Mirrors the diamond the graph draws for a voting group.
                   ...(type === 'voting_group' ? { transform: 'rotate(45deg)' } : {}),

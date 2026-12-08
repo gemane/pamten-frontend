@@ -131,6 +131,24 @@ describe('tokens read from TypeScript', () => {
     expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
 
+  it('no component holds a colour of its own', () => {
+    // every .ts/.tsx that is not a test; tokens.ts reads them, MapView computes one rgb()
+    expect(code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').match(/['"`]#[0-9a-fA-F]{3,8}['"`]|rgba\(/g) ?? []).toEqual([])
+  })
+
+  // The browser bar and the installed app's splash are painted before any stylesheet
+  // loads, so index.html and the manifest spell the page colour out. Keep them equal.
+  it('index.html and the manifest state the page colour of each theme', () => {
+    const root = join(__dirname, '..', '..')
+    const html = readFileSync(join(root, 'index.html'), 'utf-8')
+    const stated = [...html.matchAll(/#[0-9a-fA-F]{6}\b/g)].map(m => m[0].toLowerCase())
+    expect(stated.length).toBeGreaterThanOrEqual(4)
+    expect(new Set(stated)).toEqual(new Set([token('page', 'dark'), token('page', 'light')]))
+    const manifest = JSON.parse(readFileSync(join(root, 'public', 'manifest.json'), 'utf-8'))
+    expect(manifest.theme_color).toBe(token('page', 'light'))
+    expect(manifest.background_color).toBe(token('surface', 'light'))
+  })
+
   it('the map holds no colour of its own', () => {
     // (the rgb() it writes is computed between two tokens, the scale by company count)
     for (const f of ['components/MapView.tsx', 'components/MapDetail.tsx', 'components/MapPanel.tsx', 'utils/mapBasis.ts']) {

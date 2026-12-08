@@ -21,7 +21,7 @@ interface ScraperPanelProps {
 
 // Was a three-entry copy of the palette, so funds, foundations, governments
 // and nonprofits all rendered neutral grey. colorFor knows all eight.
-const typeColor = (type?: string | null) => colorFor('entity', type).fill
+const typeColor = (type?: string | null) => colorFor('entity', type).fillVar
 
 const SOURCE_LABEL: Record<string, string> = {
   wikidata:       'Wikidata',

@@ -132,6 +132,13 @@ colour of their own, and never a second token with a similar value. The light va
 dark enough to be read as text on the white panel, so the graph's lines are darker in
 the light theme too.
 
+In the DOM a component names the token, it does not copy its value: a node type's
+marker is `var(--entity-company)` (`fillVar` / `borderVar` of the palette in
+`utils/entityColors.ts`), the credibility score a status token. Only the canvas, the
+exported picture and the map take the value. `index.html` and `public/manifest.json`
+are the one exception: the browser bar is painted before a stylesheet loads, so they
+spell the page colour out, and a test keeps them equal to `--page`.
+
 The map reads the `--map-*` tokens the same way (`MapView.tsx`, `MapDetail.tsx`,
 `utils/mapBasis.ts`): the pins and the countries under them by basis (amber for
 headquarters, violet for registered), the world's own colours per theme, and the blue

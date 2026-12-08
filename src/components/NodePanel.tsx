@@ -1020,7 +1020,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
  *  same information as text. */
 function TypeMarker({ node }: { node: NodeData }) {
   const { t } = useTranslation()
-  const { fill, border } = colorFor(node.nodeType, node.entitySubtype)
+  const { fillVar: fill, borderVar: border } = colorFor(node.nodeType, node.entitySubtype)
   const label = t(typeLabelKey(node.nodeType, node.entitySubtype, (node.raw as Entity | undefined)?.kind))
   return (
     <span
@@ -1581,9 +1581,9 @@ interface EntityOverviewProps {
 }
 
 function credibilityColor(score: number): string {
-  if (score >= 70) return '#2ECC71'
-  if (score >= 40) return '#F39C12'
-  return '#E74C3C'
+  if (score >= 70) return 'var(--text-success)'
+  if (score >= 40) return 'var(--text-warning)'
+  return 'var(--text-danger)'
 }
 
 // Collapsible provenance list — the sources behind a node's facts. Shared by the
