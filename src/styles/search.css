@@ -34,6 +34,9 @@
   color: var(--text);
   font-size: var(--font-size-lg);
   min-width: 0;
+  /* the field fills the box it is drawn in: a tap anywhere in the box lands on it */
+  padding: 8px 0;
+  margin: -8px 0;
 }
 
 .search-input::placeholder { color: var(--text-faint); }

@@ -29,6 +29,46 @@ body {
 .map-panel__address:focus-visible, .tl-group__label:focus-visible,
 .panel-section__toggle:focus-visible { outline-offset: -2px; }
 
+/* ── Touch ─────────────────────────────────────────────── */
+/* Under a finger a control answers on at least 44 px, the size Apple and Google ask
+   for; it is drawn as small as before. An invisible ::after carries the larger area,
+   so the layout does not move, and only where the pointer is coarse (a phone, a
+   tablet, a touch laptop). A full-width row of a list is not in these lists: rows
+   lie edge to edge, so a larger area would take its neighbour's. */
+@media (pointer: coarse) {
+  /* static controls must hold their ::after; :where() so a rule that positions one wins */
+  :where(
+    .search-clear-btn, .map-country-row__toggle, .rel-row__history, .action-menu__btn,
+    .modal__close, .map-reset-btn, .graph-legend__toggle, .graph-action-btn,
+    .toast__close, .image-zoom__close, .map-detail__close, .weekly__nav, .depth-btn,
+    .user-row__delete, .coverage__link, .panel-section__toggle, .tl-group__label,
+    .panel-map-link, .modal__linkbtn, .lang-btn, .map-sort-btn, .map-basis-btn,
+    .map-panel__back, .graph-filters__chip, .graph-filters__segment,
+    .graph-filters__toggle, .graph-filters__select, .login-btn, .graph-welcome__chip,
+    .panel-export__btn, .panel-rescrape__btn, .help-feedback-btn, .modal__tab, .panel-tab,
+    .map-panel__door-more, .source-mode, .update-banner__later, .settings-logout-btn,
+    .report-btn
+  ) { position: relative; }
+  /* the area, centred on the control: at least 44 px each way */
+  .search-clear-btn::after, .map-country-row__toggle::after, .rel-row__history::after,
+  .action-menu__btn::after, .modal__close::after, .map-reset-btn::after,
+  .graph-legend__toggle::after, .graph-action-btn::after, .toast__close::after,
+  .image-zoom__close::after, .map-detail__close::after, .weekly__nav::after,
+  .depth-btn::after, .user-row__delete::after, .coverage__link::after,
+  .panel-section__toggle::after, .tl-group__label::after, .panel-map-link::after,
+  .modal__linkbtn::after, .lang-btn::after, .map-sort-btn::after, .map-basis-btn::after,
+  .map-panel__back::after, .graph-filters__chip::after, .graph-filters__segment::after,
+  .graph-filters__toggle::after, .graph-filters__select::after, .login-btn::after,
+  .graph-welcome__chip::after, .panel-export__btn::after, .panel-rescrape__btn::after,
+  .help-feedback-btn::after, .modal__tab::after, .panel-tab::after,
+  .map-panel__door-more::after, .source-mode::after, .update-banner__later::after,
+  .settings-logout-btn::after, .report-btn::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    width: max(100%, var(--touch-target)); height: max(100%, var(--touch-target));
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* ── App shell ─────────────────────────────────────────── */
 .app {
   display: flex;
