@@ -162,6 +162,20 @@ beforeEach(() => {
   } as never)
 })
 
+// The tab's title was the same line on every page, so the browser's Back menu could not
+// say which company an entry led to.
+describe('the browser tab names what is on screen', () => {
+  it('carries the company in the centre, and the site alone before one is open', async () => {
+    mockSearch.mockResolvedValue({ data: [result('e1', 'Microsoft Corporation')] } as never)
+    render(<App />)
+    expect(document.title).toBe('Owlgraph – Corporate Ownership Map')
+
+    await userEvent.type(screen.getByPlaceholderText(/Search companies/i), 'microsoft', { delay: null })
+    await userEvent.click(await screen.findByText('Microsoft Corporation'))
+    await waitFor(() => expect(document.title).toBe('Microsoft Corporation – Owlgraph'))
+  })
+})
+
 describe('App on-demand enrich flow', () => {
   it('clicking a search result enriches WITHOUT the prominent overlay (passive, force=false)', async () => {
     mockSearch.mockResolvedValue({ data: [result('e1', 'Microsoft Corporation')] } as never)
