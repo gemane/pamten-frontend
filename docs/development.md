@@ -245,7 +245,8 @@ surfaces, in both themes. Three rules follow from that:
 
 - **Text in the accent colour** takes `--text-accent`, not `--accent` (which is for lines,
   tints and fills); text in green takes `--text-success`, not `--success`.
-- **A button with white words** is filled with `--accent-solid`.
+- **A button with white words** is filled with `--accent-solid`, or `--danger-solid`
+  when it deletes.
 - **A new muted grey** cannot be fainter than `--text-faint`: there is no room below it.
 
 - **A node type's badge** names its colour once (`--badge: var(--entity-person)`); the

@@ -20,6 +20,8 @@
      fill of a button with white words on it. --accent itself is for lines and tints. */
   --text-accent: #70a8e1;
   --accent-solid: #2a77c7;
+  /* the same for a button that deletes or switches a protection off */
+  --danger-solid: #c0453b;
   /* Type. The sizes most text uses, from the smallest label to a panel's title; a
      heading larger than that is written out where it stands. The four weights. The
      monospace family, for ids and codes. */
