@@ -12,7 +12,7 @@
   pointer-events: none;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 6px 10px;
   font-size: var(--font-size-sm);
   color: var(--text-bright);
@@ -30,7 +30,7 @@
   flex-direction: column;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
   z-index: var(--z-card);
@@ -52,7 +52,7 @@
   font-size: var(--font-size-2xs);
   color: var(--text-warning);
   border: 1px solid color-mix(in srgb, var(--text-warning) 40%, transparent);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 1px 6px;
 }
 .map-detail__close {
@@ -77,7 +77,7 @@
 [data-theme="dark"] .map-detail__map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
 /* the HQ pin on a street-level map: amber dot, dark rim */
 .map-detail__unsupported { margin: 0; padding: 16px; font-size: var(--font-size-md); color: var(--steel); }
-.map-detail__pin { width: 18px; height: 18px; border-radius: 50%; background: var(--map-hq); border: 2px solid var(--map-hq-land); box-shadow: 0 0 0 2px color-mix(in srgb, var(--black) 25%, transparent); }
+.map-detail__pin { width: 18px; height: 18px; border-radius: var(--radius-round); background: var(--map-hq); border: 2px solid var(--map-hq-land); box-shadow: 0 0 0 2px color-mix(in srgb, var(--black) 25%, transparent); }
 .map-detail__link {
   display: inline-flex;
   align-items: center;
@@ -112,7 +112,7 @@
   height: 30px;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-lg);
   display: flex;
@@ -138,13 +138,13 @@
   padding: 2px;
   background: var(--surface-raised);
   border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .map-basis-btn {
   padding: 4px 10px;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -222,7 +222,7 @@
   display: flex;
   gap: 4px;
   background: var(--surface-hover);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 3px;
   margin-bottom: 12px;
   width: fit-content;
@@ -232,7 +232,7 @@
   padding: 4px 10px;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-soft);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -260,7 +260,7 @@
   padding: 8px 10px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-strong);
   font-size: var(--font-size-md);
   cursor: pointer;
@@ -280,7 +280,7 @@
   color: var(--text-accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 1px 8px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
 }
 
 /* Back out of a state map. Sits where the reset button sits — it replaces it, so
@@ -330,7 +330,7 @@
   padding: 0;
   background: transparent;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--text-accent);
   font-size: var(--font-size-md);
   cursor: pointer;
@@ -355,7 +355,7 @@
   background: transparent;
   border: none;
   border-left: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   text-align: left;
@@ -435,7 +435,7 @@
   padding: 8px 10px;
   background: transparent;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;
   transition: background var(--duration-fast);
@@ -458,11 +458,11 @@
 /* The companies at the same registered office: the one place that lists them
    (2026-11-22), so it is a framed block with its own accent, not a footnote
    under the subsidiaries. */
-.map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid color-mix(in srgb, var(--letterbox-line) 45%, transparent); border-left: 3px solid var(--letterbox-line); border-radius: 8px; background: color-mix(in srgb, var(--letterbox-line) 8%, transparent); }
+.map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid color-mix(in srgb, var(--letterbox-line) 45%, transparent); border-left: 3px solid var(--letterbox-line); border-radius: var(--radius-md); background: color-mix(in srgb, var(--letterbox-line) 8%, transparent); }
 .map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: var(--font-size-md); font-weight: var(--font-weight-bold); color: var(--text-bright); }
 .map-panel__door-icon { color: var(--letterbox); flex-shrink: 0; }
 .map-panel__door-label { flex: 1; min-width: 0; }
-.map-panel__door-count { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--on-letterbox); background: var(--letterbox); padding: 1px 8px; border-radius: 99px; }
+.map-panel__door-count { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: var(--on-letterbox); background: var(--letterbox); padding: 1px 8px; border-radius: var(--radius-pill); }
 .map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: var(--font-size-xs); line-height: var(--line-normal); color: var(--text-subtle); }
 .map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--letterbox); cursor: pointer; text-decoration: underline; }
 .map-panel__door-more:disabled { opacity: var(--opacity-disabled); cursor: default; }
@@ -472,7 +472,7 @@
 .map-entity-dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   flex-shrink: 0;
 }
 .map-entity-dot.map-entity-dot--context { width: 10px; height: 10px; flex-shrink: 0; }

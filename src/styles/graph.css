@@ -20,7 +20,7 @@
 /* Roomier search bar in the top bar */
 .graph-topbar .search-box {
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 .graph-topbar .search-icon  { font-size: var(--font-size-2xl); }
 .graph-topbar .search-input { font-size: var(--font-size-xl); }
@@ -84,7 +84,7 @@
   padding: 6px 12px;
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   border: 1px solid var(--border-soft);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -132,7 +132,7 @@
   height: 32px;
   background: color-mix(in srgb, var(--glass) 85%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   cursor: pointer;
   backdrop-filter: blur(6px);
@@ -143,7 +143,7 @@
 .graph-legend__panel {
   background: color-mix(in srgb, var(--glass) 90%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
   padding: 12px 14px;
   backdrop-filter: blur(8px);
   min-width: 160px;
@@ -171,7 +171,7 @@
   display: inline-block;
   width: 14px;
   height: 14px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   border: 2px solid;
   flex-shrink: 0;
 }
@@ -180,12 +180,12 @@
   display: inline-block;
   width: 24px;
   height: 3px;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   flex-shrink: 0;
 }
 /* The samples: which line, in the legend's own words. A dashed one is a top border. */
 .graph-legend__section--next { margin-top: 10px; }
-.graph-legend__node--person { border-radius: 50%; }
+.graph-legend__node--person { border-radius: var(--radius-round); }
 .graph-legend__node--voting_group { transform: rotate(45deg); }   /* the graph's diamond */
 .graph-legend__edge--majority    { background: var(--ownership-majority); }
 .graph-legend__edge--minority    { background: var(--ownership-minority); }
@@ -214,7 +214,7 @@
   height: 28px;
   background: none;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-xl);
   cursor: pointer;
@@ -228,7 +228,7 @@
   z-index: var(--z-menu);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   min-width: 170px;
   box-shadow: var(--shadow-md);
@@ -328,7 +328,7 @@
   z-index: var(--z-toast);
   background: color-mix(in srgb, var(--glass) 97%, transparent);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 8px 12px;
   pointer-events: none;
   max-width: 220px;

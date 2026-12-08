@@ -16,7 +16,7 @@
 .modal {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   padding: 28px;
   width: 340px;
   position: relative;
@@ -36,7 +36,7 @@
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   transition: color var(--duration-fast), background var(--duration-fast);
 }
 
@@ -89,7 +89,7 @@
   width: 100%;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   color: var(--text);
   font-size: var(--font-size-lg);
@@ -107,7 +107,7 @@
   padding: 8px 10px;
   background: var(--danger-10);
   border: 1px solid var(--danger-25);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   color: var(--text-danger);
   margin-top: 4px;
@@ -130,7 +130,7 @@
   background: var(--accent-solid);
   color: var(--white);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
@@ -249,7 +249,7 @@
   padding: 6px 12px;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -271,7 +271,7 @@
   align-self: center;
   padding: 10px;
   background: var(--white);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .mfa-recovery {
   display: grid;
@@ -280,7 +280,7 @@
   padding: 10px 12px;
   background: color-mix(in srgb, var(--tint) 4%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 8%, transparent);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 .mfa-recovery code { font-size: var(--font-size-md); letter-spacing: var(--tracking-wide); color: var(--text-body); }
 .mfa-actions { display: flex; align-items: center; gap: 12px; }
@@ -292,7 +292,7 @@
   background: var(--accent-solid);
   color: var(--white);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
@@ -310,7 +310,7 @@
   padding: 6px 12px;
   background: transparent;
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -325,7 +325,7 @@
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-bold);
   padding: 1px 6px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
 }
@@ -344,7 +344,7 @@
   gap: 8px;
   background: color-mix(in srgb, var(--tint) 4%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 7%, transparent);
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   padding: 6px 10px;
 }
 .user-row__email { font-size: var(--font-size-md); color: var(--text-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
@@ -355,7 +355,7 @@
   /* the field's box, as the other fields draw it: a white tint was no box at all in the light theme */
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   color: var(--text);
   font-size: var(--font-size-sm);
   padding: 3px 22px 3px 8px;
@@ -366,7 +366,7 @@
 .user-row__delete {
   background: none; border: none; cursor: pointer;
   color: var(--grey); display: flex; align-items: center;
-  padding: 2px; border-radius: 4px; transition: color var(--duration-fast);
+  padding: 2px; border-radius: var(--radius-sm); transition: color var(--duration-fast);
 }
 .user-row__delete:hover { color: var(--text-danger); }
 .settings-error { font-size: var(--font-size-sm); color: var(--text-danger); margin: 4px 0; }

@@ -132,7 +132,7 @@
   height: 32px;
   background: transparent;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
   color: var(--text-faint);
   font-size: var(--font-size-xl);
   cursor: pointer;
@@ -183,7 +183,7 @@
   color: var(--indigo);
   cursor: pointer;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-size: var(--font-size-sm);
   line-height: var(--line-normal);
   transition: color var(--duration-fast), background var(--duration-fast);
@@ -223,11 +223,11 @@
 .node-panel__scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 16px; }
 .node-panel__scroll::-webkit-scrollbar { width: 4px; }
 .node-panel__scroll::-webkit-scrollbar-track { background: transparent; }
-.node-panel__scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.node-panel__scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-xs); }
 
 .left-panel__detail::-webkit-scrollbar { width: 4px; }
 .left-panel__detail::-webkit-scrollbar-track { background: transparent; }
-.left-panel__detail::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.left-panel__detail::-webkit-scrollbar-thumb { background: var(--border); border-radius: var(--radius-xs); }
 
 /* ── Right panel ───────────────────────────────────────── */
 .right-panel {
@@ -322,7 +322,7 @@
   padding: 8px 18px;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   color: var(--text-muted);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);

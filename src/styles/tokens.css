@@ -16,6 +16,15 @@
   --focus-halo: 0 0 0 3px color-mix(in srgb, var(--text-link) 30%, transparent);
   /* Touch: the least area a control answers on under a finger. */
   --touch-target: 44px;
+  /* Corners. Four steps and two shapes; a rule names one of them, never a number.
+     xs: a bar or a line's end · sm: a tag · md: a button, an input, a row ·
+     lg: a card, a dialog · pill: a chip · round: a dot. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 99px;
+  --radius-round: 50%;
   /* The accent where it has to be read: as text (a count, the active tab), and as the
      fill of a button with white words on it. --accent itself is for lines and tints. */
   --text-accent: #70a8e1;
