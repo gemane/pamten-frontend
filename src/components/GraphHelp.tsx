@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ENTITY_COLORS } from '../utils/entityColors'
 
 /** "Help — reading the graph": the marker glossary — node colours, the dimmed
- *  entry, the corroboration and reading badges, the ⚡ and nominee marks, edge widths and
+ *  entry, the corroboration and reading badges, the ⚡ and nominee marks and line
  *  styles. Lives on the Data page next to the sources it explains, always
  *  open: a reader who came here wondering what a badge means should not
  *  have to find and click a toggle first. */
@@ -48,10 +48,6 @@ export default function GraphHelp() {
         <div className="help-item">
           <span className="help-sample"><span className="rel-item__below">{t('panel.companiesBelow', { count: 12, n: 12 })}</span></span>
           <span className="help-text">{t('coverage.help.below')}</span>
-        </div>
-        <div className="help-item">
-          <span className="help-sample"><span className="help-edge help-edge--thin" /><span className="help-edge help-edge--thick" /></span>
-          <span className="help-text">{t('coverage.help.edgeWidth')}</span>
         </div>
         <div className="help-item">
           <span className="help-sample"><span className="help-edge help-edge--dashed" /></span>

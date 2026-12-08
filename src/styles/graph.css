@@ -205,8 +205,6 @@
 .graph-legend__edge--votes    { border-top-color: var(--edge-votes); }
 .graph-legend__edge--indirect { border-top-color: var(--text-muted); }
 .graph-legend__edge--role     { border-top-color: var(--role); }
-.graph-legend__edge--thin  { height: 2px; background: var(--edge-parent); }
-.graph-legend__edge--thick { height: 5px; background: var(--edge-parent); }
 
 /* ── Graph export button ────────────────────────────────── */
 /* ── Action menus (the ⋮ beside a name, and the row context menu) ──────────

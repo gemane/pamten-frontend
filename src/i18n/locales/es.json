@@ -116,9 +116,6 @@
     "controlling": "Control",
     "votingPower": "Poder de voto",
     "role": "Rol",
-    "edgeWidth": "Grosor de arista",
-    "lowPct": "% bajo",
-    "highPct": "% alto",
     "indirect": "Participación indirecta (discontinua, en cualquier color)",
     "voting_group": "Grupo de voto",
     "joint_filing": "Declaración conjunta"
@@ -881,7 +878,6 @@
       "holdToMove": "Mantén pulsada una caja medio segundo para moverla; un arrastre rápido desplaza la imagen",
       "below": "Las filiales propias de una filial, todos los niveles, cada una contada una vez — en su fila y en su línea del grafo. Escrito ≥ cuando el árbol era demasiado grande para recorrerlo hasta el final.",
       "corroborated": "Confirmado de forma independiente por ese número de fuentes — la cifra muestra cuántas coinciden",
-      "edgeWidth": "El grosor de la línea sigue la participación: fina para pequeñas, gruesa para grandes",
       "votingEdge": "Línea discontinua morada: derechos de voto, dibujados aparte cuando difieren de la participación económica",
       "readFrom": "Un chip «inferido» / «del texto» / «del texto corrido»: el valor se leyó del diseño de la página, de una lista en el texto o de una frase, no de un campo estructurado — cuanto más cálido el chip, menos segura la lectura; compruebe la declaración"
     }

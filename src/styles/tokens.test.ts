@@ -179,8 +179,6 @@ describe('tokens read from TypeScript', () => {
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
     expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)
     // the data tab's examples of the graph's lines
-    expect(css).toMatch(/\.help-edge--thick \{[^}]*var\(--ownership-majority\)/)
-    expect(css).toMatch(/\.help-edge--thin\s+\{[^}]*var\(--ownership-minority\)/)
     expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
 
