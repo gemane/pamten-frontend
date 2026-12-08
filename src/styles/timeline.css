@@ -129,9 +129,8 @@
 
 .tl-empty__hint {
   font-size: 11px !important;
-  color: #374151 !important;
+  color: var(--text-faint) !important;
 }
 
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] .tl-event__dot { border-color: #ffffff; }
-[data-theme="light"] .tl-empty__hint { color: #718096 !important; }

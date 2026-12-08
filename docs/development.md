@@ -58,10 +58,14 @@ The colours used three times or more are custom properties in `src/styles/tokens
   A name without a light value is the same colour in both themes (`--accent`, `--danger`).
 - A rule uses `var(--text-muted)` and needs no light-theme rule of its own.
 
-A colour that is still written as a literal, with a `[data-theme="light"] .x { … }` rule
-beside it, is either used once or twice, or could not be moved safely: its light rule
-also overrides another rule of the same element (a `:hover`, an `--active` modifier),
-so removing it would change the light theme.
+A colour close to a token takes the token: a text grey a few steps from `--text-muted`
+is `--text-muted`, a link is `--text-link`, a hovered row is `--surface-hover`. The
+near shades that once stood beside the tokens (about sixty, each with its own light
+rule) were merged into them in December 2026.
+
+A colour that is still written as a literal has no token near it in both themes: the
+map's own palette (the letterbox purple, the pin), the graded reading badges, the
+overlays, and a few elements of the graph's toolbar whose light value follows no token.
 
 A translucent tint is written from its base token, not as a new colour:
 
@@ -120,7 +124,8 @@ There are no tokens for sizes, but one scale; use a value from it:
 
 ### Adding a colour
 
-1. Use an existing token when one fits.
+1. Use an existing token when one fits — also when it is only close: a shade of its
+   own next to a token is what this list is here to prevent.
 2. Otherwise add the name to `:root`, and to the light block when the light theme needs
    another value.
 3. Do not add a `[data-theme="light"]` rule for a colour a token can carry.

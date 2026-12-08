@@ -104,6 +104,16 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // The near shades were merged into the tokens (December 2026). What is left is the
+  // map's palette, the graded badges and the overlays. A new colour takes a token; when
+  // a literal is removed, lower the number.
+  it('the rules hold no more colours of their own than they did', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
+    expect(literals.length).toBeLessThanOrEqual(91)
+  })
+
   it('index.css lists every file of src/styles, tokens first', () => {
     const listed = styleFiles()
     const onDisk = readdirSync(__dirname).filter(f => f.endsWith('.css')).map(f => `styles/${f}`).sort()

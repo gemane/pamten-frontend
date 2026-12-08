@@ -72,12 +72,12 @@
 .node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
 .node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
 .node-type-badge--holding { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
-.node-type-badge--government { background: rgba(176, 58, 46,0.2); color: #B03A2E; }
-.node-type-badge--foundation { background: rgba(22,160,133,0.2); color: #16A085; }
-.node-type-badge--fund       { background: rgba(183,149, 11,0.2); color: #8a7009; }
-.node-type-badge--nonprofit  { background: rgba(192, 57,139,0.2); color: #C0398B; }
-.node-type-badge--voting_group  { background: rgba(192, 57,139,0.2); color: #C0398B; }
-.node-type-badge--person  { background: rgba(39,174, 96,0.2); color: #27AE60; }
+.node-type-badge--government { background: color-mix(in srgb, var(--entity-government) 20%, transparent); color: var(--entity-government); }
+.node-type-badge--foundation { background: color-mix(in srgb, var(--entity-foundation) 20%, transparent); color: var(--entity-foundation); }
+.node-type-badge--fund       { background: color-mix(in srgb, var(--entity-fund) 20%, transparent); color: var(--entity-fund-line); }
+.node-type-badge--nonprofit  { background: color-mix(in srgb, var(--entity-nonprofit) 20%, transparent); color: var(--entity-nonprofit); }
+.node-type-badge--voting_group  { background: color-mix(in srgb, var(--entity-nonprofit) 20%, transparent); color: var(--entity-nonprofit); }
+.node-type-badge--person  { background: color-mix(in srgb, var(--entity-person) 20%, transparent); color: var(--entity-person); }
 
 .panel-name {
   font-size: 18px;
@@ -127,7 +127,7 @@
 .meta-icon { color: var(--text-faint); font-size: 13px; flex-shrink: 0; }
 .meta-label { color: var(--text-muted); min-width: 70px; }
 .meta-value { color: var(--text-body); font-weight: 500; }
-.meta-value--link { color: #6aaae3; text-decoration: none; display: inline-flex;
+.meta-value--link { color: var(--text-link); text-decoration: none; display: inline-flex;
                     align-items: center; gap: 3px; }
 .meta-value--link:hover { text-decoration: underline; }
 .panel-map-link {
@@ -266,12 +266,10 @@
   color: var(--steel);
   background: var(--mist-15);
 }
-.identity__tier--proof, .identity__tier--confirmed { color: #48bb78; background: rgba(72,187,120,0.15); }
+.identity__tier--proof, .identity__tier--confirmed { color: var(--text-success); background: color-mix(in srgb, var(--success) 15%, transparent); }
 .identity__tier--strong { color: #6c7ae0; background: color-mix(in srgb, var(--indigo) 15%, transparent); }
-.identity__tier--likely { color: #d69e2e; background: rgba(214,158,46,0.15); }
-[data-theme="light"] .identity__tier--proof, [data-theme="light"] .identity__tier--confirmed { color: #276749; }
+.identity__tier--likely { color: var(--text-warning); background: rgba(214,158,46,0.15); }
 [data-theme="light"] .identity__tier--strong { color: #434190; }
-[data-theme="light"] .identity__tier--likely { color: #975a16; }
 
 .panel-section__cut {
   margin: 6px 0 2px;
@@ -311,8 +309,7 @@ button.rel-item--clickable {
   /* its own hover stays quick; the graph-hover glow below fades slower */
   transition: background 0.12s, box-shadow 0.25s ease;
 }
-button.rel-item--clickable:hover { background: #253454; }
-[data-theme="light"] button.rel-item--clickable:hover { background: #e2e8f4; }
+button.rel-item--clickable:hover { background: var(--surface-chip); }
 
 /* The row of the graph node under the mouse (desktop): the list lights up the
    line a box stands for. Lighter than a hover and ringed in the company blue,
@@ -324,13 +321,8 @@ button.rel-item--clickable:hover { background: #253454; }
 .rel-item.rel-item--graph-hover,
 .rel-item.rel-item--graph-pick {
   transition: background 0.25s ease, box-shadow 0.25s ease;
-  background: #2d4170;
-  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-[data-theme="light"] .rel-item.rel-item--graph-hover,
-[data-theme="light"] .rel-item.rel-item--graph-pick {
-  background: #d6e4f7;
-  box-shadow: inset 0 0 0 1px #4a90d9, 0 0 10px color-mix(in srgb, var(--accent) 25%, transparent);
+  background: var(--surface-info);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 /* The row whose graph node is in focus — under the mouse on a desktop, at
    the panel's centre on a phone: a shade darker, as the graph draws its box
@@ -339,12 +331,11 @@ button.rel-item--clickable:hover { background: #253454; }
 .rel-item.rel-item--graph-focus,
 button.rel-item--clickable.rel-item--graph-focus:hover {
   background: #111a30;
-  box-shadow: inset 0 0 0 1px #2d4170;
+  box-shadow: inset 0 0 0 1px var(--border-bold);
 }
 [data-theme="light"] .rel-item.rel-item--graph-focus,
 [data-theme="light"] button.rel-item--clickable.rel-item--graph-focus:hover {
   background: #d5dde9;
-  box-shadow: inset 0 0 0 1px #b8c4d6;
 }
 @media (prefers-reduced-motion: reduce) {
   .rel-item, button.rel-item--clickable, .rel-item.rel-item--graph-hover, .rel-item.rel-item--graph-pick { transition: none; }
@@ -424,7 +415,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .rel-item__below {
   font-size: 11px;
   font-weight: 600;
-  color: #a3adbf;
+  color: var(--text-subtle);
   padding: 2px 8px;
   border-radius: 99px;
   border: 1px solid rgba(163,173,191,0.6);
@@ -432,7 +423,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   white-space: nowrap;
   flex-shrink: 0;
 }
-[data-theme="light"] .rel-item__below { color: #4a5568; border-color: color-mix(in srgb, var(--slate) 60%, transparent); }
+[data-theme="light"] .rel-item__below { border-color: color-mix(in srgb, var(--slate) 60%, transparent); }
 /* the ownership badge with the chip beneath it */
 .rel-item__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 
@@ -502,14 +493,13 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   border: 1px dotted rgba(139,149,167,0.6);
 }
 .reading-badge--prose {
-  color: #d4a24c;
-  border-color: rgba(212,162,76,0.55);
+  color: var(--text-warning);
+  border-color: color-mix(in srgb, var(--text-warning) 55%, transparent);
 }
 .reading-badge--narrative {
   color: #e0875a;
   border-color: rgba(224,135,90,0.6);
 }
-[data-theme="light"] .reading-badge--prose { color: #b7791f; }
 [data-theme="light"] .reading-badge--narrative { color: #c05621; }
 
 /* An owner listed with its own percent that the total leaves out: its shares
@@ -545,7 +535,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .ownership-warning {
   margin-top: 6px;
   font-size: 11px;
-  color: #d69e2e;
+  color: var(--text-warning);
   display: flex;
   gap: 5px;
   align-items: flex-start;
@@ -677,7 +667,7 @@ a.source-item__name:hover { color: var(--accent); }
   gap: 5px;
   padding: 6px 12px;
   background: rgba(26,26,46,0.6);
-  border: 1px solid #2d2d50;
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   color: var(--text-muted);
   font-size: 12px;
@@ -740,4 +730,3 @@ a.source-item__name:hover { color: var(--accent); }
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .meta-value--link { color: #2563ab; }
