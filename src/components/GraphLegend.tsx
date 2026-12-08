@@ -41,7 +41,7 @@ export default function GraphLegend() {
                 style={{
                   background: ENTITY_COLORS[type].fillVar,
                   borderColor: ENTITY_COLORS[type].borderVar,
-                  ...(type === 'person' ? { borderRadius: '50%' } : {}),
+                  ...(type === 'person' ? { borderRadius: 'var(--radius-round)' } : {}),
                   // Mirrors the diamond the graph draws for a voting group.
                   ...(type === 'voting_group' ? { transform: 'rotate(45deg)' } : {}),
                 }}

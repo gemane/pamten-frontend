@@ -187,6 +187,20 @@ describe('tokens read from TypeScript', () => {
 // that colours text is held to it on the page and the two panel surfaces, in both themes.
 // (Measured in a browser in December 2026: a fifth of the dark theme's texts and two
 // fifths of the light theme's were under it, the faintest at 1.9 : 1.)
+// Corners had eight sizes (2, 4, 6, 8, 10, 12, 14 px and the pill), 8 beside 10 on boxes of
+// one kind. There are four steps and two shapes now, and a rule names one.
+describe('corners', () => {
+  it('every corner is a radius token', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const values = [...rules.matchAll(/border(?:-[a-z]+){0,2}-radius:\s*([^;}]+)/g)].flatMap(m => m[1].trim().split(/\s+/))
+    expect(values.length).toBeGreaterThan(150)
+    expect([...new Set(values.filter(v => v !== '0' && !/^var\(--radius-(xs|sm|md|lg|pill|round)\)$/.test(v)))]).toEqual([])
+    const px = (n: string) => parseFloat(token(n))
+    expect([px('radius-xs'), px('radius-sm'), px('radius-md'), px('radius-lg')]).toEqual([2, 4, 8, 12])
+  })
+})
+
 describe('text contrast', () => {
   const lum = (hex: string) => {
     const f = (i: number) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }

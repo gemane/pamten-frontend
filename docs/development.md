@@ -169,6 +169,12 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Corners
+
+A corner is one of `--radius-xs` (2 px: a bar), `--radius-sm` (4 px: a tag),
+`--radius-md` (8 px: a button, an input, a row), `--radius-lg` (12 px: a card, a dialog),
+`--radius-pill` (a chip) or `--radius-round` (a dot). A test fails on a number.
+
 ### Touch
 
 A control is drawn as small as the design wants and answers under a finger on at least
