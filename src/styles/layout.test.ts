@@ -22,6 +22,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { readStyles } from './readStyles'
+import { token } from './tokens'
 
 const css = readStyles()
 
@@ -288,7 +289,11 @@ describe('the search pop-up opens over the graph icons', () => {
   // The ⓘ (.graph-legend, 999) and the Filters button (.graph-filters, 1000)
   // sat in the page's root stacking context beside the top bar (30, on a
   // phone 201), so they painted over the pop-up that drops out of it.
-  const zIndex = (selector: string) => Number(/z-index:\s*(\d+)/.exec(ruleFor(selector))?.[1])
+  // a rule names its layer (`var(--z-legend)`); the number is the token's
+  const zIndex = (selector: string) => {
+    const name = /z-index:\s*var\(--(z-[\w-]+)\)/.exec(ruleFor(selector))?.[1]
+    return name ? Number(token(name)) : NaN
+  }
 
   it('the graph area and the phone canvas each keep their icons to themselves', () => {
     expect(ruleFor('.graph-area')).toMatch(/isolation:\s*isolate/)

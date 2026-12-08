@@ -169,6 +169,23 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Layers and shadows
+
+What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest first, each
+with the things on it. A rule writes `z-index: var(--z-modal)`, never a number; a new
+layer is added to the ladder in order (a test checks both). A floating thing casts one
+of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
+`-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer.
+
+### Keyboard focus
+
+`base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with
+`:focus-visible`, so a click draws none. Do not write `outline: none` on a new control.
+A text field is the exception: it removes the outline and shows `--focus-halo` on its
+border; a test fails when a rule removes the outline and no halo stands for it. A row
+that fills a scrolling list takes the ring inside (`outline-offset: -2px`, the list in
+`base.css`), where the list cannot clip it.
+
 The other sizes have no tokens, but one scale; use a value from it:
 
 - **Spacing** (padding, margin, gap): 2, 4, 6, 8, 10, 12, 14, 16 px, then 20, 24, 28, 32;

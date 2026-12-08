@@ -44,7 +44,7 @@
   background: var(--white);
   padding: 6px 10px;
   margin-bottom: 12px;
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--black) 20%, transparent);
+  box-shadow: var(--shadow-sm);
   box-sizing: border-box;
 }
 
@@ -55,7 +55,7 @@
   object-fit: cover;
   border-radius: 10px;
   margin-bottom: 14px;
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--black) 30%, transparent);
+  box-shadow: var(--shadow-sm);
 }
 
 .node-type-badge {

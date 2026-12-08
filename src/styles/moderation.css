@@ -260,7 +260,7 @@
    labels staying in view */
 .dup-compare__table { min-width: 100%; width: max-content; border-collapse: collapse; font-size: var(--font-size-sm); }
 .dup-compare__table thead th:not(:first-child), .dup-compare__table td { min-width: 150px; max-width: 220px; }
-.dup-compare__table th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
+.dup-compare__table th:first-child { position: sticky; left: 0; background: var(--surface); z-index: var(--z-raised); }
 .dup-compare__table thead th:first-child { background: var(--surface-info); }
 .dup-compare__table th, .dup-compare__table td {
   text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); color: var(--text-body);
