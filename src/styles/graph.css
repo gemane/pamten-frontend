@@ -22,8 +22,8 @@
   padding: 12px 16px;
   border-radius: 12px;
 }
-.graph-topbar .search-icon  { font-size: 19px; }
-.graph-topbar .search-input { font-size: 16px; }
+.graph-topbar .search-icon  { font-size: var(--font-size-2xl); }
+.graph-topbar .search-input { font-size: var(--font-size-xl); }
 
 /* ── Graph ─────────────────────────────────────────────── */
 .graph-wrapper {
@@ -86,8 +86,8 @@
   border: 1px solid var(--border-soft);
   border-radius: 8px;
   color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   backdrop-filter: blur(4px);
   transition: color 0.15s, border-color 0.15s;
@@ -150,10 +150,10 @@
 }
 
 .graph-legend__section {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-faint);
   margin-bottom: 6px;
 }
@@ -162,7 +162,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-subtle);
   margin-bottom: 5px;
 }
@@ -203,7 +203,7 @@
   border: none;
   border-radius: 6px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--font-size-xl);
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -230,7 +230,7 @@
   background: none;
   border: none;
   color: var(--text-body);
-  font-size: 13px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -242,10 +242,10 @@
 .action-menu__header {
   padding: 8px 14px 6px;
   border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   color: var(--grey);
   white-space: nowrap;
   max-width: 240px;
@@ -270,12 +270,12 @@
   align-items: baseline; padding: 1px 0;
 }
 .action-menu__detail dt {
-  flex: 0 1 auto; min-width: 46px; max-width: 100%; font-size: 10px; text-transform: uppercase;
-  letter-spacing: 0.05em; color: var(--grey); overflow-wrap: anywhere;
+  flex: 0 1 auto; min-width: 46px; max-width: 100%; font-size: var(--font-size-2xs); text-transform: uppercase;
+  letter-spacing: var(--tracking-label); color: var(--grey); overflow-wrap: anywhere;
 }
 .action-menu__detail dd {
   flex: 1 0 auto; max-width: 100%;
-  margin: 0; font-size: 11px; color: var(--text-body);
+  margin: 0; font-size: var(--font-size-xs); color: var(--text-body);
   overflow-wrap: anywhere; white-space: normal;
 }
 /* A prose value under its label, across the menu's width. */
@@ -322,15 +322,15 @@
   box-shadow: 0 4px 16px var(--shadow-40);
 }
 .graph-tooltip__title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   color: var(--text);
   margin-bottom: 4px;
 }
 .graph-tooltip__row {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
-  line-height: 1.6;
+  line-height: var(--line-relaxed);
 }
 
 /* ── Light theme ───────────────────────────────────────── */

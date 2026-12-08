@@ -16,9 +16,9 @@
 }
 
 .panel-empty p {
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-faint);
-  line-height: 1.6;
+  line-height: var(--line-relaxed);
 }
 
 .panel-spinner {
@@ -60,12 +60,12 @@
 
 .node-type-badge {
   display: inline-block;
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   padding: 3px 9px;
   border-radius: 99px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   margin-bottom: 10px;
 }
 
@@ -80,33 +80,33 @@
 .node-type-badge--person  { background: color-mix(in srgb, var(--entity-person) 20%, transparent); color: var(--entity-person); }
 
 .panel-name {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
   color: var(--text);
   margin-bottom: 8px;
-  line-height: 1.3;
+  line-height: var(--line-snug);
 }
 
 /* The company's other name under the title — the legal one, or the
    register's Latin one — and which it is. */
 .panel-name-alt {
   margin: -4px 0 10px;
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   color: var(--text-body);
-  line-height: 1.35;
+  line-height: var(--line-snug);
   overflow-wrap: anywhere;
 }
 .panel-name-alt__kind {
   margin-left: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-soft);
   white-space: nowrap;
 }
 
 .panel-desc {
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-muted);
-  line-height: 1.55;
+  line-height: var(--line-relaxed);
   margin-bottom: 16px;
 }
 
@@ -121,12 +121,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 13px;
+  font-size: var(--font-size-md);
 }
 
-.meta-icon { color: var(--text-faint); font-size: 13px; flex-shrink: 0; }
+.meta-icon { color: var(--text-faint); font-size: var(--font-size-md); flex-shrink: 0; }
 .meta-label { color: var(--text-muted); min-width: 70px; }
-.meta-value { color: var(--text-body); font-weight: 500; }
+.meta-value { color: var(--text-body); font-weight: var(--font-weight-medium); }
 .meta-value--link { color: var(--text-link); text-decoration: none; display: inline-flex;
                     align-items: center; gap: 3px; }
 .meta-value--link:hover { text-decoration: underline; }
@@ -137,7 +137,7 @@
   border: none;
   color: var(--accent);
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
 }
 .panel-map-link:hover { text-decoration: underline; }
@@ -152,32 +152,32 @@
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--font-size-md);
+  line-height: var(--line-relaxed);
   color: var(--text-body);
   padding-left: calc(var(--depth, 0) * 14px);
 }
 .sector-tree__row--child::before {
   content: '└';
   color: var(--text-faint);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 .sector-tree__row--root::before {          /* a section: a bullet, like a list */
   content: '•';
   color: var(--text-faint);
-  font-size: 13px;
+  font-size: var(--font-size-md);
 }
 .sector-tree__label { flex: 1; }                       /* the codes line up on the right */
-.sector-tree__code { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+.sector-tree__code { color: var(--text-muted); font-size: var(--font-size-xs); white-space: nowrap; }
 .sector-tree__row--leaf .sector-tree__label { font-style: italic; }
 .sector-stated {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
-.sector-stated__codes { color: var(--text-muted); font-size: 11px; white-space: nowrap; }
+.sector-stated__codes { color: var(--text-muted); font-size: var(--font-size-xs); white-space: nowrap; }
 
 /* ── Sections ──────────────────────────────────────────── */
 .panel-section {
@@ -185,10 +185,10 @@
 }
 
 .panel-section__title {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-faint);
   margin-bottom: 8px;
 }
@@ -229,7 +229,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-subtle);
 }
 .identity__list { list-style: none; margin: 4px 0 10px; padding: 0; }
@@ -240,17 +240,17 @@
   gap: 4px 8px;
   padding: 6px 0;
   border-top: 1px solid var(--mist-15);
-  font-size: 13px;
+  font-size: var(--font-size-md);
 }
-.identity__name { font-weight: 600; color: var(--text-bright); }
-.identity__basis { flex: 1 1 100%; font-size: 12px; color: var(--text-soft); }
-.identity__note { margin: 6px 0; font-size: 12px; color: var(--text-soft); }
+.identity__name { font-weight: var(--font-weight-semibold); color: var(--text-bright); }
+.identity__basis { flex: 1 1 100%; font-size: var(--font-size-sm); color: var(--text-soft); }
+.identity__note { margin: 6px 0; font-size: var(--font-size-sm); color: var(--text-soft); }
 .identity__link {
   padding: 0;
   background: none;
   border: none;
   font: inherit;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   color: var(--indigo);
   cursor: pointer;
   text-align: left;
@@ -258,8 +258,8 @@
 .identity__link:hover { text-decoration: underline; }
 /* How sure a merge is. Worded, never colour alone: the badge carries its label. */
 .identity__tier {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
   border-radius: 99px;
   white-space: nowrap;
@@ -273,15 +273,15 @@
 
 .panel-section__cut {
   margin: 6px 0 2px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-muted);
   border-top: 1px dashed color-mix(in srgb, var(--steel) 35%, transparent);
   padding-top: 6px;
 }
 
 .panel-section__count {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 1px 7px;
@@ -342,9 +342,9 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 .rel-item__name {
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-bright);
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   /* Absorb the row's free space so the marker stays tucked against the name and
      the stake badge is what gets pushed to the right edge. Without this, the
      row's `justify-content: space-between` spreads all three apart. */
@@ -368,8 +368,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .rel-item__marker--person { border-radius: 50%; }
 
 .ownership-badge {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
   border-radius: 99px;
   border: 1px solid;
@@ -377,8 +377,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 .voting-badge {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
   border-radius: 99px;
   color: var(--node-selected);
@@ -388,12 +388,12 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 .role-badge {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--role);
   background: color-mix(in srgb, var(--role) 15%, transparent);
   padding: 2px 8px;
   border-radius: 99px;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 /* A role that has ended: same badge, stated more quietly than a current one, so
@@ -404,7 +404,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 .rel-item__year {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -413,8 +413,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 /* "12 subsidiaries" — the companies under a subsidiary, at any level. A framed
    chip like the ownership badge beside it, but quiet: grey, not bold. */
 .rel-item__below {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   color: var(--text-subtle);
   padding: 2px 8px;
   border-radius: 99px;
@@ -432,7 +432,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 .ownership-note {
   margin-top: 8px; padding-top: 6px;
   border-top: 1px dashed color-mix(in srgb, var(--steel) 30%, transparent);
-  font-size: 11px; line-height: 1.4; color: var(--text-soft);
+  font-size: var(--font-size-xs); line-height: var(--line-normal); color: var(--text-soft);
 }
 
 /* A stale community assertion: dimmed, still present, still clickable. Removal
@@ -461,8 +461,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    celebration; community is the grey of the rest of the muted vocabulary, a
    texture difference rather than a warning. */
 .corroboration-badge {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   padding: 1px 6px;
   border-radius: 99px;
   white-space: nowrap;
@@ -483,8 +483,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    weakest reading is the one the eye lands on. Dotted, to differ from the
    dashed community marker beside it. */
 .reading-badge {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   padding: 1px 6px;
   border-radius: 99px;
   white-space: nowrap;
@@ -507,8 +507,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    from the two trust chips beside it — this one is about the sum, not about
    how far to trust the row. */
 .counted-badge {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
   padding: 1px 6px;
   border-radius: 4px;
   white-space: nowrap;
@@ -519,12 +519,12 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 /* Computed (not sourced) rows/badges — e.g. free-float residual */
 /* The country that tells a company from a namesake in the same list. */
-.rel-item__place { color: var(--text-soft); font-weight: 400; }
+.rel-item__place { color: var(--text-soft); font-weight: var(--font-weight-regular); }
 /* what a voting group's bloc controls, on its own line under the group's name */
-.rel-item__controls { display: block; font-size: 12px; margin-top: 2px; }
+.rel-item__controls { display: block; font-size: var(--font-size-sm); margin-top: 2px; }
 /* "† 2018" after a person who has died — the same on every list */
-.rel-item__died { color: var(--text-soft); font-weight: 400; white-space: nowrap; }
-.rel-item__name--muted { color: var(--text-soft); font-style: italic; font-weight: 400; }
+.rel-item__died { color: var(--text-soft); font-weight: var(--font-weight-regular); white-space: nowrap; }
+.rel-item__name--muted { color: var(--text-soft); font-style: italic; font-weight: var(--font-weight-regular); }
 
 .ownership-badge--computed {
   border-color: var(--steel);
@@ -534,27 +534,27 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .ownership-warning {
   margin-top: 6px;
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-warning);
   display: flex;
   gap: 5px;
   align-items: flex-start;
-  line-height: 1.35;
+  line-height: var(--line-snug);
 }
 
 /* Golden share / super-voting: voting control far above the economic stake */
 /* Just the bolt: an owner whose votes outrun its shareholding. Sized so it
    reads as a mark beside the stake rather than a second value. */
-.voting-badge--marker { padding: 1px 5px; font-size: 11px; letter-spacing: 0; }
+.voting-badge--marker { padding: 1px 5px; font-size: var(--font-size-xs); letter-spacing: 0; }
 
 /* Nominee / custodian marker — a holder of record, not a beneficial owner */
 .nominee-badge {
   display: inline-block;
   margin-left: 6px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
   color: #b7791f;
   background: rgba(214, 158, 46, 0.16);
   border: 1px solid rgba(214, 158, 46, 0.5);
@@ -585,10 +585,10 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 .source-item__name {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-body);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: var(--font-weight-medium);
   display: flex;
   align-items: center;
   gap: 4px;
@@ -600,14 +600,14 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 a.source-item__name:hover { color: var(--accent); }
 
 .source-type-badge {
-  font-size: 10px;
+  font-size: var(--font-size-2xs);
   padding: 2px 6px;
   border-radius: 99px;
   background: color-mix(in srgb, var(--indigo) 15%, transparent);
   color: var(--indigo);
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -625,8 +625,8 @@ a.source-item__name:hover { color: var(--accent); }
 }
 
 .credibility-score {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
 }
 
 .source-item__prov {
@@ -634,7 +634,7 @@ a.source-item__name:hover { color: var(--accent); }
   flex-wrap: wrap;
   gap: 4px 12px;
   margin-top: 4px;
-  font-size: 10px;
+  font-size: var(--font-size-2xs);
   color: var(--grey);
 }
 
@@ -649,8 +649,8 @@ a.source-item__name:hover { color: var(--accent); }
 }
 
 .source-statements__id {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 10px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
   color: var(--text-soft);
   word-break: break-all;
 }
@@ -670,8 +670,8 @@ a.source-item__name:hover { color: var(--accent); }
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   color: var(--text-muted);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.15s, border-color 0.15s;
@@ -686,7 +686,7 @@ a.source-item__name:hover { color: var(--accent); }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--accent);
   text-decoration: none;
   margin-top: 4px;
@@ -715,8 +715,8 @@ a.source-item__name:hover { color: var(--accent); }
   border: none;
   border-bottom: 2px solid transparent;
   color: var(--text-faint);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: color 0.15s, border-color 0.15s;
   margin-bottom: -1px;

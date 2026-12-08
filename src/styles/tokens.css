@@ -3,6 +3,31 @@
    the light theme overrides the names that differ; a name without a light value is
    the same in both. */
 :root {
+  /* Type. The sizes most text uses, from the smallest label to a panel's title; a
+     heading larger than that is written out where it stands. The four weights. The
+     monospace family, for ids and codes. */
+  --font-size-2xs: 10px;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-md: 13px;
+  --font-size-lg: 14px;
+  --font-size-xl: 16px;
+  --font-size-2xl: 18px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Line height: a heading, a name that may wrap, a short text, a paragraph. */
+  --line-tight: 1.15;
+  --line-snug: 1.3;
+  --line-normal: 1.4;
+  --line-relaxed: 1.5;
+  /* Letter spacing: a hair for small bold text, an uppercase label, a section title
+     or a code to be read off character by character. */
+  --tracking-slight: 0.01em;
+  --tracking-label: 0.06em;
+  --tracking-wide: 0.08em;
   --accent: #4a90d9;
   --white: #ffffff;
   --black: #000000;

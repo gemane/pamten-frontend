@@ -37,7 +37,7 @@ function declared(selector: string): Map<string, string> {
 const dark = declared(':root')
 const light = declared('[data-theme="light"]')
 // Two names are set from the markup or left to their fallback on purpose.
-const SET_ELSEWHERE = new Set(['--depth', '--font-mono'])
+const SET_ELSEWHERE = new Set(['--depth'])
 
 describe('design tokens', () => {
   it('defines the tokens', () => {
@@ -184,6 +184,29 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Type has a scale of tokens (tokens.css). A size or weight the scale holds is written
+  // as its token; only a heading larger than the scale states its own size.
+  it('a font size or weight on the scale is written as its token', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const onScale = (prefix: string) => new Set([...dark].filter(([n]) => n.startsWith(prefix)).map(([, v]) => v))
+    const sizes = [...rules.matchAll(/(?<![\w-])font-size\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(sizes.filter(v => onScale('--font-size-').has(v))).toEqual([])
+    const weights = [...rules.matchAll(/(?<![\w-])font-weight\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(weights.filter(v => onScale('--font-weight-').has(v))).toEqual([])
+    expect(sizes.filter(v => v.startsWith('var(')).length).toBeGreaterThan(200)
+    // line height and letter spacing: a token, or nothing of its own (1, 0, a heading's
+    // negative tracking, the one fixed 17px row)
+    const lines = [...rules.matchAll(/(?<![\w-])line-height\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(lines.filter(v => !v.startsWith('var(--line-') && v !== '1' && v !== '17px')).toEqual([])
+    const tracking = [...rules.matchAll(/(?<![\w-])letter-spacing\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(tracking.filter(v => !v.startsWith('var(--tracking-') && v !== '0' && !v.startsWith('-'))).toEqual([])
+    // one way to say monospace
+    expect(rules.match(/font-family\s*:\s*[^;}]*monospace/g) ?? []).toEqual([])
+    // and the sizes still written out are the headings, 20 px and up
+    expect(sizes.filter(v => !v.startsWith('var(') && parseInt(v) < 20)).toEqual([])
+  })
+
   // The near shades were merged into the tokens (December 2026). What is left is the
   // map's palette, the graded badges and the overlays. A new colour takes a token; when
   // a literal is removed, lower the number.
