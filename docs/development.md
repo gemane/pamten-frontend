@@ -248,8 +248,11 @@ surfaces, in both themes. Three rules follow from that:
 - **A button with white words** is filled with `--accent-solid`.
 - **A new muted grey** cannot be fainter than `--text-faint`: there is no room below it.
 
-Not held to it: a disabled control, a row dimmed as out of date, the logo, and a node
-type's badge, which wears the type's own colour.
+- **A node type's badge** names its colour once (`--badge: var(--entity-person)`); the
+  rule mixes a fifth of it into the fill and half of it into the text colour for the
+  words. A node colour is a fill for white words, never text on its own tint.
+
+Not held to it: a disabled control, a row dimmed as out of date, and the logo.
 
 ### The dev banner
 

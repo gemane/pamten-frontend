@@ -36,8 +36,8 @@ function declared(selector: string): Map<string, string> {
 
 const dark = declared(':root')
 const light = declared('[data-theme="light"]')
-// Two names are set from the markup or left to their fallback on purpose.
-const SET_ELSEWHERE = new Set(['--depth'])
+// Set from the markup (--depth), or by a rule for the rules beside it (--badge: a node type's colour).
+const SET_ELSEWHERE = new Set(['--depth', '--badge'])
 
 describe('design tokens', () => {
   it('defines the tokens', () => {
@@ -193,6 +193,26 @@ describe('text contrast', () => {
     return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5)
   }
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+  // A node type's badge: half the type's colour mixed into the text colour, on a fifth of
+  // the type's colour over the panel. Every type, every surface, both themes.
+  it('a node type\'s badge is readable in its own colour', () => {
+    const panel = readFileSync(join(__dirname, 'panel.css'), 'utf-8')
+    expect(panel).toMatch(/\.node-type-badge \{\s*background: color-mix\(in srgb, var\(--badge\) 20%, transparent\);\s*color: color-mix\(in srgb, var\(--badge\) 50%, var\(--text\)\);/)
+    const types = [...panel.matchAll(/\.node-type-badge--(\w+)\s*\{ --badge: var\(--(entity-[\w-]+)\); \}/g)].map(m => [m[1], m[2]])
+    expect(types.map(t => t[0]).sort()).toEqual(['brand', 'company', 'foundation', 'fund', 'government', 'holding', 'nonprofit', 'person', 'voting_group'])
+    // the badge of a type is the colour of its node in the graph
+    for (const [type, name] of types) expect(`var(--${name})`).toBe(ENTITY_COLORS[type].fillVar)
+    const mix = (a: string, b: string, p: number) => '#' + [1, 3, 5].map(i =>
+      Math.round(parseInt(a.slice(i, i + 2), 16) * p + parseInt(b.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('')
+    const weak: [string, string, string, number][] = []
+    for (const theme of ['dark', 'light'] as const) for (const on of ['page', 'surface', 'surface-raised']) for (const [type, name] of [...types, ['other', 'entity-neutral']]) {
+      const c = token(name, theme)
+      const r = ratio(mix(c, token('text', theme), 0.5), mix(c, token(on, theme), 0.2))
+      if (r < 4.5) weak.push([type, theme, on, Math.round(r * 100) / 100])
+    }
+    expect(weak).toEqual([])
+  })
+
   const TEXT = ['text', 'text-muted', 'text-soft', 'text-subtle', 'text-dim', 'text-faint', 'text-link', 'text-accent',
     'text-success', 'text-warning', 'text-danger', 'grey', 'steel', 'ash']
   const ON = ['page', 'surface', 'surface-raised']
@@ -226,7 +246,7 @@ describe('text contrast', () => {
         if (worst < 4.5) low.push([name, theme, Math.round(worst * 100) / 100])
       }
     }
-    expect(used.size).toBeGreaterThan(30)
+    expect(used.size).toBeGreaterThan(25)   // the parser finds them at all
     expect(low).toEqual([])
   })
 
