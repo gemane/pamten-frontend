@@ -95,7 +95,7 @@
   transition: background 0.1s;
 }
 
-.search-item:hover, .search-item--active { background: #253454; }
+.search-item:hover, .search-item--active { background: var(--surface-hover); }
 
 /* The node badge is shared with the panel header, where it sits on its own line
    above the name and needs the gap below it. In a search row it is one flex item
@@ -103,7 +103,7 @@
 .search-item .node-type-badge { margin-bottom: 0; flex-shrink: 0; }
 
 /* No-results "scrape X?" affordance + its sign-in hint */
-.search-item--scrape { color: #6aaae3; font-weight: 600; }
+.search-item--scrape { color: var(--text-link); font-weight: 600; }
 .search-item--hint { cursor: default; color: var(--steel); font-size: 13px; }
 .search-item--hint:hover { background: transparent; }
 
@@ -119,7 +119,7 @@
   background: transparent;
   border: 1px solid var(--navy-line);
   border-radius: 8px;
-  color: #6aaae3;
+  color: var(--text-link);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -145,4 +145,3 @@
 
 /* ── Light theme ───────────────────────────────────────── */
 [data-theme="light"] .search-dropdown { box-shadow: 0 8px 32px color-mix(in srgb, var(--black) 15%, transparent); }
-[data-theme="light"] .search-item:hover, [data-theme="light"] .search-item--active { background: #eef2f7; }

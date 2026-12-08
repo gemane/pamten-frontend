@@ -104,13 +104,12 @@ body {
   box-shadow: 0 12px 40px var(--shadow-40);
 }
 .update-gate__card h2 { margin: 0 0 10px; font-size: 20px; }
-.update-gate__card p { margin: 0 0 20px; font-size: 14px; line-height: 1.5; color: #b8c2d6; }
+.update-gate__card p { margin: 0 0 20px; font-size: 14px; line-height: 1.5; color: var(--text-body); }
 .update-gate__button, .update-banner__button {
   border: none; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600;
   background: var(--accent); color: var(--white); cursor: pointer;
 }
 [data-theme="light"] .update-gate { background: rgba(240, 244, 248, 0.94); }
-[data-theme="light"] .update-gate__card p { color: #4a5568; }
 
 /* Available: a dismissible strip above the bottom navigation. */
 .update-banner {
@@ -142,7 +141,7 @@ body {
   letter-spacing: 0.05em;
 }
 .lang-btn:hover { color: var(--text-max); }
-.lang-btn--active { color: #fff; border-color: #4A90D9; background: color-mix(in srgb, var(--accent) 15%, transparent); }
+.lang-btn--active { color: #fff; border-color: var(--accent-strong); background: color-mix(in srgb, var(--accent) 15%, transparent); }
 
 /* ── Toast ─────────────────────────────────────────────── */
 .toast {

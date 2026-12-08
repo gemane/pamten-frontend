@@ -83,7 +83,7 @@
   gap: 4px;
   padding: 7px 12px;
   font-size: 12px;
-  color: #7cb0f0;
+  color: var(--text-link);
   text-decoration: none;
 }
 .map-detail__link:hover { text-decoration: underline; }
@@ -122,7 +122,7 @@
   transition: color 0.15s, background 0.15s;
 }
 
-.map-reset-btn:hover { background: #2a3a5a; color: var(--text); }
+.map-reset-btn:hover { background: var(--surface-hover); color: var(--text); }
 
 /* Registered / Headquarters switch. Top-LEFT, so it never collides with the
    reset button opposite it, and the map stays usable at phone width where the
@@ -144,15 +144,15 @@
   background: transparent;
   border: none;
   border-radius: 6px;
-  color: #8892a4;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
 }
-.map-basis-btn:hover { color: #eaeaea; }
-.map-basis-btn--active { background: #24304f; color: #eaeaea; }
+.map-basis-btn:hover { color: var(--text); }
+.map-basis-btn--active { background: var(--surface-chip); color: var(--text); }
 /* The graph's Ownership / Voting power switch: the map switch's look, at the
    top of the canvas's top-left corner (`.graph-actions`, a column), where the
    map has its own (findings item 176). The column places it, so the map
@@ -168,7 +168,7 @@
   left: 50%;
   transform: translateX(-50%);
   font-size: 11px;
-  color: #374151;
+  color: var(--text-faint);
   pointer-events: none;
   white-space: nowrap;
   z-index: 10;
@@ -240,11 +240,10 @@
 }
 
 .map-sort-btn--active {
-  background: #24304f;
-  color: #eaeaea;
+  background: var(--surface-raised);
+  color: var(--text);
 }
 
-[data-theme="light"] .map-sort-btn--active { background: #ffffff; color: #2d3748; }
 
 .map-panel__country-list {
   display: flex;
@@ -353,7 +352,7 @@
   border: none;
   border-left: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: 0 6px 6px 0;
-  color: #94a3b8;
+  color: var(--text-muted);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
@@ -409,7 +408,7 @@
 .map-panel__address {
   font-size: 11px;
   line-height: 1.35;
-  color: #7a8496;
+  color: var(--text-muted);
   margin-top: 2px;
   overflow-wrap: anywhere;
 }
@@ -492,12 +491,5 @@
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .map-basis-btn { color: #5a6b80; }
-[data-theme="light"] .map-basis-btn:hover { color: #1a202c; }
-[data-theme="light"] .map-basis-btn--active { background: #e6edf6; color: #1a202c; }
 
 [data-theme="light"] .map-wrapper { background: #dde3ec; }
-[data-theme="light"] .map-reset-btn:hover { background: #eef2f7; }
-[data-theme="light"] .map-hint { color: #718096; }
-[data-theme="light"] .map-subdivision-row { color: #4a5568; }
-[data-theme="light"] .map-panel__address { color: #5a6474; }
