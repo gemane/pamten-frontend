@@ -39,7 +39,7 @@ interface TooltipState {
  *  as they can be made out at all — and vanish at that step. The hover
  *  tooltip names a node at any zoom. */
 /** Every line of the graph, in px: holdings, voting power and roles alike. */
-export const EDGE_WIDTH = 3
+export const EDGE_WIDTH = 4
 
 export const MIN_LABEL_PX = 4
 
