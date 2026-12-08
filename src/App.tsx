@@ -88,7 +88,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   render() {
     if (this.state.error) {
       return (
-        <div style={{ padding: 32, color: 'var(--text-danger)', fontFamily: 'var(--font-mono)', whiteSpace: 'pre-wrap' }}>
+        <div className="app-crash">
           <strong>Render error — please reload the page.</strong>{'\n\n'}
           {String(this.state.error)}
         </div>
