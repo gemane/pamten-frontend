@@ -172,7 +172,7 @@
 .breadcrumb__sep {
   width: 12px;
   height: 12px;
-  color: #3a3a5c;
+  color: var(--border-bold);
   flex-shrink: 0;
   margin: 0 1px;
 }
@@ -180,7 +180,7 @@
 .breadcrumb__btn {
   background: none;
   border: none;
-  color: #6c7ae0;
+  color: var(--indigo);
   cursor: pointer;
   padding: 2px 5px;
   border-radius: 4px;
@@ -259,7 +259,7 @@
 
 .graph-welcome__tagline {
   font-size: 14px;
-  color: #374151;
+  color: var(--text-faint);
   font-weight: 500;
   letter-spacing: 0.01em;
   animation: tagline-fade 0.7s ease;
@@ -347,9 +347,8 @@
 [data-theme="light"] .tab-toggle { background: transparent; }
 [data-theme="light"] .tab-toggle .tab-btn:hover { background: color-mix(in srgb, var(--black) 4%, transparent); }
 
-[data-theme="light"] .breadcrumb__sep { color: #b8c4d4; }
-[data-theme="light"] .breadcrumb__btn { color: #4a90d9; }
+[data-theme="light"] .breadcrumb__btn { color: var(--accent); }
 [data-theme="light"] .breadcrumb__btn:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
-[data-theme="light"] .graph-welcome__tagline { color: #4a5568; }
-[data-theme="light"] .graph-welcome__chip:hover { background: rgba(43,108,176,0.06); }
+[data-theme="light"] .graph-welcome__tagline { color: var(--slate); }
+[data-theme="light"] .graph-welcome__chip:hover { background: color-mix(in srgb, var(--accent-strong) 6%, transparent); }

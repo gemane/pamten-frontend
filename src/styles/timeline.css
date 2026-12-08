@@ -43,7 +43,7 @@
   height: 8px;
   border-radius: 50%;
   flex-shrink: 0;
-  border: 2px solid #1a1a2e;
+  border: 2px solid var(--page);
 }
 
 .tl-event__body {
@@ -133,4 +133,4 @@
 }
 
 /* ── Light theme ───────────────────────────────────────── */
-[data-theme="light"] .tl-event__dot { border-color: #ffffff; }
+[data-theme="light"] .tl-event__dot { border-color: var(--surface); }
