@@ -11,6 +11,16 @@ body {
 
 #root { height: 100vh; }
 
+/* ── Keyboard focus ────────────────────────────────────── */
+/* One ring for everything the Tab key reaches. :focus-visible, so a mouse click on
+   a button draws none. A rule must not remove it without drawing its own: a text
+   field shows the halo (--focus-halo) on its border instead. */
+:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* A row that fills a scrolling list: the ring inside, where the list cannot clip it. */
+.rel-item:focus-visible, .map-entity-item:focus-visible, .action-menu__btn:focus-visible,
+.map-panel__address:focus-visible, .tl-group__label:focus-visible,
+.panel-section__toggle:focus-visible { outline-offset: -2px; }
+
 /* ── App shell ─────────────────────────────────────────── */
 .app {
   display: flex;
