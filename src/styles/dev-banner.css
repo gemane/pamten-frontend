@@ -1,0 +1,44 @@
+/* The amber strip over every page of the dev site (components/DevBanner.tsx).
+
+   Not listed in index.css on purpose: the component imports it, so it travels in the
+   DevBanner chunk and the production bundle carries none of it. That is also why its
+   two colours are defined here and not in tokens.css; everything else is a token.
+
+   The strip sits in the normal flow above .app, so everything that is sized to the
+   viewport or pinned to its top gives up the strip's height here. */
+:root {
+  --dev-banner-h: 22px;
+  --dev-banner: #f5b324;
+  --dev-banner-text: #1a1a2e;
+}
+
+.dev-banner {
+  height: var(--dev-banner-h);
+  line-height: var(--dev-banner-h);
+  padding: 0 12px;
+  background: var(--dev-banner);
+  color: var(--dev-banner-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  position: relative;
+  /* over everything, the "update required" gate included */
+  z-index: calc(var(--z-gate) + 1);
+}
+
+.dev-banner__short { display: none; }
+
+.app { height: calc(100vh - var(--dev-banner-h)); }
+
+@media (min-width: 641px) {
+  .app { height: calc(100dvh - var(--dev-banner-h)); }
+}
+
+@media (max-width: 640px) {
+  .left-panel { top: var(--dev-banner-h); }
+  .dev-banner__long { display: none; }
+  .dev-banner__short { display: inline; }
+}

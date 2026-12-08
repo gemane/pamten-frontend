@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import './DevBanner.css'
+import '../styles/dev-banner.css'
 
 // The text lives here, not in the locale files: those ship in every build, and
 // the production bundle is meant to carry nothing of the dev marking.

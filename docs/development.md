@@ -251,6 +251,13 @@ surfaces, in both themes. Three rules follow from that:
 Not held to it: a disabled control, a row dimmed as out of date, the logo, and a node
 type's badge, which wears the type's own colour.
 
+### The dev banner
+
+`src/styles/dev-banner.css` styles the amber strip of the dev site. It is the one
+stylesheet `index.css` does not list: `components/DevBanner.tsx` imports it, so it is
+loaded only where the banner is and production carries none of it. Its two colours are
+defined in the file for the same reason; its type and its layer are the shared tokens.
+
 ### Adding a colour
 
 1. Use an existing token when one fits — also when it is only close: a shade of its
