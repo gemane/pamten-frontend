@@ -459,7 +459,7 @@
 .fed-peer__actions { display: flex; align-items: center; gap: 8px; }
 .fed-pull-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-  background: var(--accent-solid); color: var(--white); border: none; border-radius: 8px;
+  background: var(--accent-solid); color: var(--white); border: none; border-radius: var(--radius-md);
   font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
 .fed-pull-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
@@ -606,7 +606,7 @@
 .help-item { display: flex; align-items: center; gap: 12px; }
 .help-sample { flex-shrink: 0; min-width: 96px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .help-text { font-size: var(--font-size-md); color: var(--text-muted); line-height: var(--line-normal); }
-.help-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid; display: inline-block; }
+.help-dot { width: 13px; height: 13px; border-radius: var(--radius-round); border: 2px solid; display: inline-block; }
 .help-stale { font-size: var(--font-size-md); color: var(--text-muted); }
 .help-marker { color: var(--text-warning); font-size: var(--font-size-lg); }
 /* The examples are drawn in the graph's own colours (tokens.css), so the help shows

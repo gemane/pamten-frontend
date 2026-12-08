@@ -185,7 +185,7 @@
 }
 /* The samples: which line, in the legend's own words. A dashed one is a top border. */
 .graph-legend__section--next { margin-top: 10px; }
-.graph-legend__node--person { border-radius: 50%; }
+.graph-legend__node--person { border-radius: var(--radius-round); }
 .graph-legend__node--voting_group { transform: rotate(45deg); }   /* the graph's diamond */
 .graph-legend__edge--majority    { background: var(--ownership-majority); }
 .graph-legend__edge--minority    { background: var(--ownership-minority); }

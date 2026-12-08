@@ -52,7 +52,7 @@
   font-size: var(--font-size-2xs);
   color: var(--text-warning);
   border: 1px solid color-mix(in srgb, var(--text-warning) 40%, transparent);
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 1px 6px;
 }
 .map-detail__close {
