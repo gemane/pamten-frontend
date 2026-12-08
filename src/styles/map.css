@@ -118,11 +118,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  z-index: 10;
-  transition: color var(--duration-fast), background var(--duration-fast);
-
   z-index: var(--z-control);
-  transition: color 0.15s, background 0.15s;
+  transition: color var(--duration-fast), background var(--duration-fast);
 }
 
 .map-reset-btn:hover { background: var(--surface-hover); color: var(--text); }
