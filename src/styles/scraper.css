@@ -852,6 +852,7 @@ select.graph-filters__select {
   font-size: var(--font-size-2xs);
   line-height: var(--line-normal);
   color: var(--grey);
+  overflow-wrap: anywhere;
 }
 .panel-image-credit a {
   color: inherit;
