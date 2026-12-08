@@ -77,6 +77,7 @@ import {
   buildElementsDownward,
   buildPersonProfileElements, buildTreeElements } from './utils/buildElements'
 import { buildHash, parseHash, type ViewState } from './utils/viewHash'
+import { pageTitle } from './utils/pageTitle'
 import { shareLink } from './utils/shareLink'
 import type { StartExample } from './utils/startExamples'
 
@@ -1171,6 +1172,23 @@ function AppInner() {
       window.history.pushState(null, '', hash)
     }
   }, [activeTab, centerId, centerType, selectedCountry, selectedNode, allLevels, asOf])
+
+  // The tab's title names what is on screen, so the browser's Back menu and history
+  // show which company each entry leads to. Declared after the effect above: the
+  // title belongs to the history entry that is current when it is set.
+  const centerLabel = useMemo(() => {
+    if (!centerId) return null
+    const el = elements.find(e => !('source' in e.data) && e.data.id === centerId)
+    return el ? (el.data as NodeData).label : null
+  }, [elements, centerId])
+  useEffect(() => {
+    document.title = pageTitle({
+      name: activeTab === 'graph' ? centerLabel : activeTab === 'map' ? selectedNode?.label : null,
+      country: activeTab === 'map' && selectedCountry ? countryName(selectedCountry, i18n.language) : null,
+      tab: activeTab === 'graph' ? null
+        : activeTab === 'settings' ? t('settings.title') : t(`nav.${activeTab}`, { defaultValue: '' }),
+    })
+  }, [activeTab, centerLabel, selectedNode, selectedCountry, t])
 
   return (
     <div className="app">
