@@ -51,9 +51,6 @@ export default function GraphLegend() {
           <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--indirect" />{t('legend.indirect')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--role" />{t('legend.role')}</div>
 
-          <div className="graph-legend__section graph-legend__section--next">{t('legend.edgeWidth')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--thin" />{t('legend.lowPct')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--thick" />{t('legend.highPct')}</div>
         </div>
       )}
     </div>

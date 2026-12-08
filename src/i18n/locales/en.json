@@ -116,9 +116,6 @@
     "controlling": "Controlling",
     "votingPower": "Voting power",
     "role": "Role",
-    "edgeWidth": "Edge width",
-    "lowPct": "Low %",
-    "highPct": "High %",
     "indirect": "Indirect holding (dashed, in any colour)",
     "voting_group": "Voting group",
     "joint_filing": "Joint filing"
@@ -881,7 +878,6 @@
       "holdToMove": "Hold a box for half a second to move it; a quick drag pans the picture",
       "below": "A subsidiary's own subsidiaries, at all levels, each counted once — on its row and on its line in the graph. Written ≥ when the tree was too large to walk to the end.",
       "corroborated": "Confirmed independently by that many sources — the count shows how many agree",
-      "edgeWidth": "Line width follows the stake: thin for a small holding, thick for a large one",
       "votingEdge": "Dashed purple line: voting power, drawn separately where it differs from the economic stake",
       "readFrom": "An 'inferred' / 'from text' / 'from narrative' chip: the value was read off the page's layout, a list in text or a sentence, not a structured field — the warmer the chip, the less certain the reading; check the filing"
     }

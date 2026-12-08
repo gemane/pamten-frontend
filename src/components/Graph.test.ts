@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
+import { EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { GraphElement } from '../types'
@@ -701,5 +701,16 @@ describe('a free line\'s label keeps clear of both its nodes', async () => {
     expect(far.set).toEqual({ 'source-text-offset': EDGE_LABEL_OFFSET })
     expect(routed.set).toEqual({})
     expect(plain.set).toEqual({})
+  })
+})
+
+// Width used to follow the stake (2 to 7 px), saying again what colour and label say.
+// Every line has one thickness: only the base edge rule sets a width.
+describe('edge width', () => {
+  it.each(['dark', 'light'] as const)('is one for every line (%s)', theme => {
+    const rules = buildStylesheet(theme).filter(r => r.selector.startsWith('edge'))
+    const widths = rules.filter(r => 'width' in (r.style as object))
+    expect(widths.map(r => [r.selector, (r.style as { width: unknown }).width])).toEqual([['edge', EDGE_WIDTH]])
+    expect(rules.length).toBeGreaterThan(8)
   })
 })
