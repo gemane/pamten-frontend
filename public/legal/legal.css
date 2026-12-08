@@ -5,21 +5,25 @@
    the SPA loading. The markup is semantic, so they remain readable with no CSS. */
 
 :root {
-  --bg: #ffffff;
-  --fg: #1c1f23;
-  --muted: #5a626b;
-  --rule: #e2e5e9;
-  --accent: #2f6f4f;
-  --code-bg: #f4f6f8;
+  /* The app's colours, spelled out: this file cannot read the app's stylesheet (it
+     must render without the app). Each is the light value of the token named beside
+     it in src/styles/tokens.css, and a test keeps the two equal. The theme follows
+     the system here, not the app's own switch. */
+  --bg: #f0f4f8;       /* --page */
+  --fg: #1a202c;       /* --text */
+  --muted: #4a5568;    /* --text-muted */
+  --rule: #d1d9e6;     /* --border */
+  --accent: #2d6cdf;   /* --text-link */
+  --code-bg: #ffffff;  /* --surface */
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #14171a;
-    --fg: #e6e8ea;
-    --muted: #9aa3ac;
-    --rule: #2c3237;
-    --accent: #7fc4a0;
-    --code-bg: #1d2226;
+    --bg: #1a1a2e;
+    --fg: #eaeaea;
+    --muted: #8892a4;
+    --rule: #2a2a4a;
+    --accent: #7aa2e0;
+    --code-bg: #16213e;
   }
 }
 

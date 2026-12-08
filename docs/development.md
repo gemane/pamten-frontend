@@ -139,6 +139,12 @@ exported picture and the map take the value. `index.html` and `public/manifest.j
 are the one exception: the browser bar is painted before a stylesheet loads, so they
 spell the page colour out, and a test keeps them equal to `--page`.
 
+The legal pages (`public/legal/`) are standalone: they must render without the app, so
+`legal.css` cannot read `tokens.css`. It repeats the values of six tokens (page, text,
+muted text, border, link, surface), light by default and dark under the system's
+colour scheme, and a test keeps them equal. Change a token, and the test names the
+line of `legal.css` to change with it.
+
 The map reads the `--map-*` tokens the same way (`MapView.tsx`, `MapDetail.tsx`,
 `utils/mapBasis.ts`): the pins and the countries under them by basis (amber for
 headquarters, violet for registered), the world's own colours per theme, and the blue
