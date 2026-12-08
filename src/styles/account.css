@@ -300,8 +300,8 @@
 }
 .mfa-btn:hover:not(:disabled) { background: var(--accent-dark); }
 .mfa-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
-.mfa-btn--danger { background: #c0453b; }
-.mfa-btn--danger:hover:not(:disabled) { background: #a83a31; }
+.mfa-btn--danger { background: var(--danger-solid); }
+.mfa-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--danger-solid) 87%, var(--black)); }
 
 .login-btn {
   display: flex;

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { OwnershipType } from '../types'
 
@@ -61,7 +62,9 @@ export default function OwnershipBadge({ type, percent, votingPct, shares }: Own
               title={t('ownershipType.specialVotingHint')}
               aria-label={t('ownershipType.specialVoting')}>⚡</span>
       )}
-      <span className="ownership-badge" style={{ borderColor: color, color }}>
+      {/* The kind's colour goes in as a property, not as the colour itself: the stylesheet
+          then decides, and an out-of-date row can take the colour away. */}
+      <span className="ownership-badge" style={{ '--ownership': color } as CSSProperties}>
         {label}
         {pctShown ? ` · ${percent}%`
           : compactShares != null ? ` · ${t('ownershipType.sharesCompact', { n: compactShares })}` : ''}

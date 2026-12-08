@@ -36,8 +36,8 @@ function declared(selector: string): Map<string, string> {
 
 const dark = declared(':root')
 const light = declared('[data-theme="light"]')
-// Set from the markup (--depth), or by a rule for the rules beside it (--badge: a node type's colour).
-const SET_ELSEWHERE = new Set(['--depth', '--badge'])
+// Set from the markup (--depth; --ownership: the colour of a holding's kind), or by a rule for the rules beside it (--badge).
+const SET_ELSEWHERE = new Set(['--depth', '--badge', '--ownership'])
 
 describe('design tokens', () => {
   it('defines the tokens', () => {
@@ -273,10 +273,28 @@ describe('text contrast', () => {
 
   it('white words read on a filled button', () => {
     expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(token('white'), token('danger-solid'))).toBeGreaterThanOrEqual(4.5)
   })
 })
 
 describe('the style files', () => {
+  // Words are never faded by opacity, which no contrast check of a token can see: only a
+  // disabled control is, and what is no text (a marker, an icon, the logo, a sample line).
+  it('opacity fades no words but a disabled control\'s', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const faded = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(m => /(?<![-\w])opacity:\s*(0?\.\d+|var\(--opacity-dimmed\))/.test(m[2]))
+      .map(m => m[1].trim().replace(/\s+/g, ' '))
+    expect(faded.sort()).toEqual([
+      '.graph-filters__swatch',
+      '.logo-group--clickable:hover .logo',
+      '.graph-welcome__logo',
+      '.panel-empty-icon',
+      ':is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) :is(.rel-item__marker, svg, img)',
+    ].sort())
+  })
+
   // The dev site's strip has a stylesheet of its own, loaded with its component only, so
   // production carries none of it. It keeps to the same rules as the others.
   it('the dev banner\'s stylesheet is not in the bundle\'s list, and holds tokens', () => {
@@ -403,14 +421,12 @@ describe('the style files', () => {
     expect(sizes.filter(v => !v.startsWith('var(') && parseInt(v) < 20)).toEqual([])
   })
 
-  // The near shades were merged into the tokens (December 2026). What is left is the
-  // map's palette, the graded badges and the overlays. A new colour takes a token; when
-  // a literal is removed, lower the number.
-  it('the rules hold no more colours of their own than they did', () => {
+  // A colour is a token. The last twelve written into rules went in December 2026.
+  it('no rule holds a colour of its own', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(24)
+    expect(literals).toEqual([])
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {
