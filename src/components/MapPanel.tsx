@@ -12,7 +12,7 @@ import ReportModal from './ReportModal'
 import { useAddressPages } from '../hooks/useAddressPages'
 
 // Was a three-entry copy of the palette — see ScraperPanel for the same fix.
-const typeColor = (type?: string | null) => colorFor('entity', type).fill
+const typeColor = (type?: string | null) => colorFor('entity', type).fillVar
 
 interface EntityItemProps {
   entity: Entity

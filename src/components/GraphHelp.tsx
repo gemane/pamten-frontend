@@ -16,7 +16,7 @@ export default function GraphHelp() {
           <span className="help-sample">
             {(['company', 'person', 'fund', 'holding', 'government', 'foundation', 'nonprofit', 'brand', 'voting_group'] as const).map(k => (
               <span key={k} className="help-dot" title={t(`legend.${k}`)}
-                    style={{ background: ENTITY_COLORS[k].fill, borderColor: ENTITY_COLORS[k].border }} />
+                    style={{ background: ENTITY_COLORS[k].fillVar, borderColor: ENTITY_COLORS[k].borderVar }} />
             ))}
           </span>
           <span className="help-text">{t('coverage.help.colors')}</span>

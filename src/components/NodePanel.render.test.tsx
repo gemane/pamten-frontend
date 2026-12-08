@@ -308,14 +308,15 @@ describe('NodePanel type markers', () => {
   it('marks a person row with the person colour, round', async () => {
     await show([owner({ id: 'p1', full_name: 'Satya Nadella' })])
     const marker = screen.getByTestId('type-marker')
-    expect(marker).toHaveStyle({ background: '#27AE60' })
+    // the token's name, not its value: the marker follows the stylesheet
+    expect(marker.getAttribute('style')).toContain('background: var(--entity-person)')
     expect(marker.className).toContain('rel-item__marker--person')
   })
 
   it('marks a company row with the company colour, not round', async () => {
     await show([owner({ id: 'c1', name: 'BlackRock Inc', type: 'company' })])
     const marker = screen.getByTestId('type-marker')
-    expect(marker).toHaveStyle({ background: '#4A90D9' })
+    expect(marker.getAttribute('style')).toContain('background: var(--entity-company)')
     expect(marker.className).not.toContain('rel-item__marker--person')
   })
 
@@ -323,7 +324,7 @@ describe('NodePanel type markers', () => {
     // The type class ScraperPanel and MapPanel used to miss entirely — their
     // three-entry palettes rendered anything beyond company/brand/holding grey.
     await show([owner({ id: 'f1', name: 'Norges Bank', type: 'fund' })])
-    expect(screen.getByTestId('type-marker')).toHaveStyle({ background: '#B7950B' })
+    expect(screen.getByTestId('type-marker').getAttribute('style')).toContain('background: var(--entity-fund)')
   })
 
   it('gives each marker a readable label, not colour alone', async () => {
