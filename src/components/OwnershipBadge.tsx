@@ -50,7 +50,7 @@ export default function OwnershipBadge({ type, percent, votingPct, shares }: Own
     ? (t(`ownershipType.${resolved}`, { defaultValue: '' }) || resolved)
     : t('ownershipType.owned')
   return (
-    <span style={{ display: 'inline-flex', gap: '4px', alignItems: 'center', flexShrink: 0 }}>
+    <span className="ownership-badges">
       {/* Before the stake, not after. It qualifies the number that follows —
           "8.1%, but it votes far more than that" — and reading the figure first
           and the caveat second gets the emphasis backwards. A marker, not a

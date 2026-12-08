@@ -370,6 +370,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .rel-item__marker--person { border-radius: 50%; }
 
+.ownership-badges { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
 .ownership-badge {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);

@@ -1,3 +1,6 @@
+/* An icon before a heading's words. */
+.heading-icon { margin-right: 6px; vertical-align: -2px; }
+
 /* ── Auth modal ────────────────────────────────────────── */
 .modal-overlay {
   position: fixed;

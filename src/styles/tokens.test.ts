@@ -72,6 +72,27 @@ describe('design tokens', () => {
   })
 })
 
+// A component styles through a class. An inline style is for what only the data knows:
+// a colour of a kind, a position, a depth. One written with a fixed value (a margin, a
+// width, a cursor) is a rule the stylesheet's tests never see.
+describe('inline styles', () => {
+  it('hold only values that come from the data', () => {
+    const dir = join(__dirname, '..')
+    const fixed: string[] = []
+    const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach(e => {
+      const p = join(d, e.name)
+      if (e.isDirectory()) return walk(p)
+      if (!e.name.endsWith('.tsx') || e.name.includes('.test.')) return
+      for (const m of readFileSync(p, 'utf-8').matchAll(/style=\{\{([^{}]*)\}\}/g)) {
+        // `key: 'text'` or `key: 12`, up to the comma or the end
+        for (const v of m[1].matchAll(/([\w'-]+):\s*('[^'$]*'|\d[\d.]*)\s*(?=,|$)/g)) fixed.push(`${e.name} ${v[1]}: ${v[2]}`)
+      }
+    })
+    walk(dir)
+    expect(fixed).toEqual([])
+  })
+})
+
 describe('tokens read from TypeScript', () => {
   it('gives the value of the theme, and the dark one where light does not override it', () => {
     expect(token('page', 'dark')).toBe(dark.get('--page'))
@@ -116,12 +137,12 @@ describe('tokens read from TypeScript', () => {
     for (const name of ['ownership-majority', 'ownership-minority', 'ownership-controlling']) {
       expect(read('components/Graph.tsx')).toContain(`token('${name}', theme)`)
       expect(read('utils/exportPng.ts')).toContain(`token('${name}', theme)`)
-      expect(read('components/GraphLegend.tsx')).toContain(`var(--${name})`)
+      expect(css).toMatch(new RegExp(`\\.graph-legend__edge--${name.replace('ownership-', '')}\\s*\\{ background: var\\(--${name}\\)`))
       expect(read('components/OwnershipBadge.tsx')).toContain(`var(--${name})`)
       expect(light.has(`--${name}`)).toBe(true)
     }
     expect(read('components/Graph.tsx')).toContain("token('role', theme)")
-    expect(read('components/GraphLegend.tsx')).toContain('var(--role)')
+    expect(css).toMatch(/\.graph-legend__edge--role\s*\{ border-top-color: var\(--role\)/)
     expect(read('components/TimelinePanel.tsx')).toContain("'var(--role)'")
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
     expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)

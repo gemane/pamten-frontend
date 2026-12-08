@@ -169,6 +169,12 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Inline styles
+
+A component styles through a class. `style={{ … }}` is for what only the data knows: the
+colour of a kind, a position, a depth, a width in per cent. A fixed value there (a
+margin, a cursor) is a rule the stylesheet's tests never see, and a test fails on one.
+
 ### Touch
 
 A control is drawn as small as the design wants and answers under a finger on at least

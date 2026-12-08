@@ -59,7 +59,7 @@ export default function MfaSection() {
   return (
     <div className="settings-section">
       <h4 className="settings-section__title">
-        <FiShield style={{ marginRight: 6, verticalAlign: '-2px' }} />
+        <FiShield className="heading-icon" />
         {t('settings.mfa.title')}
       </h4>
 
