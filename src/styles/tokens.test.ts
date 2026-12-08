@@ -184,6 +184,21 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Motion has two speeds and a disabled control one dimming; and the system's
+  // "reduce motion" is honoured for every transition, in one place.
+  it('a transition takes a duration token, a disabled control the one dimming', () => {
+    const files = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''))
+    const rules = files.join('\n')
+    const timed = [...rules.matchAll(/(?<![\w-])transition\s*:\s*([^;}]+)/g)].map(m => m[1])
+    expect(timed.length).toBeGreaterThan(40)
+    expect(timed.filter(v => /(?<![\w.])\d*\.?\d+m?s\b/.test(v))).toEqual([])
+    const disabled = [...rules.matchAll(/:disabled\s*\{[^}]*?opacity\s*:\s*([^;}]+)/g)].map(m => m[1].trim())
+    expect(disabled.length).toBeGreaterThan(15)
+    expect(disabled.filter(v => v !== 'var(--opacity-disabled)')).toEqual([])
+    expect(rules).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\*, \*::before, \*::after \{ transition-duration/)
+  })
+
   // Type has a scale of tokens (tokens.css). A size or weight the scale holds is written
   // as its token; only a heading larger than the scale states its own size.
   it('a font size or weight on the scale is written as its token', () => {

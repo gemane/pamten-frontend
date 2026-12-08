@@ -90,7 +90,7 @@
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
   backdrop-filter: blur(4px);
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
   white-space: nowrap;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .graph-action-btn:disabled {
-  opacity: 0.5;
+  opacity: var(--opacity-disabled);
   cursor: default;
 }
 
@@ -136,7 +136,7 @@
   color: var(--text-muted);
   cursor: pointer;
   backdrop-filter: blur(6px);
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
 }
 .graph-legend__toggle:hover { color: var(--text-max); border-color: color-mix(in srgb, var(--white) 30%, transparent); }
 

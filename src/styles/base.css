@@ -11,6 +11,14 @@ body {
 
 #root { height: 100vh; }
 
+/* ── Reduced motion ────────────────────────────────────── */
+/* Who asked the system for less motion gets no transitions and no entrance
+   animations. A spinner and a progress bar keep moving: they say "working". */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .toast, .graph-welcome__tagline, .graph-welcome__stats, .graph-welcome__chip { animation: none; }
+}
+
 /* ── App shell ─────────────────────────────────────────── */
 .app {
   display: flex;
@@ -183,7 +191,7 @@ body {
   padding: 2px;
   border-radius: 4px;
   flex-shrink: 0;
-  transition: color 0.15s;
+  transition: color var(--duration-fast);
 }
 
 .toast__close:hover { color: var(--text); }

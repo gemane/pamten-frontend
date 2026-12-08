@@ -20,7 +20,7 @@
     z-index: 202;
     border-right: 1px solid var(--border);
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    transition: transform var(--duration-slow) ease;
     box-shadow: none;
   }
 
@@ -111,7 +111,7 @@
     color: var(--text-faint);
     font-size: 20px;
     cursor: pointer;
-    transition: color 0.15s;
+    transition: color var(--duration-fast);
     -webkit-tap-highlight-color: transparent;
   }
 

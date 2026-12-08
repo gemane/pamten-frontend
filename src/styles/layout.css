@@ -136,7 +136,7 @@
   color: var(--text-faint);
   font-size: var(--font-size-xl);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--duration-fast), color var(--duration-fast);
 }
 
 .tab-btn:hover { color: var(--text); }
@@ -186,7 +186,7 @@
   border-radius: 4px;
   font-size: var(--font-size-sm);
   line-height: var(--line-normal);
-  transition: color 0.15s, background 0.15s;
+  transition: color var(--duration-fast), background var(--duration-fast);
   max-width: 120px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -327,7 +327,7 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition: border-color var(--duration-fast), color var(--duration-fast), background var(--duration-fast);
   animation: chip-fade-in 0.4s ease;
 }
 

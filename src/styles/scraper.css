@@ -78,12 +78,12 @@
   color: var(--text);
   font-size: var(--font-size-lg);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color var(--duration-fast);
 }
 
 .scraper-input:focus { border-color: var(--accent); }
 .scraper-input::placeholder { color: var(--text-faint); }
-.scraper-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.scraper-input:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .scraper-depth {
   display: flex;
@@ -112,12 +112,12 @@
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
 }
 
 .depth-btn:hover { border-color: var(--accent); color: var(--text); }
 .depth-btn--active { background: var(--accent); border-color: var(--accent); color: var(--white); }
-.depth-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.depth-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .scraper-run-btn {
   display: flex;
@@ -133,11 +133,11 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background var(--duration-fast);
 }
 
 .scraper-run-btn:hover:not(:disabled) { background: var(--accent-dark); }
-.scraper-run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.scraper-run-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .scraper-error {
   display: flex;
@@ -208,12 +208,12 @@
   border: none;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 0.2s;
+  transition: background var(--duration-slow);
 }
 
 .source-toggle--on  { background: var(--accent); }
 .source-toggle--off { background: var(--border-soft); }
-.source-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
+.source-toggle:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .source-toggle__knob {
   position: absolute;
@@ -222,7 +222,7 @@
   height: 16px;
   background: var(--white);
   border-radius: 50%;
-  transition: left 0.2s;
+  transition: left var(--duration-slow);
 }
 
 .source-toggle--on  .source-toggle__knob { left: 18px; }
@@ -311,7 +311,7 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--duration-fast), color var(--duration-fast);
 }
 
 .scraper-load-btn:hover { background: var(--accent); color: var(--white); }
@@ -340,7 +340,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -348,7 +348,7 @@
 
 .scraper-source-btn:hover:not(:disabled) { color: var(--text); border-color: var(--slate); }
 .scraper-source-btn--active { background: var(--accent); border-color: var(--accent); color: var(--white); }
-.scraper-source-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.scraper-source-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 /* ── All-sources result ────────────────────────────────── */
 .scraper-all-sources {
@@ -475,17 +475,17 @@
 .fed-pull-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px;
   background: var(--accent-bright); color: var(--white); border: none; border-radius: 8px;
-  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
 .fed-pull-btn:hover:not(:disabled) { background: var(--accent-bright); }
-.fed-pull-btn:disabled { opacity: 0.6; cursor: default; }
+.fed-pull-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .fed-del-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
   background: transparent; color: var(--text-subtle); border: 1px solid var(--border-bold); border-radius: 8px; cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
 }
 .fed-del-btn:hover:not(:disabled) { color: var(--danger-strong); border-color: var(--border-danger); }
-.fed-del-btn:disabled { opacity: 0.6; cursor: default; }
+.fed-del-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .fed-peer__result {
   display: flex; align-items: center; gap: 7px; margin-top: 9px; padding-top: 9px;
   border-top: 1px solid var(--border-soft); font-size: var(--font-size-sm); color: var(--text-success);
@@ -496,10 +496,10 @@
 .fed-add-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 14px;
   background: var(--surface-raised); color: var(--text-body); border: 1px solid var(--border-bold); border-radius: 8px;
-  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
 .fed-add-btn:hover:not(:disabled) { background: var(--surface-chip); }
-.fed-add-btn:disabled { opacity: 0.6; cursor: default; }
+.fed-add-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 
 /* ── Federation signing (step 2) ────────────────────────────────────────────── */
 .fed-key { display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 12px;
@@ -566,7 +566,7 @@
 .weekly__label { font-weight: var(--font-weight-medium); text-transform: none; letter-spacing: 0; color: var(--ash); }
 .weekly__nav { background: transparent; border: 1px solid var(--border-soft); border-radius: 6px; color: var(--text-soft); width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .weekly__nav:hover:not(:disabled) { color: var(--pale); border-color: var(--accent); }
-.weekly__nav:disabled { opacity: 0.35; cursor: default; }
+.weekly__nav:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .weekly__loading, .weekly__error { font-size: var(--font-size-sm); color: var(--steel); display: flex; align-items: center; gap: 6px; }
 .weekly__error { color: var(--danger-soft); }
 .weekly__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -609,12 +609,12 @@
 .coverage__help { margin-bottom: 14px; }
 
 /* Per-source data-mode chip beside the enable toggle */
-.source-mode { flex-shrink: 0; font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-slight); padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: filter 0.12s; }
+.source-mode { flex-shrink: 0; font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-slight); padding: 4px 10px; border-radius: 6px; cursor: pointer; transition: filter var(--duration-fast); }
 /* Visible border + hover so it plainly reads as a button, not a badge. */
 .source-mode--full { color: var(--text-success); background: var(--surface-success); border: 1px solid var(--border-success); }
 .source-mode--claims { color: var(--text-warning); background: var(--surface-warning); border: 1px solid var(--border-warning); }
 .source-mode:hover:not(:disabled) { filter: brightness(1.35); }
-.source-mode:disabled { opacity: 0.4; cursor: not-allowed; }
+.source-mode:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 /* Graph help glossary (Data page) — and the feedback block in Settings */
 .help-glossary { display: flex; flex-direction: column; gap: 10px; }
@@ -622,7 +622,7 @@
 .help-sample { flex-shrink: 0; min-width: 96px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .help-text { font-size: var(--font-size-md); color: var(--text-muted); line-height: var(--line-normal); }
 .help-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid; display: inline-block; }
-.help-stale { opacity: 0.5; font-size: var(--font-size-md); color: var(--text-body); }
+.help-stale { opacity: var(--opacity-dimmed); font-size: var(--font-size-md); color: var(--text-body); }
 .help-marker { color: var(--entity-group-line); font-size: var(--font-size-lg); }
 /* The examples are drawn in the graph's own colours (tokens.css), so the help shows
    what the canvas shows. */
@@ -681,7 +681,7 @@
   cursor: pointer;
   backdrop-filter: blur(4px);
   white-space: nowrap;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
 }
 .graph-filters__toggle:hover { color: var(--text-max); border-color: color-mix(in srgb, var(--white) 30%, transparent); }
 .graph-filters__toggle--on { color: #cfe3fa; border-color: var(--accent); }
