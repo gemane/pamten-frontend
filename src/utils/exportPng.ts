@@ -279,7 +279,7 @@ export function legendItems(
       else if (d.edgeType === 'votes') lineKinds.add('votingPower')
       else if (d.edgeType === 'member') lineKinds.add('voting_group')
       else if (d.edgeType === 'owns') {
-        if (d.directOrIndirect === 'indirect') lineKinds.add('ultimateParent')
+        if (d.directOrIndirect === 'indirect') lineKinds.add('indirect')
         if (d.ownershipType === 'full' || d.ownershipType === 'majority') lineKinds.add('fullMajority')
         else if (d.ownershipType === 'minority') lineKinds.add('minority')
         else if (d.ownershipType === 'controlling') lineKinds.add('controlling')
@@ -291,7 +291,8 @@ export function legendItems(
     .map(k => ({ kind: 'node', label: t(`legend.${k}`), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border, round: k === 'person' }))
   const LINES: Record<string, { color: string; dashed?: boolean; dotted?: boolean }> = {
     fullMajority: { color: token('ownership-majority', theme) }, minority: { color: token('ownership-minority', theme) }, controlling: { color: token('ownership-controlling', theme) },
-    votingPower: { color: token('edge-votes'), dashed: true }, ultimateParent: { color: token('edge-parent'), dashed: true },
+    votingPower: { color: token('edge-votes'), dashed: true }, // an indirect holding is dashed in its own colour: the sample is neutral, the dashes are the sign
+    indirect: { color: token('text-muted', theme), dashed: true },
     role: { color: token('role', theme), dashed: true }, voting_group: { color: token('entity-group'), dotted: true },   // dotted in the graph too
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))

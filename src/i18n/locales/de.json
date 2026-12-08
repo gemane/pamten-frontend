@@ -119,7 +119,7 @@
     "edgeWidth": "Kantenbreite",
     "lowPct": "Niedriger %",
     "highPct": "Hoher %",
-    "ultimateParent": "Oberste Muttergesellschaft (keine direkte Kette)",
+    "indirect": "Indirekte Beteiligung (gestrichelt, in jeder Farbe)",
     "voting_group": "Stimmrechtsgruppe",
     "joint_filing": "Gemeinsame Meldung"
   },

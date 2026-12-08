@@ -614,7 +614,8 @@
 .help-edge { display: inline-block; width: 34px; border-top: 2px solid var(--edge-parent); }
 .help-edge--thin  { border-top-width: 1.5px; border-top-color: var(--ownership-minority); }
 .help-edge--thick { border-top-width: 6px; border-top-color: var(--ownership-majority); }
-.help-edge--dashed { border-top-style: dashed; }
+/* an indirect holding: the dashes are the sign, the colour is the holding's own */
+.help-edge--dashed { border-top-style: dashed; border-top-color: var(--text-muted); }
 .help-edge--votes { border-top-style: dashed; border-top-width: 3px; border-top-color: var(--edge-votes); }
 .help-feedback-text { font-size: var(--font-size-md); color: var(--text-muted); margin: 0 0 10px; }
 .help-feedback-btn { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--text-link); background: var(--surface-hover); border: 1px solid var(--border-info); border-radius: 8px; padding: 8px 14px; text-decoration: none; }

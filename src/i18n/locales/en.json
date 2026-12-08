@@ -119,7 +119,7 @@
     "edgeWidth": "Edge width",
     "lowPct": "Low %",
     "highPct": "High %",
-    "ultimateParent": "Ultimate parent (no direct chain)",
+    "indirect": "Indirect holding (dashed, in any colour)",
     "voting_group": "Voting group",
     "joint_filing": "Joint filing"
   },
