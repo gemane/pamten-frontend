@@ -14,7 +14,7 @@
   border-radius: 10px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  color: var(--danger);
+  color: var(--text-danger);
   background: var(--danger-10);
 }
 .report-btn {
@@ -30,7 +30,7 @@
   cursor: pointer;
   transition: color var(--duration-fast), border-color var(--duration-fast);
 }
-.report-btn:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
+.report-btn:hover { color: var(--text-danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .report-done {
   display: flex;
   flex-direction: column;
@@ -38,7 +38,7 @@
   gap: 10px;
   padding: 16px 8px 8px;
   text-align: center;
-  color: var(--success);
+  color: var(--text-success);
 }
 .report-done p { color: inherit; font-size: var(--font-size-md); margin: 0; }
 
@@ -71,7 +71,7 @@
   border-radius: 8px;
 }
 .mod-flag__main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.mod-flag__category { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--danger); }
+.mod-flag__category { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--text-danger); }
 .mod-flag__count {
   margin-left: 6px;
   padding: 1px 8px;
@@ -104,10 +104,10 @@
   color: var(--slate);
   cursor: pointer;
 }
-.mod-flag__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.mod-flag__btn--reject:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
-.mod-flag__btn--suppress:hover:not(:disabled) { border-color: var(--warning); color: var(--warning); }
-.mod-flag__btn--pin:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.mod-flag__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text-accent); }
+.mod-flag__btn--reject:hover:not(:disabled) { border-color: var(--danger); color: var(--text-danger); }
+.mod-flag__btn--suppress:hover:not(:disabled) { border-color: var(--warning); color: var(--text-warning); }
+.mod-flag__btn--pin:hover:not(:disabled) { border-color: var(--accent); color: var(--text-accent); }
 .mod-flag__btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 /* On mobile the modal is narrow — stack the row so the action buttons wrap
@@ -225,7 +225,7 @@
 .dup-sep-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .dup-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-  background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 8px; font-size: var(--font-size-md); color: var(--cloud);
+  background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 8px; font-size: var(--font-size-md); color: var(--text-body);
 }
 .dup-row__icon { font-size: var(--font-size-lg); flex-shrink: 0; }
 .dup-row__icon--merged { color: var(--text-success); }

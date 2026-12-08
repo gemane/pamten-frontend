@@ -69,8 +69,8 @@
   margin-bottom: 10px;
 }
 
-.node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+.node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
+.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--text-warning); }
 .node-type-badge--holding { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
 .node-type-badge--government { background: color-mix(in srgb, var(--entity-government) 20%, transparent); color: var(--entity-government); }
 .node-type-badge--foundation { background: color-mix(in srgb, var(--entity-foundation) 20%, transparent); color: var(--entity-foundation); }
@@ -135,7 +135,7 @@
   padding: 0;
   background: none;
   border: none;
-  color: var(--accent);
+  color: var(--text-accent);
   font: inherit;
   font-weight: var(--font-weight-semibold);
   cursor: pointer;
@@ -282,7 +282,7 @@
 .panel-section__count {
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-bold);
-  color: var(--accent);
+  color: var(--text-accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 1px 8px;
   border-radius: 99px;
@@ -454,8 +454,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   cursor: pointer;
   border-radius: 6px;
 }
-.tl-group__label--btn:hover { color: var(--accent); }
-.tl-group__label--btn[aria-pressed="true"] { color: var(--accent); text-decoration: underline; }
+.tl-group__label--btn:hover { color: var(--text-accent); }
+.tl-group__label--btn[aria-pressed="true"] { color: var(--text-accent); text-decoration: underline; }
 
 /* Trust cues on a relationship row. Confirmed is quiet green — reassurance, not
    celebration; community is the grey of the rest of the muted vocabulary, a
@@ -469,7 +469,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   flex-shrink: 0;
 }
 .corroboration-badge--confirmed {
-  color: var(--success);
+  color: var(--text-success);
   border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 .corroboration-badge--community {
@@ -555,8 +555,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
-  color: #b7791f;
-  background: rgba(214, 158, 46, 0.16);
+  color: var(--text-warning);
+  background: var(--surface-warning);
   border: 1px solid rgba(214, 158, 46, 0.5);
   padding: 1px 6px;
   border-radius: 99px;
@@ -597,7 +597,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   white-space: nowrap;
 }
 
-a.source-item__name:hover { color: var(--accent); }
+a.source-item__name:hover { color: var(--text-accent); }
 
 .source-type-badge {
   font-size: var(--font-size-2xs);
@@ -687,7 +687,7 @@ a.source-item__name:hover { color: var(--accent); }
   align-items: center;
   gap: 6px;
   font-size: var(--font-size-md);
-  color: var(--accent);
+  color: var(--text-accent);
   text-decoration: none;
   margin-top: 4px;
 }
@@ -725,7 +725,7 @@ a.source-item__name:hover { color: var(--accent); }
 .panel-tab:hover { color: var(--text); }
 
 .panel-tab--active {
-  color: var(--accent-strong);
+  color: var(--text-accent);
   border-bottom-color: var(--accent-strong);
 }
 

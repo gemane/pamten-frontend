@@ -118,7 +118,7 @@
 .tab-toggle .tab-btn.tab-btn--active,
 .tab-toggle .tab-btn.tab-btn--active:hover {
   background: transparent;
-  color: var(--accent);
+  color: var(--text-accent);
   border-bottom-color: var(--accent);
 }
 
@@ -142,7 +142,7 @@
 .tab-btn:hover { color: var(--text); }
 
 .tab-btn--active {
-  background: var(--accent);
+  background: var(--accent-solid);
   color: var(--white);
 }
 
@@ -338,7 +338,7 @@
 
 .graph-welcome__chip:hover {
   border-color: var(--accent-strong);
-  color: var(--accent-strong);
+  color: var(--text-accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
@@ -347,7 +347,7 @@
 [data-theme="light"] .tab-toggle { background: transparent; }
 [data-theme="light"] .tab-toggle .tab-btn:hover { background: color-mix(in srgb, var(--black) 4%, transparent); }
 
-[data-theme="light"] .breadcrumb__btn { color: var(--accent); }
+[data-theme="light"] .breadcrumb__btn { color: var(--text-accent); }
 [data-theme="light"] .breadcrumb__btn:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 
 [data-theme="light"] .graph-welcome__tagline { color: var(--slate); }

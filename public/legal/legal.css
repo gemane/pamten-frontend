@@ -13,14 +13,14 @@
   --fg: #1a202c;       /* --text */
   --muted: #4a5568;    /* --text-muted */
   --rule: #d1d9e6;     /* --border */
-  --accent: #2d6cdf;   /* --text-link */
+  --accent: #205ed0;   /* --text-link */
   --code-bg: #ffffff;  /* --surface */
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #1a1a2e;
     --fg: #eaeaea;
-    --muted: #8892a4;
+    --muted: #969fae;
     --rule: #2a2a4a;
     --accent: #7aa2e0;
     --code-bg: #16213e;

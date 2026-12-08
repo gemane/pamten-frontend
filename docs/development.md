@@ -210,6 +210,20 @@ The other sizes have no tokens, but one scale; use a value from it:
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
 - **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 
+### Contrast
+
+Text meets WCAG AA: 4.5 : 1 against what it stands on. A test holds every token that
+colours text (`--text-*`, `--grey`, `--steel`, `--ash`) to it on the page and both panel
+surfaces, in both themes. Three rules follow from that:
+
+- **Text in the accent colour** takes `--text-accent`, not `--accent` (which is for lines,
+  tints and fills); text in green takes `--text-success`, not `--success`.
+- **A button with white words** is filled with `--accent-solid`.
+- **A new muted grey** cannot be fainter than `--text-faint`: there is no room below it.
+
+Not held to it: a disabled control, a row dimmed as out of date, the logo, and a node
+type's badge, which wears the type's own colour.
+
 ### Adding a colour
 
 1. Use an existing token when one fits — also when it is only close: a shade of its

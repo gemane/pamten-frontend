@@ -165,7 +165,7 @@ body {
 .update-gate__card p { margin: 0 0 20px; font-size: var(--font-size-lg); line-height: var(--line-relaxed); color: var(--text-body); }
 .update-gate__button, .update-banner__button {
   border: none; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: var(--font-weight-semibold);
-  background: var(--accent); color: var(--white); cursor: pointer;
+  background: var(--accent-solid); color: var(--white); cursor: pointer;
 }
 [data-theme="light"] .update-gate { background: color-mix(in srgb, var(--scrim) 94%, transparent); }
 
