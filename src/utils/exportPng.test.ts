@@ -251,8 +251,10 @@ describe('legendItems — only what the picture draws', () => {
     const items = legendItems([n('a'), n('b'),
       e('a', 'b', { ownershipType: 'full' }), e('a', 'b', { ownershipType: 'minority', directOrIndirect: 'indirect' }),
       e('a', 'b', { edgeType: 'role' }), e('a', 'b', { edgeType: 'votes' })], t)
-    expect(items.map(i => i.label)).toEqual(['legend.company', 'legend.fullMajority', 'legend.minority', 'legend.votingPower', 'legend.ultimateParent', 'legend.role'])
+    expect(items.map(i => i.label)).toEqual(['legend.company', 'legend.fullMajority', 'legend.minority', 'legend.votingPower', 'legend.indirect', 'legend.role'])
     expect(items.find(i => i.label === 'legend.role')).toMatchObject({ kind: 'line', color: token('role'), dashed: true })
+    // an indirect holding keeps its own colour in the graph: its sample is neutral and dashed
+    expect(items.find(i => i.label === 'legend.indirect')).toMatchObject({ kind: 'line', color: token('text-muted'), dashed: true })
     expect(items.find(i => i.label === 'legend.fullMajority')).toMatchObject({ kind: 'line', color: token('ownership-majority') })
     // the light picture takes the light pair, as the graph it shows does
     const lit = legendItems([n('a'), n('b'), e('a', 'b', { ownershipType: 'full' }), e('a', 'b', { edgeType: 'role' })], t, 'light')

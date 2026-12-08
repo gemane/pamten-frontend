@@ -55,7 +55,7 @@ export default function GraphHelp() {
         </div>
         <div className="help-item">
           <span className="help-sample"><span className="help-edge help-edge--dashed" /></span>
-          <span className="help-text">{t('legend.ultimateParent')}</span>
+          <span className="help-text">{t('legend.indirect')}</span>
         </div>
         <div className="help-item">
           <span className="help-sample"><span className="help-edge help-edge--votes" /></span>

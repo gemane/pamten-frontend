@@ -119,7 +119,7 @@
     "edgeWidth": "Grosor de arista",
     "lowPct": "% bajo",
     "highPct": "% alto",
-    "ultimateParent": "Matriz última (sin cadena directa)",
+    "indirect": "Participación indirecta (discontinua, en cualquier color)",
     "voting_group": "Grupo de voto",
     "joint_filing": "Declaración conjunta"
   },
