@@ -9,7 +9,7 @@
   backdrop-filter: blur(10px);
   flex-shrink: 0;
   position: relative;
-  z-index: 30;
+  z-index: var(--z-topbar);
 }
 
 .graph-topbar .search-wrap {
@@ -64,7 +64,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  z-index: 10;
+  z-index: var(--z-control);
 }
 .graph-actions__break { flex-basis: 100%; height: 0; margin-top: -6px; }
 @media (max-width: 640px) {
@@ -80,7 +80,7 @@
 .graph-action-btn {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 6px 12px;
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   border: 1px solid var(--border-soft);
@@ -115,7 +115,7 @@
   /* The corner itself; the Filters button sits to its left. */
   top: 12px;
   right: 12px;
-  z-index: 999;
+  z-index: var(--z-legend);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -164,7 +164,7 @@
   gap: 8px;
   font-size: var(--font-size-sm);
   color: var(--text-subtle);
-  margin-bottom: 5px;
+  margin-bottom: 6px;
 }
 
 .graph-legend__node {
@@ -212,20 +212,20 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  z-index: 300;
+  z-index: var(--z-menu);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
   overflow: hidden;
   min-width: 170px;
-  box-shadow: 0 4px 16px var(--shadow-40);
+  box-shadow: var(--shadow-md);
 }
 .action-menu__list button {
   display: flex;
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 9px 14px;
+  padding: 8px 14px;
   text-align: left;
   background: none;
   border: none;
@@ -312,14 +312,14 @@
 /* ── Graph tooltip ──────────────────────────────────────── */
 .graph-tooltip {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-toast);
   background: color-mix(in srgb, var(--glass) 97%, transparent);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 8px 12px;
   pointer-events: none;
   max-width: 220px;
-  box-shadow: 0 4px 16px var(--shadow-40);
+  box-shadow: var(--shadow-md);
 }
 .graph-tooltip__title {
   font-size: var(--font-size-md);

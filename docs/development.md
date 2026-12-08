@@ -176,8 +176,27 @@ that slides or glows). `base.css` switches every transition and the entrance ani
 off for who asked the system for reduced motion; a spinner keeps turning. A disabled
 control is dimmed with `--opacity-disabled`, an out-of-date row with `--opacity-dimmed`.
 
+### Layers and shadows
+
+What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest first, each
+with the things on it. A rule writes `z-index: var(--z-modal)`, never a number; a new
+layer is added to the ladder in order (a test checks both). A floating thing casts one
+of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
+`-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer.
+
+### Keyboard focus
+
+`base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with
+`:focus-visible`, so a click draws none. Do not write `outline: none` on a new control.
+A text field is the exception: it removes the outline and shows `--focus-halo` on its
+border; a test fails when a rule removes the outline and no halo stands for it. A row
+that fills a scrolling list takes the ring inside (`outline-offset: -2px`, the list in
+`base.css`), where the list cannot clip it.
+
 The other sizes have no tokens, but one scale; use a value from it:
 
+- **Spacing** (padding, margin, gap): 2, 4, 6, 8, 10, 12, 14, 16 px, then 20, 24, 28, 32;
+  1 and 3 px only inside a badge. No 5, 7, 9, 11 or 13 — a test fails on them.
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
 - **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 

@@ -9,6 +9,11 @@
   --duration-slow: 0.25s;
   --opacity-disabled: 0.5;
   --opacity-dimmed: 0.5;
+
+  /* Keyboard focus: the ring round whatever the Tab key has reached, and the halo
+     of a text field that is being typed in. */
+  --focus-ring: var(--text-link);
+  --focus-halo: 0 0 0 3px color-mix(in srgb, var(--text-link) 30%, transparent);
   /* Type. The sizes most text uses, from the smallest label to a panel's title; a
      heading larger than that is written out where it stands. The four weights. The
      monospace family, for ids and codes. */
@@ -60,6 +65,31 @@
   --mist-15: rgba(139,149,167,0.15);
   --shadow-45: rgba(0,0,0,0.45);
   --shadow-40: rgba(0,0,0,0.4);
+  /* Shadows, by how far the thing floats: a chip, a menu or tooltip, a card or
+     dropdown, a dialog. The light theme casts them softer (--shadow-40 / -45). */
+  --shadow-sm: 0 1px 4px var(--shadow-40);
+  --shadow-md: 0 4px 16px var(--shadow-40);
+  --shadow-lg: 0 8px 28px var(--shadow-45);
+  --shadow-xl: 0 12px 40px var(--shadow-45);
+  /* Layers, lowest first: what lies over what. A new overlay takes the layer of its
+     kind; a new number goes here, in order, never into a rule. */
+  --z-raised: 1;          /* a sticky cell, a control inside the map */
+  --z-control: 10;        /* buttons and hints over a canvas */
+  --z-card: 20;           /* the map's detail card */
+  --z-topbar: 30;         /* the graph's top bar */
+  --z-busy: 40;           /* "loading" over the graph */
+  --z-search: 50;         /* the search box */
+  --z-dropdown: 100;      /* its results */
+  --z-busy-full: 200;     /* "loading" over the whole app */
+  --z-phone-topbar: 201;  /* phone: the top bar … */
+  --z-phone-panel: 202;   /* … the panel over it … */
+  --z-phone-nav: 203;     /* … and the bottom bar over both */
+  --z-menu: 300;          /* a row's action menu */
+  --z-legend: 999;        /* the legend, the loading bar */
+  --z-modal: 1000;        /* a dialog, the filter panel */
+  --z-banner: 9000;       /* the update banner, a picture opened big */
+  --z-toast: 9999;        /* a toast, the graph's tooltip */
+  --z-gate: 10000;        /* "update required": over everything */
   --text: #eaeaea;
   --text-bright: #e2e8f0;
   --text-max: #ffffff;
@@ -167,6 +197,8 @@
   --edge-parent: #8892a4;
 }
 [data-theme="light"] {
+  --shadow-45: rgba(0,0,0,0.18);
+  --shadow-40: rgba(0,0,0,0.15);
   --text: #1a202c;
   --text-bright: #1a202c;
   --text-max: #1a202c;

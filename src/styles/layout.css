@@ -91,7 +91,7 @@
   flex: 1 1 0;
   width: auto;
   height: auto;
-  padding: 8px 2px 7px;
+  padding: 8px 2px 8px;
   flex-direction: column;     /* icon on top, its name beneath — as on mobile */
   gap: 3px;
   border-radius: 0;
@@ -182,7 +182,7 @@
   border: none;
   color: var(--indigo);
   cursor: pointer;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 4px;
   font-size: var(--font-size-sm);
   line-height: var(--line-normal);
@@ -201,7 +201,7 @@
   color: var(--text-muted);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  padding: 2px 5px;
+  padding: 2px 6px;
   max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -319,7 +319,7 @@
 }
 
 .graph-welcome__chip {
-  padding: 7px 18px;
+  padding: 8px 18px;
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
   border-radius: 99px;

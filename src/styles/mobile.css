@@ -17,7 +17,7 @@
     max-width: 340px;
     min-width: 0;
     height: 100%;
-    z-index: 202;
+    z-index: var(--z-phone-panel);
     border-right: 1px solid var(--border);
     transform: translateX(-100%);
     transition: transform var(--duration-slow) ease;
@@ -30,7 +30,7 @@
 
   /* Topbar sits above mobile overlay and drawer so toggle stays accessible */
   .graph-topbar {
-    z-index: 201;
+    z-index: var(--z-phone-topbar);
   }
 
   /* Welcome screen: shrink text for small screens */
@@ -90,7 +90,7 @@
     height: 58px;
     border-top: 1px solid var(--border);
     background: var(--surface);
-    z-index: 203;
+    z-index: var(--z-phone-nav);
   }
 
   /* Sidebar drawer stops above the bottom nav */
