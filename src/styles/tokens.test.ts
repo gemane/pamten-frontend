@@ -149,6 +149,23 @@ describe('tokens read from TypeScript', () => {
     expect(manifest.background_color).toBe(token('surface', 'light'))
   })
 
+  // The legal pages are standalone (no app, no bundle), so legal.css repeats the
+  // values of the tokens it stands for: light by default, dark under the system's scheme.
+  it('the legal pages use the app\'s colours', () => {
+    const legal = readFileSync(join(__dirname, '..', '..', 'public', 'legal', 'legal.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const MEANS: Record<string, string> = { bg: 'page', fg: 'text', muted: 'text-muted', rule: 'border', accent: 'text-link', 'code-bg': 'surface' }
+    const [lightPart, darkPart] = legal.split('@media (prefers-color-scheme: dark)')
+    const read = (text: string) => new Map([...text.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\s*;/g)].map(m => [m[1], m[2].toLowerCase()]))
+    const [lit, dim] = [read(lightPart), read(darkPart)]
+    expect([...lit.keys()].sort()).toEqual(Object.keys(MEANS).sort())
+    for (const [name, tok] of Object.entries(MEANS)) {
+      expect([name, lit.get(name)]).toEqual([name, token(tok, 'light')])
+      expect([name, dim.get(name)]).toEqual([name, token(tok, 'dark')])
+    }
+    // and nothing else in the file is a colour of its own
+    expect(legal.replace(/:root\s*\{[^}]*\}/g, '').match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? []).toEqual([])
+  })
+
   it('the map holds no colour of its own', () => {
     // (the rgb() it writes is computed between two tokens, the scale by company count)
     for (const f of ['components/MapView.tsx', 'components/MapDetail.tsx', 'components/MapPanel.tsx', 'utils/mapBasis.ts']) {
