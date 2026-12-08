@@ -389,8 +389,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .role-badge {
   font-size: 11px;
-  color: var(--indigo);
-  background: color-mix(in srgb, var(--indigo) 15%, transparent);
+  color: var(--role);
+  background: color-mix(in srgb, var(--role) 15%, transparent);
   padding: 2px 8px;
   border-radius: 99px;
   font-weight: 600;

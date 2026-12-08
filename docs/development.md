@@ -102,7 +102,7 @@ string. They read it from the same file through `src/styles/tokens.ts`:
 ```ts
 import { token } from '../styles/tokens'
 token('edge', theme)      // the value of --edge in that theme
-token('edge-majority')    // no light value: the same in both
+token('edge-votes')       // no light value: the same in both
 ```
 
 - `tokens.ts` parses the text of `tokens.css` (bundled with `?raw`), so there is one
@@ -117,7 +117,22 @@ token('edge-majority')    // no light value: the same in both
 - In tests every stylesheet is empty except `tokens.css` (`test.css.include` in
   `vite.config.ts`).
 
-The map (`MapView.tsx`) and the timeline's event colours still hold their own literals.
+The timeline's event kinds are coloured from tokens too, in the DOM: `TimelinePanel.tsx`
+gives the dot and the label `var(--role)`, `var(--timeline-in)` and so on as an
+inline style. A kind's colour must be a themed token: the label is small text on the
+panel, and one fixed colour is too dark on the dark panel or too pale on the light one.
+The tests fail on a colour literal in the two timeline components and on a `var()` in
+any component that names no token.
+
+**What a relationship is has one colour everywhere.** The kind of a holding
+(`--ownership-majority`, `--ownership-minority`, `--ownership-controlling`) and a role
+(`--role`) are one themed pair each. The graph's line, its legend, the exported picture,
+the badge in the overview and the row of the timeline all read that pair — never a
+colour of their own, and never a second token with a similar value. The light value is
+dark enough to be read as text on the white panel, so the graph's lines are darker in
+the light theme too.
+
+The map (`MapView.tsx`) still holds its own literals.
 
 ### Sizes
 

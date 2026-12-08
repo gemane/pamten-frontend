@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { token } from '../styles/tokens'
 import { BRAND_COLOR, BRAND_FONT, BRAND_GAP, BRAND_MARK, BRAND_NAME, BRAND_SUBTITLE, BRAND_SUB_FONT, DATE_FONT,
   EXPORT_BG, EXPORT_BORDER, EXPORT_MUTED, EXPORT_SCALE, EXPORT_TEXT, FOOTER_FONT, FOOTER_MIN_FONT, LEGEND_FONT,
   TITLE_FONT, TITLE_MIN_FONT, drawExport, exportLayout, legendItems, type ExportContext, type ExportText, type LegendItem } from './exportPng'
@@ -233,8 +234,13 @@ describe('legendItems — only what the picture draws', () => {
       e('a', 'b', { ownershipType: 'full' }), e('a', 'b', { ownershipType: 'minority', directOrIndirect: 'indirect' }),
       e('a', 'b', { edgeType: 'role' }), e('a', 'b', { edgeType: 'votes' })], t)
     expect(items.map(i => i.label)).toEqual(['legend.company', 'legend.fullMajority', 'legend.minority', 'legend.votingPower', 'legend.ultimateParent', 'legend.role'])
-    expect(items.find(i => i.label === 'legend.role')).toMatchObject({ kind: 'line', color: '#6c7ae0', dashed: true })
-    expect(items.find(i => i.label === 'legend.fullMajority')).toMatchObject({ kind: 'line', color: '#2ecc71' })
+    expect(items.find(i => i.label === 'legend.role')).toMatchObject({ kind: 'line', color: token('role'), dashed: true })
+    expect(items.find(i => i.label === 'legend.fullMajority')).toMatchObject({ kind: 'line', color: token('ownership-majority') })
+    // the light picture takes the light pair, as the graph it shows does
+    const lit = legendItems([n('a'), n('b'), e('a', 'b', { ownershipType: 'full' }), e('a', 'b', { edgeType: 'role' })], t, 'light')
+    expect(lit.find(i => i.label === 'legend.role')).toMatchObject({ color: token('role', 'light') })
+    expect(lit.find(i => i.label === 'legend.fullMajority')).toMatchObject({ color: token('ownership-majority', 'light') })
+    expect(token('role', 'light')).not.toBe(token('role'))
     expect((items.find(i => i.label === 'legend.fullMajority') as { dashed?: boolean }).dashed).toBeUndefined()
   })
 

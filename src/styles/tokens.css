@@ -70,6 +70,20 @@
   /* The letterbox addresses on the map: the text and count, and the block's line. */
   --letterbox: #b794f4;
   --letterbox-line: #9f7aea;
+  /* What a relationship is, wherever it is shown — a line in the graph and its legend,
+     a badge in the overview, a row of the timeline, the exported picture: the kind of
+     holding, and a role. One pair each, so the same thing has the same colour
+     everywhere; the light value is dark enough to read as text on a white panel. */
+  --ownership-majority: #2ecc71;
+  --ownership-minority: #f39c12;
+  --ownership-controlling: #ee6a5c;
+  --role: #8c98ee;
+  /* The timeline's event kinds that no text token carries: a holding that came in, a
+     stake that reached a threshold, one that dropped below it. The other kinds use the
+     text tokens (TimelinePanel.tsx). */
+  --timeline-in: #b794f4;
+  --timeline-reached: #48bb78;
+  --timeline-dropped: #e0875a;
   /* The graph: what the canvas draws (read in TypeScript through styles/tokens.ts).
      A node type's fill and the darker line around it; the same in both themes. */
   --entity-company: #4a90d9;
@@ -94,12 +108,8 @@
   --entity-neutral-line: #6b7688;
   --node-selected: #f1c40f;
   --edge: #3a3a5c;
-  --edge-majority: #2ecc71;
-  --edge-minority: #f39c12;
-  --edge-controlling: #e74c3c;
   --edge-votes: #9b59b6;
   --edge-votes-text: #c39bd3;
-  --edge-role: #6c7ae0;
   --edge-parent: #8892a4;
 }
 [data-theme="light"] {
@@ -140,5 +150,12 @@
   --scrim: #f0f4f8;
   --letterbox: #6b46c1;
   --letterbox-line: #805ad5;
+  --ownership-majority: #1e8449;
+  --ownership-minority: #8f6a00;
+  --ownership-controlling: #d11a4a;
+  --role: #5462d0;
+  --timeline-in: #8e44ad;
+  --timeline-reached: #276749;
+  --timeline-dropped: #c05621;
   --edge: #9ca3b8;
 }

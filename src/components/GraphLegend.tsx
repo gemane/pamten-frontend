@@ -51,12 +51,12 @@ export default function GraphLegend() {
           ))}
 
           <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.ownership')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-majority') }} />{t('legend.fullMajority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-minority') }} />{t('legend.minority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: token('edge-controlling') }} />{t('legend.controlling')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-majority)' }} />{t('legend.fullMajority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-minority)' }} />{t('legend.minority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-controlling)' }} />{t('legend.controlling')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-votes')}` }} />{t('legend.votingPower')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-parent')}` }} />{t('legend.ultimateParent')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-role')}` }} />{t('legend.role')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed var(--role)' }} />{t('legend.role')}</div>
 
           <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.edgeWidth')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 2, background: token('edge-parent') }} />{t('legend.lowPct')}</div>

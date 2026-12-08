@@ -624,11 +624,13 @@
 .help-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid; display: inline-block; }
 .help-stale { opacity: 0.5; font-size: 13px; color: var(--text-body); }
 .help-marker { color: var(--entity-group-line); font-size: 14px; }
-.help-edge { display: inline-block; width: 34px; border-top: 2px solid var(--ash); }
-.help-edge--thin  { border-top-width: 1.5px; }
-.help-edge--thick { border-top-width: 6px; border-top-color: var(--accent-dark); }
+/* The examples are drawn in the graph's own colours (tokens.css), so the help shows
+   what the canvas shows. */
+.help-edge { display: inline-block; width: 34px; border-top: 2px solid var(--edge-parent); }
+.help-edge--thin  { border-top-width: 1.5px; border-top-color: var(--ownership-minority); }
+.help-edge--thick { border-top-width: 6px; border-top-color: var(--ownership-majority); }
 .help-edge--dashed { border-top-style: dashed; }
-.help-edge--dotted { border-top-style: dotted; border-top-width: 3px; border-top-color: var(--entity-group); }
+.help-edge--votes { border-top-style: dashed; border-top-width: 3px; border-top-color: var(--edge-votes); }
 .help-feedback-text { font-size: 13px; color: var(--text-muted); margin: 0 0 10px; }
 .help-feedback-btn { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--text-link); background: var(--surface-hover); border: 1px solid var(--border-info); border-radius: 8px; padding: 8px 14px; text-decoration: none; }
 .help-feedback-btn:hover { filter: brightness(1.2); }

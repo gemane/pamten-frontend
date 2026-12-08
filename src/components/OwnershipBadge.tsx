@@ -12,11 +12,12 @@ interface OwnershipBadgeProps {
   shares?: number | null
 }
 
+// The same tokens the graph draws the line with (styles/tokens.css).
 const TYPE_COLORS: Record<string, string> = {
-  full:        '#2ECC71',
-  majority:    '#2ECC71',
-  minority:    '#F39C12',
-  controlling: '#E74C3C',
+  full:        'var(--ownership-majority)',
+  majority:    'var(--ownership-majority)',
+  minority:    'var(--ownership-minority)',
+  controlling: 'var(--ownership-controlling)',
 }
 
 // Voting control disproportionate to the economic stake. Three causes, all
@@ -44,7 +45,7 @@ export default function OwnershipBadge({ type, percent, votingPct, shares }: Own
                                              maximumFractionDigits: 1 }).format(shares)
     : null
   const resolved = (type && type !== 'unknown') ? type : null
-  const color    = TYPE_COLORS[resolved ?? ''] || '#8892a4'
+  const color    = TYPE_COLORS[resolved ?? ''] || 'var(--text-muted)'
   const label    = resolved
     ? (t(`ownershipType.${resolved}`, { defaultValue: '' }) || resolved)
     : t('ownershipType.owned')

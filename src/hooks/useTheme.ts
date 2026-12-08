@@ -1,3 +1,4 @@
+import { token } from '../styles/tokens'
 import { useState, useEffect } from 'react'
 
 type Theme = 'dark' | 'light'
@@ -49,7 +50,7 @@ export function useTheme(): [Theme, ThemeMode, (mode: ThemeMode) => void] {
     // a separate band above the page (the user's report on the settings page).
     // without the sync it stayed at the install-time colour (black) even in
     // light mode. Same background the app body uses in each theme.
-    const barColour = theme === 'light' ? '#f0f4f8' : '#1a1a2e'
+    const barColour = token('page', theme)
     document.querySelectorAll('meta[name="theme-color"]')
       .forEach(m => m.setAttribute('content', barColour))
   }, [theme])

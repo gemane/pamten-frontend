@@ -255,7 +255,7 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
  *  actually draws, in the ⓘ panel's order and colours — nine node types and
  *  eight line kinds would be a key to a different picture. `t` names them. */
 export function legendItems(
-  elements: GraphElement[], t: (key: string) => string,
+  elements: GraphElement[], t: (key: string) => string, theme: 'dark' | 'light' = 'dark',
 ): LegendItem[] {
   const nodeTypes = new Set<string>()
   const lineKinds = new Set<string>()
@@ -277,9 +277,9 @@ export function legendItems(
   const nodes: LegendItem[] = [...['company'], ...ENTITY_SUBTYPES, 'person'].filter(k => nodeTypes.has(k))
     .map(k => ({ kind: 'node', label: t(`legend.${k}`), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border, round: k === 'person' }))
   const LINES: Record<string, { color: string; dashed?: boolean }> = {
-    fullMajority: { color: token('edge-majority') }, minority: { color: token('edge-minority') }, controlling: { color: token('edge-controlling') },
+    fullMajority: { color: token('ownership-majority', theme) }, minority: { color: token('ownership-minority', theme) }, controlling: { color: token('ownership-controlling', theme) },
     votingPower: { color: token('edge-votes'), dashed: true }, ultimateParent: { color: token('edge-parent'), dashed: true },
-    role: { color: token('edge-role'), dashed: true }, voting_group: { color: token('entity-group'), dashed: true },
+    role: { color: token('role', theme), dashed: true }, voting_group: { color: token('entity-group'), dashed: true },
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))
     .map(k => ({ kind: 'line', label: t(`legend.${k}`), ...LINES[k] }))

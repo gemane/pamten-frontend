@@ -21,7 +21,7 @@ describe('GraphHelp — the reading-the-graph glossary', () => {
     expect(screen.getByText(/read off the page's layout, a list in text or a sentence/i)).toBeInTheDocument()
     expect(document.querySelectorAll('.help-dot').length).toBeGreaterThanOrEqual(9)
     expect(document.querySelector('.help-edge--dashed')).toBeTruthy()
-    expect(document.querySelector('.help-edge--dotted')).toBeTruthy()
+    expect(document.querySelector('.help-edge--votes')).toBeTruthy()
     // the companies-below figure, worded as the row words it
     expect(screen.getByText('12 subsidiaries').className).toContain('rel-item__below')
     expect(screen.getByText(/own subsidiaries, at all levels/i)).toBeInTheDocument()
