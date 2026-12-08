@@ -3,7 +3,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background: #111827;
+  background: var(--map-sea);
   overflow: hidden;
 }
 
@@ -76,7 +76,7 @@
 [data-theme="dark"] .map-detail__map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
 /* the HQ pin on a street-level map: amber dot, dark rim */
 .map-detail__unsupported { margin: 0; padding: 16px; font-size: 13px; color: var(--steel); }
-.map-detail__pin { width: 18px; height: 18px; border-radius: 50%; background: #fcd34d; border: 2px solid #b45309; box-shadow: 0 0 0 2px color-mix(in srgb, var(--black) 25%, transparent); }
+.map-detail__pin { width: 18px; height: 18px; border-radius: 50%; background: var(--map-hq); border: 2px solid var(--map-hq-land); box-shadow: 0 0 0 2px color-mix(in srgb, var(--black) 25%, transparent); }
 .map-detail__link {
   display: inline-flex;
   align-items: center;
@@ -491,4 +491,3 @@
 
 /* ── Light theme ───────────────────────────────────────── */
 
-[data-theme="light"] .map-wrapper { background: #dde3ec; }

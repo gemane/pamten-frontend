@@ -6,6 +6,7 @@ import { ALPHA2_TO_NUMERIC, NUMERIC_TO_ALPHA2, countryName, toAlpha2 } from '../
 import { subdivisionForFips, subdivisionName, DRILLABLE_COUNTRIES } from '../utils/isoSubdivisions'
 import { loadDetailedWorld, loadedWorld, loadUsStates, loadedUsStates, type Topology } from '../utils/mapGeography'
 import { pinFill, type MapBasis } from '../utils/mapBasis'
+import { token } from '../styles/tokens'
 import { countryCentroid, WORLD_CENTER } from '../utils/mapFit'
 import { FiRotateCcw, FiArrowLeft } from 'react-icons/fi'
 import { primaryPin, pinDetail } from '../utils/mapPins'
@@ -151,11 +152,14 @@ export function spreadOverlapping(markers: ContextCountry[], radius = 14): Place
   return out
 }
 
+/** The red, green and blue of a `#rrggbb` token. */
+const channels = (hex: string): number[] => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16))
+
 /** The shaded country under a context pin — the pin's colour, darkened. Same
  *  amber/violet split, so a country and the pin standing on it agree. */
 const CONTEXT_FILL: Record<MapBasis, Record<'primary' | 'subsidiary', string>> = {
-  hq:           { primary: '#b45309', subsidiary: '#d97706' },
-  jurisdiction: { primary: '#7e22ce', subsidiary: '#6b21a8' },
+  hq:           { primary: token('map-hq-land'), subsidiary: token('map-hq-land-sub') },
+  jurisdiction: { primary: token('map-jurisdiction-land'), subsidiary: token('map-jurisdiction-land-sub') },
 }
 
 export function countryFill(
@@ -167,17 +171,17 @@ export function countryFill(
   max: number = MAX_COUNT,
   basis: MapBasis = 'hq',
 ): string {
-  const noData    = theme === 'dark' ? '#1e2d4a' : '#c8d4e8'
-  const noDataHov = theme === 'dark' ? '#263657' : '#b4c4da'
+  const noData    = token('map-land', theme)
+  const noDataHov = token('map-land-hover', theme)
 
   if (context) return isHovered ? pinFill(context, basis) : CONTEXT_FILL[basis][context]
   if (!data || hasContext) return isHovered ? noDataHov : noData
 
   const t = Math.min(data.count / max, 1)
-  if (isHovered) return '#6aaae3'
-  const r = Math.round(30  + t * (74  - 30))
-  const g = Math.round(74  + t * (144 - 74))
-  const b = Math.round(122 + t * (217 - 122))
+  if (isHovered) return token('map-count-hover')
+  // from few companies to many: --map-count-low up to the accent
+  const [lo, hi] = [channels(token('map-count-low')), channels(token('accent'))]
+  const [r, g, b] = lo.map((c, i) => Math.round(c + t * (hi[i] - c)))
   return `rgb(${r},${g},${b})`
 }
 
@@ -336,7 +340,7 @@ export default function MapView({
                   const data      = code ? subdivisionMap.get(code) : undefined
                   const isHovered = !!code && code === hoveredCode
                   const fill      = countryFill(data, undefined, isHovered, theme, false, MAX_STATE_COUNT)
-                  const stroke    = theme === 'dark' ? '#2a3a5a' : '#8898b4'
+                  const stroke    = token('map-border', theme)
 
                   return (
                     <Geography
@@ -356,7 +360,7 @@ export default function MapView({
                         default: { fill, stroke, strokeWidth: 0.5, outline: 'none' },
                         hover:   { fill, stroke, strokeWidth: 0.5, outline: 'none',
                                    cursor: data ? 'pointer' : 'default' },
-                        pressed: { fill: '#2b6cb0', outline: 'none' },
+                        pressed: { fill: token('map-pressed'), outline: 'none' },
                       }}
                     />
                   )
@@ -386,7 +390,7 @@ export default function MapView({
                 const context    = contextNumericMap.get(numId)
                 const isHovered  = numId === hoveredNum
                 const fill       = countryFill(data, context, isHovered, theme, hasContext, MAX_COUNT, basis)
-                const stroke     = theme === 'dark' ? '#2a3a5a' : '#8898b4'
+                const stroke     = token('map-border', theme)
                 const strokeW    = context ? 0.8 : 0.5
 
                 return (
@@ -424,7 +428,7 @@ export default function MapView({
                       default: { fill, stroke, strokeWidth: strokeW, outline: 'none' },
                       hover:   { fill, stroke, strokeWidth: strokeW, outline: 'none',
                                  cursor: context || (!hasContext && data) ? 'pointer' : 'default' },
-                      pressed: { fill: '#2b6cb0', outline: 'none' },
+                      pressed: { fill: token('map-pressed'), outline: 'none' },
                     }}
                   />
                 )
@@ -443,7 +447,7 @@ export default function MapView({
                 <g transform={`translate(${ox / zoom} ${oy / zoom})`}>
                   {clustered && (ox !== 0 || oy !== 0) && (
                     <line x1={-ox / zoom} y1={-oy / zoom} x2={0} y2={0}
-                      stroke={theme === 'dark' ? '#6b7280' : '#9ca3af'} strokeWidth={1 / zoom}
+                      stroke={token('map-line', theme)} strokeWidth={1 / zoom}
                       style={{ pointerEvents: 'none' }} />
                   )}
                   <circle r={(clustered ? 15 : 24) / zoom} fill="transparent" style={{ cursor: 'pointer' }} />
@@ -471,7 +475,7 @@ export default function MapView({
               <g transform={`translate(${ox / zoom} ${oy / zoom})`}>
                 {clustered && (ox !== 0 || oy !== 0) && (
                   <line x1={-ox / zoom} y1={-oy / zoom} x2={0} y2={0}
-                    stroke={theme === 'dark' ? '#6b7280' : '#9ca3af'} strokeWidth={1 / zoom}
+                    stroke={token('map-line', theme)} strokeWidth={1 / zoom}
                     style={{ pointerEvents: 'none' }} />
                 )}
                 {/* Invisible larger hit area so the pin is easy to tap on mobile;
@@ -480,7 +484,7 @@ export default function MapView({
                 <circle
                   r={(c.role === 'primary' ? 8 : 7) / zoom}
                   fill={pinFill(c.role, c.basis ?? basis)}
-                  stroke={theme === 'dark' ? '#111827' : '#fff'}
+                  stroke={theme === 'dark' ? token('map-sea', 'dark') : token('white')}
                   strokeWidth={1.5 / zoom}
                   style={{ cursor: 'pointer', pointerEvents: 'none' }}
                 />
