@@ -134,7 +134,7 @@
   transition: background var(--duration-fast);
 }
 
-.modal__submit:hover:not(:disabled) { background: var(--accent-dark); }
+.modal__submit:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
 .modal__submit:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .modal__title {
@@ -295,7 +295,7 @@
   cursor: pointer;
   transition: background var(--duration-fast);
 }
-.mfa-btn:hover:not(:disabled) { background: var(--accent-dark); }
+.mfa-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
 .mfa-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 .mfa-btn--danger { background: #c0453b; }
 .mfa-btn--danger:hover:not(:disabled) { background: #a83a31; }

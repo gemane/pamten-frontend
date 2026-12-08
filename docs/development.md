@@ -245,7 +245,10 @@ surfaces, in both themes. Three rules follow from that:
 
 - **Text in the accent colour** takes `--text-accent`, not `--accent` (which is for lines,
   tints and fills); text in green takes `--text-success`, not `--success`.
-- **A button with white words** is filled with `--accent-solid`.
+- **A text colour reads on every surface token** (`--surface-*`), not only on the plain
+  panel: a green word on the green tint is the usual case.
+- **A button with white words** is filled with `--accent-solid`. A test finds any
+  rule with white words on another fill.
 - **A new muted grey** cannot be fainter than `--text-faint`: there is no room below it.
 
 - **A node type's badge** names its colour once (`--badge: var(--entity-person)`); the
