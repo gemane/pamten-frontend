@@ -51,7 +51,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.15;
+  line-height: var(--line-tight);
 }
 
 .logo-group--clickable {
@@ -64,7 +64,7 @@
 
 .logo {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   color: var(--warning);   /* the logo's orange — same as the start page's wordmark */
   letter-spacing: -0.5px;
 }
@@ -134,7 +134,7 @@
   border: none;
   border-radius: 6px;
   color: var(--text-faint);
-  font-size: 15px;
+  font-size: var(--font-size-xl);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -185,7 +185,7 @@
   padding: 2px 5px;
   border-radius: 4px;
   font-size: var(--font-size-sm);
-  line-height: 1.4;
+  line-height: var(--line-normal);
   transition: color 0.15s, background 0.15s;
   max-width: 120px;
   overflow: hidden;
@@ -251,7 +251,7 @@
 
 .graph-welcome__logo {
   font-size: 44px;
-  font-weight: 800;
+  font-weight: var(--font-weight-bold);
   color: var(--warning);   /* the logo's orange — wordmark and mark now agree */
   letter-spacing: -1.5px;
   opacity: 0.55;
@@ -261,7 +261,7 @@
   font-size: var(--font-size-lg);
   color: var(--text-faint);
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.01em;
+  letter-spacing: var(--tracking-slight);
   animation: tagline-fade 0.7s ease;
 }
 

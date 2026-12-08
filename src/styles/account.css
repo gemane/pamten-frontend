@@ -113,7 +113,7 @@
 .modal__note {
   font-size: var(--font-size-xs);
   color: var(--text-faint);
-  line-height: 1.5;
+  line-height: var(--line-relaxed);
   margin-top: 2px;
 }
 
@@ -170,7 +170,7 @@
   padding: 12px 4px 4px;
   font-size: var(--font-size-md);
   color: var(--cloud);
-  line-height: 1.5;
+  line-height: var(--line-relaxed);
 }
 .modal__success-icon { font-size: 32px; color: var(--success); }
 
@@ -178,7 +178,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 15px;
+  font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   margin: 2px 0 0;
 }
@@ -196,7 +196,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wide);
   color: var(--text-faint);
   margin: 0 0 10px;
 }
@@ -259,10 +259,10 @@
 
 /* ── Two-factor auth section ─────────────────────────────────────────────── */
 .mfa-box { display: flex; flex-direction: column; gap: 10px; }
-.mfa-box__desc { font-size: var(--font-size-sm); color: var(--steel); line-height: 1.5; margin: 0; }
+.mfa-box__desc { font-size: var(--font-size-sm); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
 .mfa-box__desc--warn { color: var(--text-warning); }
-.mfa-box__manual { font-size: var(--font-size-xs); color: var(--steel); line-height: 1.6; margin: 0; }
-.mfa-box__manual code { color: var(--cloud); letter-spacing: 1px; word-break: break-all; }
+.mfa-box__manual { font-size: var(--font-size-xs); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
+.mfa-box__manual code { color: var(--cloud); letter-spacing: var(--tracking-wide); word-break: break-all; }
 .mfa-box__status { display: flex; align-items: center; gap: 7px; color: var(--success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
 .mfa-qr {
   align-self: center;
@@ -279,7 +279,7 @@
   border: 1px solid color-mix(in srgb, var(--white) 8%, transparent);
   border-radius: 8px;
 }
-.mfa-recovery code { font-size: var(--font-size-md); letter-spacing: 1px; color: var(--cloud); }
+.mfa-recovery code { font-size: var(--font-size-md); letter-spacing: var(--tracking-wide); color: var(--cloud); }
 .mfa-actions { display: flex; align-items: center; gap: 12px; }
 .mfa-btn {
   display: inline-flex;
@@ -324,7 +324,7 @@
   padding: 1px 6px;
   border-radius: 99px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
 }
 
 .user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }

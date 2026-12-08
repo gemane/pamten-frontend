@@ -159,10 +159,15 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
 | Size | `--font-size-2xs` 10 px, `-xs` 11, `-sm` 12, `-md` 13, `-lg` 14, `-xl` 16, `-2xl` 18 |
 | Weight | `--font-weight-regular` 400, `-medium` 500, `-semibold` 600, `-bold` 700 |
 | Family | `--font-mono` for ids and codes; everything else inherits the body's system font |
+| Line height | `--line-tight` 1.15 (a heading), `--line-snug` 1.3 (a name that may wrap), `--line-normal` 1.4 (a short text), `--line-relaxed` 1.5 (a paragraph) |
+| Letter spacing | `--tracking-slight` 0.01em, `--tracking-label` 0.06em (an uppercase label), `--tracking-wide` 0.08em (a section title, a code read off by character) |
 
 - **Font sizes:** a rule writes `font-size: var(--font-size-md)`. Only a heading larger
   than the scale (the start page, a dialog's title) states its own size, in whole pixels.
   A test fails on a size or weight the scale holds that is written as a number.
+- **Line height and letter spacing:** always a token. Twelve line heights and eleven
+  spacings, in `em` and `px`, stood for these seven intentions until December 2026;
+  `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
 The other sizes have no tokens, but one scale; use a value from it:
 

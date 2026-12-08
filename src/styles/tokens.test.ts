@@ -195,6 +195,16 @@ describe('the style files', () => {
     const weights = [...rules.matchAll(/(?<![\w-])font-weight\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
     expect(weights.filter(v => onScale('--font-weight-').has(v))).toEqual([])
     expect(sizes.filter(v => v.startsWith('var(')).length).toBeGreaterThan(200)
+    // line height and letter spacing: a token, or nothing of its own (1, 0, a heading's
+    // negative tracking, the one fixed 17px row)
+    const lines = [...rules.matchAll(/(?<![\w-])line-height\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(lines.filter(v => !v.startsWith('var(--line-') && v !== '1' && v !== '17px')).toEqual([])
+    const tracking = [...rules.matchAll(/(?<![\w-])letter-spacing\s*:\s*([^;}!]+)/g)].map(m => m[1].trim())
+    expect(tracking.filter(v => !v.startsWith('var(--tracking-') && v !== '0' && !v.startsWith('-'))).toEqual([])
+    // one way to say monospace
+    expect(rules.match(/font-family\s*:\s*[^;}]*monospace/g) ?? []).toEqual([])
+    // and the sizes still written out are the headings, 20 px and up
+    expect(sizes.filter(v => !v.startsWith('var(') && parseInt(v) < 20)).toEqual([])
   })
 
   // The near shades were merged into the tokens (December 2026). What is left is the

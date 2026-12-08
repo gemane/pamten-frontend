@@ -14,7 +14,7 @@
   font-weight: var(--font-weight-bold);
   color: var(--text-faint);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   margin-bottom: 10px;
 }
 
@@ -65,7 +65,7 @@
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-label);
 }
 
 .tl-event__badge {
@@ -81,7 +81,7 @@
 /* Dimmed: no newer list or quarter confirms the holding — the dated entry says why. */
 .tl-event__badge--dimmed { background: var(--mist-15); color: var(--text-muted); }
 .tl-event--dimmed .tl-event__name { color: var(--text-muted); }
-.tl-event__reason { font-size: var(--font-size-sm); color: var(--text-muted); line-height: 1.4; }
+.tl-event__reason { font-size: var(--font-size-sm); color: var(--text-muted); line-height: var(--line-normal); }
 .tl-event__deal { font-size: var(--font-size-sm); color: var(--text-subtle); }
 .tl-event--ended .tl-event__name { color: var(--text-subtle); }
 .tl-event__deal a { color: inherit; text-decoration: underline; }
@@ -124,7 +124,7 @@
 .tl-empty p {
   font-size: var(--font-size-md);
   color: var(--text-faint);
-  line-height: 1.5;
+  line-height: var(--line-relaxed);
 }
 
 .tl-empty__hint {

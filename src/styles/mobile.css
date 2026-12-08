@@ -118,7 +118,7 @@
   .bottom-nav-btn span {
     font-size: var(--font-size-2xs);
     font-weight: var(--font-weight-medium);
-    letter-spacing: 0.01em;
+    letter-spacing: var(--tracking-slight);
   }
 
   .bottom-nav-btn:hover { color: var(--text-strong); }

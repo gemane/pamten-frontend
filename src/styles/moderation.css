@@ -84,7 +84,7 @@
 .mod-flag__target {
   font-size: var(--font-size-sm);
   color: var(--slate);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -150,8 +150,8 @@
 .modal--wide { width: min(680px, 94vw); }
 .dup-modal { display: flex; flex-direction: column; max-height: 86vh; }
 .dup-modal__head { margin-bottom: 14px; }
-.dup-modal__title { margin: 0 0 4px; font-size: 17px; color: var(--text); }
-.dup-modal__desc { margin: 0; font-size: var(--font-size-md); color: var(--text-muted); line-height: 1.4; }
+.dup-modal__title { margin: 0 0 4px; font-size: var(--font-size-xl); color: var(--text); }
+.dup-modal__desc { margin: 0; font-size: var(--font-size-md); color: var(--text-muted); line-height: var(--line-normal); }
 .dup-modal__toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 
 .dup-auto-btn {
@@ -172,7 +172,7 @@
 .dup-group--medium { border-left: 3px solid var(--text-warning); }
 .dup-group--low    { border-left: 3px solid var(--grey); }
 .dup-group__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
-.dup-conf { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px; }
+.dup-conf { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 2px 7px; border-radius: 6px; letter-spacing: var(--tracking-label); }
 .dup-conf--high   { background: var(--surface-danger); color: var(--text-danger); }
 .dup-conf--medium { background: var(--surface-warning); color: var(--text-warning); }
 .dup-conf--low    { background: var(--surface-chip); color: var(--text-subtle); }
@@ -187,7 +187,7 @@
 .dup-member:hover:not(:disabled) { border-color: var(--accent-bright); }
 .dup-member--keep { background: var(--surface-success); border-color: var(--border-success); color: var(--text-success); }
 .dup-member__star { color: var(--text-success); font-size: var(--font-size-sm); }
-.dup-member__wd { font-size: 9px; font-weight: var(--font-weight-bold); color: var(--text-link); background: var(--surface-info); padding: 1px 4px; border-radius: 4px; }
+.dup-member__wd { font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); color: var(--text-link); background: var(--surface-info); padding: 1px 4px; border-radius: 4px; }
 .dup-member__links { font-size: var(--font-size-2xs); color: var(--text-dim); }
 .dup-group__actions { display: flex; align-items: center; gap: 10px; }
 .dup-group__hint { font-size: var(--font-size-xs); color: var(--text-dim); }
