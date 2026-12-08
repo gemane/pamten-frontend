@@ -338,7 +338,7 @@
 
 .graph-welcome__chip:hover {
   border-color: var(--accent-strong);
-  color: var(--accent-strong);
+  color: var(--text-accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 

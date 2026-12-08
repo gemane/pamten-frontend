@@ -70,7 +70,7 @@
 }
 
 .node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
-.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--warning); }
+.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--text-warning); }
 .node-type-badge--holding { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
 .node-type-badge--government { background: color-mix(in srgb, var(--entity-government) 20%, transparent); color: var(--entity-government); }
 .node-type-badge--foundation { background: color-mix(in srgb, var(--entity-foundation) 20%, transparent); color: var(--entity-foundation); }
@@ -725,7 +725,7 @@ a.source-item__name:hover { color: var(--text-accent); }
 .panel-tab:hover { color: var(--text); }
 
 .panel-tab--active {
-  color: var(--accent-strong);
+  color: var(--text-accent);
   border-bottom-color: var(--accent-strong);
 }
 

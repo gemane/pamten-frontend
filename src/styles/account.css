@@ -106,7 +106,7 @@
   border: 1px solid var(--danger-25);
   border-radius: 8px;
   font-size: var(--font-size-sm);
-  color: var(--danger-soft);
+  color: var(--text-danger);
   margin-top: 4px;
 }
 
@@ -141,7 +141,7 @@
   margin: 0 0 4px;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
-  color: var(--pale);
+  color: var(--text);
 }
 
 .modal__linkbtn {
@@ -169,7 +169,7 @@
   text-align: center;
   padding: 12px 4px 4px;
   font-size: var(--font-size-md);
-  color: var(--cloud);
+  color: var(--text-body);
   line-height: var(--line-relaxed);
 }
 .modal__success-icon { font-size: 32px; color: var(--text-success); }
@@ -262,7 +262,7 @@
 .mfa-box__desc { font-size: var(--font-size-sm); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
 .mfa-box__desc--warn { color: var(--text-warning); }
 .mfa-box__manual { font-size: var(--font-size-xs); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
-.mfa-box__manual code { color: var(--cloud); letter-spacing: var(--tracking-wide); word-break: break-all; }
+.mfa-box__manual code { color: var(--text-body); letter-spacing: var(--tracking-wide); word-break: break-all; }
 .mfa-box__status { display: flex; align-items: center; gap: 8px; color: var(--text-success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
 .mfa-qr {
   align-self: center;
@@ -279,7 +279,7 @@
   border: 1px solid color-mix(in srgb, var(--white) 8%, transparent);
   border-radius: 8px;
 }
-.mfa-recovery code { font-size: var(--font-size-md); letter-spacing: var(--tracking-wide); color: var(--cloud); }
+.mfa-recovery code { font-size: var(--font-size-md); letter-spacing: var(--tracking-wide); color: var(--text-body); }
 .mfa-actions { display: flex; align-items: center; gap: 12px; }
 .mfa-btn {
   display: inline-flex;
@@ -316,7 +316,7 @@
   white-space: nowrap;
 }
 
-.login-btn:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.login-btn:hover { border-color: var(--accent-strong); color: var(--text-accent); }
 
 .user-badge__role {
   font-size: var(--font-size-2xs);
@@ -349,10 +349,11 @@
 .user-row__select-wrap { position: relative; display: flex; align-items: center; }
 .user-row__role-select {
   appearance: none;
-  background: color-mix(in srgb, var(--white) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 12%, transparent);
+  /* the field's box, as the other fields draw it: a white tint was no box at all in the light theme */
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
   border-radius: 4px;
-  color: var(--pale);
+  color: var(--text);
   font-size: var(--font-size-sm);
   padding: 3px 22px 3px 8px;
   cursor: pointer;
@@ -364,8 +365,8 @@
   color: var(--grey); display: flex; align-items: center;
   padding: 2px; border-radius: 4px; transition: color var(--duration-fast);
 }
-.user-row__delete:hover { color: var(--danger-soft); }
-.settings-error { font-size: var(--font-size-sm); color: var(--danger-soft); margin: 4px 0; }
+.user-row__delete:hover { color: var(--text-danger); }
+.settings-error { font-size: var(--font-size-sm); color: var(--text-danger); margin: 4px 0; }
 
 /* ── Light theme ───────────────────────────────────────── */
 

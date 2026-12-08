@@ -203,6 +203,33 @@ describe('text contrast', () => {
       expect(low).toEqual([])
     })
   }
+  // Not only the tokens named text: whatever token a rule uses as `color` must read, in
+  // both themes. (The first pass tested a list, and the admin page's role select, in a
+  // token called --pale, was white on white in the light theme.) Left out: white, which
+  // stands on a filled button; a node type's own colour on its badge; and three marks
+  // that are drawn, not read.
+  it('whatever token colours text reads on every surface', () => {
+    const NOT_READ = new Set(['white', 'border', 'border-bold', 'letterbox-line', 'node-selected', 'purple'])
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const used = new Set<string>()
+    for (const m of rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (/\.logo(?![\w-])|graph-welcome__logo/.test(m[1])) continue   // the logo's orange
+      for (const c of m[2].matchAll(/(?<![\w-])color\s*:\s*var\(--([\w-]+)\)/g)) used.add(c[1])
+    }
+    const low: unknown[] = []
+    for (const name of [...used].sort()) {
+      if (NOT_READ.has(name) || name.startsWith('entity-')) continue
+      for (const theme of ['dark', 'light'] as const) {
+        if (!/^#[0-9a-f]{6}$/i.test(token(name, theme))) continue
+        const worst = Math.min(...ON.map(b => ratio(token(name, theme), token(b, theme))))
+        if (worst < 4.5) low.push([name, theme, Math.round(worst * 100) / 100])
+      }
+    }
+    expect(used.size).toBeGreaterThan(30)
+    expect(low).toEqual([])
+  })
+
   it('white words read on a filled button', () => {
     expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
   })
