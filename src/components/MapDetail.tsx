@@ -4,6 +4,7 @@ import { FiX, FiExternalLink } from 'react-icons/fi'
 import * as maplibregl from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { countryName } from '../utils/isoCountries'
+import { token } from '../styles/tokens'
 import { osmLargeUrl, osmAddressUrl } from '../utils/osm'
 
 export interface MapDetailData {
@@ -145,9 +146,9 @@ function drawTarget(map: maplibregl.Map, markerRef: { current: maplibregl.Marker
   }
   map.addSource(HQ_SOURCE, { type: 'geojson', data: circlePolygon(t.lat, t.lng, 1500) })
   map.addLayer({ id: `${HQ_SOURCE}-fill`, type: 'fill', source: HQ_SOURCE,
-                 paint: { 'fill-color': '#f59e0b', 'fill-opacity': 0.15 } })
+                 paint: { 'fill-color': token('map-hq-sub'), 'fill-opacity': 0.15 } })
   map.addLayer({ id: `${HQ_SOURCE}-line`, type: 'line', source: HQ_SOURCE,
-                 paint: { 'line-color': '#f59e0b', 'line-width': 1, 'line-dasharray': [4, 4] } })
+                 paint: { 'line-color': token('map-hq-sub'), 'line-width': 1, 'line-dasharray': [4, 4] } })
 }
 
 // A closeable street-level detail map for one company, over the world map. Pins the HQ

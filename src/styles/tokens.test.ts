@@ -131,6 +131,14 @@ describe('tokens read from TypeScript', () => {
     expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
 
+  it('the map holds no colour of its own', () => {
+    // (the rgb() it writes is computed between two tokens, the scale by company count)
+    for (const f of ['components/MapView.tsx', 'components/MapDetail.tsx', 'components/MapPanel.tsx', 'utils/mapBasis.ts']) {
+      const text = readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+      expect(text.match(/#[0-9a-fA-F]{3,8}\b|rgba\(/g) ?? []).toEqual([])
+    }
+  })
+
   it('the graph and its export hold no colour of their own', () => {
     const files = ['components/Graph.tsx', 'components/GraphLegend.tsx', 'utils/exportPng.ts', 'utils/entityColors.ts']
     for (const f of files) {
@@ -148,7 +156,7 @@ describe('the style files', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(31)
+    expect(literals.length).toBeLessThanOrEqual(28)
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {

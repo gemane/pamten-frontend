@@ -78,6 +78,29 @@
   --ownership-minority: #f39c12;
   --ownership-controlling: #ee6a5c;
   --role: #8c98ee;
+  /* The map. A pin is amber under Headquarters and violet under Registered, lighter
+     for the company the map is about than for its subsidiaries (-sub); the country a
+     pin stands on is the same colour, darkened (-land). Read in TypeScript through
+     styles/tokens.ts, because the SVG map and MapLibre take a colour as a string. */
+  --map-hq: #fcd34d;
+  --map-hq-sub: #f59e0b;
+  --map-hq-land: #b45309;
+  --map-hq-land-sub: #d97706;
+  --map-jurisdiction: #c084fc;
+  --map-jurisdiction-sub: #9333ea;
+  --map-jurisdiction-land: #7e22ce;
+  --map-jurisdiction-land-sub: #6b21a8;
+  /* The world: the sea behind it, a country without companies, its border, the line
+     from a pin moved out of a cluster; and the blue scale by number of companies,
+     from -count-low up to the accent. */
+  --map-sea: #111827;
+  --map-land: #1e2d4a;
+  --map-land-hover: #263657;
+  --map-border: #2a3a5a;
+  --map-line: #6b7280;
+  --map-count-low: #1e4a7a;
+  --map-count-hover: #6aaae3;
+  --map-pressed: #2b6cb0;
   /* The timeline's event kinds that no text token carries: a holding that came in, a
      stake that reached a threshold, one that dropped below it. The other kinds use the
      text tokens (TimelinePanel.tsx). */
@@ -154,6 +177,11 @@
   --ownership-minority: #8f6a00;
   --ownership-controlling: #d11a4a;
   --role: #5462d0;
+  --map-sea: #dde3ec;
+  --map-land: #c8d4e8;
+  --map-land-hover: #b4c4da;
+  --map-border: #8898b4;
+  --map-line: #9ca3af;
   --timeline-in: #8e44ad;
   --timeline-reached: #276749;
   --timeline-dropped: #c05621;

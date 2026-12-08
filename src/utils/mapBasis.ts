@@ -1,4 +1,5 @@
 import { countryName } from './isoCountries'
+import { token } from '../styles/tokens'
 import type { Entity, NodeData } from '../types'
 
 /**
@@ -125,6 +126,6 @@ export function sortSubsidiaries(
  * dots disagree with the pins next to them makes the reader match names by hand.
  */
 export function pinFill(role: 'primary' | 'subsidiary', basis: MapBasis): string {
-  if (basis === 'jurisdiction') return role === 'primary' ? '#c084fc' : '#9333ea'
-  return role === 'primary' ? '#fcd34d' : '#f59e0b'
+  if (basis === 'jurisdiction') return role === 'primary' ? token('map-jurisdiction') : token('map-jurisdiction-sub')
+  return role === 'primary' ? token('map-hq') : token('map-hq-sub')
 }

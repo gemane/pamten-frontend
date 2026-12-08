@@ -68,7 +68,7 @@ letterbox addresses on the map), `--scrim` (the dimmed backdrop of an overlay) a
 `--glass` (the graph's floating panels). Their tints are written with `color-mix` from
 the token, at the opacity the rule needs.
 
-About thirty colours are still written as a literal: each is used once (the map's pin,
+About thirty colours are still written as a literal: each is used once (
 the amber of an approximate location, the orange of the "narrative" reading grade, the
 two-factor danger button). A token for one use would only move the value.
 
@@ -132,7 +132,10 @@ colour of their own, and never a second token with a similar value. The light va
 dark enough to be read as text on the white panel, so the graph's lines are darker in
 the light theme too.
 
-The map (`MapView.tsx`) still holds its own literals.
+The map reads the `--map-*` tokens the same way (`MapView.tsx`, `MapDetail.tsx`,
+`utils/mapBasis.ts`): the pins and the countries under them by basis (amber for
+headquarters, violet for registered), the world's own colours per theme, and the blue
+scale by number of companies, which is computed between `--map-count-low` and the accent.
 
 ### Sizes
 
