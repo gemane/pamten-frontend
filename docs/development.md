@@ -204,6 +204,14 @@ rounded square for a company, a circle for a person, a dashed or dotted line whe
 graph's is. A colour the graph writes as text (a voting-power percentage) needs a value
 for each theme.
 
+### A line's label in the graph
+
+An owner's line carries its percentage near the owner, 60 px along the line
+(`EDGE_LABEL_OFFSET`), but never past the middle: `placeEdgeLabels` in `Graph.tsx` sets
+the distance for each free line from where its two nodes stand, after a layout and while
+a node is dragged. A fixed distance put the label under the company's box whenever a
+holder stood close to it. The tree's lines place their own labels (`applyTreeRoutes`).
+
 ### Keyboard focus
 
 `base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with
