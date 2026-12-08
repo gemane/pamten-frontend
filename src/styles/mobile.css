@@ -126,7 +126,6 @@
   .bottom-nav-btn--active { color: var(--text-accent); }
 }
 
-/* ── Light theme ───────────────────────────────────────── */
 @media (max-width: 640px) {
 }
 

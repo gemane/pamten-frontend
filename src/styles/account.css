@@ -275,8 +275,8 @@
   grid-template-columns: 1fr 1fr;
   gap: 6px 14px;
   padding: 10px 12px;
-  background: color-mix(in srgb, var(--white) 4%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 8%, transparent);
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 8%, transparent);
   border-radius: 8px;
 }
 .mfa-recovery code { font-size: var(--font-size-md); letter-spacing: var(--tracking-wide); color: var(--text-body); }
@@ -329,7 +329,7 @@
 
 .user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
 .user-badge__role--contributor { background: var(--success-15); color: var(--text-success); }
-.user-badge__role--viewer      { background: color-mix(in srgb, var(--white) 6%, transparent); color: var(--slate); }
+.user-badge__role--viewer      { background: color-mix(in srgb, var(--tint) 6%, transparent); color: var(--slate); }
 
 /* ── User management (admin Settings panel) ─────────────────────── */
 .user-list { display: flex; flex-direction: column; gap: 6px; }
@@ -339,8 +339,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  background: color-mix(in srgb, var(--white) 4%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 7%, transparent);
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 7%, transparent);
   border-radius: 6px;
   padding: 6px 10px;
 }
@@ -367,6 +367,3 @@
 }
 .user-row__delete:hover { color: var(--text-danger); }
 .settings-error { font-size: var(--font-size-sm); color: var(--text-danger); margin: 4px 0; }
-
-/* ── Light theme ───────────────────────────────────────── */
-
