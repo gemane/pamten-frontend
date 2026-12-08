@@ -115,12 +115,18 @@
   /* The corner itself; the Filters button sits to its left. */
   top: 12px;
   right: 12px;
+  /* Down to the graph's lower edge, so the open panel knows how much room there is: on a
+     phone the graph is shorter than the legend and the panel was cut off below
+     "Controlling". The column itself takes no taps; its button and panel do. */
+  bottom: 12px;
+  pointer-events: none;
   z-index: var(--z-legend);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
 }
+.graph-legend > * { pointer-events: auto; }
 
 /* The filter button is the ⓘ's twin — same size, same glass, same corner — so
    one definition covers both and they cannot drift apart. */
@@ -130,6 +136,7 @@
   justify-content: center;
   width: 32px;
   height: 32px;
+  flex-shrink: 0;   /* the panel under it gives way, not the button */
   background: color-mix(in srgb, var(--glass) 85%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);
   border-radius: var(--radius-md);
@@ -147,6 +154,10 @@
   padding: 12px 14px;
   backdrop-filter: blur(8px);
   min-width: 160px;
+  /* no taller than the room under the button; the rest scrolls */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .graph-legend__section {
@@ -194,8 +205,6 @@
 .graph-legend__edge--votes    { border-top-color: var(--edge-votes); }
 .graph-legend__edge--indirect { border-top-color: var(--text-muted); }
 .graph-legend__edge--role     { border-top-color: var(--role); }
-.graph-legend__edge--thin  { height: 2px; background: var(--edge-parent); }
-.graph-legend__edge--thick { height: 5px; background: var(--edge-parent); }
 
 /* ── Graph export button ────────────────────────────────── */
 /* ── Action menus (the ⋮ beside a name, and the row context menu) ──────────

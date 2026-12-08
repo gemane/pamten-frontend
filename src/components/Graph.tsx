@@ -38,6 +38,9 @@ interface TooltipState {
  *  zoom of ¼ on a plain screen (⅛ on a 2× one) — small, but there, as long
  *  as they can be made out at all — and vanish at that step. The hover
  *  tooltip names a node at any zoom. */
+/** Every line of the graph, in px: holdings, voting power and roles alike. */
+export const EDGE_WIDTH = 5
+
 export const MIN_LABEL_PX = 4
 
 export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetStyle[] {
@@ -98,11 +101,11 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     })),
     {
       // Membership in a filing group: not ownership, so it must not look like
-      // an OWNS edge. Thin, dotted, and in the group's own amber, with no
+      // an OWNS edge. Dotted, in the group's own amber, with no
       // percentage on it — there is no share to state.
       selector: 'edge[edgeType = "member"]',
       style: {
-        'line-color': token('entity-group'), 'line-style': 'dotted', width: 1.5,
+        'line-color': token('entity-group'), 'line-style': 'dotted',
         'target-arrow-color': token('entity-group'), 'target-arrow-shape': 'none',
         opacity: 0.85,
       },
@@ -152,7 +155,10 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     {
       selector: 'edge',
       style: {
-        width: 2,
+        // One thickness for every line. Width used to follow the stake (2 to 7 px) and
+        // said again what the colour and the label already say; a tree of 100 %
+        // holdings beside a few small ones looked uneven for no reason.
+        width: EDGE_WIDTH,
         'target-arrow-shape': 'triangle',
         'curve-style': 'bezier',
         'font-size': '10px',
@@ -220,7 +226,6 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
         'line-color': token('edge-votes'),
         'target-arrow-color': token('edge-votes'),
         'line-style': 'dashed',
-        width: 'mapData(votingPowerPct, 0, 100, 2, 7)' as unknown as number,
         color: token('edge-votes-text', theme),
       },
     },
@@ -238,16 +243,6 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     // "existed". A node all of whose links are like that fades with them.
     { selector: 'edge.unknown', style: { 'line-style': 'dashed', opacity: 0.35 } },
     { selector: 'node.unknown', style: { opacity: 0.45 } },
-    // Edge width by ownership type — used when stake% is not in the data
-    { selector: 'edge[ownershipType = "minority"]',    style: { width: 2.5 } },
-    { selector: 'edge[ownershipType = "controlling"]', style: { width: 4 } },
-    { selector: 'edge[ownershipType = "majority"]',    style: { width: 5 } },
-    { selector: 'edge[ownershipType = "full"]',        style: { width: 7 } },
-    // Precise override when stake% is known
-    {
-      selector: 'edge[stakePct > 0]',
-      style: { width: 'mapData(stakePct, 0, 100, 2, 7)' as unknown as number },
-    },
     {
       // A centred person who owns AND runs a company: this is the role's line,
       // routed along the holding's — its dashes on top make one two-tone line.

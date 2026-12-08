@@ -72,6 +72,38 @@ describe('design tokens', () => {
   })
 })
 
+// On a phone the graph is shorter than its legend, and the open legend was cut off at the
+// graph's lower edge. Its column ends at that edge and the panel scrolls inside it.
+describe('graph legend', () => {
+  const css = readFileSync(join(__dirname, 'graph.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rule = (sel: string) => new RegExp(`${sel.replace(/[.>*]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? ''
+
+  it('fits the graph and scrolls what does not fit', () => {
+    expect(rule('.graph-legend')).toMatch(/bottom:\s*12px/)
+    expect(rule('.graph-legend__panel')).toMatch(/min-height:\s*0/)
+    expect(rule('.graph-legend__panel')).toMatch(/overflow-y:\s*auto/)
+    // the button keeps its size; the panel under it gives way
+    expect(css).toMatch(/\.graph-legend__toggle\s*\{[^}]*flex-shrink:\s*0/)
+  })
+
+  it('lets a tap through its empty column to the graph', () => {
+    expect(rule('.graph-legend')).toMatch(/pointer-events:\s*none/)
+    expect(rule('.graph-legend > *')).toMatch(/pointer-events:\s*auto/)
+  })
+})
+
+// The cross that empties the search field was laid over the field's right end, and a
+// long name ran under it. It is an item of the row, so the field ends where it begins.
+describe('search field', () => {
+  it('keeps its clear button beside the text, not over it', () => {
+    const css = readFileSync(join(__dirname, 'search.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const rule = /\.search-clear-btn\s*\{([^}]*)\}/.exec(css)?.[1] ?? ''
+    expect(rule).toContain('flex-shrink: 0')
+    expect(rule).not.toMatch(/position:\s*absolute/)
+    expect(/\.search-input\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/min-width:\s*0/)
+  })
+})
+
 // A component styles through a class. An inline style is for what only the data knows:
 // a colour of a kind, a position, a depth. One written with a fixed value (a margin, a
 // width, a cursor) is a rule the stylesheet's tests never see.
@@ -147,8 +179,6 @@ describe('tokens read from TypeScript', () => {
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
     expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)
     // the data tab's examples of the graph's lines
-    expect(css).toMatch(/\.help-edge--thick \{[^}]*var\(--ownership-majority\)/)
-    expect(css).toMatch(/\.help-edge--thin\s+\{[^}]*var\(--ownership-minority\)/)
     expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
 
