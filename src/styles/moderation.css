@@ -156,10 +156,10 @@
 
 .dup-auto-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
-  background: var(--accent-bright); color: var(--white); border: none; border-radius: var(--radius-md);
+  background: var(--accent-solid); color: var(--white); border: none; border-radius: 8px;
   font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
-.dup-auto-btn:hover:not(:disabled) { background: var(--accent-bright); }
+.dup-auto-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
 .dup-auto-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .dup-notice {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 10px;
@@ -271,7 +271,7 @@
 .dup-compare__table th[scope="row"] { width: 108px; color: var(--text-muted); font-weight: var(--font-weight-medium); }
 .dup-compare__name { margin-right: 6px; }
 .dup-compare__open { color: var(--text-link); vertical-align: middle; }
-.dup-compare__open:hover { color: #a9c4f5; }
+.dup-compare__open:hover { color: var(--text); }
 .dup-compare__error { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--text-danger); font-weight: var(--font-weight-regular); }
 .dup-compare__companies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .dup-compare__companies li { display: flex; flex-direction: column; padding-left: 8px; border-left: 2px solid transparent; }

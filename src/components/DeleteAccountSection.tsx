@@ -36,7 +36,7 @@ export default function DeleteAccountSection({ onDeleted }: DeleteAccountSection
   return (
     <div className="settings-section">
       <h4 className="settings-section__title">
-        <FiAlertTriangle style={{ marginRight: 6, verticalAlign: '-2px' }} />
+        <FiAlertTriangle className="heading-icon" />
         {t('settings.deleteAccount.title')}
       </h4>
 

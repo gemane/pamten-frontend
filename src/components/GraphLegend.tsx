@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiInfo } from 'react-icons/fi'
 import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
-import { token } from '../styles/tokens'
 
 export default function GraphLegend() {
   const { t } = useTranslation()
@@ -37,30 +36,24 @@ export default function GraphLegend() {
           {[...['company'], ...ENTITY_SUBTYPES, 'person'].map(type => (
             <div className="graph-legend__row" key={type}>
               <span
-                className="graph-legend__node"
-                style={{
-                  background: ENTITY_COLORS[type].fillVar,
-                  borderColor: ENTITY_COLORS[type].borderVar,
-                  ...(type === 'person' ? { borderRadius: 'var(--radius-round)' } : {}),
-                  // Mirrors the diamond the graph draws for a voting group.
-                  ...(type === 'voting_group' ? { transform: 'rotate(45deg)' } : {}),
-                }}
+                className={`graph-legend__node graph-legend__node--${type}`}
+                style={{ background: ENTITY_COLORS[type].fillVar, borderColor: ENTITY_COLORS[type].borderVar }}
               />
               {t(`legend.${type}`)}
             </div>
           ))}
 
-          <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.ownership')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-majority)' }} />{t('legend.fullMajority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-minority)' }} />{t('legend.minority')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'var(--ownership-controlling)' }} />{t('legend.controlling')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: `2px dashed ${token('edge-votes')}` }} />{t('legend.votingPower')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed var(--text-muted)' }} />{t('legend.indirect')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ background: 'none', borderTop: '2px dashed var(--role)' }} />{t('legend.role')}</div>
+          <div className="graph-legend__section graph-legend__section--next">{t('legend.ownership')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--majority" />{t('legend.fullMajority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--minority" />{t('legend.minority')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--controlling" />{t('legend.controlling')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--votes" />{t('legend.votingPower')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--indirect" />{t('legend.indirect')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--role" />{t('legend.role')}</div>
 
-          <div className="graph-legend__section" style={{ marginTop: 10 }}>{t('legend.edgeWidth')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 2, background: token('edge-parent') }} />{t('legend.lowPct')}</div>
-          <div className="graph-legend__row"><span className="graph-legend__edge" style={{ height: 5, background: token('edge-parent') }} />{t('legend.highPct')}</div>
+          <div className="graph-legend__section graph-legend__section--next">{t('legend.edgeWidth')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--thin" />{t('legend.lowPct')}</div>
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--thick" />{t('legend.highPct')}</div>
         </div>
       )}
     </div>

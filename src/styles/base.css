@@ -249,3 +249,5 @@ body {
   color-scheme: light;
 }
 
+/* What is left when a render throws (App's error boundary). */
+.app-crash { padding: 32px; color: var(--text-danger); font-family: var(--font-mono); white-space: pre-wrap; }

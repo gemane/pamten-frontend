@@ -29,6 +29,8 @@
      fill of a button with white words on it. --accent itself is for lines and tints. */
   --text-accent: #70a8e1;
   --accent-solid: #2a77c7;
+  /* the same for a button that deletes or switches a protection off */
+  --danger-solid: #c0453b;
   /* Type. The sizes most text uses, from the smallest label to a panel's title; a
      heading larger than that is written out where it stands. The four weights. The
      monospace family, for ids and codes. */
@@ -59,8 +61,8 @@
   --black: #000000;
   --steel: #969fae;
   --slate: #939fb2;
-  --grey: #8996a8;
-  --ash: #8995a9;
+  --grey: #8c99aa;
+  --ash: #8d99ac;
   --navy-line: #2a3a5a;
   --danger-soft: #e87c6e;
   --danger: #e74c3c;
@@ -68,7 +70,6 @@
   --success: #2ecc71;
   --warning: #e67e22;
   --accent-bright: #3d7cef;
-  --accent-dark: #357abd;
   --purple: #8e44ad;
   --indigo: #99a3ea;
   --success-15: rgba(46,204,113,0.15);
@@ -111,8 +112,8 @@
   --text-muted: #969fae;
   --text-subtle: #9db0d0;
   --text-soft: #969fae;
-  --text-dim: #8995a8;
-  --text-faint: #8895ab;
+  --text-dim: #8d99ab;
+  --text-faint: #8c99ae;
   --text-link: #7aa2e0;
   --accent-strong: #4a90d9;
   --text-success: #7ee29b;
@@ -224,11 +225,11 @@
   --on-letterbox: #ffffff;
   --edge-votes-text: #7d3c98;
   --slate: #4a5568;
-  --text-accent: #2467ac;
+  --text-accent: #2262a4;
   --indigo: #3a4cd5;
-  --ash: #566376;
-  --steel: #566376;
-  --grey: #566376;
+  --ash: #546174;
+  --steel: #546174;
+  --grey: #546174;
   --shadow-45: rgba(0,0,0,0.18);
   --shadow-40: rgba(0,0,0,0.15);
   --text: #1a202c;
@@ -238,14 +239,14 @@
   --text-body: #2d3748;
   --text-muted: #4a5568;
   --text-subtle: #4a5568;
-  --text-soft: #566376;
-  --text-dim: #5a6b8a;
-  --text-faint: #566376;
-  --text-link: #205ed0;
+  --text-soft: #546174;
+  --text-dim: #52617e;
+  --text-faint: #546174;
+  --text-link: #1f5ac8;
   --accent-strong: #2b6cb0;
-  --text-success: #1c7b44;
-  --text-warning: #895e0e;
-  --text-danger: #c0392b;
+  --text-success: #196e3d;
+  --text-warning: #81580d;
+  --text-danger: #b03427;
   --surface: #ffffff;
   --surface-raised: #ffffff;
   --surface-hover: #eef2f7;
@@ -279,6 +280,6 @@
   --map-line: #9ca3af;
   --timeline-in: #8e44ad;
   --timeline-reached: #276749;
-  --timeline-dropped: #b3501f;
+  --timeline-dropped: #9e471b;
   --edge: #9ca3b8;
 }

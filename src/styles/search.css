@@ -128,7 +128,7 @@
   cursor: pointer;
   transition: border-color var(--duration-fast), color var(--duration-fast);
 }
-.panel-rescrape__btn:hover:not(:disabled) { border-color: var(--accent); color: #8fc1ee; }
+.panel-rescrape__btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text-accent); }
 .panel-rescrape__btn:disabled { opacity: var(--opacity-disabled); cursor: progress; }
 /* Not signed in: the button stays, muted, and a click opens the sign-in. */
 .panel-rescrape__btn--locked { opacity: var(--opacity-disabled); }

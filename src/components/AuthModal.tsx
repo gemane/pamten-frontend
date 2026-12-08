@@ -113,7 +113,7 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
 
         {!showTabs && (
           <h3 className="modal__title">
-            {mode === 'mfa' && <FiShield style={{ marginRight: 6, verticalAlign: '-2px' }} />}
+            {mode === 'mfa' && <FiShield className="heading-icon" />}
             {title}
           </h3>
         )}

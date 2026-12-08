@@ -1465,6 +1465,14 @@ describe('a stale community assertion', () => {
     const row = await withOwnerRel({ stale: true })
     expect(row.className).toContain('rel-item--stale')
     expect(row.getAttribute('title')).toMatch(/^No source confirms this any more/)
+    // its badge hands the stylesheet the kind's colour and sets none itself, so the
+    // dimmed row's rule can take the colour away (an inline colour would win over it)
+    const badge = row.querySelector<HTMLElement>('.ownership-badge')
+    if (badge) {
+      expect(badge.style.color).toBe('')
+      expect(badge.style.borderColor).toBe('')
+      expect(badge.getAttribute('style') ?? '').toContain('--ownership')
+    }
   })
 
   it('says the recorded reason on hover, not "six months" (Barclays on Mercer International)', async () => {

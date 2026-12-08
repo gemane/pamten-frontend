@@ -37,7 +37,7 @@ export default function ChangePasswordSection() {
   return (
     <div className="settings-section">
       <h4 className="settings-section__title">
-        <FiKey style={{ marginRight: 6, verticalAlign: '-2px' }} />
+        <FiKey className="heading-icon" />
         {t('settings.password.title')}
       </h4>
 

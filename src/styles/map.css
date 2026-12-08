@@ -50,9 +50,9 @@
   align-self: flex-start;
   margin-top: 2px;
   font-size: var(--font-size-2xs);
-  color: #f0b45e;
-  border: 1px solid #6b4f2a;
-  border-radius: var(--radius-sm);
+  color: var(--text-warning);
+  border: 1px solid color-mix(in srgb, var(--text-warning) 40%, transparent);
+  border-radius: 4px;
   padding: 1px 6px;
 }
 .map-detail__close {
@@ -68,11 +68,12 @@
 .map-detail__close:hover { color: var(--text); }
 /* a fixed height: MapLibre sizes its canvas from the box, and a percentage
    height inside the pop-up's flex column collapses to nothing */
-.map-detail__map { width: 100%; height: 240px; background: #1a2338; }
+.map-detail__map { width: 100%; height: 240px; background: var(--surface); }
 .map-detail__map .maplibregl-map { width: 100%; height: 100%; }
-/* the + and − follow the dark theme: MapLibre's own are white with dark glyphs */
-[data-theme="dark"] .map-detail__map .maplibregl-ctrl-group { background: #1f2937; }
-[data-theme="dark"] .map-detail__map .maplibregl-ctrl-group button + button { border-top-color: #374151; }
+/* the + and − follow the theme: MapLibre's own are white with dark glyphs, which are
+   images, so the dark theme turns them over */
+.map-detail__map .maplibregl-ctrl-group { background: var(--surface-raised); }
+.map-detail__map .maplibregl-ctrl-group button + button { border-top-color: var(--border); }
 [data-theme="dark"] .map-detail__map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
 /* the HQ pin on a street-level map: amber dot, dark rim */
 .map-detail__unsupported { margin: 0; padding: 16px; font-size: var(--font-size-md); color: var(--steel); }
@@ -160,7 +161,7 @@
 .graph-actions .graph-view-switch { position: static; }
 
 /* A subsidiary the current basis cannot place — shown, but visibly not a place. */
-.map-entity-type--unknown { font-style: italic; opacity: 0.7; }
+.map-entity-type--unknown { font-style: italic; color: var(--text-muted); }
 
 .map-hint {
   position: absolute;
@@ -466,12 +467,15 @@
 .map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--letterbox); cursor: pointer; text-decoration: underline; }
 .map-panel__door-more:disabled { opacity: var(--opacity-disabled); cursor: default; }
 
+.map-panel__context-text { flex: 1; min-width: 0; }
+
 .map-entity-dot {
   width: 8px;
   height: 8px;
   border-radius: var(--radius-round);
   flex-shrink: 0;
 }
+.map-entity-dot.map-entity-dot--context { width: 10px; height: 10px; flex-shrink: 0; }
 
 .map-entity-name {
   flex: 1;
@@ -487,3 +491,9 @@
   color: var(--text-faint);
   text-transform: capitalize;
 }
+
+/* The map's drawing: it fills its box; a pin's dot and its leader line let the pointer
+   through to the larger invisible circle that takes the tap. */
+.map-svg { width: 100%; height: 100%; }
+.map-pin__hit { cursor: pointer; }
+.map-pin__mark { pointer-events: none; }

@@ -36,8 +36,8 @@ function declared(selector: string): Map<string, string> {
 
 const dark = declared(':root')
 const light = declared('[data-theme="light"]')
-// Set from the markup (--depth), or by a rule for the rules beside it (--badge: a node type's colour).
-const SET_ELSEWHERE = new Set(['--depth', '--badge'])
+// Set from the markup (--depth; --ownership: the colour of a holding's kind), or by a rule for the rules beside it (--badge).
+const SET_ELSEWHERE = new Set(['--depth', '--badge', '--ownership'])
 
 describe('design tokens', () => {
   it('defines the tokens', () => {
@@ -69,6 +69,27 @@ describe('design tokens', () => {
   it('a light override differs from the dark value', () => {
     const same = [...light].filter(([n, v]) => dark.get(n)?.toLowerCase() === v.toLowerCase()).map(([n]) => n)
     expect(same).toEqual([])
+  })
+})
+
+// A component styles through a class. An inline style is for what only the data knows:
+// a colour of a kind, a position, a depth. One written with a fixed value (a margin, a
+// width, a cursor) is a rule the stylesheet's tests never see.
+describe('inline styles', () => {
+  it('hold only values that come from the data', () => {
+    const dir = join(__dirname, '..')
+    const fixed: string[] = []
+    const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach(e => {
+      const p = join(d, e.name)
+      if (e.isDirectory()) return walk(p)
+      if (!e.name.endsWith('.tsx') || e.name.includes('.test.')) return
+      for (const m of readFileSync(p, 'utf-8').matchAll(/style=\{\{([^{}]*)\}\}/g)) {
+        // `key: 'text'` or `key: 12`, up to the comma or the end
+        for (const v of m[1].matchAll(/([\w'-]+):\s*('[^'$]*'|\d[\d.]*)\s*(?=,|$)/g)) fixed.push(`${e.name} ${v[1]}: ${v[2]}`)
+      }
+    })
+    walk(dir)
+    expect(fixed).toEqual([])
   })
 })
 
@@ -116,12 +137,12 @@ describe('tokens read from TypeScript', () => {
     for (const name of ['ownership-majority', 'ownership-minority', 'ownership-controlling']) {
       expect(read('components/Graph.tsx')).toContain(`token('${name}', theme)`)
       expect(read('utils/exportPng.ts')).toContain(`token('${name}', theme)`)
-      expect(read('components/GraphLegend.tsx')).toContain(`var(--${name})`)
+      expect(css).toMatch(new RegExp(`\\.graph-legend__edge--${name.replace('ownership-', '')}\\s*\\{ background: var\\(--${name}\\)`))
       expect(read('components/OwnershipBadge.tsx')).toContain(`var(--${name})`)
       expect(light.has(`--${name}`)).toBe(true)
     }
     expect(read('components/Graph.tsx')).toContain("token('role', theme)")
-    expect(read('components/GraphLegend.tsx')).toContain('var(--role)')
+    expect(css).toMatch(/\.graph-legend__edge--role\s*\{ border-top-color: var\(--role\)/)
     expect(read('components/TimelinePanel.tsx')).toContain("'var(--role)'")
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
     expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)
@@ -229,7 +250,9 @@ describe('text contrast', () => {
 
   const TEXT = ['text', 'text-muted', 'text-soft', 'text-subtle', 'text-dim', 'text-faint', 'text-link', 'text-accent',
     'text-success', 'text-warning', 'text-danger', 'grey', 'steel', 'ash']
-  const ON = ['page', 'surface', 'surface-raised']
+  // the page and every surface a panel, a row or a tinted box can have: a green word on the
+  // green tint was 4.39 : 1 in the light theme while it passed on the three plain ones
+  const ON = ['page', ...[...dark.keys()].filter(n => n.startsWith('--surface') && /^#[0-9a-f]{6}$/i.test(dark.get(n)!)).map(n => n.slice(2))]
   for (const theme of ['dark', 'light'] as const) {
     it(`every text colour reads on every surface (${theme})`, () => {
       const low = TEXT.flatMap(t => ON.map(b => [t, b, Math.round(ratio(token(t, theme), token(b, theme)) * 100) / 100] as const))
@@ -266,10 +289,38 @@ describe('text contrast', () => {
 
   it('white words read on a filled button', () => {
     expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(token('white'), token('danger-solid'))).toBeGreaterThanOrEqual(4.5)
+    // and no rule puts white words on any other fill (the lighter blues gave 3.9 : 1)
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const fills = [...rules.matchAll(/\{([^{}]*)\}/g)].map(m => m[1])
+      .filter(b => /(?<![-\w])color:\s*var\(--white\)/.test(b))
+      .map(b => /background(?:-color)?:\s*var\(--([\w-]+)\)/.exec(b)?.[1]).filter((n): n is string => !!n)
+    expect(fills.length).toBeGreaterThan(4)
+    for (const theme of ['dark', 'light'] as const) for (const n of new Set(fills)) {
+      expect([n, theme, ratio(token('white', theme), token(n, theme)) >= 4.5]).toEqual([n, theme, true])
+    }
   })
 })
 
 describe('the style files', () => {
+  // Words are never faded by opacity, which no contrast check of a token can see: only a
+  // disabled control is, and what is no text (a marker, an icon, the logo, a sample line).
+  it('opacity fades no words but a disabled control\'s', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const faded = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(m => /(?<![-\w])opacity:\s*(0?\.\d+|var\(--opacity-dimmed\))/.test(m[2]))
+      .map(m => m[1].trim().replace(/\s+/g, ' '))
+    expect(faded.sort()).toEqual([
+      '.graph-filters__swatch',
+      '.logo-group--clickable:hover .logo',
+      '.graph-welcome__logo',
+      '.panel-empty-icon',
+      ':is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) :is(.rel-item__marker, svg, img)',
+    ].sort())
+  })
+
   // The dev site's strip has a stylesheet of its own, loaded with its component only, so
   // production carries none of it. It keeps to the same rules as the others.
   it('the dev banner\'s stylesheet is not in the bundle\'s list, and holds tokens', () => {
@@ -396,14 +447,12 @@ describe('the style files', () => {
     expect(sizes.filter(v => !v.startsWith('var(') && parseInt(v) < 20)).toEqual([])
   })
 
-  // The near shades were merged into the tokens (December 2026). What is left is the
-  // map's palette, the graded badges and the overlays. A new colour takes a token; when
-  // a literal is removed, lower the number.
-  it('the rules hold no more colours of their own than they did', () => {
+  // A colour is a token. The last twelve written into rules went in December 2026.
+  it('no rule holds a colour of its own', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(24)
+    expect(literals).toEqual([])
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {
