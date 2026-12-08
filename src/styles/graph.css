@@ -4,7 +4,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: rgba(10, 15, 26, 0.97);
+  background: color-mix(in srgb, var(--scrim) 97%, transparent);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(10px);
   flex-shrink: 0;
@@ -96,7 +96,7 @@
 
 .graph-action-btn:hover {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--white) 20%, transparent);
+  border-color: color-mix(in srgb, var(--tint) 20%, transparent);
 }
 
 .graph-action-btn:disabled {
@@ -131,18 +131,18 @@
   width: 32px;
   height: 32px;
   background: color-mix(in srgb, var(--glass) 85%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);
   border-radius: 8px;
   color: var(--text-muted);
   cursor: pointer;
   backdrop-filter: blur(6px);
   transition: color var(--duration-fast), border-color var(--duration-fast);
 }
-.graph-legend__toggle:hover { color: var(--text-max); border-color: color-mix(in srgb, var(--white) 30%, transparent); }
+.graph-legend__toggle:hover { color: var(--text-max); border-color: color-mix(in srgb, var(--tint) 30%, transparent); }
 
 .graph-legend__panel {
   background: color-mix(in srgb, var(--glass) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--white) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);
   border-radius: 10px;
   padding: 12px 14px;
   backdrop-filter: blur(8px);
@@ -207,7 +207,7 @@
   cursor: pointer;
   flex-shrink: 0;
 }
-.action-menu__btn:hover { color: var(--text-max); background: color-mix(in srgb, var(--white) 7%, transparent); }
+.action-menu__btn:hover { color: var(--text-max); background: color-mix(in srgb, var(--tint) 7%, transparent); }
 .action-menu__list {
   position: absolute;
   top: calc(100% + 6px);
@@ -331,22 +331,4 @@
   font-size: var(--font-size-xs);
   color: var(--text-muted);
   line-height: var(--line-relaxed);
-}
-
-/* ── Light theme ───────────────────────────────────────── */
-
-[data-theme="light"] .graph-topbar { background: rgba(248, 250, 252, 0.97); }
-
-[data-theme="light"] .graph-legend__toggle {
-  background: color-mix(in srgb, var(--white) 90%, transparent);
-  border-color: color-mix(in srgb, var(--black) 12%, transparent);
-}
-[data-theme="light"] .graph-legend__toggle:hover { border-color: color-mix(in srgb, var(--black) 25%, transparent); }
-[data-theme="light"] .graph-legend__panel { background: color-mix(in srgb, var(--white) 95%, transparent); border-color: color-mix(in srgb, var(--black) 10%, transparent); }
-[data-theme="light"] .graph-legend__row { color: var(--text); }
-
-[data-theme="light"] .action-menu__btn:hover { background: var(--surface-hover); }
-
-[data-theme="light"] .graph-tooltip {
-  background: color-mix(in srgb, var(--white) 97%, transparent);
 }

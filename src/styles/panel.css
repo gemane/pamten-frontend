@@ -269,7 +269,6 @@
 .identity__tier--proof, .identity__tier--confirmed { color: var(--text-success); background: color-mix(in srgb, var(--success) 15%, transparent); }
 .identity__tier--strong { color: var(--indigo); background: color-mix(in srgb, var(--indigo) 15%, transparent); }
 .identity__tier--likely { color: var(--text-warning); background: rgba(214,158,46,0.15); }
-[data-theme="light"] .identity__tier--strong { color: #434190; }
 
 .panel-section__cut {
   margin: 6px 0 2px;
@@ -330,12 +329,8 @@ button.rel-item--clickable:hover { background: var(--surface-chip); }
    other. Wins over the lighter hover shade: in focus IS the hover. */
 .rel-item.rel-item--graph-focus,
 button.rel-item--clickable.rel-item--graph-focus:hover {
-  background: #111a30;
+  background: var(--surface-focus);
   box-shadow: inset 0 0 0 1px var(--border-bold);
-}
-[data-theme="light"] .rel-item.rel-item--graph-focus,
-[data-theme="light"] button.rel-item--clickable.rel-item--graph-focus:hover {
-  background: #d5dde9;
 }
 @media (prefers-reduced-motion: reduce) {
   .rel-item, button.rel-item--clickable, .rel-item.rel-item--graph-hover, .rel-item.rel-item--graph-pick { transition: none; }
@@ -418,12 +413,11 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   color: var(--text-subtle);
   padding: 2px 8px;
   border-radius: 99px;
-  border: 1px solid rgba(163,173,191,0.6);
+  border: 1px solid color-mix(in srgb, var(--slate) 60%, transparent);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
 }
-[data-theme="light"] .rel-item__below { border-color: color-mix(in srgb, var(--slate) 60%, transparent); }
 /* the ownership badge with the chip beneath it */
 .rel-item__stack { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
 
@@ -497,10 +491,9 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   border-color: color-mix(in srgb, var(--text-warning) 55%, transparent);
 }
 .reading-badge--narrative {
-  color: #e0875a;
+  color: var(--timeline-dropped);
   border-color: rgba(224,135,90,0.6);
 }
-[data-theme="light"] .reading-badge--narrative { color: #c05621; }
 
 /* An owner listed with its own percent that the total leaves out: its shares
    are counted in another owner's stake. Solid and square-cornered, to differ
@@ -570,7 +563,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   flex-direction: column;
   gap: 6px;
   padding: 8px 10px;
-  background: color-mix(in srgb, var(--white) 4%, transparent);
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
   border-radius: 8px;
   margin-bottom: 6px;
 }
@@ -615,7 +608,7 @@ a.source-item__name:hover { color: var(--text-accent); }
 .credibility-bar {
   height: 4px;
   border-radius: 2px;
-  background: color-mix(in srgb, var(--white) 8%, transparent);
+  background: color-mix(in srgb, var(--tint) 8%, transparent);
   overflow: hidden;
 }
 
@@ -679,7 +672,7 @@ a.source-item__name:hover { color: var(--text-accent); }
 
 .panel-export__btn:hover {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--white) 20%, transparent);
+  border-color: color-mix(in srgb, var(--tint) 20%, transparent);
 }
 
 .panel-link {
@@ -728,5 +721,3 @@ a.source-item__name:hover { color: var(--text-accent); }
   color: var(--text-accent);
   border-bottom-color: var(--accent-strong);
 }
-
-/* ── Light theme ───────────────────────────────────────── */

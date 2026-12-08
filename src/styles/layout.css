@@ -112,7 +112,7 @@
 
 .tab-toggle .tab-btn:hover {
   color: var(--text);
-  background: color-mix(in srgb, var(--white) 4%, transparent);
+  background: color-mix(in srgb, var(--tint) 4%, transparent);
 }
 
 .tab-toggle .tab-btn.tab-btn--active,
@@ -341,14 +341,3 @@
   color: var(--text-accent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
-
-/* ── Light theme ───────────────────────────────────────── */
-
-[data-theme="light"] .tab-toggle { background: transparent; }
-[data-theme="light"] .tab-toggle .tab-btn:hover { background: color-mix(in srgb, var(--black) 4%, transparent); }
-
-[data-theme="light"] .breadcrumb__btn { color: var(--text-accent); }
-[data-theme="light"] .breadcrumb__btn:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-
-[data-theme="light"] .graph-welcome__tagline { color: var(--slate); }
-[data-theme="light"] .graph-welcome__chip:hover { background: color-mix(in srgb, var(--accent-strong) 6%, transparent); }

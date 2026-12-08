@@ -132,6 +132,14 @@
      panels of the graph (legend, tooltip, filters), always dark glass. */
   --scrim: #0a101e;
   --glass: #141428;
+  /* What a faint tint or hairline is mixed from: white on the dark theme, black on the
+     light one. `color-mix(in srgb, var(--tint) 8%, transparent)` then reads in both;
+     a white tint written into a rule was nothing at all on a white panel. */
+  --tint: #ffffff;
+  /* The row whose node the graph is pointing at. */
+  --surface-focus: #111a30;
+  /* The few words that stand on a filled chip of the letterbox purple. */
+  --on-letterbox: #1a202c;
   /* The letterbox addresses on the map: the text and count, and the block's line. */
   --letterbox: #b794f4;
   --letterbox-line: #9f7aea;
@@ -201,10 +209,14 @@
   --edge-parent: #8892a4;
 }
 [data-theme="light"] {
+  --glass: #ffffff;
+  --tint: #000000;
+  --surface-focus: #d5dde9;
+  --on-letterbox: #ffffff;
   --edge-votes-text: #7d3c98;
   --slate: #4a5568;
   --text-accent: #2467ac;
-  --indigo: #4355d7;
+  --indigo: #3a4cd5;
   --ash: #566376;
   --steel: #566376;
   --grey: #566376;
@@ -258,6 +270,6 @@
   --map-line: #9ca3af;
   --timeline-in: #8e44ad;
   --timeline-reached: #276749;
-  --timeline-dropped: #c05621;
+  --timeline-dropped: #b3501f;
   --edge: #9ca3b8;
 }
