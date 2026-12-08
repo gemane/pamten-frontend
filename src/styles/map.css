@@ -307,7 +307,10 @@
   gap: 8px;
   flex: 1;
   min-width: 0;
-  padding: 0;
+  /* the row's padding belongs to the button: the whole height of the row opens the
+     country, not the line of text alone (it was 15 px high) */
+  padding: 8px 0;
+  margin: -8px 0;
   background: transparent;
   border: none;
   color: inherit;

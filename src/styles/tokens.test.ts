@@ -184,6 +184,21 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Under a finger a small control answers on 44 px (base.css, pointer: coarse). Every
+  // control named there gets both halves: a position to hold the area, and the area.
+  it('a control with a touch area has both its halves', () => {
+    const base = readFileSync(join(__dirname, 'base.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const block = base.slice(base.indexOf('@media (pointer: coarse)'))
+    const held = [...(/:where\(([^)]*)\)/.exec(block)?.[1] ?? '').matchAll(/\.([\w-]+)/g)].map(m => m[1]).sort()
+    const areas = [...block.matchAll(/\.([\w-]+)::after/g)].map(m => m[1]).sort()
+    expect(held.length).toBeGreaterThan(30)
+    expect(areas).toEqual(held)
+    expect(block).toMatch(/height: max\(100%, var\(--touch-target\)\)/)
+    // each names a class some rule styles: a renamed control must not drop out unnoticed
+    const all = styleFiles().map(f => readFileSync(join(__dirname, '..', f), 'utf-8')).join('\n').replace(block, '')
+    expect(held.filter(c => !new RegExp('\\.' + c + '(?![\\w-])').test(all))).toEqual([])
+  })
+
   // Motion has two speeds and a disabled control one dimming; and the system's
   // "reduce motion" is honoured for every transition, in one place.
   it('a transition takes a duration token, a disabled control the one dimming', () => {

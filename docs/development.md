@@ -169,6 +169,16 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Touch
+
+A control is drawn as small as the design wants and answers under a finger on at least
+44 px (`--touch-target`): `base.css` gives the controls it lists an invisible `::after`
+of that size, under `@media (pointer: coarse)` only, so nothing moves and a mouse is not
+affected. **A new small button or icon goes into that list** (both selectors; a test
+checks they match and that every class exists). Not in it, on purpose: full-width rows
+of a list (they lie edge to edge, 31 px high), links inside a sentence, and `<select>` /
+`<input>`, which take no pseudo-element — give those their height directly.
+
 ### Motion and dimming
 
 A transition takes `--duration-fast` (a hover, a press) or `--duration-slow` (something
