@@ -152,9 +152,20 @@ scale by number of companies, which is computed between `--map-count-low` and th
 
 ### Sizes
 
-There are no tokens for sizes, but one scale; use a value from it:
+Type has tokens (`src/styles/tokens.css`), like the colours:
 
-- **Font sizes:** whole pixels, 10 to 14 for most text; no half pixels, no `rem`.
+| | Tokens |
+|---|---|
+| Size | `--font-size-2xs` 10 px, `-xs` 11, `-sm` 12, `-md` 13, `-lg` 14, `-xl` 16, `-2xl` 18 |
+| Weight | `--font-weight-regular` 400, `-medium` 500, `-semibold` 600, `-bold` 700 |
+| Family | `--font-mono` for ids and codes; everything else inherits the body's system font |
+
+- **Font sizes:** a rule writes `font-size: var(--font-size-md)`. Only a heading larger
+  than the scale (the start page, a dialog's title) states its own size, in whole pixels.
+  A test fails on a size or weight the scale holds that is written as a number.
+
+The other sizes have no tokens, but one scale; use a value from it:
+
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
 - **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 

@@ -14,7 +14,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-bright);
   white-space: nowrap;
   z-index: 10;
@@ -42,14 +42,14 @@
   padding: 10px 12px;
 }
 .map-detail__title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.map-detail__name  { color: var(--text); font-size: 14px; line-height: 1.25; }
-.map-detail__place { color: var(--text-subtle); font-size: 12px; }
-.map-detail__addr  { color: var(--text-soft); font-size: 11px; line-height: 1.3; }
+.map-detail__name  { color: var(--text); font-size: var(--font-size-lg); line-height: 1.25; }
+.map-detail__place { color: var(--text-subtle); font-size: var(--font-size-sm); }
+.map-detail__addr  { color: var(--text-soft); font-size: var(--font-size-xs); line-height: 1.3; }
 .map-detail__addr--legal { color: var(--grey); font-style: italic; }
 .map-detail__approx {
   align-self: flex-start;
   margin-top: 2px;
-  font-size: 10px;
+  font-size: var(--font-size-2xs);
   color: #f0b45e;
   border: 1px solid #6b4f2a;
   border-radius: 4px;
@@ -75,14 +75,14 @@
 [data-theme="dark"] .map-detail__map .maplibregl-ctrl-group button + button { border-top-color: #374151; }
 [data-theme="dark"] .map-detail__map .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(1); }
 /* the HQ pin on a street-level map: amber dot, dark rim */
-.map-detail__unsupported { margin: 0; padding: 16px; font-size: 13px; color: var(--steel); }
+.map-detail__unsupported { margin: 0; padding: 16px; font-size: var(--font-size-md); color: var(--steel); }
 .map-detail__pin { width: 18px; height: 18px; border-radius: 50%; background: var(--map-hq); border: 2px solid var(--map-hq-land); box-shadow: 0 0 0 2px color-mix(in srgb, var(--black) 25%, transparent); }
 .map-detail__link {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 7px 12px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-link);
   text-decoration: none;
 }
@@ -113,7 +113,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -145,8 +145,8 @@
   border: none;
   border-radius: 6px;
   color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s;
@@ -167,7 +167,7 @@
   bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-faint);
   pointer-events: none;
   white-space: nowrap;
@@ -184,7 +184,7 @@
 }
 
 .map-empty p {
-  font-size: 14px;
+  font-size: var(--font-size-lg);
   color: var(--text-faint);
   text-align: center;
   line-height: 1.6;
@@ -206,12 +206,12 @@
   align-items: center;
   gap: 8px;
   padding: 20px 0;
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-faint);
 }
 
 .map-panel__hint {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-faint);
   line-height: 1.6;
   margin-bottom: 16px;
@@ -233,8 +233,8 @@
   border: none;
   border-radius: 6px;
   color: var(--text-soft);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
 }
@@ -261,7 +261,7 @@
   border: none;
   border-radius: 8px;
   color: var(--text-strong);
-  font-size: 13px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   text-align: left;
   transition: background 0.12s;
@@ -269,13 +269,13 @@
 
 .map-country-row:hover { background: var(--surface-hover); }
 
-.map-country-row__pin { color: var(--accent); font-size: 13px; flex-shrink: 0; }
+.map-country-row__pin { color: var(--accent); font-size: var(--font-size-md); flex-shrink: 0; }
 
 .map-country-row__name { flex: 1; }
 
 .map-country-row__count {
-  font-size: 11px;
-  font-weight: 700;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   padding: 1px 7px;
@@ -292,7 +292,7 @@
   gap: 6px;
   width: auto;
   padding: 0 10px;
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   white-space: nowrap;
 }
 
@@ -328,7 +328,7 @@
   border: none;
   border-radius: 4px;
   color: var(--accent);
-  font-size: 13px;
+  font-size: var(--font-size-md);
   cursor: pointer;
 }
 
@@ -353,7 +353,7 @@
   border-left: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
   border-radius: 0 6px 6px 0;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   text-align: left;
   cursor: pointer;
   transition: background 0.12s;
@@ -373,7 +373,7 @@
   background: transparent;
   border: none;
   color: var(--text-faint);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   cursor: pointer;
   padding: 0 0 12px;
   transition: color 0.12s;
@@ -393,12 +393,12 @@
 
 .map-panel__country-name {
   font-size: 15px;
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   color: var(--text-bright);
 }
 
 .map-panel__country-count {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
@@ -406,7 +406,7 @@
    off mid-street is worth less than the two lines it saves — but stays quiet
    enough that the company name is still what the eye lands on. */
 .map-panel__address {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.35;
   color: var(--text-muted);
   margin-top: 2px;
@@ -447,7 +447,7 @@
   margin: 10px 0 0;
   padding: 8px 10px 0;
   border-top: 1px solid var(--grey-25);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: var(--text-faint);
 }
 
@@ -456,12 +456,12 @@
    (2026-11-22), so it is a framed block with its own accent, not a footnote
    under the subsidiaries. */
 .map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid color-mix(in srgb, var(--letterbox-line) 45%, transparent); border-left: 3px solid var(--letterbox-line); border-radius: 8px; background: color-mix(in srgb, var(--letterbox-line) 8%, transparent); }
-.map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--text-bright); }
+.map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: var(--font-size-md); font-weight: var(--font-weight-bold); color: var(--text-bright); }
 .map-panel__door-icon { color: var(--letterbox); flex-shrink: 0; }
 .map-panel__door-label { flex: 1; min-width: 0; }
-.map-panel__door-count { font-size: 12px; font-weight: 700; color: #1a202c; background: var(--letterbox); padding: 1px 9px; border-radius: 99px; }
-.map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: 11px; line-height: 1.4; color: var(--text-subtle); }
-.map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--letterbox); cursor: pointer; text-decoration: underline; }
+.map-panel__door-count { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: #1a202c; background: var(--letterbox); padding: 1px 9px; border-radius: 99px; }
+.map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: var(--font-size-xs); line-height: 1.4; color: var(--text-subtle); }
+.map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--letterbox); cursor: pointer; text-decoration: underline; }
 .map-panel__door-more:disabled { opacity: .6; cursor: default; }
 [data-theme="light"] .map-panel__door { background: color-mix(in srgb, var(--letterbox-line) 7%, transparent); border-color: color-mix(in srgb, var(--letterbox-line) 40%, transparent); border-left-color: var(--letterbox-line); }
 [data-theme="light"] .map-panel__door-icon { color: var(--letterbox-line); }
@@ -476,7 +476,7 @@
 
 .map-entity-name {
   flex: 1;
-  font-size: 13px;
+  font-size: var(--font-size-md);
   color: var(--text-strong);
   white-space: nowrap;
   overflow: hidden;
@@ -484,7 +484,7 @@
 }
 
 .map-entity-type {
-  font-size: 10px;
+  font-size: var(--font-size-2xs);
   color: var(--text-faint);
   text-transform: capitalize;
 }
