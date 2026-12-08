@@ -67,17 +67,25 @@
   text-transform: uppercase;
   letter-spacing: var(--tracking-label);
   margin-bottom: 10px;
+  --badge: var(--entity-neutral);
 }
 
-.node-type-badge--company { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
-.node-type-badge--brand   { background: color-mix(in srgb, var(--warning) 20%, transparent); color: var(--text-warning); }
-.node-type-badge--holding { background: color-mix(in srgb, var(--purple) 20%, transparent); color: var(--purple); }
-.node-type-badge--government { background: color-mix(in srgb, var(--entity-government) 20%, transparent); color: var(--entity-government); }
-.node-type-badge--foundation { background: color-mix(in srgb, var(--entity-foundation) 20%, transparent); color: var(--entity-foundation); }
-.node-type-badge--fund       { background: color-mix(in srgb, var(--entity-fund) 20%, transparent); color: var(--entity-fund-line); }
-.node-type-badge--nonprofit  { background: color-mix(in srgb, var(--entity-nonprofit) 20%, transparent); color: var(--entity-nonprofit); }
-.node-type-badge--voting_group  { background: color-mix(in srgb, var(--entity-nonprofit) 20%, transparent); color: var(--entity-nonprofit); }
-.node-type-badge--person  { background: color-mix(in srgb, var(--entity-person) 20%, transparent); color: var(--entity-person); }
+/* The pill wears its node type's colour: a fifth of it as the fill, and for the words half
+   of it mixed into the text colour. The node colours are fills for white words, so written
+   straight as text on their own tint they read as low as 2.4 : 1. */
+.node-type-badge {
+  background: color-mix(in srgb, var(--badge) 20%, transparent);
+  color: color-mix(in srgb, var(--badge) 50%, var(--text));
+}
+.node-type-badge--company      { --badge: var(--entity-company); }
+.node-type-badge--brand        { --badge: var(--entity-brand); }
+.node-type-badge--holding      { --badge: var(--entity-holding); }
+.node-type-badge--government   { --badge: var(--entity-government); }
+.node-type-badge--foundation   { --badge: var(--entity-foundation); }
+.node-type-badge--fund         { --badge: var(--entity-fund); }
+.node-type-badge--nonprofit    { --badge: var(--entity-nonprofit); }
+.node-type-badge--voting_group { --badge: var(--entity-group); }
+.node-type-badge--person       { --badge: var(--entity-person); }
 
 .panel-name {
   font-size: var(--font-size-2xl);
