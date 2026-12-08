@@ -136,7 +136,7 @@
   transition: background var(--duration-fast);
 }
 
-.scraper-run-btn:hover:not(:disabled) { background: var(--accent-dark); }
+.scraper-run-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
 .scraper-run-btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 .scraper-error {
@@ -459,10 +459,10 @@
 .fed-peer__actions { display: flex; align-items: center; gap: 8px; }
 .fed-pull-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
-  background: var(--accent-bright); color: var(--white); border: none; border-radius: 8px;
+  background: var(--accent-solid); color: var(--white); border: none; border-radius: 8px;
   font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
-.fed-pull-btn:hover:not(:disabled) { background: var(--accent-bright); }
+.fed-pull-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-solid) 87%, var(--black)); }
 .fed-pull-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .fed-del-btn {
   display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;

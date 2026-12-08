@@ -13,7 +13,7 @@
   --fg: #1a202c;       /* --text */
   --muted: #4a5568;    /* --text-muted */
   --rule: #d1d9e6;     /* --border */
-  --accent: #205ed0;   /* --text-link */
+  --accent: #1f5ac8;   /* --text-link */
   --code-bg: #ffffff;  /* --surface */
 }
 @media (prefers-color-scheme: dark) {

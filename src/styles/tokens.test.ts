@@ -236,7 +236,9 @@ describe('text contrast', () => {
 
   const TEXT = ['text', 'text-muted', 'text-soft', 'text-subtle', 'text-dim', 'text-faint', 'text-link', 'text-accent',
     'text-success', 'text-warning', 'text-danger', 'grey', 'steel', 'ash']
-  const ON = ['page', 'surface', 'surface-raised']
+  // the page and every surface a panel, a row or a tinted box can have: a green word on the
+  // green tint was 4.39 : 1 in the light theme while it passed on the three plain ones
+  const ON = ['page', ...[...dark.keys()].filter(n => n.startsWith('--surface') && /^#[0-9a-f]{6}$/i.test(dark.get(n)!)).map(n => n.slice(2))]
   for (const theme of ['dark', 'light'] as const) {
     it(`every text colour reads on every surface (${theme})`, () => {
       const low = TEXT.flatMap(t => ON.map(b => [t, b, Math.round(ratio(token(t, theme), token(b, theme)) * 100) / 100] as const))
@@ -274,6 +276,16 @@ describe('text contrast', () => {
   it('white words read on a filled button', () => {
     expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
     expect(ratio(token('white'), token('danger-solid'))).toBeGreaterThanOrEqual(4.5)
+    // and no rule puts white words on any other fill (the lighter blues gave 3.9 : 1)
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const fills = [...rules.matchAll(/\{([^{}]*)\}/g)].map(m => m[1])
+      .filter(b => /(?<![-\w])color:\s*var\(--white\)/.test(b))
+      .map(b => /background(?:-color)?:\s*var\(--([\w-]+)\)/.exec(b)?.[1]).filter((n): n is string => !!n)
+    expect(fills.length).toBeGreaterThan(4)
+    for (const theme of ['dark', 'light'] as const) for (const n of new Set(fills)) {
+      expect([n, theme, ratio(token('white', theme), token(n, theme)) >= 4.5]).toEqual([n, theme, true])
+    }
   })
 })
 
