@@ -664,3 +664,42 @@ describe('readingOf — the reading the elements on the canvas are in', () => {
                       owns({ stakeView: 'ownership' })])).toBe('ownership')
   })
 })
+
+describe('a free line\'s label keeps clear of both its nodes', async () => {
+  const { EDGE_LABEL_OFFSET, freeLength, labelOffset, placeEdgeLabels } = await import('./Graph')
+  const box = (x: number, y: number, w = 100, h = 40) => ({ x, y, w, h })
+
+  it('measures the stretch of the line outside both boxes', () => {
+    expect(freeLength(box(0, 0), box(300, 0))).toBe(200)          // side by side: less half a width each
+    expect(freeLength(box(0, 0), box(0, 300))).toBe(260)          // one above the other: less half a height each
+    expect(freeLength(box(0, 0), box(50, 0))).toBe(0)             // overlapping
+    expect(freeLength(box(0, 0), box(0, 0))).toBe(0)
+    // on a diagonal it leaves each box through the side it meets first
+    expect(freeLength(box(0, 0, 40, 40), box(300, 300, 40, 40))).toBeCloseTo(Math.hypot(300, 300) - 2 * Math.hypot(20, 20))
+  })
+
+  it('the usual distance on a long line, the middle on a short one', () => {
+    expect(labelOffset(400)).toBe(EDGE_LABEL_OFFSET)
+    expect(labelOffset(2 * EDGE_LABEL_OFFSET)).toBe(EDGE_LABEL_OFFSET)
+    // Sergey Brin stood 58 px above Alphabet: at 60 px his 2.92 % lay under the company's box
+    expect(labelOffset(58)).toBe(29)
+    expect(labelOffset(0)).toBe(0)
+  })
+
+  it('sets it on the label\'s own end, and leaves a line the tree routes alone', () => {
+    const edge = (dir: string, route: unknown, gap: number) => {
+      const set: Record<string, number> = {}
+      const node = (y: number) => ({ position: () => ({ x: 0, y }), outerWidth: () => 100, outerHeight: () => 40 })
+      return { set, scratch: () => route, data: () => dir, source: () => node(0), target: () => node(gap + 40),
+        style: (k: string, v: number) => { set[k] = v } }
+    }
+    const [owner, sub, far, routed, plain] = [edge('in', null, 50), edge('out', null, 50), edge('in', null, 500), edge('out', { kind: 'top' }, 50), edge('', null, 50)]
+    const all = [owner, sub, far, routed, plain]
+    placeEdgeLabels({ forEach: (f: (e: unknown) => void) => all.forEach(f) } as never)
+    expect(owner.set).toEqual({ 'source-text-offset': 25 })
+    expect(sub.set).toEqual({ 'target-text-offset': 25 })
+    expect(far.set).toEqual({ 'source-text-offset': EDGE_LABEL_OFFSET })
+    expect(routed.set).toEqual({})
+    expect(plain.set).toEqual({})
+  })
+})

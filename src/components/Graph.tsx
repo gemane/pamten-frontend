@@ -187,12 +187,12 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     {
       // Owner / role edges: source is the outer node → label near source
       selector: 'edge[edgeDir = "in"]',
-      style: { 'source-label': 'data(label)', 'source-text-offset': 60 },
+      style: { 'source-label': 'data(label)', 'source-text-offset': EDGE_LABEL_OFFSET },
     },
     {
       // Subsidiary edges: target is the outer node → label near target
       selector: 'edge[edgeDir = "out"]',
-      style: { 'target-label': 'data(label)', 'target-text-offset': 60 },
+      style: { 'target-label': 'data(label)', 'target-text-offset': EDGE_LABEL_OFFSET },
     },
     {
       selector: 'edge[ownershipType = "full"], edge[ownershipType = "majority"]',
@@ -522,6 +522,43 @@ export function applyTreeRoutes(cy: cytoscape.Core, tree: TreeLayout) {
       'target-text-margin-x': fromTop ? label.w / 2 + 8 : label.w / 2,
       'target-text-margin-y': fromTop ? 0 : -(edge.target().outerHeight() / 2 + label.h / 2 + 1),
     })
+  })
+}
+
+/** How far from its outer node an owner's or a free subsidiary's label sits. */
+export const EDGE_LABEL_OFFSET = 60
+
+type Box = { x: number; y: number; w: number; h: number }
+
+/** The stretch of the straight line between two boxes' centres that lies outside
+ *  both: where a label has room. 0 when the boxes touch or overlap. */
+export function freeLength(a: Box, b: Box): number {
+  const dx = b.x - a.x, dy = b.y - a.y
+  const d = Math.hypot(dx, dy)
+  if (d === 0) return 0
+  // from a box's centre to its edge along the line: the nearer of the two sides it meets
+  const inside = (box: Box) => Math.min(dx === 0 ? Infinity : (box.w / 2) / Math.abs(dx / d),
+                                         dy === 0 ? Infinity : (box.h / 2) / Math.abs(dy / d))
+  return Math.max(0, d - inside(a) - inside(b))
+}
+
+/** The label's distance from its outer node: the usual one, but never past the
+ *  middle of the line. With a fixed distance a holder standing close to the company
+ *  had its percentage pushed under the company's box (Sergey Brin → Alphabet, 2.92 %). */
+export function labelOffset(free: number): number {
+  return Math.min(EDGE_LABEL_OFFSET, free / 2)
+}
+
+/** Give every free line (one the tree does not route) its label distance for where
+ *  its two nodes stand now. `edges`: all of them after a layout, a dragged node's on a drag. */
+export function placeEdgeLabels(edges: cytoscape.EdgeCollection): void {
+  edges.forEach(edge => {
+    if (edge.scratch('_route')) return                      // the tree places its own
+    const dir = edge.data('edgeDir')
+    if (dir !== 'in' && dir !== 'out') return
+    const box = (n: cytoscape.NodeSingular): Box => ({ ...n.position(), w: n.outerWidth(), h: n.outerHeight() })
+    const offset = labelOffset(freeLength(box(edge.source()), box(edge.target())))
+    edge.style(dir === 'in' ? 'source-text-offset' : 'target-text-offset', offset)
   })
 }
 
@@ -947,6 +984,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
         const route = edge.scratch('_route') as Route | null
         if (route) routeEdge(edge, route)
       })
+      // …and a free line's label keeps clear of both its nodes
+      placeEdgeLabels(evt.target.connectedEdges())
     })
 
     cy.on('dblclick', 'node', (evt) => {
@@ -1082,6 +1121,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
         if (p) node.position(p)
       })
       applyTreeRoutes(cy, tree)
+      placeEdgeLabels(cy.edges())
       fitGraph(cy)
     }
     // The same company with more or fewer elements (a node expanded, "all
@@ -1146,6 +1186,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
         if (p && node.style('display') !== 'none') node.position(p)
       })
       applyTreeRoutes(cy, tree)
+      placeEdgeLabels(cy.edges())
       // a line the tree makes redundant stays hidden whatever the filter says
       // (the display set above is a bypass, which outranks the class's rule)
       cy.edges('.implied').style('display', 'none')
