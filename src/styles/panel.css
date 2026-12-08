@@ -267,7 +267,7 @@
   background: var(--mist-15);
 }
 .identity__tier--proof, .identity__tier--confirmed { color: var(--text-success); background: color-mix(in srgb, var(--success) 15%, transparent); }
-.identity__tier--strong { color: #6c7ae0; background: color-mix(in srgb, var(--indigo) 15%, transparent); }
+.identity__tier--strong { color: var(--indigo); background: color-mix(in srgb, var(--indigo) 15%, transparent); }
 .identity__tier--likely { color: var(--text-warning); background: rgba(214,158,46,0.15); }
 [data-theme="light"] .identity__tier--strong { color: #434190; }
 
@@ -381,9 +381,9 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 99px;
-  color: #f6c90e;
-  background: rgba(246,201,14,0.12);
-  border: 1px solid rgba(246,201,14,0.35);
+  color: var(--node-selected);
+  background: color-mix(in srgb, var(--node-selected) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--node-selected) 35%, transparent);
   white-space: nowrap;
 }
 
@@ -431,7 +431,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    different share classes, whose percentages are not addable. */
 .ownership-note {
   margin-top: 8px; padding-top: 6px;
-  border-top: 1px dashed rgba(139,149,167,0.3);
+  border-top: 1px dashed color-mix(in srgb, var(--steel) 30%, transparent);
   font-size: 11px; line-height: 1.4; color: var(--text-soft);
 }
 
@@ -474,7 +474,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 .corroboration-badge--community {
   color: var(--text-soft);
-  border: 1px dashed rgba(139,149,167,0.5);
+  border: 1px dashed color-mix(in srgb, var(--steel) 50%, transparent);
 }
 
 /* How surely WE read the value (not who said it). Only the three grades worth
@@ -490,7 +490,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   white-space: nowrap;
   flex-shrink: 0;
   color: var(--text-soft);
-  border: 1px dotted rgba(139,149,167,0.6);
+  border: 1px dotted color-mix(in srgb, var(--steel) 60%, transparent);
 }
 .reading-badge--prose {
   color: var(--text-warning);
@@ -514,7 +514,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   white-space: nowrap;
   flex-shrink: 0;
   color: var(--text-soft);
-  border: 1px solid rgba(139,149,167,0.5);
+  border: 1px solid color-mix(in srgb, var(--steel) 50%, transparent);
 }
 
 /* Computed (not sourced) rows/badges — e.g. free-float residual */
@@ -666,7 +666,7 @@ a.source-item__name:hover { color: var(--accent); }
   align-items: center;
   gap: 5px;
   padding: 6px 12px;
-  background: rgba(26,26,46,0.6);
+  background: color-mix(in srgb, var(--page) 60%, transparent);
   border: 1px solid var(--border-strong);
   border-radius: 8px;
   color: var(--text-muted);

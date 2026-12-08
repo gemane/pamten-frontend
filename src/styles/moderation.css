@@ -289,8 +289,8 @@
    its undo button had light colours — the window turned white, the title stayed
    near-white on it and every card stayed dark, so the comparison's dark text
    stood on a dark card. */
-[data-theme="light"] .dup-group, [data-theme="light"] .dup-row { color: #2d3748; }
-[data-theme="light"] .dup-compare { background: #ffffff; }
+[data-theme="light"] .dup-group, [data-theme="light"] .dup-row { color: var(--text-body); }
+[data-theme="light"] .dup-compare { background: var(--surface); }
 
 /* The question a removal asks first: the merges a person is made of. */
 .merge-question { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }

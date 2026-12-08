@@ -63,9 +63,14 @@ is `--text-muted`, a link is `--text-link`, a hovered row is `--surface-hover`. 
 near shades that once stood beside the tokens (about sixty, each with its own light
 rule) were merged into them in December 2026.
 
-A colour that is still written as a literal has no token near it in both themes: the
-map's own palette (the letterbox purple, the pin), the graded reading badges, the
-overlays, and a few elements of the graph's toolbar whose light value follows no token.
+A family of its own has tokens of its own: `--letterbox` and `--letterbox-line` (the
+letterbox addresses on the map), `--scrim` (the dimmed backdrop of an overlay) and
+`--glass` (the graph's floating panels). Their tints are written with `color-mix` from
+the token, at the opacity the rule needs.
+
+About thirty colours are still written as a literal: each is used once (the map's pin,
+the amber of an approximate location, the orange of the "narrative" reading grade, the
+two-factor danger button). A token for one use would only move the value.
 
 A translucent tint is written from its base token, not as a new colour:
 

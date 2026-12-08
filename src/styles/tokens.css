@@ -63,6 +63,13 @@
   --border-danger: #6a2a2a;
   --border-info: #2a4a6a;
   --page: #1a1a2e;
+  /* What lies over the page: the dimmed backdrop of an overlay, and the floating
+     panels of the graph (legend, tooltip, filters), always dark glass. */
+  --scrim: #0a101e;
+  --glass: #141428;
+  /* The letterbox addresses on the map: the text and count, and the block's line. */
+  --letterbox: #b794f4;
+  --letterbox-line: #9f7aea;
   /* The graph: what the canvas draws (read in TypeScript through styles/tokens.ts).
      A node type's fill and the darker line around it; the same in both themes. */
   --entity-company: #4a90d9;
@@ -130,5 +137,8 @@
   --border-danger: #e6b0aa;
   --border-info: #b3cfe8;
   --page: #f0f4f8;
+  --scrim: #f0f4f8;
+  --letterbox: #6b46c1;
+  --letterbox-line: #805ad5;
   --edge: #9ca3b8;
 }

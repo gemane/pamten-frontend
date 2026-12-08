@@ -415,7 +415,7 @@
 
 /* the same line as a button: it opens the street map of the company's pin */
 .map-panel__address--link { display: block; padding: 0; background: none; border: 0; font-family: inherit; text-align: left; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
-.map-panel__address--link:hover { color: #b794f4; text-decoration-style: solid; }
+.map-panel__address--link:hover { color: var(--letterbox); text-decoration-style: solid; }
 [data-theme="light"] .map-panel__address--link:hover { color: #6b46c1; }
 
 .map-panel__entity-list {
@@ -455,18 +455,17 @@
 /* The companies at the same registered office: the one place that lists them
    (2026-11-22), so it is a framed block with its own accent, not a footnote
    under the subsidiaries. */
-.map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid rgba(159, 122, 234, 0.45); border-left: 3px solid #9f7aea; border-radius: 8px; background: rgba(159, 122, 234, 0.08); }
+.map-panel__door { margin: 10px 6px 14px; padding: 10px 4px 8px; border: 1px solid color-mix(in srgb, var(--letterbox-line) 45%, transparent); border-left: 3px solid var(--letterbox-line); border-radius: 8px; background: color-mix(in srgb, var(--letterbox-line) 8%, transparent); }
 .map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 13px; font-weight: 700; color: var(--text-bright); }
-.map-panel__door-icon { color: #b794f4; flex-shrink: 0; }
+.map-panel__door-icon { color: var(--letterbox); flex-shrink: 0; }
 .map-panel__door-label { flex: 1; min-width: 0; }
-.map-panel__door-count { font-size: 12px; font-weight: 700; color: #1a202c; background: #b794f4; padding: 1px 9px; border-radius: 99px; }
+.map-panel__door-count { font-size: 12px; font-weight: 700; color: #1a202c; background: var(--letterbox); padding: 1px 9px; border-radius: 99px; }
 .map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: 11px; line-height: 1.4; color: var(--text-subtle); }
-.map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 600; color: #b794f4; cursor: pointer; text-decoration: underline; }
+.map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: 12px; font-weight: 600; color: var(--letterbox); cursor: pointer; text-decoration: underline; }
 .map-panel__door-more:disabled { opacity: .6; cursor: default; }
-[data-theme="light"] .map-panel__door { background: rgba(128, 90, 213, 0.07); border-color: rgba(128, 90, 213, 0.4); border-left-color: #805ad5; }
-[data-theme="light"] .map-panel__door-icon { color: #805ad5; }
-[data-theme="light"] .map-panel__door-count { color: #ffffff; background: #805ad5; }
-[data-theme="light"] .map-panel__door-more { color: #6b46c1; }
+[data-theme="light"] .map-panel__door { background: color-mix(in srgb, var(--letterbox-line) 7%, transparent); border-color: color-mix(in srgb, var(--letterbox-line) 40%, transparent); border-left-color: var(--letterbox-line); }
+[data-theme="light"] .map-panel__door-icon { color: var(--letterbox-line); }
+[data-theme="light"] .map-panel__door-count { color: var(--white); background: var(--letterbox-line); }
 
 .map-entity-dot {
   width: 8px;

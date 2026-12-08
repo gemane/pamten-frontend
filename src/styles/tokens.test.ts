@@ -111,7 +111,7 @@ describe('the style files', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(91)
+    expect(literals.length).toBeLessThanOrEqual(31)
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {
