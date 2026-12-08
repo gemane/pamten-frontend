@@ -28,7 +28,7 @@
   background: transparent;
   border: 1px solid var(--grey-25);
   cursor: pointer;
-  transition: color 0.15s, border-color 0.15s;
+  transition: color var(--duration-fast), border-color var(--duration-fast);
 }
 .report-btn:hover { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .report-done {
@@ -108,7 +108,7 @@
 .mod-flag__btn--reject:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
 .mod-flag__btn--suppress:hover:not(:disabled) { border-color: var(--warning); color: var(--warning); }
 .mod-flag__btn--pin:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.mod-flag__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.mod-flag__btn:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
 /* On mobile the modal is narrow — stack the row so the action buttons wrap
    into a row below the details instead of being clipped on the right. */
@@ -157,10 +157,10 @@
 .dup-auto-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
   background: var(--accent-bright); color: var(--white); border: none; border-radius: 8px;
-  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
 .dup-auto-btn:hover:not(:disabled) { background: var(--accent-bright); }
-.dup-auto-btn:disabled { opacity: 0.6; cursor: default; }
+.dup-auto-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .dup-notice {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 10px;
   background: var(--surface-success); border: 1px solid var(--border-success); border-radius: 8px; color: var(--text-success); font-size: var(--font-size-md);
@@ -182,7 +182,7 @@
 .dup-member {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
   background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 8px;
-  color: var(--text-body); font-size: var(--font-size-md); cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  color: var(--text-body); font-size: var(--font-size-md); cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast);
 }
 .dup-member:hover:not(:disabled) { border-color: var(--accent-bright); }
 .dup-member--keep { background: var(--surface-success); border-color: var(--border-success); color: var(--text-success); }
@@ -194,14 +194,14 @@
 .dup-merge-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; margin-left: auto;
   background: var(--surface-raised); color: var(--text-bright); border: 1px solid var(--border-bold); border-radius: 8px;
-  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); cursor: pointer; transition: background var(--duration-fast);
 }
 .dup-merge-btn:hover:not(:disabled) { background: var(--surface-chip); }
-.dup-merge-btn:disabled { opacity: 0.6; cursor: default; }
+.dup-merge-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .scraper-dup-link {
   display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 8px 12px;
   background: var(--surface); border: 1px solid var(--border-soft); border-radius: 8px;
-  color: var(--text-strong); font-size: var(--font-size-md); cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  color: var(--text-strong); font-size: var(--font-size-md); cursor: pointer; transition: border-color var(--duration-fast), background var(--duration-fast);
 }
 .scraper-dup-link:hover { border-color: var(--accent-bright); background: var(--surface-hover); }
 .scraper-dup-link__badge { font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); text-transform: uppercase; color: var(--text-success); background: var(--surface-success); padding: 2px 6px; border-radius: 4px; }
@@ -211,7 +211,7 @@
 .dup-tab {
   display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
   background: transparent; border: none; border-bottom: 2px solid transparent;
-  color: var(--text-muted); font-size: var(--font-size-md); cursor: pointer; transition: color 0.15s, border-color 0.15s;
+  color: var(--text-muted); font-size: var(--font-size-md); cursor: pointer; transition: color var(--duration-fast), border-color var(--duration-fast);
 }
 .dup-tab:hover { color: var(--text-body); }
 .dup-tab--active { color: var(--text); border-bottom-color: var(--accent-bright); }
@@ -219,10 +219,10 @@
 .dup-sep-btn {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
   background: transparent; color: var(--text-warning); border: 1px solid var(--border-warning); border-radius: 8px;
-  font-size: var(--font-size-sm); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-sm); cursor: pointer; transition: background var(--duration-fast);
 }
 .dup-sep-btn:hover:not(:disabled) { background: var(--surface-warning); }
-.dup-sep-btn:disabled { opacity: 0.6; cursor: default; }
+.dup-sep-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 .dup-row {
   display: flex; align-items: center; gap: 8px; padding: 8px 12px;
   background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 8px; font-size: var(--font-size-md); color: var(--cloud);
@@ -237,10 +237,10 @@
 .dup-undo-btn {
   display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px;
   background: transparent; color: var(--text-subtle); border: 1px solid var(--border-bold); border-radius: 6px;
-  font-size: var(--font-size-sm); cursor: pointer; transition: background 0.15s;
+  font-size: var(--font-size-sm); cursor: pointer; transition: background var(--duration-fast);
 }
 .dup-undo-btn:hover:not(:disabled) { background: var(--surface-chip); }
-.dup-undo-btn:disabled { opacity: 0.6; cursor: default; }
+.dup-undo-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
 /* The review list by pages, and one group's records side by side */
 .dup-pager {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;

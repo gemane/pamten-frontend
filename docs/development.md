@@ -169,6 +169,13 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Motion and dimming
+
+A transition takes `--duration-fast` (a hover, a press) or `--duration-slow` (something
+that slides or glows). `base.css` switches every transition and the entrance animations
+off for who asked the system for reduced motion; a spinner keeps turning. A disabled
+control is dimmed with `--opacity-disabled`, an out-of-date row with `--opacity-dimmed`.
+
 ### Layers and shadows
 
 What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest first, each

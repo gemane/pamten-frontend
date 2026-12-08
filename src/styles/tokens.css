@@ -3,6 +3,13 @@
    the light theme overrides the names that differ; a name without a light value is
    the same in both. */
 :root {
+  /* Motion: a hover or a press answers fast; something that slides or glows takes
+     the slow one. Dimming: a control that cannot be used, a row that is out of date. */
+  --duration-fast: 0.15s;
+  --duration-slow: 0.25s;
+  --opacity-disabled: 0.5;
+  --opacity-dimmed: 0.5;
+
   /* Keyboard focus: the ring round whatever the Tab key has reached, and the halo
      of a text field that is being typed in. */
   --focus-ring: var(--text-link);
