@@ -882,7 +882,7 @@
       "below": "Die eigenen Tochtergesellschaften einer Tochter, alle Ebenen, jede einmal gezählt — auf ihrer Zeile und an ihrer Linie im Graphen. Als ≥ geschrieben, wenn der Baum zu groß war, um ihn bis zum Ende zu durchlaufen.",
       "corroborated": "Unabhängig bestätigt durch so viele Quellen — die Zahl zeigt, wie viele übereinstimmen",
       "edgeWidth": "Liniendicke folgt dem Anteil: dünn für kleine, dick für große Beteiligungen",
-      "votingEdge": "Gepunktete gelbe Linie: Stimmrechte, getrennt gezeichnet, wo sie vom wirtschaftlichen Anteil abweichen",
+      "votingEdge": "Gestrichelte violette Linie: Stimmrechte, getrennt gezeichnet, wo sie vom wirtschaftlichen Anteil abweichen",
       "readFrom": "Ein Chip „abgeleitet“ / „aus Text“ / „aus Fließtext“: der Wert wurde aus dem Layout der Seite, einer Liste im Text oder einem Satz gelesen, nicht aus einem strukturierten Feld — je wärmer der Chip, desto unsicherer die Lesart; Meldung prüfen"
     }
   },

@@ -127,7 +127,7 @@ function Row({ row }: { row: TimelineRow }) {
   const { t } = useTranslation()
   const isOwns = row.kind === 'owns'
   const isLife = row.kind === 'life'
-  const color = isLife ? '#8892a4' : isOwns ? '#8E44AD' : '#27AE60'
+  const color = isLife ? 'var(--text-muted)' : isOwns ? 'var(--timeline-in)' : 'var(--role)'
   const Icon = isLife ? FiGift : isOwns ? FiArrowUpLeft : FiUser
   const ended = row.until ? row.until.slice(0, 4) : null
 

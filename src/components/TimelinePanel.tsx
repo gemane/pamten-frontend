@@ -133,20 +133,23 @@ function groupByYear(events: TimelineEvent[]): [string, TimelineEvent[]][] {
   })
 }
 
+// The colour of an event's dot and of its label, by kind. Each is a token with a dark and
+// a light value (src/styles/tokens.css), so the label is readable on both panels: one
+// fixed colour never was (the slate of "share total" stood at 2.1 : 1 on the dark panel).
 const KIND_COLOR: Record<string, string> = {
-  ownership_in:  '#8E44AD',
-  ownership_out: '#4A90D9',
-  role:          '#27AE60',
-  dimmed:        '#8892a4',
-  ended:         '#718096',
-  renamed:       '#B7791F',
-  stake_reached: '#2F855A',
-  stake_dropped: '#C05621',
-  share_total:   '#4A5568',
-  dissolved:     '#718096',
-  merged:        '#718096',
-  split:         '#718096',
-  legal_event:   '#B7791F',
+  ownership_in:  'var(--timeline-in)',
+  ownership_out: 'var(--text-link)',
+  role:          'var(--role)',
+  dimmed:        'var(--text-muted)',
+  ended:         'var(--text-muted)',
+  renamed:       'var(--text-warning)',
+  stake_reached: 'var(--timeline-reached)',
+  stake_dropped: 'var(--timeline-dropped)',
+  share_total:   'var(--text-subtle)',
+  dissolved:     'var(--text-muted)',
+  merged:        'var(--text-muted)',
+  split:         'var(--text-muted)',
+  legal_event:   'var(--text-warning)',
 }
 const KIND_ICON: Record<string, React.ElementType> = {
   ownership_in:  FiArrowDownRight,

@@ -56,10 +56,12 @@ describe('design tokens', () => {
   })
 
   it('no token is defined and never used', () => {
-    // A rule uses it as var(--name); the graph's canvas reads it as token('name'),
+    // A rule uses it as var(--name), and so does a component's inline style (the
+    // timeline's kinds); the graph's canvas reads it as token('name'),
     // and the node palette as the pair --entity-<type> / --entity-<type>-line.
     const palette = new Set([NEUTRAL, ...Object.values(ENTITY_COLORS)].flatMap(c => [c.fill, c.border]))
-    const unused = [...dark.keys()].filter(n => !css.includes(`var(${n})`) && !code.includes(`token('${n.slice(2)}'`)
+    const unused = [...dark.keys()].filter(n => !css.includes(`var(${n})`) && !code.includes(`var(${n})`)
+      && !code.includes(`token('${n.slice(2)}'`)
       && !(n.startsWith('--entity-') && palette.has(dark.get(n)!)))
     expect(unused).toEqual([])
   })
@@ -74,8 +76,8 @@ describe('tokens read from TypeScript', () => {
   it('gives the value of the theme, and the dark one where light does not override it', () => {
     expect(token('page', 'dark')).toBe(dark.get('--page'))
     expect(token('page', 'light')).toBe(light.get('--page'))
-    expect(light.has('--edge-role')).toBe(false)
-    expect(token('edge-role', 'light')).toBe(dark.get('--edge-role'))
+    expect(light.has('--edge-votes')).toBe(false)
+    expect(token('edge-votes', 'light')).toBe(dark.get('--edge-votes'))
     expect(token('text')).toBe(dark.get('--text'))
   })
 
@@ -92,6 +94,41 @@ describe('tokens read from TypeScript', () => {
     const named = [...code.matchAll(/\btoken\('([\w-]+)'/g)].map(m => m[1])
     expect(named.length).toBeGreaterThan(20)
     expect(named.filter(n => !dark.has(`--${n}`))).toEqual([])
+  })
+
+  it('every var() in a component names a token', () => {
+    const named = [...code.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '').matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1])
+    expect(named.length).toBeGreaterThan(5)
+    expect(named.filter(n => !dark.has(n) && !SET_ELSEWHERE.has(n))).toEqual([])
+  })
+
+  it('the timelines and the ownership badge hold no colour of their own', () => {
+    for (const f of ['components/TimelinePanel.tsx', 'components/PersonTimeline.tsx', 'components/OwnershipBadge.tsx']) {
+      const text = readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+      expect(text.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? []).toEqual([])
+    }
+  })
+
+  // The kind of a holding and a role: the graph's line, the overview's badge and the
+  // timeline's row must name the same token, or the same thing has two colours.
+  it('a relationship has one colour wherever it is shown', () => {
+    const read = (f: string) => readFileSync(join(__dirname, '..', f), 'utf-8')
+    for (const name of ['ownership-majority', 'ownership-minority', 'ownership-controlling']) {
+      expect(read('components/Graph.tsx')).toContain(`token('${name}', theme)`)
+      expect(read('utils/exportPng.ts')).toContain(`token('${name}', theme)`)
+      expect(read('components/GraphLegend.tsx')).toContain(`var(--${name})`)
+      expect(read('components/OwnershipBadge.tsx')).toContain(`var(--${name})`)
+      expect(light.has(`--${name}`)).toBe(true)
+    }
+    expect(read('components/Graph.tsx')).toContain("token('role', theme)")
+    expect(read('components/GraphLegend.tsx')).toContain('var(--role)')
+    expect(read('components/TimelinePanel.tsx')).toContain("'var(--role)'")
+    expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
+    expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)
+    // the data tab's examples of the graph's lines
+    expect(css).toMatch(/\.help-edge--thick \{[^}]*var\(--ownership-majority\)/)
+    expect(css).toMatch(/\.help-edge--thin\s+\{[^}]*var\(--ownership-minority\)/)
+    expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
 
   it('the graph and its export hold no colour of their own', () => {

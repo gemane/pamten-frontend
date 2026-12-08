@@ -16,7 +16,7 @@ interface ToastProps {
 }
 
 const ICONS: Record<string, IconType>  = { error: FiAlertCircle, success: FiCheckCircle, info: FiInfo }
-const COLORS: Record<string, string> = { error: '#e74c3c',     success: '#2ECC71',      info: '#4A90D9' }
+const COLORS: Record<string, string> = { error: 'var(--danger)', success: 'var(--success)', info: 'var(--accent)' }
 
 export default function Toast({ toast, onClose }: ToastProps) {
   useEffect(() => {

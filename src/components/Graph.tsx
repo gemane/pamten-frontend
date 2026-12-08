@@ -196,22 +196,22 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     },
     {
       selector: 'edge[ownershipType = "full"], edge[ownershipType = "majority"]',
-      style: { 'line-color': token('edge-majority'), 'target-arrow-color': token('edge-majority') },
+      style: { 'line-color': token('ownership-majority', theme), 'target-arrow-color': token('ownership-majority', theme) },
     },
     {
       selector: 'edge[ownershipType = "minority"]',
-      style: { 'line-color': token('edge-minority'), 'target-arrow-color': token('edge-minority') },
+      style: { 'line-color': token('ownership-minority', theme), 'target-arrow-color': token('ownership-minority', theme) },
     },
     {
       selector: 'edge[ownershipType = "controlling"]',
-      style: { 'line-color': token('edge-controlling'), 'target-arrow-color': token('edge-controlling') },
+      style: { 'line-color': token('ownership-controlling', theme), 'target-arrow-color': token('ownership-controlling', theme) },
     },
     {
       selector: 'edge[edgeType = "role"]',
       style: {
         'line-style': 'dashed',
-        'line-color': token('edge-role'),
-        'target-arrow-color': token('edge-role'),
+        'line-color': token('role', theme),
+        'target-arrow-color': token('role', theme),
       },
     },
     {
@@ -1188,7 +1188,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
           drawExport(ctx, layout, { graph, logo }, {
-            title: centerLabel, date, legend: legendItems(visible, t), filters, link: window.location.href,
+            title: centerLabel, date, legend: legendItems(visible, t, theme), filters, link: window.location.href,
             fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif', theme,
           })
           href = canvas.toDataURL('image/png')
