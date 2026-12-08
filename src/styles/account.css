@@ -100,7 +100,7 @@
 .modal__error {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 8px 10px;
   background: var(--danger-10);
   border: 1px solid var(--danger-25);
@@ -121,9 +121,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   margin-top: 8px;
-  padding: 11px;
+  padding: 12px;
   background: var(--accent);
   color: var(--white);
   border: none;
@@ -177,7 +177,7 @@
 .modal__heading {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   margin: 2px 0 0;
@@ -224,7 +224,7 @@
 .settings-account__info {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   font-size: var(--font-size-md);
   color: var(--text-muted);
 }
@@ -263,7 +263,7 @@
 .mfa-box__desc--warn { color: var(--text-warning); }
 .mfa-box__manual { font-size: var(--font-size-xs); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
 .mfa-box__manual code { color: var(--cloud); letter-spacing: var(--tracking-wide); word-break: break-all; }
-.mfa-box__status { display: flex; align-items: center; gap: 7px; color: var(--success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
+.mfa-box__status { display: flex; align-items: center; gap: 8px; color: var(--success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
 .mfa-qr {
   align-self: center;
   padding: 10px;
@@ -284,8 +284,8 @@
 .mfa-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 9px 14px;
+  gap: 8px;
+  padding: 8px 14px;
   background: var(--accent);
   color: var(--white);
   border: none;
@@ -303,8 +303,8 @@
 .login-btn {
   display: flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
+  gap: 6px;
+  padding: 6px 12px;
   background: transparent;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -354,7 +354,7 @@
   border-radius: 4px;
   color: var(--pale);
   font-size: var(--font-size-sm);
-  padding: 3px 22px 3px 7px;
+  padding: 3px 22px 3px 8px;
   cursor: pointer;
 }
 .user-row__role-select:focus { outline: none; border-color: var(--accent); }

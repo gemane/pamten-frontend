@@ -171,6 +171,8 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
 
 The other sizes have no tokens, but one scale; use a value from it:
 
+- **Spacing** (padding, margin, gap): 2, 4, 6, 8, 10, 12, 14, 16 px, then 20, 24, 28, 32;
+  1 and 3 px only inside a badge. No 5, 7, 9, 11 or 13 — a test fails on them.
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
 - **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 

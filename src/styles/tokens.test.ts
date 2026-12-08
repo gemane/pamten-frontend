@@ -184,6 +184,16 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Spacing has one scale: 2, 4, 6, 8, 10, 12, 14, 16 and larger even steps (1 and 3 px
+  // only inside a badge). 5, 7, 9, 11 and 13 px were the same intentions, a pixel off.
+  it('padding, margin and gap keep to the spacing scale', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const off = [...rules.matchAll(/(?<![\w-])(?:padding|margin|gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)]
+      .flatMap(m => m[1].trim().split(/\s+/)).filter(v => /^-?(5|7|9|11|13)px$/.test(v))
+    expect(off).toEqual([])
+  })
+
   // Type has a scale of tokens (tokens.css). A size or weight the scale holds is written
   // as its token; only a heading larger than the scale states its own size.
   it('a font size or weight on the scale is written as its token', () => {

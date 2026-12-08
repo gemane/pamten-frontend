@@ -74,7 +74,7 @@
 .mod-flag__category { font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--danger); }
 .mod-flag__count {
   margin-left: 6px;
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 10px;
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
@@ -95,8 +95,8 @@
 .mod-flag__btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 5px 9px;
+  gap: 6px;
+  padding: 6px 8px;
   font-size: var(--font-size-sm);
   border-radius: 8px;
   border: 1px solid color-mix(in srgb, var(--grey) 40%, transparent);
@@ -162,7 +162,7 @@
 .dup-auto-btn:hover:not(:disabled) { background: var(--accent-bright); }
 .dup-auto-btn:disabled { opacity: 0.6; cursor: default; }
 .dup-notice {
-  display: flex; align-items: center; gap: 7px; padding: 8px 12px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 10px;
   background: var(--surface-success); border: 1px solid var(--border-success); border-radius: 8px; color: var(--text-success); font-size: var(--font-size-md);
 }
 .dup-list { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
@@ -171,14 +171,14 @@
 .dup-group--high   { border-left: 3px solid var(--danger-strong); }
 .dup-group--medium { border-left: 3px solid var(--text-warning); }
 .dup-group--low    { border-left: 3px solid var(--grey); }
-.dup-group__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
-.dup-conf { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 2px 7px; border-radius: 6px; letter-spacing: var(--tracking-label); }
+.dup-group__top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.dup-conf { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 2px 8px; border-radius: 6px; letter-spacing: var(--tracking-label); }
 .dup-conf--high   { background: var(--surface-danger); color: var(--text-danger); }
 .dup-conf--medium { background: var(--surface-warning); color: var(--text-warning); }
 .dup-conf--low    { background: var(--surface-chip); color: var(--text-subtle); }
 .dup-distinct { display: inline-flex; align-items: center; gap: 4px; font-size: var(--font-size-xs); color: var(--text-warning); }
 .dup-group__reason { font-size: var(--font-size-sm); color: var(--text-muted); }
-.dup-group__members { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.dup-group__members { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
 .dup-member {
   display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px;
   background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 8px;
@@ -199,7 +199,7 @@
 .dup-merge-btn:hover:not(:disabled) { background: var(--surface-chip); }
 .dup-merge-btn:disabled { opacity: 0.6; cursor: default; }
 .scraper-dup-link {
-  display: inline-flex; align-items: center; gap: 7px; margin: 4px 0 12px; padding: 8px 12px;
+  display: inline-flex; align-items: center; gap: 8px; margin: 4px 0 12px; padding: 8px 12px;
   background: var(--surface); border: 1px solid var(--border-soft); border-radius: 8px;
   color: var(--text-strong); font-size: var(--font-size-md); cursor: pointer; transition: border-color 0.15s, background 0.15s;
 }
@@ -217,14 +217,14 @@
 .dup-tab--active { color: var(--text); border-bottom-color: var(--accent-bright); }
 .dup-tab__n { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--text-subtle); background: var(--surface-chip); padding: 1px 6px; border-radius: 8px; }
 .dup-sep-btn {
-  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px;
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
   background: transparent; color: var(--text-warning); border: 1px solid var(--border-warning); border-radius: 8px;
   font-size: var(--font-size-sm); cursor: pointer; transition: background 0.15s;
 }
 .dup-sep-btn:hover:not(:disabled) { background: var(--surface-warning); }
 .dup-sep-btn:disabled { opacity: 0.6; cursor: default; }
 .dup-row {
-  display: flex; align-items: center; gap: 9px; padding: 9px 12px;
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px;
   background: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 8px; font-size: var(--font-size-md); color: var(--cloud);
 }
 .dup-row__icon { font-size: var(--font-size-lg); flex-shrink: 0; }
@@ -235,7 +235,7 @@
 .dup-row__to { color: var(--text); font-weight: var(--font-weight-medium); }
 .dup-row__badge { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); color: var(--text-subtle); background: var(--surface-chip); padding: 1px 6px; border-radius: 6px; }
 .dup-undo-btn {
-  display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 4px 10px;
+  display: inline-flex; align-items: center; gap: 6px; margin-left: auto; padding: 4px 10px;
   background: transparent; color: var(--text-subtle); border: 1px solid var(--border-bold); border-radius: 6px;
   font-size: var(--font-size-sm); cursor: pointer; transition: background 0.15s;
 }
@@ -249,9 +249,9 @@
 .dup-pager .dup-undo-btn { margin-left: 0; }
 .dup-pager__range { font-size: var(--font-size-sm); color: var(--text-muted); }
 .dup-compare-btn {
-  margin-left: auto; display: inline-flex; align-items: center; gap: 5px;
+  margin-left: auto; display: inline-flex; align-items: center; gap: 6px;
   background: transparent; color: var(--text-subtle); border: 1px solid var(--border-strong); border-radius: 6px;
-  padding: 3px 9px; font-size: var(--font-size-sm); cursor: pointer;
+  padding: 3px 8px; font-size: var(--font-size-sm); cursor: pointer;
 }
 .dup-compare-btn:hover, .dup-compare-btn--on { color: var(--text); border-color: var(--accent-bright); }
 .dup-compare { overflow-x: auto; margin-bottom: 10px; border: 1px solid var(--border-soft); border-radius: 8px; }
@@ -263,7 +263,7 @@
 .dup-compare__table th:first-child { position: sticky; left: 0; background: var(--surface); z-index: 1; }
 .dup-compare__table thead th:first-child { background: var(--surface-info); }
 .dup-compare__table th, .dup-compare__table td {
-  text-align: left; vertical-align: top; padding: 6px 9px; border-bottom: 1px solid var(--border-soft); color: var(--text-body);
+  text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); color: var(--text-body);
   overflow-wrap: anywhere;
 }
 .dup-compare__table tr:last-child th, .dup-compare__table tr:last-child td { border-bottom: 0; }
@@ -274,7 +274,7 @@
 .dup-compare__open:hover { color: #a9c4f5; }
 .dup-compare__error { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--text-danger); font-weight: var(--font-weight-regular); }
 .dup-compare__companies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.dup-compare__companies li { display: flex; flex-direction: column; padding-left: 7px; border-left: 2px solid transparent; }
+.dup-compare__companies li { display: flex; flex-direction: column; padding-left: 8px; border-left: 2px solid transparent; }
 .dup-compare__company { color: var(--text); }
 .dup-compare__what { font-size: var(--font-size-xs); color: var(--text-muted); }
 .dup-compare__company--shared { border-left-color: var(--text-success) !important; }
