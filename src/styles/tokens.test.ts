@@ -209,7 +209,7 @@ describe('text contrast', () => {
   // stands on a filled button; a node type's own colour on its badge; and three marks
   // that are drawn, not read.
   it('whatever token colours text reads on every surface', () => {
-    const NOT_READ = new Set(['white', 'border', 'border-bold', 'letterbox-line', 'node-selected', 'purple'])
+    const NOT_READ = new Set(['white', 'on-letterbox', 'border', 'border-bold', 'letterbox-line', 'node-selected', 'purple'])
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const used = new Set<string>()
@@ -236,6 +236,20 @@ describe('text contrast', () => {
 })
 
 describe('the style files', () => {
+  // A theme is a set of token values, not a second copy of the rules. 54 rules once
+  // began with [data-theme="light"]; each is a token with a light value now. What may
+  // stay: the theme's own block (color-scheme) and a native control's color-scheme.
+  it('no rule is written a second time for the light theme', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const own = [...rules.matchAll(/\[data-theme="light"\]([^{}]*)\{([^{}]*)\}/g)]
+      .filter(m => !/^\s*color-scheme:\s*light;\s*$/.test(m[2]))
+      .map(m => m[1].trim())
+    expect(own).toEqual([])
+    // and a neutral tint is mixed from --tint, which is white or black with the theme
+    expect(rules.match(/var\(--white\) (?:[1-9]|[12]\d|30)%/g) ?? []).toEqual([])
+  })
+
   // Under a finger a small control answers on 44 px (base.css, pointer: coarse). Every
   // control named there gets both halves: a position to hold the area, and the area.
   it('a control with a touch area has both its halves', () => {
@@ -339,7 +353,7 @@ describe('the style files', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(28)
+    expect(literals.length).toBeLessThanOrEqual(24)
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {

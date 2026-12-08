@@ -220,6 +220,15 @@ The other sizes have no tokens, but one scale; use a value from it:
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
 - **Phone layout:** `@media (max-width: 640px)`; `480px` only for the very narrow case.
 
+### The two themes
+
+A theme is a set of token values. A rule is written once and names tokens; it never
+begins with `[data-theme="light"]` (a test fails on that, bar `color-scheme`). When a
+thing must differ between the themes, give the token a light value in `tokens.css`, or
+add a token. Two that exist for this: `--tint` (white on dark, black on light) for a
+faint fill or hairline, `color-mix(in srgb, var(--tint) 8%, transparent)`; and `--glass`
+for a floating panel over the canvas.
+
 ### Contrast
 
 Text meets WCAG AA: 4.5 : 1 against what it stands on. A test holds every token that

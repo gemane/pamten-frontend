@@ -147,7 +147,6 @@ body {
   0%   { left: -40%; }
   100% { left: 100%; }
 }
-[data-theme="light"] .scrape-overlay { background: color-mix(in srgb, var(--scrim) 60%, transparent); }
 
 /* ── Minimum-app-version check (components/UpdateGate.tsx) ─────────────────── */
 /* Required: covers everything, on purpose — this build must not keep running. */
@@ -167,7 +166,6 @@ body {
   border: none; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: var(--font-weight-semibold);
   background: var(--accent-solid); color: var(--white); cursor: pointer;
 }
-[data-theme="light"] .update-gate { background: color-mix(in srgb, var(--scrim) 94%, transparent); }
 
 /* Available: a dismissible strip above the bottom navigation. */
 .update-banner {
