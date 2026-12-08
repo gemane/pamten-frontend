@@ -81,7 +81,7 @@
   transition: border-color 0.15s;
 }
 
-.scraper-input:focus { border-color: var(--accent); }
+.scraper-input:focus { border-color: var(--accent); box-shadow: var(--focus-halo); }
 .scraper-input::placeholder { color: var(--text-faint); }
 .scraper-input:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -892,7 +892,6 @@ select.graph-filters__select {
   display: block; padding: 0; margin: 0; border: none; background: none;
   cursor: zoom-in; border-radius: 10px;
 }
-.panel-avatar-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .image-zoom {
   position: fixed; inset: 0; z-index: 9000;
   display: flex; align-items: center; justify-content: center;

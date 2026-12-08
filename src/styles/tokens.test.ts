@@ -184,6 +184,19 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Keyboard focus: one ring for everything (base.css), and a rule that removes the
+  // outline draws the halo in its place, so nothing the Tab key reaches is unmarked.
+  it('nothing loses its focus mark', () => {
+    const files = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''))
+    const rules = files.join('\n')
+    expect(rules).toMatch(/(^|\n):focus-visible\s*\{\s*outline:\s*2px solid var\(--focus-ring\)/)
+    const removed = (rules.match(/outline\s*:\s*(none|0)\b/g) ?? []).length
+    const halos = (rules.match(/box-shadow:\s*var\(--focus-halo\)/g) ?? []).length
+    expect(removed).toBeGreaterThan(0)
+    expect(halos).toBeGreaterThanOrEqual(removed)
+  })
+
   // Type has a scale of tokens (tokens.css). A size or weight the scale holds is written
   // as its token; only a heading larger than the scale states its own size.
   it('a font size or weight on the scale is written as its token', () => {
