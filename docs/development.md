@@ -169,6 +169,15 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Keyboard focus
+
+`base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with
+`:focus-visible`, so a click draws none. Do not write `outline: none` on a new control.
+A text field is the exception: it removes the outline and shows `--focus-halo` on its
+border; a test fails when a rule removes the outline and no halo stands for it. A row
+that fills a scrolling list takes the ring inside (`outline-offset: -2px`, the list in
+`base.css`), where the list cannot clip it.
+
 The other sizes have no tokens, but one scale; use a value from it:
 
 - **Corner radius:** 2, 4, 6, 8, 10, 12, 14 px; `99px` for a pill, `50%` for a circle.
