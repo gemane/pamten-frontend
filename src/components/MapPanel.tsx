@@ -183,9 +183,9 @@ export default function MapPanel({
           {/* The company's own pin colour, not a fixed amber: under Registered the
               pins are violet, and a list that stays amber beside them makes the
               reader match names by hand to find a company on the map. */}
-          <span className="map-entity-dot"
-                style={{ background: pinFill('primary', basis), width: 10, height: 10, flexShrink: 0 }} />
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <span className="map-entity-dot map-entity-dot--context"
+                style={{ background: pinFill('primary', basis) }} />
+          <div className="map-panel__context-text">
             <div className="map-panel__country-name">{contextNode.label}</div>
             {primaryCountry && (
               <div className="map-panel__country-count">{countryName(primaryCountry, i18n.language)}</div>

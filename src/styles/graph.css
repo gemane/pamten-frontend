@@ -183,6 +183,19 @@
   border-radius: 2px;
   flex-shrink: 0;
 }
+/* The samples: which line, in the legend's own words. A dashed one is a top border. */
+.graph-legend__section--next { margin-top: 10px; }
+.graph-legend__node--person { border-radius: 50%; }
+.graph-legend__node--voting_group { transform: rotate(45deg); }   /* the graph's diamond */
+.graph-legend__edge--majority    { background: var(--ownership-majority); }
+.graph-legend__edge--minority    { background: var(--ownership-minority); }
+.graph-legend__edge--controlling { background: var(--ownership-controlling); }
+.graph-legend__edge--votes, .graph-legend__edge--indirect, .graph-legend__edge--role { border-top: 2px dashed; }
+.graph-legend__edge--votes    { border-top-color: var(--edge-votes); }
+.graph-legend__edge--indirect { border-top-color: var(--text-muted); }
+.graph-legend__edge--role     { border-top-color: var(--role); }
+.graph-legend__edge--thin  { height: 2px; background: var(--edge-parent); }
+.graph-legend__edge--thick { height: 5px; background: var(--edge-parent); }
 
 /* ── Graph export button ────────────────────────────────── */
 /* ── Action menus (the ⋮ beside a name, and the row context menu) ──────────

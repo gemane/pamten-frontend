@@ -607,7 +607,7 @@
 .help-sample { flex-shrink: 0; min-width: 96px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .help-text { font-size: var(--font-size-md); color: var(--text-muted); line-height: var(--line-normal); }
 .help-dot { width: 13px; height: 13px; border-radius: 50%; border: 2px solid; display: inline-block; }
-.help-stale { opacity: var(--opacity-dimmed); font-size: var(--font-size-md); color: var(--text-body); }
+.help-stale { font-size: var(--font-size-md); color: var(--text-muted); }
 .help-marker { color: var(--text-warning); font-size: var(--font-size-lg); }
 /* The examples are drawn in the graph's own colours (tokens.css), so the help shows
    what the canvas shows. */

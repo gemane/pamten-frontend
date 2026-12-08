@@ -276,7 +276,7 @@
 }
 .identity__tier--proof, .identity__tier--confirmed { color: var(--text-success); background: color-mix(in srgb, var(--success) 15%, transparent); }
 .identity__tier--strong { color: var(--indigo); background: color-mix(in srgb, var(--indigo) 15%, transparent); }
-.identity__tier--likely { color: var(--text-warning); background: rgba(214,158,46,0.15); }
+.identity__tier--likely { color: var(--text-warning); background: color-mix(in srgb, var(--text-warning) 15%, transparent); }
 
 .panel-section__cut {
   margin: 6px 0 2px;
@@ -370,7 +370,10 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .rel-item__marker--person { border-radius: 50%; }
 
+.ownership-badges { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
 .ownership-badge {
+  color: var(--ownership, var(--text-muted));
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
@@ -438,11 +441,18 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 /* A stale community assertion: dimmed, still present, still clickable. Removal
-   would assert something no source stated; full opacity would vouch for a fact
-   nobody has confirmed in months. */
-.rel-item--stale { opacity: var(--opacity-dimmed); }
-/* As-of view: a row the sources do not document for that year. */
-.rel-item--unknown { opacity: var(--opacity-dimmed); }
+   would assert something no source stated; full colour would vouch for a fact
+   nobody has confirmed in months.
+   Dimmed means: a fainter row, its words and badges in the muted grey without their
+   colours, its marker faded. Not the whole row at 70 % opacity, as it was: that took
+   the badges' words under 4.5 : 1 (42 of them on one company).
+   Also the as-of view's row the sources do not document for that year. */
+.rel-item.rel-item--stale, .rel-item.rel-item--unknown { background: color-mix(in srgb, var(--surface-hover) 50%, transparent); color: var(--text-muted); }
+:is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) * {
+  color: var(--text-muted);
+  border-color: color-mix(in srgb, var(--tint) 22%, transparent);
+}
+:is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) :is(.rel-item__marker, svg, img) { opacity: var(--opacity-dimmed); }
 .rel-item--unknown .rel-item__name { font-style: italic; }
 
 /* A timeline year you can travel to. Inherits the heading's look; the
@@ -500,7 +510,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 .reading-badge--narrative {
   color: var(--timeline-dropped);
-  border-color: rgba(224,135,90,0.6);
+  border-color: color-mix(in srgb, var(--timeline-dropped) 60%, transparent);
 }
 
 /* An owner listed with its own percent that the total leaves out: its shares
@@ -558,7 +568,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   letter-spacing: var(--tracking-label);
   color: var(--text-warning);
   background: var(--surface-warning);
-  border: 1px solid rgba(214, 158, 46, 0.5);
+  border: 1px solid color-mix(in srgb, var(--text-warning) 50%, transparent);
   padding: 1px 6px;
   border-radius: 99px;
   white-space: nowrap;

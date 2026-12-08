@@ -330,7 +330,7 @@ export default function MapView({
         <ComposableMap
           projection="geoAlbersUsa"
           projectionConfig={{ scale: 800 }}
-          style={{ width: '100%', height: '100%' }}
+          className="map-svg"
         >
           <ZoomableGroup center={[0, 0]} zoom={1} minZoom={1} maxZoom={8}>
             <Geographies geography={stateGeography}>
@@ -372,7 +372,7 @@ export default function MapView({
       ) : (
       <ComposableMap
         projectionConfig={{ scale: 140 }}
-        style={{ width: '100%', height: '100%' }}
+        className="map-svg"
       >
         <ZoomableGroup
           key={`${resetKey}-${safeCenter ? `${safeCenter.center[0]},${safeCenter.center[1]}` : 'default'}`}
@@ -448,16 +448,16 @@ export default function MapView({
                   {clustered && (ox !== 0 || oy !== 0) && (
                     <line x1={-ox / zoom} y1={-oy / zoom} x2={0} y2={0}
                       stroke={token('map-line', theme)} strokeWidth={1 / zoom}
-                      style={{ pointerEvents: 'none' }} />
+                      className="map-pin__mark" />
                   )}
-                  <circle r={(clustered ? 15 : 24) / zoom} fill="transparent" style={{ cursor: 'pointer' }} />
+                  <circle r={(clustered ? 15 : 24) / zoom} fill="transparent" className="map-pin__hit" />
                   {/* hollow, unlike a pin: the country, not an address in it */}
                   <circle
                     r={(c.role === 'primary' ? 9 : 8) / zoom}
                     fill={pinFill(c.role, c.basis ?? basis)} fillOpacity={0.25}
                     stroke={pinFill(c.role, c.basis ?? basis)}
                     strokeWidth={2.5 / zoom}
-                    style={{ pointerEvents: 'none' }}
+                    className="map-pin__mark"
                   />
                 </g>
               </Marker>
@@ -476,17 +476,17 @@ export default function MapView({
                 {clustered && (ox !== 0 || oy !== 0) && (
                   <line x1={-ox / zoom} y1={-oy / zoom} x2={0} y2={0}
                     stroke={token('map-line', theme)} strokeWidth={1 / zoom}
-                    style={{ pointerEvents: 'none' }} />
+                    className="map-pin__mark" />
                 )}
                 {/* Invisible larger hit area so the pin is easy to tap on mobile;
                     shrunk when clustered so neighbouring hit areas don't overlap. */}
-                <circle r={(clustered ? 15 : 24) / zoom} fill="transparent" style={{ cursor: 'pointer' }} />
+                <circle r={(clustered ? 15 : 24) / zoom} fill="transparent" className="map-pin__hit" />
                 <circle
                   r={(c.role === 'primary' ? 8 : 7) / zoom}
                   fill={pinFill(c.role, c.basis ?? basis)}
                   stroke={theme === 'dark' ? token('map-sea', 'dark') : token('white')}
                   strokeWidth={1.5 / zoom}
-                  style={{ cursor: 'pointer', pointerEvents: 'none' }}
+                  className="map-pin__mark"
                 />
               </g>
             </Marker>
