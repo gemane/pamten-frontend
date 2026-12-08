@@ -129,9 +129,9 @@ body {
   box-shadow: var(--shadow-lg); font-size: var(--font-size-md);
 }
 .update-banner__text { flex: 1; min-width: 160px; }
-.update-banner__button { padding: 7px 12px; }
+.update-banner__button { padding: 8px 12px; }
 .update-banner__later {
-  border: none; background: none; color: var(--text-muted); font: inherit; cursor: pointer; padding: 7px 6px;
+  border: none; background: none; color: var(--text-muted); font: inherit; cursor: pointer; padding: 8px 6px;
 }
 
 /* ── Language switcher ──────────────────────────────────── */
@@ -146,7 +146,7 @@ body {
   color: var(--text-muted);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
-  padding: 3px 7px;
+  padding: 3px 8px;
   cursor: pointer;
   letter-spacing: var(--tracking-label);
 }

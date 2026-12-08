@@ -13,7 +13,7 @@
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
   border-radius: 6px;
-  padding: 5px 10px;
+  padding: 6px 10px;
   font-size: var(--font-size-sm);
   color: var(--text-bright);
   white-space: nowrap;
@@ -53,7 +53,7 @@
   color: #f0b45e;
   border: 1px solid #6b4f2a;
   border-radius: 4px;
-  padding: 1px 5px;
+  padding: 1px 6px;
 }
 .map-detail__close {
   margin-left: auto;
@@ -81,7 +81,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 7px 12px;
+  padding: 8px 12px;
   font-size: var(--font-size-sm);
   color: var(--text-link);
   text-decoration: none;
@@ -254,7 +254,7 @@
 .map-country-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
   padding: 8px 10px;
   background: transparent;
@@ -278,7 +278,7 @@
   font-weight: var(--font-weight-bold);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  padding: 1px 7px;
+  padding: 1px 8px;
   border-radius: 99px;
 }
 
@@ -304,7 +304,7 @@
 .map-country-row__main {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex: 1;
   min-width: 0;
   padding: 0;
@@ -345,9 +345,9 @@
 .map-subdivision-row {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
-  padding: 5px 10px;
+  padding: 6px 10px;
   background: transparent;
   border: none;
   border-left: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
@@ -427,7 +427,7 @@
 .map-entity-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
   padding: 8px 10px;
   background: transparent;
@@ -459,7 +459,7 @@
 .map-panel__door-title { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-size: var(--font-size-md); font-weight: var(--font-weight-bold); color: var(--text-bright); }
 .map-panel__door-icon { color: var(--letterbox); flex-shrink: 0; }
 .map-panel__door-label { flex: 1; min-width: 0; }
-.map-panel__door-count { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: #1a202c; background: var(--letterbox); padding: 1px 9px; border-radius: 99px; }
+.map-panel__door-count { font-size: var(--font-size-sm); font-weight: var(--font-weight-bold); color: #1a202c; background: var(--letterbox); padding: 1px 8px; border-radius: 99px; }
 .map-panel__door-hint { margin: 6px 0 8px; padding: 0 8px; font-size: var(--font-size-xs); line-height: var(--line-normal); color: var(--text-subtle); }
 .map-panel__door-more { margin: 8px 8px 0; padding: 0; background: none; border: 0; font: inherit; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); color: var(--letterbox); cursor: pointer; text-decoration: underline; }
 .map-panel__door-more:disabled { opacity: .6; cursor: default; }

@@ -184,6 +184,16 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // Spacing has one scale: 2, 4, 6, 8, 10, 12, 14, 16 and larger even steps (1 and 3 px
+  // only inside a badge). 5, 7, 9, 11 and 13 px were the same intentions, a pixel off.
+  it('padding, margin and gap keep to the spacing scale', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const off = [...rules.matchAll(/(?<![\w-])(?:padding|margin|gap)(?:-[a-z]+)?\s*:\s*([^;}]+)/g)]
+      .flatMap(m => m[1].trim().split(/\s+/)).filter(v => /^-?(5|7|9|11|13)px$/.test(v))
+    expect(off).toEqual([])
+  })
+
   // What lies over what is one ladder in tokens.css; a rule names its layer.
   it('a layer is a named token, and the ladder ascends', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
