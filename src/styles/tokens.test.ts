@@ -252,6 +252,7 @@ describe('text contrast', () => {
 
   it('white words read on a filled button', () => {
     expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
+    expect(ratio(token('white'), token('danger-solid'))).toBeGreaterThanOrEqual(4.5)
   })
 })
 
@@ -382,14 +383,12 @@ describe('the style files', () => {
     expect(sizes.filter(v => !v.startsWith('var(') && parseInt(v) < 20)).toEqual([])
   })
 
-  // The near shades were merged into the tokens (December 2026). What is left is the
-  // map's palette, the graded badges and the overlays. A new colour takes a token; when
-  // a literal is removed, lower the number.
-  it('the rules hold no more colours of their own than they did', () => {
+  // A colour is a token. The last twelve written into rules went in December 2026.
+  it('no rule holds a colour of its own', () => {
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const literals = rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g) ?? []
-    expect(literals.length).toBeLessThanOrEqual(24)
+    expect(literals).toEqual([])
   })
 
   it('index.css lists every file of src/styles, tokens first', () => {

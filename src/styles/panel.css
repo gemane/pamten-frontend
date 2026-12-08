@@ -276,7 +276,7 @@
 }
 .identity__tier--proof, .identity__tier--confirmed { color: var(--text-success); background: color-mix(in srgb, var(--success) 15%, transparent); }
 .identity__tier--strong { color: var(--indigo); background: color-mix(in srgb, var(--indigo) 15%, transparent); }
-.identity__tier--likely { color: var(--text-warning); background: rgba(214,158,46,0.15); }
+.identity__tier--likely { color: var(--text-warning); background: color-mix(in srgb, var(--text-warning) 15%, transparent); }
 
 .panel-section__cut {
   margin: 6px 0 2px;
@@ -500,7 +500,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 .reading-badge--narrative {
   color: var(--timeline-dropped);
-  border-color: rgba(224,135,90,0.6);
+  border-color: color-mix(in srgb, var(--timeline-dropped) 60%, transparent);
 }
 
 /* An owner listed with its own percent that the total leaves out: its shares
@@ -558,7 +558,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   letter-spacing: var(--tracking-label);
   color: var(--text-warning);
   background: var(--surface-warning);
-  border: 1px solid rgba(214, 158, 46, 0.5);
+  border: 1px solid color-mix(in srgb, var(--text-warning) 50%, transparent);
   padding: 1px 6px;
   border-radius: 99px;
   white-space: nowrap;
