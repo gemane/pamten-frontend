@@ -161,7 +161,7 @@
 .graph-actions .graph-view-switch { position: static; }
 
 /* A subsidiary the current basis cannot place — shown, but visibly not a place. */
-.map-entity-type--unknown { font-style: italic; opacity: 0.7; }
+.map-entity-type--unknown { font-style: italic; color: var(--text-muted); }
 
 .map-hint {
   position: absolute;

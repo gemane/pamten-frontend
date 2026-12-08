@@ -370,7 +370,10 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .rel-item__marker--person { border-radius: 50%; }
 
+.ownership-badges { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; }
+
 .ownership-badge {
+  color: var(--ownership, var(--text-muted));
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
@@ -438,11 +441,18 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 }
 
 /* A stale community assertion: dimmed, still present, still clickable. Removal
-   would assert something no source stated; full opacity would vouch for a fact
-   nobody has confirmed in months. */
-.rel-item--stale { opacity: var(--opacity-dimmed); }
-/* As-of view: a row the sources do not document for that year. */
-.rel-item--unknown { opacity: var(--opacity-dimmed); }
+   would assert something no source stated; full colour would vouch for a fact
+   nobody has confirmed in months.
+   Dimmed means: a fainter row, its words and badges in the muted grey without their
+   colours, its marker faded. Not the whole row at 70 % opacity, as it was: that took
+   the badges' words under 4.5 : 1 (42 of them on one company).
+   Also the as-of view's row the sources do not document for that year. */
+.rel-item.rel-item--stale, .rel-item.rel-item--unknown { background: color-mix(in srgb, var(--surface-hover) 50%, transparent); color: var(--text-muted); }
+:is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) * {
+  color: var(--text-muted);
+  border-color: color-mix(in srgb, var(--tint) 22%, transparent);
+}
+:is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) :is(.rel-item__marker, svg, img) { opacity: var(--opacity-dimmed); }
 .rel-item--unknown .rel-item__name { font-style: italic; }
 
 /* A timeline year you can travel to. Inherits the heading's look; the

@@ -184,7 +184,7 @@ of a list (they lie edge to edge, 31 px high), links inside a sentence, and `<se
 A transition takes `--duration-fast` (a hover, a press) or `--duration-slow` (something
 that slides or glows). `base.css` switches every transition and the entrance animations
 off for who asked the system for reduced motion; a spinner keeps turning. A disabled
-control is dimmed with `--opacity-disabled`, an out-of-date row with `--opacity-dimmed`.
+control is dimmed with `--opacity-disabled`, an out-of-date row is dimmed by colour: a fainter fill, its words and badges in `--text-muted`, and only its marker and icons at `--opacity-dimmed` — opacity on the whole row took its badges under the contrast standard.
 
 ### Layers and shadows
 
@@ -253,7 +253,7 @@ surfaces, in both themes. Three rules follow from that:
   rule mixes a fifth of it into the fill and half of it into the text colour for the
   words. A node colour is a fill for white words, never text on its own tint.
 
-Not held to it: a disabled control, a row dimmed as out of date, and the logo.
+Not held to it: a disabled control and the logo.
 
 ### The dev banner
 

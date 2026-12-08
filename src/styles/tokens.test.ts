@@ -36,8 +36,8 @@ function declared(selector: string): Map<string, string> {
 
 const dark = declared(':root')
 const light = declared('[data-theme="light"]')
-// Set from the markup (--depth), or by a rule for the rules beside it (--badge: a node type's colour).
-const SET_ELSEWHERE = new Set(['--depth', '--badge'])
+// Set from the markup (--depth; --ownership: the colour of a holding's kind), or by a rule for the rules beside it (--badge).
+const SET_ELSEWHERE = new Set(['--depth', '--badge', '--ownership'])
 
 describe('design tokens', () => {
   it('defines the tokens', () => {
@@ -257,6 +257,23 @@ describe('text contrast', () => {
 })
 
 describe('the style files', () => {
+  // Words are never faded by opacity, which no contrast check of a token can see: only a
+  // disabled control is, and what is no text (a marker, an icon, the logo, a sample line).
+  it('opacity fades no words but a disabled control\'s', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const faded = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(m => /(?<![-\w])opacity:\s*(0?\.\d+|var\(--opacity-dimmed\))/.test(m[2]))
+      .map(m => m[1].trim().replace(/\s+/g, ' '))
+    expect(faded.sort()).toEqual([
+      '.graph-filters__swatch',
+      '.logo-group--clickable:hover .logo',
+      '.graph-welcome__logo',
+      '.panel-empty-icon',
+      ':is(.rel-item.rel-item--stale, .rel-item.rel-item--unknown) :is(.rel-item__marker, svg, img)',
+    ].sort())
+  })
+
   // The dev site's strip has a stylesheet of its own, loaded with its component only, so
   // production carries none of it. It keeps to the same rules as the others.
   it('the dev banner\'s stylesheet is not in the bundle\'s list, and holds tokens', () => {
