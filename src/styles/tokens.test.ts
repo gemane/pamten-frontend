@@ -236,6 +236,22 @@ describe('text contrast', () => {
 })
 
 describe('the style files', () => {
+  // The dev site's strip has a stylesheet of its own, loaded with its component only, so
+  // production carries none of it. It keeps to the same rules as the others.
+  it('the dev banner\'s stylesheet is not in the bundle\'s list, and holds tokens', () => {
+    expect(styleFiles().some(f => f.includes('dev-banner'))).toBe(false)
+    const css = readFileSync(join(__dirname, 'dev-banner.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const rules = css.replace(/:root\s*\{[^}]*\}/, '')                // its own two colours and its height
+    expect(rules.match(/#[0-9a-fA-F]{3,8}\b|rgba?\(/g) ?? []).toEqual([])
+    expect(rules).toMatch(/font-size: var\(--font-size-sm\)/)
+    expect(rules).toMatch(/z-index: calc\(var\(--z-gate\) \+ 1\)/)
+    const named = [...rules.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]).filter(n => !n.startsWith('--dev-banner'))
+    expect(named.filter(n => !dark.has(n))).toEqual([])
+    // dark words on the amber: readable
+    const own = Object.fromEntries([...css.matchAll(/(--dev-banner[\w-]*):\s*(#[0-9a-f]{6})/gi)].map(m => [m[1], m[2]]))
+    expect(Object.keys(own).sort()).toEqual(['--dev-banner', '--dev-banner-text'])
+  })
+
   // Under a finger a small control answers on 44 px (base.css, pointer: coarse). Every
   // control named there gets both halves: a position to hold the area, and the area.
   it('a control with a touch area has both its halves', () => {
@@ -344,7 +360,8 @@ describe('the style files', () => {
 
   it('index.css lists every file of src/styles, tokens first', () => {
     const listed = styleFiles()
-    const onDisk = readdirSync(__dirname).filter(f => f.endsWith('.css')).map(f => `styles/${f}`).sort()
+    // all but the dev banner's, which its component loads (see the test above)
+    const onDisk = readdirSync(__dirname).filter(f => f.endsWith('.css') && f !== 'dev-banner.css').map(f => `styles/${f}`).sort()
     expect([...listed].sort()).toEqual(onDisk)
     expect(listed[0]).toBe('styles/tokens.css')
   })
