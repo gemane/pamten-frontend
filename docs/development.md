@@ -169,6 +169,14 @@ Type has tokens (`src/styles/tokens.css`), like the colours:
   spacings, in `em` and `px`, stood for these seven intentions until December 2026;
   `line-height: 1` (an icon) and `letter-spacing: 0` (switching a label's off) stay.
 
+### Layers and shadows
+
+What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest first, each
+with the things on it. A rule writes `z-index: var(--z-modal)`, never a number; a new
+layer is added to the ladder in order (a test checks both). A floating thing casts one
+of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
+`-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer.
+
 ### Keyboard focus
 
 `base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with

@@ -184,6 +184,26 @@ describe('tokens read from TypeScript', () => {
 })
 
 describe('the style files', () => {
+  // What lies over what is one ladder in tokens.css; a rule names its layer.
+  it('a layer is a named token, and the ladder ascends', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const layers = [...rules.matchAll(/z-index\s*:\s*([^;}]+)/g)].map(m => m[1].trim())
+    expect(layers.length).toBeGreaterThan(20)
+    expect(layers.filter(v => !/^var\(--z-[\w-]+\)$/.test(v))).toEqual([])
+    const ladder = [...dark].filter(([n]) => n.startsWith('--z-')).map(([, v]) => Number(v))
+    expect(ladder).toEqual([...new Set(ladder)].sort((a, b) => a - b))
+  })
+
+  // A floating thing casts one of four shadows; a glow or a ring is not a shadow token.
+  it('a drop shadow is a token', () => {
+    const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
+      .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
+    const own = [...rules.matchAll(/box-shadow\s*:\s*([^;}]+)/g)].map(m => m[1].trim())
+      .filter(v => !v.startsWith('var(--') && v !== 'none' && !v.includes('inset') && !v.startsWith('0 0 0 '))
+    expect(own).toEqual([])
+  })
+
   // Keyboard focus: one ring for everything (base.css), and a rule that removes the
   // outline draws the halo in its place, so nothing the Tab key reaches is unmarked.
   it('nothing loses its focus mark', () => {

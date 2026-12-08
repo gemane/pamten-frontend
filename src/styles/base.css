@@ -42,7 +42,7 @@ body {
   background: linear-gradient(90deg, var(--accent), var(--purple), var(--accent));
   background-size: 200% 100%;
   animation: shimmer 1.2s linear infinite;
-  z-index: 999;
+  z-index: var(--z-legend);
 }
 @keyframes shimmer {
   0%   { background-position: 100% 0; }
@@ -58,11 +58,11 @@ body {
   justify-content: center;
   background: color-mix(in srgb, var(--scrim) 55%, transparent);
   backdrop-filter: blur(2px);
-  z-index: 40;
+  z-index: var(--z-busy);
   padding: 20px;
 }
 /* Mobile: the canvas is only a half-screen split, so cover the whole viewport instead. */
-.scrape-overlay--fullscreen { position: fixed; z-index: 200; }
+.scrape-overlay--fullscreen { position: fixed; z-index: var(--z-busy-full); }
 .scrape-overlay__card {
   display: flex;
   flex-direction: column;
@@ -73,7 +73,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border-strong);
   border-radius: 14px;
-  box-shadow: 0 12px 40px var(--shadow-45);
+  box-shadow: var(--shadow-xl);
   text-align: center;
 }
 .scrape-overlay__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); color: var(--text); }
@@ -104,14 +104,14 @@ body {
 /* ── Minimum-app-version check (components/UpdateGate.tsx) ─────────────────── */
 /* Required: covers everything, on purpose — this build must not keep running. */
 .update-gate {
-  position: fixed; inset: 0; z-index: 10000;
+  position: fixed; inset: 0; z-index: var(--z-gate);
   display: flex; align-items: center; justify-content: center;
   padding: 24px; background: color-mix(in srgb, var(--scrim) 92%, transparent);
 }
 .update-gate__card {
   max-width: 360px; width: 100%; padding: 24px; border-radius: 14px;
   background: var(--surface); color: var(--text-bright); text-align: center;
-  box-shadow: 0 12px 40px var(--shadow-40);
+  box-shadow: var(--shadow-xl);
 }
 .update-gate__card h2 { margin: 0 0 10px; font-size: 20px; }
 .update-gate__card p { margin: 0 0 20px; font-size: var(--font-size-lg); line-height: var(--line-relaxed); color: var(--text-body); }
@@ -124,9 +124,9 @@ body {
 /* Available: a dismissible strip above the bottom navigation. */
 .update-banner {
   position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom, 0px));
-  z-index: 9000; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  z-index: var(--z-banner); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 12px; border-radius: 10px; background: var(--surface); color: var(--text-bright);
-  box-shadow: 0 6px 24px var(--shadow-40); font-size: var(--font-size-md);
+  box-shadow: var(--shadow-lg); font-size: var(--font-size-md);
 }
 .update-banner__text { flex: 1; min-width: 160px; }
 .update-banner__button { padding: 7px 12px; }
@@ -166,10 +166,10 @@ body {
   border: 1px solid var(--border-strong);
   border-left-width: 4px;
   border-radius: 10px;
-  box-shadow: 0 8px 24px var(--shadow-45);
+  box-shadow: var(--shadow-lg);
   font-size: var(--font-size-md);
   color: var(--text-bright);
-  z-index: 9999;
+  z-index: var(--z-toast);
   max-width: 320px;
   animation: toast-in 0.22s ease;
 }
