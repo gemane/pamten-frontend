@@ -183,6 +183,31 @@ describe('tokens read from TypeScript', () => {
   })
 })
 
+// Text has to be readable: WCAG AA asks 4.5 : 1 against what it stands on. Every token
+// that colours text is held to it on the page and the two panel surfaces, in both themes.
+// (Measured in a browser in December 2026: a fifth of the dark theme's texts and two
+// fifths of the light theme's were under it, the faintest at 1.9 : 1.)
+describe('text contrast', () => {
+  const lum = (hex: string) => {
+    const f = (i: number) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 }
+    return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5)
+  }
+  const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+  const TEXT = ['text', 'text-muted', 'text-soft', 'text-subtle', 'text-dim', 'text-faint', 'text-link', 'text-accent',
+    'text-success', 'text-warning', 'text-danger', 'grey', 'steel', 'ash']
+  const ON = ['page', 'surface', 'surface-raised']
+  for (const theme of ['dark', 'light'] as const) {
+    it(`every text colour reads on every surface (${theme})`, () => {
+      const low = TEXT.flatMap(t => ON.map(b => [t, b, Math.round(ratio(token(t, theme), token(b, theme)) * 100) / 100] as const))
+        .filter(([, , r]) => r < 4.5)
+      expect(low).toEqual([])
+    })
+  }
+  it('white words read on a filled button', () => {
+    expect(ratio(token('white'), token('accent-solid'))).toBeGreaterThanOrEqual(4.5)
+  })
+})
+
 describe('the style files', () => {
   // Under a finger a small control answers on 44 px (base.css, pointer: coarse). Every
   // control named there gets both halves: a position to hold the area, and the area.

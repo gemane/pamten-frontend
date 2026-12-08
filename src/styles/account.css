@@ -67,7 +67,7 @@
 }
 
 .modal__tab:hover { color: var(--text); }
-.modal__tab--active { color: var(--accent); border-bottom-color: var(--accent); }
+.modal__tab--active { color: var(--text-accent); border-bottom-color: var(--accent); }
 
 .modal__form {
   display: flex;
@@ -124,7 +124,7 @@
   gap: 8px;
   margin-top: 8px;
   padding: 12px;
-  background: var(--accent);
+  background: var(--accent-solid);
   color: var(--white);
   border: none;
   border-radius: 8px;
@@ -152,7 +152,7 @@
   background: none;
   border: none;
   padding: 2px 0;
-  color: var(--accent);
+  color: var(--text-accent);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
@@ -172,7 +172,7 @@
   color: var(--cloud);
   line-height: var(--line-relaxed);
 }
-.modal__success-icon { font-size: 32px; color: var(--success); }
+.modal__success-icon { font-size: 32px; color: var(--text-success); }
 
 .modal__heading {
   display: flex;
@@ -263,7 +263,7 @@
 .mfa-box__desc--warn { color: var(--text-warning); }
 .mfa-box__manual { font-size: var(--font-size-xs); color: var(--steel); line-height: var(--line-relaxed); margin: 0; }
 .mfa-box__manual code { color: var(--cloud); letter-spacing: var(--tracking-wide); word-break: break-all; }
-.mfa-box__status { display: flex; align-items: center; gap: 8px; color: var(--success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
+.mfa-box__status { display: flex; align-items: center; gap: 8px; color: var(--text-success); font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); margin: 0; }
 .mfa-qr {
   align-self: center;
   padding: 10px;
@@ -286,7 +286,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  background: var(--accent);
+  background: var(--accent-solid);
   color: var(--white);
   border: none;
   border-radius: 8px;
@@ -327,8 +327,8 @@
   letter-spacing: var(--tracking-label);
 }
 
-.user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-.user-badge__role--contributor { background: var(--success-15); color: var(--success); }
+.user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
+.user-badge__role--contributor { background: var(--success-15); color: var(--text-success); }
 .user-badge__role--viewer      { background: color-mix(in srgb, var(--white) 6%, transparent); color: var(--slate); }
 
 /* ── User management (admin Settings panel) ─────────────────────── */

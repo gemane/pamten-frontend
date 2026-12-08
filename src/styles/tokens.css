@@ -8,7 +8,7 @@
   --duration-fast: 0.15s;
   --duration-slow: 0.25s;
   --opacity-disabled: 0.5;
-  --opacity-dimmed: 0.5;
+  --opacity-dimmed: 0.7;
 
   /* Keyboard focus: the ring round whatever the Tab key has reached, and the halo
      of a text field that is being typed in. */
@@ -16,6 +16,10 @@
   --focus-halo: 0 0 0 3px color-mix(in srgb, var(--text-link) 30%, transparent);
   /* Touch: the least area a control answers on under a finger. */
   --touch-target: 44px;
+  /* The accent where it has to be read: as text (a count, the active tab), and as the
+     fill of a button with white words on it. --accent itself is for lines and tints. */
+  --text-accent: #70a8e1;
+  --accent-solid: #2a77c7;
   /* Type. The sizes most text uses, from the smallest label to a panel's title; a
      heading larger than that is written out where it stands. The four weights. The
      monospace family, for ids and codes. */
@@ -44,11 +48,11 @@
   --accent: #4a90d9;
   --white: #ffffff;
   --black: #000000;
-  --steel: #8892a4;
-  --slate: #4a5568;
-  --grey: #718096;
+  --steel: #969fae;
+  --slate: #939fb2;
+  --grey: #8996a8;
   --pale: #eaeaea;
-  --ash: #7d8aa0;
+  --ash: #8995a9;
   --cloud: #cbd5e0;
   --navy-line: #2a3a5a;
   --danger-soft: #e87c6e;
@@ -59,7 +63,7 @@
   --accent-bright: #3d7cef;
   --accent-dark: #357abd;
   --purple: #8e44ad;
-  --indigo: #6c7ae0;
+  --indigo: #99a3ea;
   --success-15: rgba(46,204,113,0.15);
   --danger-10: rgba(231,76,60,0.1);
   --danger-25: rgba(231,76,60,0.25);
@@ -97,11 +101,11 @@
   --text-max: #ffffff;
   --text-strong: #cbd5e1;
   --text-body: #c3ccda;
-  --text-muted: #8892a4;
+  --text-muted: #969fae;
   --text-subtle: #9db0d0;
-  --text-soft: #8892a4;
-  --text-dim: #6b7a92;
-  --text-faint: #4a5568;
+  --text-soft: #969fae;
+  --text-dim: #8995a8;
+  --text-faint: #8895ab;
   --text-link: #7aa2e0;
   --accent-strong: #4a90d9;
   --text-success: #7ee29b;
@@ -140,7 +144,7 @@
   --ownership-majority: #2ecc71;
   --ownership-minority: #f39c12;
   --ownership-controlling: #ee6a5c;
-  --role: #8c98ee;
+  --role: #99a4f0;
   /* The map. A pin is amber under Headquarters and violet under Registered, lighter
      for the company the map is about than for its subsidiaries (-sub); the country a
      pin stands on is the same colour, darkened (-land). Read in TypeScript through
@@ -199,6 +203,12 @@
   --edge-parent: #8892a4;
 }
 [data-theme="light"] {
+  --slate: #4a5568;
+  --text-accent: #2467ac;
+  --indigo: #4355d7;
+  --ash: #566376;
+  --steel: #566376;
+  --grey: #566376;
   --shadow-45: rgba(0,0,0,0.18);
   --shadow-40: rgba(0,0,0,0.15);
   --text: #1a202c;
@@ -208,13 +218,13 @@
   --text-body: #2d3748;
   --text-muted: #4a5568;
   --text-subtle: #4a5568;
-  --text-soft: #718096;
+  --text-soft: #566376;
   --text-dim: #5a6b8a;
-  --text-faint: #718096;
-  --text-link: #2d6cdf;
+  --text-faint: #566376;
+  --text-link: #205ed0;
   --accent-strong: #2b6cb0;
-  --text-success: #1e8449;
-  --text-warning: #9a6a10;
+  --text-success: #1c7b44;
+  --text-warning: #895e0e;
   --text-danger: #c0392b;
   --surface: #ffffff;
   --surface-raised: #ffffff;
@@ -239,9 +249,9 @@
   --letterbox: #6b46c1;
   --letterbox-line: #805ad5;
   --ownership-majority: #1e8449;
-  --ownership-minority: #8f6a00;
+  --ownership-minority: #896500;
   --ownership-controlling: #d11a4a;
-  --role: #5462d0;
+  --role: #4251cb;
   --map-sea: #dde3ec;
   --map-land: #c8d4e8;
   --map-land-hover: #b4c4da;
