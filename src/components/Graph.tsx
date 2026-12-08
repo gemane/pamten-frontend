@@ -221,7 +221,7 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
         'target-arrow-color': token('edge-votes'),
         'line-style': 'dashed',
         width: 'mapData(votingPowerPct, 0, 100, 2, 7)' as unknown as number,
-        color: token('edge-votes-text'),
+        color: token('edge-votes-text', theme),
       },
     },
     {

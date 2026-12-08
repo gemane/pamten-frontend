@@ -13,6 +13,10 @@
  */
 
 /** Cytoscape renders the graph at this scale; the frame and the header follow. */
+/** A size or weight token as a number: the canvas is set in the app's own type. */
+const px = (name: string) => parseFloat(token(name))
+const BOLD = px('font-weight-bold'), MEDIUM = px('font-weight-medium'), REGULAR = px('font-weight-regular')
+
 export const EXPORT_SCALE = 2
 /** The frame around the graph, CSS px (scaled on export). */
 export const EXPORT_BORDER = 24
@@ -20,22 +24,22 @@ export const EXPORT_BORDER = 24
  *  subtitle — CSS px. */
 export const BRAND_MARK = 44
 export const BRAND_FONT = 28
-export const BRAND_SUB_FONT = 13
+export const BRAND_SUB_FONT = px('font-size-md')
 export const BRAND_GAP = 10
 export const BRAND_NAME = 'Owlgraph'
 export const BRAND_SUBTITLE = 'Ownership Graph'
 /** The company's name and the date, right-aligned — CSS px; a long name
  *  shrinks down to the minimum rather than running under the brand. */
 export const TITLE_FONT = 20
-export const TITLE_MIN_FONT = 12
-export const DATE_FONT = 13
+export const TITLE_MIN_FONT = px('font-size-sm')
+export const DATE_FONT = px('font-size-md')
 /** The footer: the legend's swatches and labels, the filters, the link — CSS px. */
-export const LEGEND_FONT = 12
+export const LEGEND_FONT = px('font-size-sm')
 const LEGEND_SWATCH = 14
 const LEGEND_LINE = 24
 const LEGEND_ITEM_GAP = 18
-export const FOOTER_FONT = 13
-export const FOOTER_MIN_FONT = 10
+export const FOOTER_FONT = px('font-size-md')
+export const FOOTER_MIN_FONT = px('font-size-2xs')
 /** Where the two rows of the band sit, as fractions of the mark's height. */
 const ROW_1 = 0.35
 const ROW_2 = 0.8
@@ -112,6 +116,8 @@ export interface ExportContext {
   beginPath(): void
   arc(x: number, y: number, r: number, start: number, end: number): void
   moveTo(x: number, y: number): void
+  arcTo(x1: number, y1: number, x2: number, y2: number, r: number): void
+  closePath(): void
   lineTo(x: number, y: number): void
   fill(): void
   stroke(): void
@@ -122,7 +128,7 @@ export interface ExportContext {
  *  or a line kind (solid or dashed), as the graph draws it. */
 export type LegendItem =
   | { kind: 'node'; label: string; fill: string; border: string; round?: boolean }
-  | { kind: 'line'; label: string; color: string; dashed?: boolean }
+  | { kind: 'line'; label: string; color: string; dashed?: boolean; dotted?: boolean }
 
 export interface ExportText {
   /** The company at the centre. */
@@ -155,18 +161,18 @@ export function drawExport(
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   ctx.fillStyle = BRAND_COLOR
-  ctx.font = font(800, layout.name.font)
+  ctx.font = font(BOLD, layout.name.font)
   ctx.fillText(BRAND_NAME, brandX, layout.name.y)
   ctx.fillStyle = EXPORT_MUTED[text.theme]
-  ctx.font = font(500, layout.subtitle.font)
+  ctx.font = font(MEDIUM, layout.subtitle.font)
   ctx.fillText(BRAND_SUBTITLE, brandX, layout.subtitle.y)
 
   // the company and the date, right — the name shrunk to fit the room left
   // of the brand, down to the minimum
   ctx.textAlign = 'right'
-  ctx.font = font(800, layout.name.font)
+  ctx.font = font(BOLD, layout.name.font)
   const nameW = ctx.measureText(BRAND_NAME).width
-  ctx.font = font(500, layout.subtitle.font)
+  ctx.font = font(MEDIUM, layout.subtitle.font)
   const subW = ctx.measureText(BRAND_SUBTITLE).width
   const gap = layout.name.x - layout.mark.x - layout.mark.w
   const room = layout.title.x - (brandX + Math.max(nameW, subW)) - 2 * gap
@@ -178,11 +184,11 @@ export function drawExport(
       ctx.font = font(weight, size)
     }
   }
-  fit(text.title, 700, layout.title.font, layout.title.minFont, room)
+  fit(text.title, BOLD, layout.title.font, layout.title.minFont, room)
   ctx.fillStyle = EXPORT_TEXT[text.theme]
   ctx.fillText(text.title, layout.title.x, layout.title.y)
   ctx.fillStyle = EXPORT_MUTED[text.theme]
-  ctx.font = font(500, layout.date.font)
+  ctx.font = font(MEDIUM, layout.date.font)
   ctx.fillText(text.date, layout.date.x, layout.date.y)
 
   ctx.drawImage(images.graph, layout.graph.x, layout.graph.y, layout.graph.w, layout.graph.h)
@@ -193,11 +199,11 @@ export function drawExport(
   const half = (f.right - f.x) / 2
   ctx.textAlign = 'right'
   ctx.fillStyle = EXPORT_TEXT[text.theme]
-  fit(text.filters, 500, f.font, f.minFont, half)
+  fit(text.filters, MEDIUM, f.font, f.minFont, half)
   ctx.fillText(text.filters, f.right, f.y1)
   const filtersW = ctx.measureText(text.filters).width
   ctx.fillStyle = EXPORT_MUTED[text.theme]
-  fit(text.link, 400, f.font, f.minFont, half)
+  fit(text.link, REGULAR, f.font, f.minFont, half)
   ctx.fillText(text.link, f.right, f.y2)
   const rightW = Math.max(filtersW, ctx.measureText(text.link).width)
 
@@ -207,7 +213,7 @@ export function drawExport(
   const swatch = LEGEND_SWATCH * scale, line = LEGEND_LINE * scale, itemGap = LEGEND_ITEM_GAP * scale, pad = 6 * scale
   const legendRight = f.right - rightW - 2 * gap
   ctx.textAlign = 'left'
-  ctx.font = font(500, f.legendFont)
+  ctx.font = font(MEDIUM, f.legendFont)
   let x = f.x
   let row: number | null = f.y1
   for (const item of text.legend) {
@@ -221,13 +227,20 @@ export function drawExport(
       ctx.lineWidth = 1.5 * scale
       ctx.beginPath()
       if (item.round) ctx.arc(x + swatch / 2, row, swatch / 2, 0, 2 * Math.PI)
-      else { ctx.moveTo(x, row - swatch / 2); ctx.lineTo(x + swatch, row - swatch / 2); ctx.lineTo(x + swatch, row + swatch / 2); ctx.lineTo(x, row + swatch / 2); ctx.lineTo(x, row - swatch / 2) }
+      else {
+        // rounded, as the graph draws a company: four sides, four corners
+        const r = swatch * 0.22, top = row - swatch / 2, right = x + swatch, bottom = row + swatch / 2
+        ctx.moveTo(x + r, top)
+        ctx.arcTo(right, top, right, bottom, r); ctx.arcTo(right, bottom, x, bottom, r)
+        ctx.arcTo(x, bottom, x, top, r); ctx.arcTo(x, top, right, top, r)
+        ctx.closePath()
+      }
       ctx.fill()
       ctx.stroke()
     } else {
       ctx.strokeStyle = item.color
       ctx.lineWidth = 2.5 * scale
-      ctx.setLineDash(item.dashed ? [5 * scale, 4 * scale] : [])
+      ctx.setLineDash(item.dotted ? [1.5 * scale, 3 * scale] : item.dashed ? [5 * scale, 4 * scale] : [])
       ctx.beginPath()
       ctx.moveTo(x, row)
       ctx.lineTo(x + line, row)
@@ -276,10 +289,10 @@ export function legendItems(
   }
   const nodes: LegendItem[] = [...['company'], ...ENTITY_SUBTYPES, 'person'].filter(k => nodeTypes.has(k))
     .map(k => ({ kind: 'node', label: t(`legend.${k}`), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border, round: k === 'person' }))
-  const LINES: Record<string, { color: string; dashed?: boolean }> = {
+  const LINES: Record<string, { color: string; dashed?: boolean; dotted?: boolean }> = {
     fullMajority: { color: token('ownership-majority', theme) }, minority: { color: token('ownership-minority', theme) }, controlling: { color: token('ownership-controlling', theme) },
     votingPower: { color: token('edge-votes'), dashed: true }, ultimateParent: { color: token('edge-parent'), dashed: true },
-    role: { color: token('role', theme), dashed: true }, voting_group: { color: token('entity-group'), dashed: true },
+    role: { color: token('role', theme), dashed: true }, voting_group: { color: token('entity-group'), dotted: true },   // dotted in the graph too
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))
     .map(k => ({ kind: 'line', label: t(`legend.${k}`), ...LINES[k] }))

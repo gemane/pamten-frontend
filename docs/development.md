@@ -194,6 +194,16 @@ layer is added to the ladder in order (a test checks both). A floating thing cas
 of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
 `-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer.
 
+### The exported picture
+
+`utils/exportPng.ts` draws the frame round the graph on a canvas, so it cannot use the
+stylesheet; it reads the same tokens through `token()`: its colours, its weights
+(`--font-weight-*`) and its small sizes (`--font-size-*`). Only the brand name and the
+company's title state their own size. The legend draws a thing as the graph draws it: a
+rounded square for a company, a circle for a person, a dashed or dotted line where the
+graph's is. A colour the graph writes as text (a voting-power percentage) needs a value
+for each theme.
+
 ### Keyboard focus
 
 `base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with

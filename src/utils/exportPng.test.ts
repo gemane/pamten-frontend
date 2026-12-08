@@ -16,7 +16,7 @@ function recorder() {
     font: state.font, baseline: state.textBaseline, align: state.textAlign, dash: state.dash })
   const ctx = Object.assign(state, {
     fillRect: rec('fillRect'), fillText: rec('fillText'), drawImage: rec('drawImage'),
-    beginPath: rec('beginPath'), arc: rec('arc'), moveTo: rec('moveTo'), lineTo: rec('lineTo'), fill: rec('fill'), stroke: rec('stroke'),
+    beginPath: rec('beginPath'), arc: rec('arc'), arcTo: rec('arcTo'), closePath: rec('closePath'), moveTo: rec('moveTo'), lineTo: rec('lineTo'), fill: rec('fill'), stroke: rec('stroke'),
     setLineDash: (d: number[]) => { state.dash = d },
     measureText: (s: string) => ({ width: s.length * 0.6 * Number(/ (\d+)px/.exec(state.font)?.[1] ?? 0) }),
   })
@@ -113,7 +113,8 @@ describe('drawExport — what goes onto the canvas', () => {
     drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, text)
     const [name, sub] = texts(calls)
     expect(name).toMatchObject({ args: [BRAND_NAME, l.name.x, l.name.y], fillStyle: BRAND_COLOR, baseline: 'middle', align: 'left' })
-    expect(name.font).toBe(`800 ${l.name.font}px Inter`)
+    // bold as in the app, not the extra-bold it once was: the weight is the token's
+    expect(name.font).toBe(`${token('font-weight-bold')} ${l.name.font}px Inter`)
     expect(sub).toMatchObject({ args: [BRAND_SUBTITLE, l.subtitle.x, l.subtitle.y], fillStyle: EXPORT_MUTED.light, align: 'left' })
     expect(sub.font).toBe(`500 ${l.subtitle.font}px Inter`)
   })
@@ -188,8 +189,9 @@ describe('drawExport — the footer', () => {
     expect(labels.every(c => c.font === `500 ${l.footer.legendFont}px Inter`)).toBe(true)
     const xs = labels.map(c => c.args[1] as number)
     expect([...xs].sort((a, b) => a - b)).toEqual(xs)
-    // a square for a company, a circle for a person, a dashed line for a role
+    // a rounded square for a company (four corners), a circle for a person, a dashed line for a role
     expect(calls.filter(c => c.op === 'arc')).toHaveLength(1)
+    expect(calls.filter(c => c.op === 'arcTo')).toHaveLength(4)
     expect(calls.find(c => c.op === 'fill' && c.fillStyle === '#4A90D9')).toBeDefined()
     const roleStroke = calls.filter(c => c.op === 'stroke' && c.strokeStyle === '#6c7ae0')
     expect(roleStroke).toHaveLength(1)
@@ -211,6 +213,22 @@ describe('drawExport — the footer', () => {
     // nothing runs under the right block
     const rightLeft = narrow.footer.right - text.link.length * 0.6 * narrow.footer.font
     for (const c of labels) expect((c.args[1] as number) + String(c.args[0]).length * 0.6 * narrow.footer.legendFont).toBeLessThan(rightLeft)
+  })
+})
+
+describe('the export is set in the app\'s type', () => {
+  it('takes its small sizes from the type tokens', () => {
+    expect(DATE_FONT).toBe(parseFloat(token('font-size-md')))
+    expect(TITLE_MIN_FONT).toBe(parseFloat(token('font-size-sm')))
+  })
+
+  it('draws a voting group\'s line dotted, as the graph does, and a role\'s dashed', () => {
+    const { ctx, calls } = recorder()
+    const l = exportLayout(graph)
+    drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, { ...text, legend: [
+      { kind: 'line', label: 'Group', color: '#111111', dotted: true }, { kind: 'line', label: 'Role', color: '#222222', dashed: true }] })
+    const dash = (colour: string) => calls.find(c => c.op === 'stroke' && c.strokeStyle === colour)!.dash
+    expect(dash('#111111')[0]).toBeLessThan(dash('#222222')[0])
   })
 })
 

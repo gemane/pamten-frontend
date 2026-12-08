@@ -201,6 +201,7 @@
   --edge-parent: #8892a4;
 }
 [data-theme="light"] {
+  --edge-votes-text: #7d3c98;
   --slate: #4a5568;
   --text-accent: #2467ac;
   --indigo: #4355d7;
