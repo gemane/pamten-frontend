@@ -40,11 +40,35 @@ export function useMediaImage(kind: MediaKind, id: string | undefined): NodeImag
   return image
 }
 
+/** The longest author line the caption shows; the rest is behind the link. */
+export const AUTHOR_MAX = 48
+
+/** An author field as the caption shows it. Commons' field is free text and
+ *  some uploaders paste whole addresses into it (Investor AB's logo: two
+ *  80-character links to the artwork), which filled four lines under a
+ *  small logo. An address is shown as its site, and a line still too long
+ *  ends in "…"; the full text stays on the linked file page and in the
+ *  link's tooltip. */
+export function shortAuthor(author: string): string {
+  const text = author
+    // a bracket or full stop closing the sentence is not part of the address
+    .replace(/https?:\/\/[^\s<>"]+?(?=[).,;]*(?:[\s<>"]|$))/gi, url => {
+      try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url }
+    })
+    .replace(/\s+/g, ' ').trim()
+  return text.length > AUTHOR_MAX ? `${text.slice(0, AUTHOR_MAX - 1).trimEnd()}…` : text
+}
+
+interface CreditPart { text: string; href: string; title?: string }
+
 /** The caption parts in order: who, under what, from where. A public-domain
  *  file with no author named reads "Public domain · Wikimedia Commons". */
-export function creditParts(credit: MediaImage): { text: string; href: string }[] {
-  const parts: { text: string; href: string }[] = []
-  if (credit.author) parts.push({ text: credit.author, href: credit.file_page })
+export function creditParts(credit: MediaImage): CreditPart[] {
+  const parts: CreditPart[] = []
+  if (credit.author) {
+    const text = shortAuthor(credit.author)
+    parts.push({ text, href: credit.file_page, ...(text !== credit.author ? { title: credit.author } : {}) })
+  }
   parts.push({ text: credit.license, href: credit.license_url || credit.file_page })
   parts.push({ text: credit.source, href: credit.file_page })
   return parts
@@ -59,7 +83,7 @@ export default function ImageCredit({ credit, kind }: { credit: MediaImage; kind
       {creditParts(credit).map((p, i) => (
         <span key={i}>
           {i > 0 && ' · '}
-          <a href={p.href} target="_blank" rel="noreferrer">{p.text}</a>
+          <a href={p.href} title={p.title} target="_blank" rel="noreferrer">{p.text}</a>
         </span>
       ))}
     </div>
