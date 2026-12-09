@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { GraphElement } from '../types'
+import { token } from '../styles/tokens'
 
 const ruleFor = (selector: string) =>
   buildStylesheet('dark').find(r => (r as { selector: string }).selector === selector)
@@ -573,10 +574,10 @@ describe('classifyElements — the as-of view', () => {
   it('the stylesheet dims what is unknown', () => {
     const sheet = buildStylesheet('dark') as { selector: string; style: Record<string, unknown> }[]
     const edge = sheet.find(s => s.selector === 'edge.unknown')!
-    const nd = sheet.find(s => s.selector === 'node.unknown')!
+    const nd = sheet.find(s => s.selector.split(', ').includes('node.unknown'))!
     expect(edge.style['line-style']).toBe('dashed')
-    expect(Number(edge.style.opacity)).toBeLessThan(1)
-    expect(Number(nd.style.opacity)).toBeLessThan(1)
+    expect(Number(edge.style['line-opacity'])).toBeLessThan(1)
+    expect(Number(nd.style['background-opacity'])).toBeLessThan(1)
   })
 })
 
@@ -712,5 +713,63 @@ describe('edge width', () => {
     const widths = rules.filter(r => 'width' in (r.style as object))
     expect(widths.map(r => [r.selector, (r.style as { width: unknown }).width])).toEqual([['edge', EDGE_WIDTH]])
     expect(rules.length).toBeGreaterThan(8)
+  })
+})
+
+// The panel dims the row of a holding no source confirms any more. The graph drew the
+// same holding at full strength, so the two disagreed about what is certain.
+describe('a holding no source confirms any more is dimmed in the graph too', () => {
+  const n = (id: string) => ({ data: { id, label: id, nodeType: 'entity', raw: {} } }) as unknown as GraphElement
+  const e = (source: string, target: string, extra: Record<string, unknown> = {}) =>
+    ({ data: { id: `${source}__owns__${target}`, source, target, edgeType: 'owns', stakePct: 10, ...extra } }) as unknown as GraphElement
+  const els = [n('c'), n('firm'), n('old'), n('both'), n('up'),
+    e('c', 'firm'), e('c', 'old', { stale: true }),
+    e('c', 'both', { stale: true }), e('firm', 'both'),
+    e('up', 'c', { stale: true })]
+
+  it('dims the line, and the node when none of its links is firm', () => {
+    const { staleEdges, staleNodes, unknownEdges, unknownNodes } = classifyElements(els, ANY_STAKE, 'c', null)
+    expect(staleEdges).toEqual(new Set(['c__owns__old', 'c__owns__both', 'up__owns__c']))
+    expect(staleNodes).toEqual(new Set(['old', 'up']))      // 'both' has a firm link, 'c' is the centre
+    expect(unknownEdges.size + unknownNodes.size).toBe(0)
+  })
+
+  it('leaves a node the day already dims to that reason', () => {
+    const dated = [n('c'), n('x'), e('c', 'x', { sourceDate: '2025-06-30' })]
+    const { staleNodes, unknownNodes } = classifyElements(dated, ANY_STAKE, 'c', '2019-12-31')
+    expect(unknownNodes).toEqual(new Set(['x']))
+    expect(staleNodes.size).toBe(0)
+  })
+
+  it('a hidden line dims nobody', () => {
+    // ended before the day: not drawn, so it is nobody's dimmed line
+    const { visible, staleEdges, staleNodes } = classifyElements(
+      [n('c'), n('firm'), n('old'), e('c', 'firm', { since: '2010-01-01' }),
+       e('c', 'old', { stale: true, since: '2010-01-01', until: '2015-01-01' })],
+      ANY_STAKE, 'c', '2019-12-31')
+    expect(visible.map(el => el.data.id)).not.toContain('old')
+    expect(staleEdges.size).toBe(0)
+    expect(staleNodes.size).toBe(0)
+  })
+
+  it('fades both reasons alike, and keeps the unconfirmed line solid', () => {
+    const sheet = buildStylesheet('dark') as { selector: string; style: Record<string, unknown> }[]
+    const style = (sel: string) => sheet.find(r => r.selector.split(', ').includes(sel))?.style
+    expect(style('edge.stale')).toEqual({ 'line-opacity': DIM_EDGE })
+    expect(style('edge.unknown')).toEqual({ 'line-style': 'dashed', 'line-opacity': DIM_EDGE })
+    expect(style('node.stale')).toBe(style('node.unknown'))
+  })
+
+  it('dims a node as the panel dims a row: a fainter box, muted words that stay readable', () => {
+    for (const theme of ['dark', 'light'] as const) {
+      const sheet = buildStylesheet(theme) as { selector: string; style: Record<string, unknown> }[]
+      const node = sheet.find(r => r.selector.split(', ').includes('node.stale'))!.style
+      expect(node).toEqual({
+        'background-opacity': DIM_NODE, 'border-opacity': DIM_NODE, color: token('text-muted', theme),
+      })
+      // never the whole node see-through: its name would fade with the box
+      expect(node).not.toHaveProperty('opacity')
+      expect(node).not.toHaveProperty('text-opacity')
+    }
   })
 })

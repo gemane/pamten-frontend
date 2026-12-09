@@ -200,7 +200,7 @@ of a list (they lie edge to edge, 31 px high), links inside a sentence, and `<se
 A transition takes `--duration-fast` (a hover, a press) or `--duration-slow` (something
 that slides or glows). `base.css` switches every transition and the entrance animations
 off for who asked the system for reduced motion; a spinner keeps turning. A disabled
-control is dimmed with `--opacity-disabled`, an out-of-date row is dimmed by colour: a fainter fill, its words and badges in `--text-muted`, and only its marker and icons at `--opacity-dimmed` — opacity on the whole row took its badges under the contrast standard.
+control is dimmed with `--opacity-disabled`, an out-of-date row is dimmed by colour: a fainter fill, its words and badges in `--text-muted`, and only its marker and icons at `--opacity-dimmed` — opacity on the whole row took its badges under the contrast standard. The graph dims the same things the same way (`DIM_NODE`, `DIM_EDGE` in `Graph.tsx`): a node's fill and border fade and its name turns `--text-muted`, a line fades through `line-opacity` — never `opacity` on the whole node, which made white names on a pale box unreadable.
 
 ### Layers and shadows
 
