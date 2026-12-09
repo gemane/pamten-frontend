@@ -1,6 +1,6 @@
 # Development
 
-The branch rules GitHub enforces and how security updates arrive. The branch flow itself is in the [README](../README.md).
+The branch rules GitHub enforces, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
 
 ## Branch protection
 
@@ -11,6 +11,10 @@ Keep the two repos in step — a frontend change that needs a backend change sho
 ## Security updates
 
 **Security updates** (since 2026-10-24). The CI job `Dependency audit` runs `npm audit` on every push and PR: production dependencies at high or critical fail the job (that is what ships — the web bundle and the Android app), the dev tree (vite, vitest, the Capacitor CLI) only warns, since those advisories are frequent and reach no user. It is not a required check, so an advisory without a fixed release does not block unrelated work. Dependabot opens a PR against `develop` for a locked package with a known vulnerability (`.github/dependabot.yml`: security updates only, no version-bump PRs). To clear a finding by hand run `npm audit fix` — with a current npm (`npx -y npm@latest audit fix`) if the installed one crashes in its peer resolver, and never with `--legacy-peer-deps`, which drops peer packages such as `@testing-library/dom` from the lock. When the only fix `npm audit` offers is a breaking change to the package that pulls the vulnerable one in, pin the patched version under that package in `overrides` instead — e.g. `"xcode": { "uuid": "^11.1.1" }` (2026-10-27, GHSA-w5hq-g745-h8pq: the Capacitor CLI's `xcode@3` locks `uuid@7`, and the offered fix was a CLI downgrade; `xcode` only calls `uuid.v4()`, which 11 still exports for `require`). Also `"tar": "^8.1.0"` (2026-12-03, Dependabot alerts 8–10 and 14–27, fifteen of them high: path escapes through symlinks, PAX header forgery, extraction deadlocks; every fix is in tar 8.0.x). The Capacitor CLI asks for `tar@^7.5.3`, and its newest release (9.0.0) still does, so only an override reaches 8. The CLI makes one call, `tar.extract({ file, cwd })`, on its own bundled template archives (`util/template.js`, `util/spm.js`); all five of them unpack to the same files with the same modes under 7.5.22 and 8.1.0, and `npx cap sync android` runs through. tar 8 needs Node 22, which every workflow uses. Check this override again when the CLI moves to tar 8 itself.
+
+**The dev server never listens on a public address** (2026-12-08). `npm run dev` stays on `localhost`; to look at a build from another machine, serve the static output of `npm run build` or forward the port through SSH (`ssh -L 5173:127.0.0.1:5173 <host>`). Never `--host 0.0.0.0`, never `server.allowedHosts: true`. A dev server executes code on the machine it runs on, so a flaw in it is a flaw in that machine: vite 8.3.5, started with `--host 0.0.0.0` for a preview, was taken over 36 seconds after it came up through GHSA-p4f5-76q4-ffq7 (critical: remote code execution through the `__vite-browser-external` virtual module, vite 8.3.0–8.3.6, fixed in 8.3.7), and everything the account could read had to be replaced. `package.json` asks for `vite ^8.3.8` since then, so no install can resolve the affected range.
+
+**`npm audit` does not see every advisory.** That one was published in vite's own repository on 2026-11-10 and four weeks later was still in neither the GitHub advisory database nor npm's, so the audit job and Dependabot both reported nothing. For the tools that run code on a developer machine (vite, vitest), read the project's own list when updating: `gh api repos/vitejs/vite/security-advisories`.
 
 ## Styling
 
