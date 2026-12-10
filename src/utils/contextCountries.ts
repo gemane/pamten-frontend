@@ -32,7 +32,7 @@ export function buildContextCountries(
   if (!selectedNode || selectedNode.nodeType !== 'entity') return []
 
   const result: ContextCountry[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, ContextCountry>()
 
   const addEntity = (raw: Entity, id: string, role: 'primary' | 'subsidiary') => {
     const country = basisCountry(raw, basis) ?? cache.get(id)?.country
@@ -43,10 +43,13 @@ export function buildContextCountries(
     // One marker per role and country: a parent with forty Cayman subsidiaries
     // should not stack forty pins on Grand Cayman.
     const key = `${role}:${country}`
-    if (seen.has(key)) return
-    seen.add(key)
+    // …but the one pin stands for all forty: each is recorded on it, so the
+    // row of any of them in the map panel can point at it.
+    const marker = seen.get(key)
+    if (marker) { marker.ids!.push(id); return }
     cache.set(id, { country, lat, lng })
     result.push({
+      ids: [id],
       country, role, lat, lng, label: raw.name, basis,
       city: basis === 'hq' ? raw.hq_city : undefined,
       // The address the pin actually stands on, so the detail popup does not
@@ -55,6 +58,7 @@ export function buildContextCountries(
       legalAddress: basis === 'hq' ? raw.address : undefined,
       precise: coords?.precise ?? false,
     })
+    seen.set(key, result[result.length - 1])
   }
 
   addEntity(selectedNode.raw as Entity, selectedNode.id, 'primary')

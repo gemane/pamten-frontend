@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiArrowLeft, FiMapPin, FiLoader, FiChevronRight, FiChevronDown, FiMoreVertical, FiShare2, FiFlag } from 'react-icons/fi'
 import { countryName } from '../utils/isoCountries'
@@ -10,6 +10,8 @@ import { colorFor } from '../utils/entityColors'
 import ActionMenu from './ActionMenu'
 import ReportModal from './ReportModal'
 import { useAddressPages } from '../hooks/useAddressPages'
+import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
+import { FOCUS_ATTR } from '../utils/graphFocus'
 
 // Was a three-entry copy of the palette — see ScraperPanel for the same fix.
 const typeColor = (type?: string | null) => colorFor('entity', type).fillVar
@@ -33,6 +35,13 @@ function EntityItem({ entity, onLoad }: EntityItemProps) {
 }
 
 /** How many neighbours the map panel names before "show more". */
+/** A subsidiary row of the map panel: in focus (its marker is the one drawn
+ *  larger on the map) and/or lit (the marker under the mouse stands for it). */
+export function rowClass(focused: boolean, pinHovered: boolean): string {
+  return ['map-entity-item', focused && 'map-entity-item--focus', pinHovered && 'map-entity-item--pin-hover']
+    .filter(Boolean).join(' ')
+}
+
 export const PANEL_DOOR_ROWS = 8
 
 /**
@@ -134,11 +143,24 @@ interface MapPanelProps {
   /** Open the street map of the selected company's pin; absent when the pin
    *  has no coordinate — the address is then plain text. */
   onOpenPin?: () => void
+  /** The subsidiary rows point at the map, as the node panel's rows point at
+   *  the graph: the row under the mouse (`hover`, desktop) or on the panel's
+   *  centre line while scrolling (`center`, phone) is reported, and the map
+   *  draws its marker larger. `focusedId` comes back so the row in focus is
+   *  shown a shade darker — on a phone that is what says which row the
+   *  growing marker answers to. */
+  focusMode?: GraphFocusMode
+  onFocus?: (id: string | null) => void
+  focusedId?: string | null
+  /** The companies of the marker under the mouse on the map (desktop): their
+   *  rows are lit — one marker per country, so it may be several rows. */
+  pinHoverIds?: string[] | null
 }
 
 export default function MapPanel({
   countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading,
   basis = 'jurisdiction', contextNode, contextSubsidiaries = [], onSelectSubsidiary, onShare, onOpenPin,
+  focusMode = 'hover', onFocus, focusedId = null, pinHoverIds = null,
 }: MapPanelProps) {
   const { t, i18n } = useTranslation()
   // The unplaced group arrives as country: null but is selected by sentinel. A
@@ -160,6 +182,12 @@ export default function MapPanel({
     () => sortCountries(countryData, sortBy, i18n.language),
     [countryData, sortBy, i18n.language],
   )
+
+  // The subsidiary list of a selected company; absent in every other state of
+  // the panel, and the hook then reports nothing.
+  const focusScopeRef = useRef<HTMLDivElement>(null)
+  useGraphFocus(focusScopeRef, focusMode, onFocus, [loading, contextNode?.id, contextSubsidiaries, basis])
+  const pinHover = useMemo(() => new Set(pinHoverIds ?? []), [pinHoverIds])
 
   if (loading) {
     return (
@@ -218,14 +246,15 @@ export default function MapPanel({
           <SameAddressList address={primary.address} selfId={contextNode.id} onLoad={onLoadEntity} />
         )}
         {contextSubsidiaries.length > 0 ? (
-          <div className="map-panel__entity-list">
+          <div className="map-panel__entity-list" ref={focusScopeRef}>
             {sortSubsidiaries(contextSubsidiaries, basis, i18n.language).map(sub => {
               const e = sub.raw as Entity
               const subCountry = basisCountry(e, basis)
               return (
                 <button
                   key={sub.id}
-                  className="map-entity-item"
+                  className={rowClass(sub.id === focusedId, pinHover.has(sub.id))}
+                  {...{ [FOCUS_ATTR]: sub.id }}
                   onClick={() => onSelectSubsidiary ? onSelectSubsidiary(sub) : onLoadEntity(sub.id)}
                 >
                   <span className="map-entity-dot" style={{ background: pinFill('subsidiary', basis) }} />

@@ -117,6 +117,11 @@ function AppInner() {
   // …and the other way round: the graph node under the mouse lights up its row
   // in the panel. Desktop only — a phone has no hover.
   const [graphHoverId, setGraphHoverId] = useState<string | null>(null)
+  // The same two for the map: the subsidiary row in focus in the map panel
+  // (its marker is drawn larger), and the companies of the marker under the
+  // mouse (their rows are lit).
+  const [mapFocusId, setMapFocusId] = useState<string | null>(null)
+  const [mapPinHover, setMapPinHover] = useState<string[] | null>(null)
   // Android's back gesture would otherwise close the app outright — Capacitor's
   // native bridge does not handle it, so the web layer must.
   useAndroidBackButton()
@@ -1277,6 +1282,10 @@ function AppInner() {
                 contextNode={selectedNode}
                 contextSubsidiaries={contextSubsidiaries}
                 onSelectSubsidiary={setSelectedNode}
+                focusMode="hover"
+                onFocus={setMapFocusId}
+                focusedId={mapFocusId}
+                pinHoverIds={mapPinHover}
               />
             </div>
           )}
@@ -1384,6 +1393,7 @@ function AppInner() {
                     theme={theme}
                     flyTo={mapFlyTo}
                     openPrimaryPin={pinRequest}
+                    focusedId={mapFocusId}
                   />
                 </div>
                 <div className="mobile-panel">
@@ -1400,6 +1410,9 @@ function AppInner() {
                     contextNode={selectedNode}
                     contextSubsidiaries={contextSubsidiaries}
                     onSelectSubsidiary={setSelectedNode}
+                    focusMode="center"
+                    onFocus={setMapFocusId}
+                    focusedId={mapFocusId}
                   />
                 </div>
               </>
@@ -1448,6 +1461,8 @@ function AppInner() {
                     theme={theme}
                     flyTo={mapFlyTo}
                     openPrimaryPin={pinRequest}
+                    focusedId={mapFocusId}
+                    onPinHover={setMapPinHover}
                   />
                 : <Graph
                     ref={graphRef}

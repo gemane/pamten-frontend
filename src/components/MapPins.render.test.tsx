@@ -8,8 +8,10 @@
  * bases and compare what comes out.
  */
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
-import MapView, { countryFill } from './MapView'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { readFileSync } from 'fs'
+import { join } from 'path'
+import MapView, { countryFill, markClass, PIN_FOCUS_SCALE } from './MapView'
 import { primaryPin, pinDetail } from '../utils/mapPins'
 import { pinFill } from '../utils/mapBasis'
 import type { ContextCountry } from '../types'
@@ -19,8 +21,11 @@ vi.mock('react-simple-maps', () => ({
   ZoomableGroup: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
   Geographies: () => null,
   Geography: () => null,
-  Marker: ({ coordinates, children, className }: { coordinates: [number, number]; children?: React.ReactNode; className?: string }) => (
-    <div data-testid={className === 'map-country-ring' ? 'ring' : 'pin'} data-at={coordinates.join(',')}>{children}</div>
+  Marker: ({ coordinates, children, className, onMouseEnter, onMouseLeave }: {
+    coordinates: [number, number]; children?: React.ReactNode; className?: string
+    onMouseEnter?: () => void; onMouseLeave?: () => void }) => (
+    <div data-testid={className === 'map-country-ring' ? 'ring' : 'pin'} data-at={coordinates.join(',')}
+         onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>{children}</div>
   ),
 }))
 
@@ -246,6 +251,80 @@ describe('opening the selected company\'s pin on request', () => {
     const { rerender } = render(view(0, [sub]))
     rerender(view(1, [sub]))
     expect(screen.queryByTestId('street-map')).toBeNull()
+    cleanup()
+  })
+})
+
+describe('the map panel points at the map: the marker of the row in focus', () => {
+  const parent: ContextCountry = { ...london, ids: ['p'] }
+  const german: ContextCountry = { country: 'DE', role: 'subsidiary', lat: 52.5, lng: 13.4,
+                                   label: 'Sub One', basis: 'hq', ids: ['s1', 's2'] }
+  const french: ContextCountry = { country: 'FR', role: 'subsidiary', label: 'Sub Trois', basis: 'hq', ids: ['s3'] }
+  const marks = (focusedId: string | null) => {
+    const { container, unmount } = render(
+      <MapView countryData={[]} contextCountries={[parent, german, french]} basis="hq"
+               onCountryClick={vi.fn()} focusedId={focusedId} />)
+    const out = Array.from(container.querySelectorAll('[data-testid="pin"], [data-testid="ring"]'))
+      .map(m => [m.getAttribute('data-testid'), !!m.querySelector('.map-pin__mark--focus')])
+    unmount()
+    return out
+  }
+
+  it('is drawn in focus, and only that one', () => {
+    expect(marks(null)).toEqual([['ring', false], ['pin', false], ['pin', false]])
+    expect(marks('s1')).toEqual([['ring', false], ['pin', false], ['pin', true]])
+  })
+
+  it('one marker stands for every subsidiary of its country: the second one focuses it too', () => {
+    expect(marks('s2')).toEqual(marks('s1'))
+  })
+
+  it('a country ring — a subsidiary without coordinates — is focused like a pin', () => {
+    expect(marks('s3')).toEqual([['ring', true], ['pin', false], ['pin', false]])
+  })
+
+  it("the selected company's own marker never is: it is the panel's header, not a row", () => {
+    expect(marks('p')).toEqual(marks(null))
+    expect(markClass(parent, 'p')).toBe('map-pin__mark')
+    expect(markClass(german, 's2')).toBe('map-pin__mark map-pin__mark--focus')
+    expect(markClass({ ...german, ids: undefined }, 's1')).toBe('map-pin__mark')
+  })
+
+  it('the stylesheet grows the focused mark by the stated scale, about its own centre, and darkens it', () => {
+    const css = readFileSync(join(__dirname, '..', 'styles', 'map.css'), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const rule = (sel: string) => css.match(new RegExp(`\\${sel}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+    expect(rule('.map-pin__mark--focus')).toContain(`transform: scale(${PIN_FOCUS_SCALE})`)
+    expect(rule('.map-pin__mark--focus')).toMatch(/filter:\s*brightness\(0\.\d+\)/)
+    expect(css).toMatch(/\.map-pin__mark\s*\{[^}]*transform-box:\s*fill-box;[^}]*transform-origin:\s*center;/)
+  })
+})
+
+describe('…and the map points at the panel: the marker under the mouse', () => {
+  const parent: ContextCountry = { ...london, ids: ['p'] }
+  const german: ContextCountry = { country: 'DE', role: 'subsidiary', lat: 52.5, lng: 13.4,
+                                   label: 'Sub One', basis: 'hq', ids: ['s1', 's2'] }
+  const french: ContextCountry = { country: 'FR', role: 'subsidiary', label: 'Sub Trois', basis: 'hq', ids: ['s3'] }
+
+  it('reports the companies a subsidiary marker stands for, and nothing when the mouse leaves', () => {
+    const onPinHover = vi.fn()
+    render(<MapView countryData={[]} contextCountries={[parent, german, french]} basis="hq"
+                    onCountryClick={vi.fn()} onPinHover={onPinHover} />)
+    const pin = screen.getAllByTestId('pin').find(p => p.getAttribute('data-at') === '13.4,52.5')!
+    fireEvent.mouseEnter(pin)
+    expect(onPinHover).toHaveBeenLastCalledWith(['s1', 's2'])
+    fireEvent.mouseLeave(pin)
+    expect(onPinHover).toHaveBeenLastCalledWith(null)
+    fireEvent.mouseEnter(screen.getByTestId('ring'))
+    expect(onPinHover).toHaveBeenLastCalledWith(['s3'])
+    cleanup()
+  })
+
+  it("the selected company's own marker reports nothing: it has no row", () => {
+    const onPinHover = vi.fn()
+    render(<MapView countryData={[]} contextCountries={[parent, german]} basis="hq"
+                    onCountryClick={vi.fn()} onPinHover={onPinHover} />)
+    fireEvent.mouseEnter(screen.getAllByTestId('pin').find(p => p.getAttribute('data-at') === '-0.0757,51.5074')!)
+    expect(onPinHover).toHaveBeenLastCalledWith(null)
     cleanup()
   })
 })
