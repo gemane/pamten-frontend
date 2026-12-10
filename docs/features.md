@@ -77,6 +77,7 @@ A company's panel shows, right beneath **Details**, the title with **how many** 
 ## Timeline view
 - Shows ownership changes, subsidiaries acquired, and executive roles grouped by year
 - Undated relationships appear under "No date recorded"
+- **It begins with the company's beginning**: "Founded" under the year the business began (a year — Wikidata records no more) and "Incorporated" under the day the register entered the legal entity, the two facts the panel's details show. Both are told where both are recorded, also in one year (Alphabet: 2015 and 2015-07-23) — the register's day does not say when the business began. They are the timeline's last lines, as "Dissolved" is its first; neither names a party (the backend's `founded` / `incorporated` events, `BeginningRow`).
 
 ## Map view
 
