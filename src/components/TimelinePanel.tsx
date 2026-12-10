@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
-import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart } from 'react-icons/fi'
+import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart, FiFlag, FiFileText } from 'react-icons/fi'
 import { getHistory } from '../services/api'
 import OwnershipBadge from './OwnershipBadge'
 import { asOfFromYear, asOfYear } from '../utils/asOf'
@@ -50,6 +50,9 @@ interface TimelineEvent {
   filing_type?: string | null
   /** On a derived entry ('dimmed', 'ended'): the kind of the row it came from. */
   origin?: string | null
+  /** 'founded' / 'incorporated': the company's own beginning — no party.
+   *  `since` is the YEAR the business began ("1976", four characters) or the
+   *  day the register entered the legal entity ("1977-01-03"). */
   /** 'renamed': the company's own rename — no party; the old name and the
    *  one that followed it (the current name after the last), `since` = the
    *  last day the old name applied, as the register records it. */
@@ -146,6 +149,8 @@ const KIND_COLOR: Record<string, string> = {
   stake_reached: 'var(--timeline-reached)',
   stake_dropped: 'var(--timeline-dropped)',
   share_total:   'var(--text-subtle)',
+  founded:       'var(--text-success)',
+  incorporated:  'var(--text-success)',
   dissolved:     'var(--text-muted)',
   merged:        'var(--text-muted)',
   split:         'var(--text-muted)',
@@ -161,6 +166,8 @@ const KIND_ICON: Record<string, React.ElementType> = {
   stake_reached: FiTrendingUp,
   stake_dropped: FiTrendingDown,
   share_total:   FiPieChart,
+  founded:       FiFlag,
+  incorporated:  FiFileText,
   dissolved:     FiXCircle,
   merged:        FiGitMerge,
   split:         FiGitBranch,
@@ -301,6 +308,36 @@ function LegalEventRow({ ev }: { ev: TimelineEvent }) {
   )
 }
 
+/** The company's own beginning — the last lines of its timeline, as its end
+ *  is the first. Two facts, and the panel shows both: the year the business
+ *  began ("Founded", a year: Wikidata records no more) and the day the
+ *  register entered the legal entity ("Incorporated"). Apple began in 1976
+ *  and was incorporated on 1977-01-03; where both fall in one year both are
+ *  told, since the register's day does not say when the business began. */
+function BeginningRow({ ev }: { ev: TimelineEvent }) {
+  const { t } = useTranslation()
+  const kind = ev.kind === 'incorporated' ? 'incorporated' : 'founded'
+  const Icon = KIND_ICON[kind]
+  const date = ev.since ?? ''
+  return (
+    <div className={`tl-event tl-event--beginning tl-event--${kind}`} data-testid={`tl-${kind}`}>
+      <div className="tl-event__dot" style={{ background: KIND_COLOR[kind] }} />
+      <div className="tl-event__body">
+        <div className="tl-event__row">
+          <span className="tl-event__kind" style={{ color: KIND_COLOR[kind] }}>
+            <Icon />
+            {t(`timeline.${kind}`)}
+          </span>
+        </div>
+        <div className="tl-event__meta tl-event__reason">
+          {kind === 'founded' ? t('timeline.foundedIn', { year: date.slice(0, 4) })
+                              : t('timeline.incorporatedOn', { date })}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function EndRow({ ev }: { ev: TimelineEvent }) {
   const { t } = useTranslation()
   const kind = ev.kind === 'merged' || ev.kind === 'split' ? ev.kind : 'dissolved'
@@ -412,6 +449,7 @@ function EventRow({ ev }: { ev: TimelineEvent }) {
   if (kind === 'dimmed') return <DimmedRow ev={ev} />
   if (kind === 'ended') return <EndedRow ev={ev} />
   if (kind === 'renamed') return <RenamedRow ev={ev} />
+  if (kind === 'founded' || kind === 'incorporated') return <BeginningRow ev={ev} />
   if (kind === 'dissolved' || kind === 'merged' || kind === 'split') return <EndRow ev={ev} />
   if (kind === 'legal_event') return <LegalEventRow ev={ev} />
   if (kind === 'stake_reached' || kind === 'stake_dropped') return <StakeCrossingRow ev={ev} />

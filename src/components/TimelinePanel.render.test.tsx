@@ -514,3 +514,61 @@ describe('a holding crossing the 5 % line', () => {
     expect(await screen.findByTestId('tl-crossing-move')).toHaveTextContent('7.3 % → not stated')
   })
 })
+
+describe("the company's own beginning", () => {
+  it('reads "Founded" under the year and "Incorporated" under its day, each in its own words', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_out', since: '1990-05-01', party: { id: 's', name: 'Sub Ltd' } }),
+      { kind: 'incorporated', party: null, since: '1977-01-03', until: null, active: false },
+      { kind: 'founded', party: null, since: '1976', until: null, active: false },
+    ] } as never)
+    render(<TimelinePanel entityId="apple" />)
+    const founded = await screen.findByTestId('tl-founded')
+    expect(founded).toHaveTextContent('Founded')
+    expect(founded).toHaveTextContent('The business began in 1976, as Wikidata records it.')
+    const incorporated = screen.getByTestId('tl-incorporated')
+    expect(incorporated).toHaveTextContent('Incorporated')
+    expect(incorporated).toHaveTextContent('The register records the incorporation on 1977-01-03.')
+    // no party to name: never the "?" an unknown kind's row would show
+    expect(founded).not.toHaveTextContent('?')
+    expect(incorporated).not.toHaveTextContent('?')
+  })
+
+  it('files each under its own year, the founding last', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'incorporated', party: null, since: '1977-01-03', until: null, active: false },
+      { kind: 'founded', party: null, since: '1976', until: null, active: false },
+    ] } as never)
+    const { container } = render(<TimelinePanel entityId="apple" onYearSelect={() => {}} />)
+    await screen.findByTestId('tl-founded')
+    const groups = [...container.querySelectorAll('.tl-group')]
+    expect(groups.map(g => g.querySelector('[data-testid]')?.getAttribute('data-testid')))
+      .toEqual(['tl-incorporated', 'tl-founded'])
+    expect(groups[0]).toHaveTextContent('1977')
+    expect(groups[1]).toHaveTextContent('1976')
+  })
+
+  it('tells both when they fall in one year, the day above the year', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'incorporated', party: null, since: '2015-07-23', until: null, active: false },
+      { kind: 'founded', party: null, since: '2015', until: null, active: false },
+    ] } as never)
+    const { container } = render(<TimelinePanel entityId="alphabet" />)
+    await screen.findByTestId('tl-founded')
+    const groups = container.querySelectorAll('.tl-group')
+    expect(groups).toHaveLength(1)
+    expect([...groups[0].querySelectorAll('[data-testid^="tl-"]')].map(r => r.getAttribute('data-testid')))
+      .toEqual(['tl-incorporated', 'tl-founded'])
+  })
+
+  it('a founding year is a way into the past like any other year', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'founded', party: null, since: '1976', until: null, active: false },
+    ] } as never)
+    const onYearSelect = vi.fn()
+    render(<TimelinePanel entityId="apple" onYearSelect={onYearSelect} />)
+    await screen.findByTestId('tl-founded')
+    await userEvent.click(screen.getByRole('button', { name: /1976/ }))
+    expect(onYearSelect).toHaveBeenCalledWith('1976-12-31')
+  })
+})
