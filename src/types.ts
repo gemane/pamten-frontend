@@ -877,6 +877,10 @@ export interface ContextCountry {
   legalAddress?: string  // registered/legal address (shown as info when it differs)
   basis?: 'jurisdiction' | 'hq'   // which place this pin is, so it can be styled and labelled
   precise?: boolean      // geo precision 'exact' → pin vs approximate circle
+  /** Every company this marker stands for: there is one marker per role and
+   *  country, so forty Cayman subsidiaries share one — the row of any of them
+   *  in the map panel is about this marker (MapView's `focusedId`). */
+  ids?: string[]
 }
 
 // ── Verification flags (report a wrong node/edge) ───────────────────────────

@@ -45,6 +45,13 @@ interface MapViewProps {
   /** A counter: each new value opens the street map of the selected company's
    *  own pin, as a click on the pin does (the address in the map panel asks). */
   openPrimaryPin?: number
+  /** The company whose row is in focus in the map panel — under the mouse on a
+   *  desktop, on the panel's centre line on a phone: its marker is drawn larger
+   *  and a shade darker, as the graph draws the box of a focused row. */
+  focusedId?: string | null
+  /** Called with the companies a subsidiary marker under the mouse stands for,
+   *  null when the mouse leaves it — the map panel lights their rows. */
+  onPinHover?: (ids: string[] | null) => void
 }
 
 function buildNumericMap(countryData: CountryEntityGroup[]): Map<number, CountryEntityGroup> {
@@ -111,6 +118,20 @@ const MAX_COUNT = 20
  *  47 American ones are in Delaware — so the country scale would paint every other
  *  state the same flat minimum. The state view scales to its own busiest state. */
 const MAX_STATE_COUNT = 10
+
+/** How much larger the marker of the focused row is drawn. The graph grows a
+ *  box by a fifth (FOCUS_SCALE); a pin is seven pixels across, where a fifth
+ *  is one pixel and nobody sees it — half as much again is what shows among
+ *  thirty other pins. The size and the darker shade are in map.css. */
+export const PIN_FOCUS_SCALE = 1.5
+
+/** A marker's dot or ring: drawn in focus when the focused row's company is
+ *  one of those it stands for. The selected company's own marker never is —
+ *  it is the panel's header, as the graph's hub never grows. */
+export function markClass(c: ContextCountry, focusedId: string | null | undefined): string {
+  const focused = !!focusedId && c.role === 'subsidiary' && !!c.ids?.includes(focusedId)
+  return focused ? 'map-pin__mark map-pin__mark--focus' : 'map-pin__mark'
+}
 
 interface PlacedMarker {
   c: ContextCountry
@@ -196,6 +217,8 @@ export default function MapView({
   basis = 'jurisdiction',
   onBasisChange,
   openPrimaryPin = 0,
+  focusedId = null,
+  onPinHover,
 }: MapViewProps) {
   const { t, i18n } = useTranslation()
   const [hoveredNum, setHoveredNum] = useState<number | null>(null)
@@ -278,6 +301,11 @@ export default function MapView({
 
   // Guard against NaN coordinates that would corrupt the d3-zoom transform
   const safeCenter = flyTo && isFinite(flyTo.center[0]) && isFinite(flyTo.center[1]) ? flyTo : null
+
+  // The marker under the mouse, for the map panel to light its rows. Only a
+  // subsidiary's: the selected company is the panel's header, not a row.
+  const hoverPin = (c: ContextCountry | null) =>
+    onPinHover?.(c && c.role === 'subsidiary' && c.ids?.length ? c.ids : null)
 
   const handleMouseMove = (evt: React.MouseEvent<HTMLDivElement>) => {
     const rect = evt.currentTarget.getBoundingClientRect()
@@ -441,8 +469,8 @@ export default function MapView({
             return (
               <Marker key={`ring-${i}`} coordinates={[c.lng!, c.lat!]} className="map-country-ring"
                 onClick={() => setTooltip(t => t?.text === text ? null : { x: 0, y: 0, text })}
-                onMouseEnter={() => setTooltip({ x: 0, y: 0, text })}
-                onMouseLeave={() => setTooltip(null)}
+                onMouseEnter={() => { setTooltip({ x: 0, y: 0, text }); hoverPin(c) }}
+                onMouseLeave={() => { setTooltip(null); hoverPin(null) }}
               >
                 <g transform={`translate(${ox / zoom} ${oy / zoom})`}>
                   {clustered && (ox !== 0 || oy !== 0) && (
@@ -457,7 +485,7 @@ export default function MapView({
                     fill={pinFill(c.role, c.basis ?? basis)} fillOpacity={0.25}
                     stroke={pinFill(c.role, c.basis ?? basis)}
                     strokeWidth={2.5 / zoom}
-                    className="map-pin__mark"
+                    className={markClass(c, focusedId)}
                   />
                 </g>
               </Marker>
@@ -467,8 +495,8 @@ export default function MapView({
           {gpsMarkers.map(({ c, ox, oy, clustered }, i) => (
             <Marker key={i} coordinates={[c.lng!, c.lat!]}
               onClick={() => setDetail(pinDetail(c))}
-              onMouseEnter={() => setTooltip({ x: 0, y: 0, text: c.label })}
-              onMouseLeave={() => setTooltip(null)}
+              onMouseEnter={() => { setTooltip({ x: 0, y: 0, text: c.label }); hoverPin(c) }}
+              onMouseLeave={() => { setTooltip(null); hoverPin(null) }}
             >
               {/* Fan clustered (near-coincident) pins out so each is clickable; a thin
                   leader line ties them back to their shared location. */}
@@ -486,7 +514,7 @@ export default function MapView({
                   fill={pinFill(c.role, c.basis ?? basis)}
                   stroke={theme === 'dark' ? token('map-sea', 'dark') : token('white')}
                   strokeWidth={1.5 / zoom}
-                  className="map-pin__mark"
+                  className={markClass(c, focusedId)}
                 />
               </g>
             </Marker>

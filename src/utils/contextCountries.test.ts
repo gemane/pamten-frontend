@@ -124,6 +124,21 @@ describe('subsidiaries', () => {
       .filter(c => c.role === 'subsidiary')).toHaveLength(1)
   })
 
+  it('records on the one marker every company it stands for', () => {
+    // …so the row of any of them in the map panel can point at it
+    const twins = [entity('s1', 'Sub One', { hq_country: 'DE', hq_lat: 52.5, hq_lng: 13.4 }),
+                   entity('s2', 'Sub Two', { hq_country: 'DE', hq_lat: 48.1, hq_lng: 11.6 }),
+                   entity('s3', 'Sub Trois', { hq_country: 'FR', hq_lat: 48.9, hq_lng: 2.3 })]
+    const out = build(node(cayman), graph(cayman, twins), 'hq')
+    expect(out.map(c => [c.role, c.country, c.ids])).toEqual([
+      ['primary', 'GB', ['e1']],
+      ['subsidiary', 'DE', ['s1', 's2']],
+      ['subsidiary', 'FR', ['s3']],
+    ])
+    // the marker stays where the first of them stands
+    expect([out[1].lat, out[1].lng]).toEqual([52.5, 13.4])
+  })
+
   it('keeps a subsidiary in the same country as the parent, since the roles differ', () => {
     const british = entity('s1', 'British Sub', { hq_country: 'GB', hq_lat: 53.4, hq_lng: -2.9 })
     const out = build(node(cayman), graph(cayman, [british]), 'hq')

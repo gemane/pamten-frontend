@@ -438,10 +438,26 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   text-align: left;
-  transition: background var(--duration-fast);
+  transition: background var(--duration-fast), box-shadow var(--duration-slow) ease;
 }
 
 .map-entity-item:hover { background: var(--surface-hover); }
+/* The subsidiary row in focus — under the mouse on a desktop, on the panel's
+   centre line on a phone: a shade darker, while the map draws its marker
+   larger and darker, so list and map answer each other as the node panel and
+   the graph do (panel.css, .rel-item--graph-focus). */
+.map-entity-item.map-entity-item--focus,
+.map-entity-item.map-entity-item--focus:hover {
+  background: var(--surface-focus);
+  box-shadow: inset 0 0 0 1px var(--border-bold);
+}
+/* …and the rows of the marker under the mouse on the map: lit and ringed in
+   the company blue. One marker stands for every subsidiary of its country, so
+   this may be several rows. */
+.map-entity-item.map-entity-item--pin-hover {
+  background: var(--surface-info);
+  box-shadow: inset 0 0 0 1px var(--accent), 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+}
 
 /* The truncation note under the list. Was the one class in this panel with no
    rule at all, so it rendered as a default paragraph — 16px, full-strength text,
@@ -497,3 +513,19 @@
 .map-svg { width: 100%; height: 100%; }
 .map-pin__hit { cursor: pointer; }
 .map-pin__mark { pointer-events: none; }
+/* The marker of the row in focus in the map panel: half as large again and a
+   shade darker, with a spring on the way in and an ease on the way out, as
+   the graph grows a box (MapView, PIN_FOCUS_SCALE; base.css switches the
+   motion off for who asked the system to). Scaled about its own centre — the marker's
+   radius is already divided by the zoom, so the scale needs no correction. */
+.map-pin__mark {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--duration-slow) ease-out, filter var(--duration-slow) ease-out;
+}
+.map-pin__mark--focus {
+  transform: scale(1.5);
+  filter: brightness(0.72);
+  /* the curve overshoots and settles: the graph's spring, in CSS */
+  transition: transform var(--duration-slow) cubic-bezier(0.34, 1.56, 0.64, 1), filter var(--duration-fast);
+}
