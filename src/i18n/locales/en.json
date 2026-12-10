@@ -402,7 +402,7 @@
     "community": "community",
     "communityHint": "Only a community source (Wikidata) asserts this relationship — no register or filing confirms it yet.",
     "corroboratedHint": "Confirmed independently by: {{sources}}",
-    "staleHint": "No source confirms this any more — shown dimmed, kept until a source confirms or retracts it. The row's tooltip and menu give the reason.",
+    "staleHint": "No source confirms this any more — shown dimmed in the list and in the graph, kept until a source confirms or retracts it. The row's tooltip and menu give the reason.",
     "readFrom": {
       "field": "structured field",
       "table": "table cell",

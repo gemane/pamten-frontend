@@ -38,12 +38,19 @@ interface TooltipState {
  *  zoom of ¼ on a plain screen (⅛ on a 2× one) — small, but there, as long
  *  as they can be made out at all — and vanish at that step. The hover
  *  tooltip names a node at any zoom. */
+/** How far a dimmed line and a dimmed node fade: one pair for both reasons, a
+ *  holding no source confirms any more (`stale`) and one the sources do not
+ *  document for the chosen day (`unknown`) — the panel dims both rows alike. */
+export const DIM_EDGE = 0.35
+export const DIM_NODE = 0.3
+
 /** Every line of the graph, in px: holdings, voting power and roles alike. */
 export const EDGE_WIDTH = 5
 
 export const MIN_LABEL_PX = 4
 
 export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetStyle[] {
+  const dimNode = { 'background-opacity': DIM_NODE, 'border-opacity': DIM_NODE, color: token('text-muted', theme) }
   // Colours come from styles/tokens.css: a canvas cannot use var(--name).
   const edgeLabelBg = token('page', theme)
   const edgeColor   = token('text-muted', theme)
@@ -241,8 +248,14 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
     // The as-of view: a relationship the sources do not document for the
     // chosen day is drawn, but faded and dashed — "may have existed", not
     // "existed". A node all of whose links are like that fades with them.
-    { selector: 'edge.unknown', style: { 'line-style': 'dashed', opacity: 0.35 } },
-    { selector: 'node.unknown', style: { opacity: 0.45 } },
+    // A holding no source confirms any more is dimmed in the panel's list; the graph
+    // dims its line the same, and a node all of whose links are dimmed with them. It
+    // stays a solid line: it is documented, only not confirmed lately.
+    // Dimmed as the panel dims a row — a fainter fill and muted words, not the whole
+    // thing made see-through: white words on a 45 % box could not be read.
+    { selector: 'edge.stale', style: { 'line-opacity': DIM_EDGE } },
+    { selector: 'edge.unknown', style: { 'line-style': 'dashed', 'line-opacity': DIM_EDGE } },
+    { selector: 'node.stale, node.unknown', style: dimNode },
     {
       // A centred person who owns AND runs a company: this is the role's line,
       // routed along the holding's — its dashes on top make one two-tone line.
@@ -302,13 +315,17 @@ export function filterVisibleElements(
  *  - an edge absent on the day (started later, ended by then) is hidden;
  *  - a node left with no visible edge is hidden — the centre always stays;
  *  - a visible edge the sources do not document for that day is `unknown`,
- *    and so is a node all of whose visible edges are. */
+ *    and so is a node all of whose visible edges are;
+ *  - a visible edge no source confirms any more is `stale`, on any day, and so
+ *    is a node none of whose visible edges is firm (neither stale nor unknown)
+ *    — the rows the panel dims. The centre never dims. */
 export function classifyElements(
   elements: GraphElement[],
   filter: StakeFilter,
   centerId: string | null,
   asOf: string | null = null,
-): { visible: GraphElement[]; unknownEdges: Set<string>; unknownNodes: Set<string> } {
+): { visible: GraphElement[]; unknownEdges: Set<string>; unknownNodes: Set<string>;
+     staleEdges: Set<string>; staleNodes: Set<string> } {
   const exists = new Map<string, boolean>()
   for (const el of elements) {
     const d = el.data
@@ -368,7 +385,21 @@ export function classifyElements(
       else if (d.id !== centerId && nodeHasEdge.has(d.id) && !nodeHasPresentEdge.has(d.id)) unknownNodes.add(d.id)
     }
   }
-  return { visible, unknownEdges, unknownNodes }
+  const staleEdges = new Set<string>()
+  const staleNodes = new Set<string>()
+  const linked = new Set<string>()
+  const firm = new Set<string>()
+  for (const el of visible) {
+    const d = el.data
+    if (!('source' in d)) continue
+    linked.add(d.source).add(d.target)
+    if (d.stale) staleEdges.add(d.id)
+    if (!d.stale && !unknownEdges.has(d.id)) firm.add(d.source).add(d.target)
+  }
+  for (const id of linked) {
+    if (id !== centerId && !firm.has(id) && !unknownNodes.has(id)) staleNodes.add(id)
+  }
+  return { visible, unknownEdges, unknownNodes, staleEdges, staleNodes }
 }
 
 
@@ -1159,14 +1190,16 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   useEffect(() => {
     const cy = cyRef.current
     if (!cy || elements.length === 0) return
-    // One classification for both: what is drawn, and what is drawn dimmed
-    // because the sources do not document it for the chosen day.
-    const { visible, unknownEdges, unknownNodes } =
+    // One classification for both: what is drawn, and what is drawn dimmed —
+    // because the sources do not document it for the chosen day, or because no
+    // source confirms it any more.
+    const { visible, unknownEdges, unknownNodes, staleEdges, staleNodes } =
       classifyElements(elements, stakeFilter, centerId ?? null, asOf)
     const shown = new Set(visible.map(el => el.data.id))
     cy.elements().forEach(ele => {
       ele.style('display', shown.has(ele.id()) ? 'element' : 'none')
       ele.toggleClass('unknown', unknownEdges.has(ele.id()) || unknownNodes.has(ele.id()))
+      ele.toggleClass('stale', staleEdges.has(ele.id()) || staleNodes.has(ele.id()))
     })
 
     cy.minZoom(layoutModeRef.current ? TREE_MIN_ZOOM : MIN_ZOOM)

@@ -402,7 +402,7 @@
     "community": "comunidad",
     "communityHint": "Solo una fuente comunitaria (Wikidata) afirma esta relación — ningún registro ni declaración obligatoria la confirma todavía.",
     "corroboratedHint": "Confirmada de forma independiente por: {{sources}}",
-    "staleHint": "Ya no la confirma ninguna fuente — se muestra atenuada y se conserva hasta que una fuente la confirme o la retire. El motivo está en la descripción emergente y en el menú de la fila.",
+    "staleHint": "Ya no la confirma ninguna fuente — se muestra atenuada en la lista y en el grafo, y se conserva hasta que una fuente la confirme o la retire. El motivo está en la descripción emergente y en el menú de la fila.",
     "readFrom": {
       "field": "campo estructurado",
       "table": "celda de tabla",
