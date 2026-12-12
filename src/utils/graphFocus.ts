@@ -43,6 +43,40 @@ export function pickCenterRow(rows: RowBox[], viewTop: number, viewBottom: numbe
   return best ? best.id : null
 }
 
+/**
+ * The row under a line that travels down the list as the panel scrolls:
+ * `progress` 0 (scrolled to the top) puts it on the first row in view, 1 (the
+ * end) on the last, and the rows between follow in step.
+ *
+ * For a list that is the whole panel — the map's. The centre line reaches only
+ * the rows that can be scrolled to the centre: of Inditex's six subsidiaries
+ * under a two-line heading the first never came down to it and the last two
+ * never came up, so half the list could not be pointed at.
+ */
+export function pickTravelRow(rows: RowBox[], viewTop: number, viewBottom: number, progress: number): string | null {
+  const seen = rows.filter(r => r.bottom > viewTop && r.top < viewBottom)
+  if (!seen.length) return null
+  const lo = Math.max(viewTop, Math.min(...seen.map(r => r.top)))
+  const hi = Math.min(viewBottom, Math.max(...seen.map(r => r.bottom)))
+  const line = lo + progress * (hi - lo)       // past either end the nearest row is the end row
+  let best = seen[0]
+  let bestDist = Infinity
+  for (const r of seen) {
+    const dist = line < r.top ? r.top - line : line > r.bottom ? line - r.bottom : 0
+    if (dist < bestDist) {
+      best = r
+      bestDist = dist
+    }
+  }
+  return best.id
+}
+
+/** How far `panel` is scrolled, 0 at the top to 1 at the end; 0 when it cannot scroll. */
+export function scrollProgress(panel: { scrollTop: number; scrollHeight: number; clientHeight: number }): number {
+  const range = panel.scrollHeight - panel.clientHeight
+  return range > 0 ? Math.min(1, Math.max(0, panel.scrollTop / range)) : 0
+}
+
 /** The focusable rows inside `scope`, measured in viewport coordinates. */
 export function focusRows(scope: HTMLElement): RowBox[] {
   const out: RowBox[] = []

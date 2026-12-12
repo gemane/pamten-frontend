@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { focusIdAt, focusRows, pickCenterRow, scrollingPanel } from '../utils/graphFocus'
+import { focusIdAt, focusRows, pickCenterRow, pickTravelRow, scrollProgress, scrollingPanel } from '../utils/graphFocus'
 
-export type GraphFocusMode = 'hover' | 'center'
+export type GraphFocusMode = 'hover' | 'center' | 'travel'
 
 /**
  * Reports which panel row is "in focus" so the graph can emphasise its node.
@@ -10,6 +10,9 @@ export type GraphFocusMode = 'hover' | 'center'
  * - `center` (phone): the row at the panel's vertical centre, re-read on every
  *   scroll frame — there is no hover on a touch screen, and the middle of the
  *   list is where the eye is while flicking through it.
+ * - `travel` (phone, a list that is the whole panel — the map's): the row under
+ *   a line that moves from the first row to the last as the panel scrolls from
+ *   top to end, so every row can be reached, the first and the last included.
  *
  * `onFocus` is called only when the id changes, and with `null` when the scope
  * goes away (another node selected, the timeline view opened, unmount) so the
@@ -58,7 +61,9 @@ export function useGraphFocus(
       const view = panel
         ? panel.getBoundingClientRect()
         : { top: 0, bottom: window.innerHeight }
-      emit(pickCenterRow(focusRows(scope), view.top, view.bottom))
+      emit(mode === 'travel' && panel
+        ? pickTravelRow(focusRows(scope), view.top, view.bottom, scrollProgress(panel))
+        : pickCenterRow(focusRows(scope), view.top, view.bottom))
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
     const target: HTMLElement | Window = panel ?? window

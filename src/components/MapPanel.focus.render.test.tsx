@@ -72,3 +72,47 @@ describe('…and the map points at the rows', () => {
     expect(rowClass(true, true)).toBe('map-entity-item map-entity-item--focus map-entity-item--pin-hover')
   })
 })
+
+describe('on a phone the list is pointed at by scrolling', () => {
+  // jsdom lays nothing out: the rows and the panel are given their boxes
+  const boxes = (panel: HTMLElement, scrollTop: number) => {
+    Object.defineProperties(panel, {
+      scrollTop: { value: scrollTop, configurable: true },
+      scrollHeight: { value: 600, configurable: true },
+      clientHeight: { value: 400, configurable: true },
+    })
+    panel.getBoundingClientRect = () => ({ top: 0, bottom: 400 }) as DOMRect
+    subs.forEach((s, i) => {
+      const top = 150 + i * 42 - scrollTop
+      row(s.label).getBoundingClientRect = () => ({ top, bottom: top + 40 }) as DOMRect
+    })
+  }
+  const frames = () => vi.spyOn(window, 'requestAnimationFrame').mockImplementation(cb => { cb(0); return 0 })   // 0: the hook reads the id as "no frame pending"
+
+  it('the first row at the top, the last at the end — a short list too', () => {
+    frames()
+    const onFocus = vi.fn()
+    const panel = document.createElement('div')
+    panel.className = 'mobile-panel'
+    document.body.appendChild(panel)
+    render(<MapPanel countryData={[]} selectedCountry={null} onSelectCountry={() => {}} onLoadEntity={() => {}}
+                     loading={false} contextNode={parent} contextSubsidiaries={subs}
+                     focusMode="travel" onFocus={onFocus} />, { container: panel })
+    for (const [at, id] of [[0, 's1'], [100, 's2'], [200, 's3']] as const) {
+      boxes(panel, at)
+      fireEvent.scroll(panel)
+      expect(onFocus).toHaveBeenLastCalledWith(id)
+    }
+    vi.restoreAllMocks()
+    panel.remove()
+  })
+
+  it('the panel is given room to scroll — only where the list is picked by scrolling', () => {
+    const { container, unmount } = mount({ focusMode: 'travel' })
+    expect(container.querySelector('.map-panel--travel')).not.toBeNull()
+    unmount()
+    expect(mount({ focusMode: 'hover' }).container.querySelector('.map-panel--travel')).toBeNull()
+    cleanup()
+    expect(mount({ focusMode: 'travel', contextSubsidiaries: [subs[0]] }).container.querySelector('.map-panel--travel')).toBeNull()
+  })
+})
