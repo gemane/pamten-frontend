@@ -115,6 +115,19 @@ describe('on a phone the highlight goes on where the list cannot scroll', () => 
     expect(onFocus).toHaveBeenLastCalledWith('s1')
   })
 
+  it('a wheel notch does not jump over a row', () => {
+    // Inditex in the browser: one notch went from the second row past the two Spanish companies
+    const onFocus = vi.fn()
+    const { panel } = setUp(onFocus)
+    panel.getBoundingClientRect = () => ({ top: 0, bottom: 320 }) as DOMRect      // the centre line on the first row
+    fireEvent.scroll(panel)
+    expect(onFocus).toHaveBeenLastCalledWith('s1')
+    fireEvent.wheel(panel, { deltaY: 100 })
+    expect(onFocus).toHaveBeenLastCalledWith('s2')
+    fireEvent.wheel(panel, { deltaY: 100 })
+    expect(onFocus).toHaveBeenLastCalledWith('s3')
+  })
+
   it('a long pull is not owed back: a short move the other way already returns', () => {
     const onFocus = vi.fn()
     const { panel } = setUp(onFocus)
