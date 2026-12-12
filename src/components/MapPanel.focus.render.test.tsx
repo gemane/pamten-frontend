@@ -127,7 +127,11 @@ describe('on a phone the highlight goes on where the list cannot scroll', () => 
   it('a wheel does the same, for the phone layout on a desktop', () => {
     const onFocus = vi.fn()
     const { panel } = setUp(onFocus)
-    fireEvent.wheel(panel, { deltaY: 40 })
+    fireEvent.wheel(panel, { deltaY: -100 })        // a notch is ~100 px: one row, not two and a half
+    expect(onFocus).toHaveBeenLastCalledWith('s1')
+    fireEvent.wheel(panel, { deltaY: 100 })
+    expect(onFocus).toHaveBeenLastCalledWith('s2')
+    fireEvent.wheel(panel, { deltaY: 100 })
     expect(onFocus).toHaveBeenLastCalledWith('s3')
   })
 

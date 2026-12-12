@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FOCUS_ATTR, focusIdAt, focusRows, overscrollOffset, pickCenterRow, pickOffsetRow, type RowBox } from './graphFocus'
+import { FOCUS_ATTR, focusIdAt, focusRows, overscrollOffset, pickCenterRow, pickOffsetRow, wheelStep, type RowBox } from './graphFocus'
 
 const rows: RowBox[] = [
   { id: 'a', top: 100, bottom: 130 },
@@ -115,5 +115,30 @@ describe('pickOffsetRow', () => {
   it('has no row when none is in view', () => {
     expect(pickOffsetRow(six, 500, 900, 40)).toEqual({ id: null, offset: 0 })
     expect(pickOffsetRow([], 0, 425, 40)).toEqual({ id: null, offset: 0 })
+  })
+})
+
+describe('wheelStep', () => {
+  const rows: RowBox[] = [{ id: 'a', top: 150, bottom: 190 }, { id: 'b', top: 192, bottom: 232 }]
+
+  it('a mouse wheel notch moves one row, not the 100 px it reports', () => {
+    expect(wheelStep(100, 0, rows)).toBe(42)
+    expect(wheelStep(-120, 0, rows)).toBe(-42)
+  })
+
+  it('a trackpad\'s small deltas pass as they are', () => {
+    expect(wheelStep(7, 0, rows)).toBe(7)
+    expect(wheelStep(-3, 0, rows)).toBe(-3)
+  })
+
+  it('a wheel counting lines moves one row a notch', () => {
+    expect(wheelStep(3, 1, rows)).toBe(42)
+    expect(wheelStep(-1, 2, rows)).toBe(-42)
+  })
+
+  it('one row alone gives its own height; no rows or no movement, nothing', () => {
+    expect(wheelStep(100, 0, [rows[0]])).toBe(40)
+    expect(wheelStep(100, 0, [])).toBe(0)
+    expect(wheelStep(0, 1, rows)).toBe(0)
   })
 })

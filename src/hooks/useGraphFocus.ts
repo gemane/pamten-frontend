@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { focusIdAt, focusRows, overscrollOffset, pickCenterRow, pickOffsetRow, scrollingPanel } from '../utils/graphFocus'
+import { focusIdAt, focusRows, overscrollOffset, pickCenterRow, pickOffsetRow, scrollingPanel, wheelStep } from '../utils/graphFocus'
 
 export type GraphFocusMode = 'hover' | 'center' | 'overscroll'
 
@@ -93,7 +93,7 @@ export function useGraphFocus(
       gesture(touchY - y)
       touchY = y
     }
-    const wheel = (e: WheelEvent) => gesture(e.deltaY)
+    const wheel = (e: WheelEvent) => gesture(wheelStep(e.deltaY, e.deltaMode, focusRows(scope)))
     const before = panel?.style.overscrollBehaviorY
     if (mode === 'overscroll' && panel) {
       panel.addEventListener('touchstart', touchStart, { passive: true })

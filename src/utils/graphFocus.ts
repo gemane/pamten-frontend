@@ -91,6 +91,20 @@ export function pickOffsetRow(
   return { id: best.id, offset: line - mid }
 }
 
+/**
+ * A wheel notch as a move of the focus line: one row at most.
+ *
+ * A mouse wheel reports about 100 px a notch (or lines, in Firefox) — two and
+ * a half rows of 42 px, so the highlight jumped over Inditex's two Spanish
+ * companies. A trackpad's small pixel deltas pass as they are.
+ */
+export function wheelStep(deltaY: number, deltaMode: number, rows: RowBox[]): number {
+  const step = rows.length > 1 ? rows[1].top - rows[0].top : rows.length ? rows[0].bottom - rows[0].top : 0
+  if (!step || !deltaY) return 0
+  if (deltaMode !== 0) return Math.sign(deltaY) * step          // lines or pages: no pixels to go by
+  return Math.sign(deltaY) * Math.min(Math.abs(deltaY), step)
+}
+
 /** The focusable rows inside `scope`, measured in viewport coordinates. */
 export function focusRows(scope: HTMLElement): RowBox[] {
   const out: RowBox[] = []
