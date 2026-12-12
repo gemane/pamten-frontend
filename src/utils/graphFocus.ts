@@ -43,6 +43,68 @@ export function pickCenterRow(rows: RowBox[], viewTop: number, viewBottom: numbe
   return best ? best.id : null
 }
 
+/**
+ * How far the focus line stands off the panel's centre after a scroll gesture
+ * of `delta` px (positive: towards the end of the list).
+ *
+ * The centre line reaches only the rows that can be scrolled to the centre: of
+ * Inditex's six subsidiaries under a two-line heading the first never came down
+ * to it and the last two never came up — and a list that fits its panel does
+ * not scroll at all. So the part of a gesture the panel cannot follow — it is
+ * already at its top (`atTop`) or its end (`atEnd`) — moves the line instead,
+ * and the highlight goes on past where the list stopped. A gesture the other
+ * way first brings the line back to the centre.
+ */
+export function overscrollOffset(offset: number, delta: number, atTop: boolean, atEnd: boolean): number {
+  if (!delta) return offset
+  if (offset && Math.sign(offset) !== Math.sign(delta)) {
+    return Math.abs(delta) >= Math.abs(offset) ? 0 : offset + delta
+  }
+  return (delta > 0 && atEnd) || (delta < 0 && atTop) ? offset + delta : offset
+}
+
+/**
+ * The row under the focus line when it stands `offset` px off the centre of
+ * the viewport, and the offset it can really have: the line stays on the rows
+ * in view, so a long gesture does not have to be undone before the highlight
+ * moves back. At the centre (`offset` 0) it is `pickCenterRow`, unchanged.
+ */
+export function pickOffsetRow(
+  rows: RowBox[], viewTop: number, viewBottom: number, offset: number,
+): { id: string | null; offset: number } {
+  if (!offset) return { id: pickCenterRow(rows, viewTop, viewBottom), offset: 0 }
+  const seen = rows.filter(r => r.bottom > viewTop && r.top < viewBottom)
+  if (!seen.length) return { id: null, offset: 0 }
+  const mid = (viewTop + viewBottom) / 2
+  const lo = Math.max(viewTop, Math.min(...seen.map(r => r.top)))
+  const hi = Math.min(viewBottom, Math.max(...seen.map(r => r.bottom)))
+  const line = Math.min(hi, Math.max(lo, mid + offset))
+  let best = seen[0]
+  let bestDist = Infinity
+  for (const r of seen) {
+    const dist = line < r.top ? r.top - line : line > r.bottom ? line - r.bottom : 0
+    if (dist < bestDist) {
+      best = r
+      bestDist = dist
+    }
+  }
+  return { id: best.id, offset: line - mid }
+}
+
+/**
+ * A wheel notch as a move of the focus line: one row at most.
+ *
+ * A mouse wheel reports about 100 px a notch (or lines, in Firefox) — two and
+ * a half rows of 42 px, so the highlight jumped over Inditex's two Spanish
+ * companies. A trackpad's small pixel deltas pass as they are.
+ */
+export function wheelStep(deltaY: number, deltaMode: number, rows: RowBox[]): number {
+  const step = rows.length > 1 ? rows[1].top - rows[0].top : rows.length ? rows[0].bottom - rows[0].top : 0
+  if (!step || !deltaY) return 0
+  if (deltaMode !== 0) return Math.sign(deltaY) * step          // lines or pages: no pixels to go by
+  return Math.sign(deltaY) * Math.min(Math.abs(deltaY), step)
+}
+
 /** The focusable rows inside `scope`, measured in viewport coordinates. */
 export function focusRows(scope: HTMLElement): RowBox[] {
   const out: RowBox[] = []

@@ -1410,7 +1410,7 @@ function AppInner() {
                     contextNode={selectedNode}
                     contextSubsidiaries={contextSubsidiaries}
                     onSelectSubsidiary={setSelectedNode}
-                    focusMode="center"
+                    focusMode="overscroll"
                     onFocus={setMapFocusId}
                     focusedId={mapFocusId}
                   />
