@@ -44,21 +44,41 @@ export function pickCenterRow(rows: RowBox[], viewTop: number, viewBottom: numbe
 }
 
 /**
- * The row under a line that travels down the list as the panel scrolls:
- * `progress` 0 (scrolled to the top) puts it on the first row in view, 1 (the
- * end) on the last, and the rows between follow in step.
+ * How far the focus line stands off the panel's centre after a scroll gesture
+ * of `delta` px (positive: towards the end of the list).
  *
- * For a list that is the whole panel — the map's. The centre line reaches only
- * the rows that can be scrolled to the centre: of Inditex's six subsidiaries
- * under a two-line heading the first never came down to it and the last two
- * never came up, so half the list could not be pointed at.
+ * The centre line reaches only the rows that can be scrolled to the centre: of
+ * Inditex's six subsidiaries under a two-line heading the first never came down
+ * to it and the last two never came up — and a list that fits its panel does
+ * not scroll at all. So the part of a gesture the panel cannot follow — it is
+ * already at its top (`atTop`) or its end (`atEnd`) — moves the line instead,
+ * and the highlight goes on past where the list stopped. A gesture the other
+ * way first brings the line back to the centre.
  */
-export function pickTravelRow(rows: RowBox[], viewTop: number, viewBottom: number, progress: number): string | null {
+export function overscrollOffset(offset: number, delta: number, atTop: boolean, atEnd: boolean): number {
+  if (!delta) return offset
+  if (offset && Math.sign(offset) !== Math.sign(delta)) {
+    return Math.abs(delta) >= Math.abs(offset) ? 0 : offset + delta
+  }
+  return (delta > 0 && atEnd) || (delta < 0 && atTop) ? offset + delta : offset
+}
+
+/**
+ * The row under the focus line when it stands `offset` px off the centre of
+ * the viewport, and the offset it can really have: the line stays on the rows
+ * in view, so a long gesture does not have to be undone before the highlight
+ * moves back. At the centre (`offset` 0) it is `pickCenterRow`, unchanged.
+ */
+export function pickOffsetRow(
+  rows: RowBox[], viewTop: number, viewBottom: number, offset: number,
+): { id: string | null; offset: number } {
+  if (!offset) return { id: pickCenterRow(rows, viewTop, viewBottom), offset: 0 }
   const seen = rows.filter(r => r.bottom > viewTop && r.top < viewBottom)
-  if (!seen.length) return null
+  if (!seen.length) return { id: null, offset: 0 }
+  const mid = (viewTop + viewBottom) / 2
   const lo = Math.max(viewTop, Math.min(...seen.map(r => r.top)))
   const hi = Math.min(viewBottom, Math.max(...seen.map(r => r.bottom)))
-  const line = lo + progress * (hi - lo)       // past either end the nearest row is the end row
+  const line = Math.min(hi, Math.max(lo, mid + offset))
   let best = seen[0]
   let bestDist = Infinity
   for (const r of seen) {
@@ -68,13 +88,7 @@ export function pickTravelRow(rows: RowBox[], viewTop: number, viewBottom: numbe
       bestDist = dist
     }
   }
-  return best.id
-}
-
-/** How far `panel` is scrolled, 0 at the top to 1 at the end; 0 when it cannot scroll. */
-export function scrollProgress(panel: { scrollTop: number; scrollHeight: number; clientHeight: number }): number {
-  const range = panel.scrollHeight - panel.clientHeight
-  return range > 0 ? Math.min(1, Math.max(0, panel.scrollTop / range)) : 0
+  return { id: best.id, offset: line - mid }
 }
 
 /** The focusable rows inside `scope`, measured in viewport coordinates. */

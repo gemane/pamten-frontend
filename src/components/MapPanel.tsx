@@ -205,10 +205,8 @@ export default function MapPanel({
     // without opening the pin. Follows the basis: a Cayman pin must not be
     // captioned with a London street.
     const primaryAddress = basisAddress(primary, basis)
-    // A list picked by scrolling needs room to scroll, however short it is.
-    const travels = focusMode === 'travel' && contextSubsidiaries.length > 1
     return (
-      <div className={travels ? 'map-panel map-panel--travel' : 'map-panel'}>
+      <div className="map-panel">
         <div className="map-panel__country-header">
           {/* The company's own pin colour, not a fixed amber: under Registered the
               pins are violet, and a list that stays amber beside them makes the

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FOCUS_ATTR, focusIdAt, focusRows, pickCenterRow, pickTravelRow, scrollProgress, type RowBox } from './graphFocus'
+import { FOCUS_ATTR, focusIdAt, focusRows, overscrollOffset, pickCenterRow, pickOffsetRow, type RowBox } from './graphFocus'
 
 const rows: RowBox[] = [
   { id: 'a', top: 100, bottom: 130 },
@@ -62,46 +62,58 @@ describe('DOM helpers', () => {
   })
 })
 
-describe('pickTravelRow', () => {
-  // Inditex on a phone: a heading, then six rows of 40 px in a panel of 425 px
-  const six: RowBox[] = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => ({ id, top: 150 + i * 42, bottom: 190 + i * 42 }))
-
-  it('reaches the first row at the top and the last at the end', () => {
-    expect(pickTravelRow(six, 0, 425, 0)).toBe('a')
-    expect(pickTravelRow(six, 0, 425, 1)).toBe('f')
+describe('overscrollOffset', () => {
+  it('a gesture the panel can follow leaves the line at the centre', () => {
+    expect(overscrollOffset(0, 30, false, false)).toBe(0)
+    expect(overscrollOffset(0, -30, false, false)).toBe(0)
+    expect(overscrollOffset(0, 30, true, false)).toBe(0)     // at the top, scrolling down: the list moves
+    expect(overscrollOffset(0, -30, false, true)).toBe(0)
   })
 
-  it('passes every row on the way, in order', () => {
-    const seen: string[] = []
-    for (let p = 0; p <= 1.0001; p += 0.01) {
-      const id = pickTravelRow(six, 0, 425, p)!
-      if (seen[seen.length - 1] !== id) seen.push(id)
-    }
-    expect(seen).toEqual(['a', 'b', 'c', 'd', 'e', 'f'])
+  it('what the panel cannot follow moves the line — past the end, and past the top', () => {
+    expect(overscrollOffset(0, 30, false, true)).toBe(30)
+    expect(overscrollOffset(30, 12, false, true)).toBe(42)
+    expect(overscrollOffset(0, -30, true, false)).toBe(-30)
+    expect(overscrollOffset(0, 30, true, true)).toBe(30)     // a list that fits: both ways
+    expect(overscrollOffset(0, -30, true, true)).toBe(-30)
   })
 
-  it('travels only over the rows in view', () => {
-    // a long list scrolled half way: rows c–e are in the panel
-    const view = six.map(r => ({ ...r, top: r.top - 200, bottom: r.bottom - 200 }))
-    expect(pickTravelRow(view, 0, 100, 0)).toBe('b')       // b's last 32 px are still in view
-    expect(pickTravelRow(view, 0, 100, 0.5)).toBe('c')
-    expect(pickTravelRow(view, 0, 100, 1)).toBe('d')
+  it('a gesture the other way brings the line back to the centre first, and stops there', () => {
+    expect(overscrollOffset(42, -12, false, true)).toBe(30)
+    expect(overscrollOffset(42, -100, false, true)).toBe(0)
+    expect(overscrollOffset(-42, 100, true, false)).toBe(0)
   })
 
-  it('has no row when none is in view, and takes a progress out of range as its end', () => {
-    expect(pickTravelRow(six, 500, 900, 0.5)).toBeNull()
-    expect(pickTravelRow([], 0, 425, 0.5)).toBeNull()
-    expect(pickTravelRow(six, 0, 425, -3)).toBe('a')
-    expect(pickTravelRow(six, 0, 425, 7)).toBe('f')
+  it('no movement changes nothing', () => {
+    expect(overscrollOffset(42, 0, true, true)).toBe(42)
   })
 })
 
-describe('scrollProgress', () => {
-  it('is 0 at the top, 1 at the end and 0 for a panel that cannot scroll', () => {
-    expect(scrollProgress({ scrollTop: 0, scrollHeight: 600, clientHeight: 400 })).toBe(0)
-    expect(scrollProgress({ scrollTop: 100, scrollHeight: 600, clientHeight: 400 })).toBe(0.5)
-    expect(scrollProgress({ scrollTop: 200, scrollHeight: 600, clientHeight: 400 })).toBe(1)
-    expect(scrollProgress({ scrollTop: 230, scrollHeight: 600, clientHeight: 400 })).toBe(1)   // iOS overscroll
-    expect(scrollProgress({ scrollTop: 0, scrollHeight: 400, clientHeight: 400 })).toBe(0)
+describe('pickOffsetRow', () => {
+  // Inditex on a phone: a heading, then six rows of 40 px in a panel of 425 px
+  const six: RowBox[] = ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => ({ id, top: 150 + i * 42, bottom: 190 + i * 42 }))
+
+  it('at the centre it is the centre row, as before', () => {
+    expect(pickOffsetRow(six, 0, 425, 0)).toEqual({ id: pickCenterRow(six, 0, 425), offset: 0 })
+    expect(pickOffsetRow(six, 0, 425, 0).id).toBe('b')
+  })
+
+  it('the line goes on row by row, down to the last and up to the first', () => {
+    expect(pickOffsetRow(six, 0, 425, 45).id).toBe('c')
+    expect(pickOffsetRow(six, 0, 425, 130).id).toBe('e')
+    expect(pickOffsetRow(six, 0, 425, 180).id).toBe('f')
+    expect(pickOffsetRow(six, 0, 425, -50).id).toBe('a')
+  })
+
+  it('stays on the rows in view, so a long pull is not owed back', () => {
+    expect(pickOffsetRow(six, 0, 425, 5000)).toEqual({ id: 'f', offset: 400 - 212.5 })
+    expect(pickOffsetRow(six, 0, 425, -5000)).toEqual({ id: 'a', offset: 150 - 212.5 })
+    // rows running out of the panel: the line ends at the panel's edge
+    expect(pickOffsetRow(six, 0, 300, 5000)).toEqual({ id: 'd', offset: 150 })
+  })
+
+  it('has no row when none is in view', () => {
+    expect(pickOffsetRow(six, 500, 900, 40)).toEqual({ id: null, offset: 0 })
+    expect(pickOffsetRow([], 0, 425, 40)).toEqual({ id: null, offset: 0 })
   })
 })

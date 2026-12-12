@@ -202,14 +202,6 @@
   min-height: 100%;
 }
 
-/* The phone's subsidiary list is pointed at by scrolling (the row under a line
-   that travels from the first row to the last). A list that fits its panel
-   cannot scroll at all — Inditex's six rows — so the panel is given half its
-   height to travel through. */
-.map-panel--travel {
-  min-height: 150%;
-}
-
 .map-panel__loading {
   display: flex;
   align-items: center;
