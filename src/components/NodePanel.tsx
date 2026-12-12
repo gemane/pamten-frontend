@@ -23,13 +23,14 @@ import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
 import { byStakeDesc } from '../utils/ordering'
 import { formatDate } from '../utils/dates'
+import { coFilersOf, coFilersText } from '../utils/coFilers'
 import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
 import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
+import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
@@ -1092,6 +1093,8 @@ interface RelTarget {
   /** the day the filing's numbers are as of (13D/G date of event) */
   eventDate?: string | null
   votingShares?: number | null
+  /** a joint 13G's other reporting persons (utils/coFilers) */
+  coFilers?: CoFiler[]
   /** How surely the parser read this relationship (see types.ReadFrom). Every
    *  grade is listed in the menu — the row itself badges only layout/prose. */
   readFrom?: ReadFrom | null
@@ -1180,6 +1183,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     denominatorDate: rel?.denominator_date,
     eventDate: rel?.event_date,
     votingShares: rel?.voting_shares,
+    coFilers: coFilersOf(rel?.co_filers),
     readFrom: rel?.read_from,
     stakeHistory: rel?.stake_history,
     stakeAsOf: rel?.stake_as_of,
@@ -1398,6 +1402,13 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   if (rel.votingShares != null) {
     details.push({ label: t('menu.votingShares'),
                    value: rel.votingShares.toLocaleString() })
+  }
+  // Who else filed the statement — a fund family, a parent with its parts —
+  // each with its own figure where it states another. Under the counts they
+  // belong to, across the menu: ten names beside a label wrap a word a line.
+  if (rel.coFilers?.length) {
+    details.push({ label: t('menu.coFilers'), wide: true,
+                   value: coFilersText(rel.coFilers, count => t('menu.coFilersMore', { count })) })
   }
   // The day the numbers were true, above the day they were said — only when
   // the filing states one and it differs (a 13G/A of a quarter-end, filed weeks on).

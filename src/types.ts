@@ -130,6 +130,15 @@ export interface Source {
 }
 
 // Relationship types
+/** One co-filer of a joint 13G: its name, the type code(s) of its cover, and
+ *  its own count and percent of class — only where they are not the filer's. */
+export interface CoFiler {
+  name: string
+  type?: string | null
+  shares?: number | null
+  percent?: number | null
+}
+
 export interface OwnsRelationship {
   /** Which security this percentage is a percentage OF — from the filing's
    *  cover page. Absent on pre-2024 SEC filings and on non-SEC sources. */
@@ -154,6 +163,10 @@ export interface OwnsRelationship {
   /** The count behind `voting_power_pct`. Belongs to the GROUP and is repeated
    *  by every member — display it, never sum it. */
   voting_shares?: number | null
+  /** The other reporting persons of a joint 13G — a fund family, a parent
+   *  with its subsidiaries — on the ONE holding the graph draws from the filer
+   *  of record (utils/coFilers). The filing's words, not nodes. */
+  co_filers?: CoFiler[] | null
   /** Set by the backend staleness pass: a community-tier assertion nothing has
    *  re-confirmed for months. Wikidata has no retirement signal — a deleted
    *  statement just stops being seen — so age is the only evidence, and it is
