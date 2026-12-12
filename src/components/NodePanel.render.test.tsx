@@ -3098,3 +3098,52 @@ describe('the sector, folded to its first line', () => {
     expect(screen.getByText(/No NACE class/)).toBeInTheDocument()
   })
 })
+
+describe('the co-filers of a joint 13G in the holding\'s menu', () => {
+  // First Trust on Dolby: three reporting persons, one holding from the filer of record
+  const show = async (rel: Record<string, unknown>) => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'e1', name: 'Dolby Laboratories, Inc.', type: 'company' } as Entity,
+      subsidiaries: [], executives: [],
+      owners: [{ owner: { id: 'ft', name: 'First Trust Portfolios L.P.', type: 'company' },
+                 relationship: { stake_percent: 5.09, shares: 3023033, filing_type: '13G', ...rel } }],
+      ownership: { disclosed_pct: 5.09, exceeds_100: false, unknown_owners: 0 },
+    } } as never)
+    render(<NodePanel node={entityNode('e1', 'Dolby Laboratories, Inc.')} refreshKey={0} />)
+    const row = (await screen.findByText('First Trust Portfolios L.P.')).closest('.rel-row') as HTMLElement
+    fireEvent.contextMenu(row)
+    return row.querySelector('.action-menu__list') as HTMLElement
+  }
+  const line = (menu: HTMLElement) =>
+    [...menu.querySelectorAll('.action-menu__detail')].find(d => d.querySelector('dt')?.textContent === 'Filed together with')
+
+  it('names them under their label, across the menu', async () => {
+    const menu = await show({ co_filers: [{ name: 'First Trust Advisors L.P.', type: 'IA' },
+                                          { name: 'The Charger Corporation', type: 'HC' }] })
+    expect(line(menu)?.querySelector('dd')?.textContent).toBe('First Trust Advisors L.P. · The Charger Corporation')
+    expect(line(menu)?.classList.contains('action-menu__detail--wide')).toBe(true)
+  })
+
+  it('gives a co-filer its own figure where the filing states another', async () => {
+    const menu = await show({ co_filers: [{ name: 'Warren E. Buffett', type: 'IN' },
+                                          { name: 'National Indemnity Company', type: 'IC', shares: 107497736, percent: 31.9 }] })
+    expect(line(menu)?.querySelector('dd')?.textContent).toBe('Warren E. Buffett · National Indemnity Company (31.9%)')
+  })
+
+  it('counts the rest of a long list', async () => {
+    const menu = await show({ co_filers: Array.from({ length: 11 }, (_, i) => ({ name: `Fund ${i + 1}` })) })
+    const text = line(menu)?.querySelector('dd')?.textContent ?? ''
+    expect(text).toContain('Fund 8 · and 3 more')
+    expect(text).not.toContain('Fund 9')
+  })
+
+  it('says "1 more" in the singular\'s words', async () => {
+    const menu = await show({ co_filers: Array.from({ length: 9 }, (_, i) => ({ name: `Fund ${i + 1}` })) })
+    expect(line(menu)?.querySelector('dd')?.textContent).toContain('and 1 more')
+  })
+
+  it.each([[{}], [{ co_filers: [] }], [{ co_filers: null }], [{ co_filers: '[{"name":"The Charger Corporation"}]' }]])(
+    'has no such line for a statement filed alone (%j)', async rel => {
+      expect(line(await show(rel))).toBeUndefined()
+    })
+})
