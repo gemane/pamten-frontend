@@ -225,6 +225,10 @@
     "notAddedHint": "Estas acciones están contadas en la participación de {{name}}, por eso este porcentaje no se suma al total.",
     "countedInNote_one": "Las acciones de {{count}} titular están contadas en la participación de otro titular; su porcentaje se muestra, pero no se suma al total.",
     "countedInNote_other": "Las acciones de {{count}} titulares están contadas en la participación de otro titular; sus porcentajes se muestran, pero no se suman al total.",
+    "held": "en cartera {{pct}}%",
+    "heldHint": "Declarado: {{filed}}% — incluye acciones que este titular aún puede recibir (warrants, opciones, bonos convertibles). Hoy posee el {{pct}}%, y solo eso se suma al total.",
+    "heldNote_one": "{{count}} titular se suma con las acciones que posee: su porcentaje declarado también cuenta acciones aún por emitir.",
+    "heldNote_other": "{{count}} titulares se suman con las acciones que poseen: sus porcentajes declarados también cuentan acciones aún por emitir.",
     "votingReading": "Se muestra: poder de voto.",
     "votingReadingPartial_one": "Se muestra: poder de voto. Nadie lo declara para {{count}} titular, por lo que no hay total.",
     "votingReadingPartial_other": "Se muestra: poder de voto. Nadie lo declara para {{count}} titulares, por lo que no hay total."
@@ -851,7 +855,9 @@
     "votingPower": "Poder de voto",
     "asFiled": "Según la declaración",
     "ofWholeCompany": "{{pct}}% de toda la empresa",
-    "votesAsOwned": "{{pct}}% — una sola clase de acciones, vota como posee"
+    "votesAsOwned": "{{pct}}% — una sola clase de acciones, vota como posee",
+    "held": "De las cuales posee",
+    "heldValue": "{{pct}}% — {{shares}} acciones. El resto de la cifra declarada son acciones aún por emitir (warrants, opciones, bonos convertibles); no se suman al total."
   },
   "health": {
     "title": "Estado de las fuentes",

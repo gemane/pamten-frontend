@@ -30,9 +30,10 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress } from '../types'
+import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
+import { heldPctLabel } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -1083,6 +1084,8 @@ interface RelTarget {
    *  the source filed and the other reading's (utils/stakeView). */
   stakeView?: 'ownership' | 'voting'
   stakeBasis?: string | null
+  /** Of the count, the shares the holder holds (ownership reading). */
+  held?: HeldShares | null
   filedPct?: number | null
   otherPct?: number | null
   filedDate?: string | null
@@ -1175,6 +1178,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     votingPct: rel?.voting_power_pct,
     stakeView: rel?.stake_view,
     stakeBasis: rel?.stake_basis,
+    held: rel?.held,
     filedPct: rel?.filed_percent,
     otherPct: rel?.other_percent,
     filedDate: rel?.source_date,
@@ -1351,6 +1355,12 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
           value: rel.stakeBasis === 'ownership' ? t('menu.votesAsOwned', { pct: rel.stake }) : `${rel.stake}%` }
       : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
           value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake }) : `${rel.stake}%` })
+  }
+  // Of the filed percentage, what the holder holds today: the rest are shares
+  // it may still receive, which the filing counts and the total does not.
+  if (rel.held && rel.stakeView !== 'voting') {
+    details.push({ label: t('menu.held'), wide: true,
+                   value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
   }
   // … the other reading, where it is another number …
   if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
@@ -1936,6 +1946,14 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                   {t('panel.notAdded')}
                 </span>
               )}
+              {/* Shown as filed, added as held: without a word on the row the
+                  total reads as a mistake in the list (findings item 253). */}
+              {o.relationship?.held && (
+                <span className="held-badge" data-testid="held-badge"
+                      title={t('panel.heldHint', { filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held) })}>
+                  {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
+                </span>
+              )}
               <OwnershipBadge
                 type={o.relationship?.ownership_type}
                 percent={o.relationship?.stake_percent}
@@ -1984,6 +2002,11 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             </div>
           )}
           {/* Why the total is lower than the rows add up to. */}
+          {ownership?.stake_view !== 'voting' && (ownership?.held_owners ?? 0) > 0 && (
+            <div className="ownership-note" data-testid="held-note">
+              {t('panel.heldNote', { count: ownership?.held_owners })}
+            </div>
+          )}
           {countedShown > 0 && (
             <div className="ownership-note" data-testid="counted-in-note">
               {t('panel.countedInNote', { count: countedShown })}

@@ -225,6 +225,10 @@
     "notAddedHint": "Diese Aktien sind im Anteil von {{name}} mitgezählt, deshalb wird dieser Prozentsatz nicht zur Summe addiert.",
     "countedInNote_one": "Die Aktien von {{count}} Inhaber sind im Anteil eines anderen Inhabers mitgezählt; sein Prozentsatz wird angezeigt, aber nicht zur Summe addiert.",
     "countedInNote_other": "Die Aktien von {{count}} Inhabern sind im Anteil eines anderen Inhabers mitgezählt; ihre Prozentsätze werden angezeigt, aber nicht zur Summe addiert.",
+    "held": "gehalten {{pct}}%",
+    "heldHint": "Gemeldet: {{filed}}% — darin sind Aktien mitgezählt, die dieser Inhaber noch erhalten kann (Optionsscheine, Optionen, Wandelanleihen). Heute hält er {{pct}}%, und nur das wird zur Summe addiert.",
+    "heldNote_one": "{{count}} Inhaber wird mit den gehaltenen Aktien addiert: sein gemeldeter Prozentsatz zählt auch noch auszugebende Aktien mit.",
+    "heldNote_other": "{{count}} Inhaber werden mit den gehaltenen Aktien addiert: ihre gemeldeten Prozentsätze zählen auch noch auszugebende Aktien mit.",
     "votingReading": "Angezeigt: Stimmrechte.",
     "votingReadingPartial_one": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe.",
     "votingReadingPartial_other": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe."
@@ -851,7 +855,9 @@
     "votingPower": "Stimmrechte",
     "asFiled": "Laut Meldung",
     "ofWholeCompany": "{{pct}} % des gesamten Unternehmens",
-    "votesAsOwned": "{{pct}} % — eine Aktienklasse, Stimmen wie Eigentum"
+    "votesAsOwned": "{{pct}} % — eine Aktienklasse, Stimmen wie Eigentum",
+    "held": "Davon gehalten",
+    "heldValue": "{{pct}}% — {{shares}} Aktien. Der Rest der gemeldeten Zahl sind noch auszugebende Aktien (Optionsscheine, Optionen, Wandelanleihen); sie werden nicht zur Summe addiert."
   },
   "health": {
     "title": "Quellen-Status",

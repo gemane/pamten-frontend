@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, currentStakeView, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
+import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
          treeAsRead } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -150,5 +150,44 @@ describe('the reading in force', () => {
   it('anything else in storage is ownership', () => {
     localStorage.setItem(STAKE_VIEW_KEY, 'both')
     expect(readStakeView()).toBe('ownership')
+  })
+})
+
+describe('the shares a holder holds of its filed count (findings item 253)', () => {
+  // Renesas on Wolfspeed: 39.9 % filed, 16,852,372 of the 18,745,855 held — 31.45 % of the class
+  const RENESAS: OwnsRelationship = {
+    stake_percent: 39.9, ownership_type: 'controlling', shares: 18745855,
+    views: { ownership: { pct: 39.9, basis: 'filed', type: 'controlling', held: { pct: 31.4516, shares: 16852372 } },
+             voting: { pct: 39.9, basis: 'ownership', type: 'controlling' } },
+  }
+
+  it('ownership: the row keeps the filed percentage, the held shares ride along', () => {
+    const r = relAsRead(RENESAS, 'ownership')
+    expect(r.stake_percent).toBe(39.9)
+    expect(r.held).toEqual({ pct: 31.4516, shares: 16852372 })
+  })
+
+  it('voting: nothing of them — the reading is of votes', () => {
+    expect(relAsRead(RENESAS, 'voting').held).toBeNull()
+  })
+
+  it('a holding without them has none', () => {
+    expect(relAsRead(ONE_CLASS, 'ownership').held).toBeNull()
+  })
+
+  it('the summary of the reading says how many holders it added so', () => {
+    const profile = { entity: { id: 'w', name: 'Wolfspeed' }, owners: [{ owner: { id: 'r', name: 'Renesas' }, relationship: RENESAS }],
+                      ownership: { disclosed_pct: 39.9,
+                                   views: { ownership: { disclosed_pct: 31.4516, held_owners: 1 }, voting: { disclosed_pct: 39.9 } } },
+                    } as unknown as FullProfile
+    expect(profileAsRead(profile, 'ownership').ownership).toMatchObject({ disclosed_pct: 31.4516, held_owners: 1 })
+    expect(profileAsRead(profile, 'voting').ownership?.held_owners).toBeUndefined()
+  })
+
+  it('is printed with two decimals, "0" for none and "<0.01" for next to nothing', () => {
+    expect(heldPctLabel({ pct: 31.4516, shares: 16852372 })).toBe('31.45')
+    expect(heldPctLabel({ pct: null, shares: 0 })).toBe('0')
+    expect(heldPctLabel({ pct: 0.0001, shares: 50 })).toBe('<0.01')
+    expect(heldPctLabel({ pct: null, shares: 2 })).toBe('<0.01')
   })
 })
