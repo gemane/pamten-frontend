@@ -215,6 +215,9 @@ export interface OwnsRelationship {
    *  `filed_*` keep what the source stated, `other_*` the other reading. */
   stake_view?: 'ownership' | 'voting'
   stake_basis?: string | null
+  /** The held shares of the ownership reading (`StakeReading.held`); never
+   *  set in the voting reading. */
+  held?: HeldShares | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
@@ -363,6 +366,16 @@ export interface StakeReading {
   pct: number | null
   basis: string | null
   type: OwnershipType | null
+  /** Ownership reading only: of a 13D/G's count, the shares the holder HOLDS —
+   *  without the warrants, options and notes its filed percentage counts as
+   *  well (findings item 253). `pct` above stays the filed figure; the sum of
+   *  the reading takes these. `pct` here is null for a part too small for one. */
+  held?: HeldShares | null
+}
+
+export interface HeldShares {
+  pct: number | null
+  shares: number
 }
 
 export interface OwnerEntry {
@@ -431,6 +444,9 @@ interface OwnershipSummary {
   disclosed_pct?: number | null   // sum of disclosed stakes
   free_float_pct?: number | null  // 100 − disclosed, when every owner's stake is known
   unknown_owners?: number         // owners with an unknown %
+  /** Ownership reading: the holders the sum counts with the shares they hold
+   *  rather than their filed percentage (`StakeReading.held`). */
+  held_owners?: number
   exceeds_100?: boolean           // disclosed stakes sum past 100% (overlapping sources/dates)
   /** The sum that passed 100 % — the total, or with several securities one
    *  security's (findings item 110) — and that security (null for the total). */

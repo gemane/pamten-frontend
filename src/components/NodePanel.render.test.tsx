@@ -1726,6 +1726,54 @@ describe("shares counted in another owner's stake", () => {
   })
 })
 
+describe('a holder shown as filed and added as held (findings item 253)', () => {
+  // Wolfspeed: Renesas files 39.9 %, of which it holds 31.45 %; CSS files 5.91 %, nearly all of it notes
+  const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {
+    entity: { id: 'w', name: 'Wolfspeed', type: 'company' } as Entity,
+    subsidiaries: [], executives: [],
+    owners: [
+      { owner: { id: 'r', name: 'Renesas Electronics America', type: 'company' },
+        relationship: { stake_percent: 39.9, stake_view: view, stake_basis: 'filed', shares: 18745855,
+                        held: view === 'ownership' ? { pct: 31.4516, shares: 16852372 } : null } },
+      { owner: { id: 'c', name: 'CSS LLC', type: 'company' },
+        relationship: { stake_percent: 5.91, stake_view: view, stake_basis: 'filed',
+                        held: view === 'ownership' ? { pct: 0.0001, shares: 50 } : null } },
+      { owner: { id: 't', name: 'T. Rowe Price', type: 'company' },
+        relationship: { stake_percent: 11.38, stake_view: view, stake_basis: 'filed' } },
+    ],
+    ownership: { disclosed_pct: 42.83, stake_view: view, held_owners: heldOwners },
+  } } as never)
+
+  it('says on the row what is held, and under the list why the total is lower', async () => {
+    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+    render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
+    await screen.findByText('Renesas Electronics America')
+    const badges = screen.getAllByTestId('held-badge')
+    expect(badges.map(b => b.textContent)).toEqual(['held 31.45%', 'held <0.01%'])
+    expect(badges[0].getAttribute('title')).toMatch(/^Filed: 39\.9%/)
+    expect(screen.getByTestId('held-note').textContent).toMatch(/^2 holders are added with the shares they hold/)
+  })
+
+  it('puts the count behind it in the row menu', async () => {
+    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+    render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
+    const name = await screen.findByText('Renesas Electronics America')
+    const row = name.closest('.rel-row') as HTMLElement
+    fireEvent.contextMenu(row)
+    const menu = row.querySelector('.action-menu__list') as HTMLElement
+    expect(menu.textContent).toContain('Of which held')
+    expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares/)
+  })
+
+  it('says nothing in the voting reading, nor without such a holder', async () => {
+    mockProfile.mockResolvedValue(wolfspeed('voting'))
+    render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
+    await screen.findByText('Renesas Electronics America')
+    expect(screen.queryByTestId('held-badge')).toBeNull()
+    expect(screen.queryByTestId('held-note')).toBeNull()
+  })
+})
+
 describe('the reading a row is in — ownership or voting power (findings item 176)', () => {
   // as utils/stakeView hands a relationship on: Thomas Bradbury of Smith Douglas Homes,
   // 81.2 % of Class A as filed, 75.17 % of the company, 88 % of the vote

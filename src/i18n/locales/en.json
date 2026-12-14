@@ -225,6 +225,10 @@
     "notAddedHint": "These shares are counted in {{name}}'s stake, so this percentage is not added to the total.",
     "countedInNote_one": "{{count}} holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.",
     "countedInNote_other": "{{count}} holders' shares are counted in another holder's stake; their percentages are listed but not added to the total.",
+    "held": "held {{pct}}%",
+    "heldHint": "Filed: {{filed}}% — that counts shares this holder may still receive (warrants, options, convertible notes). It holds {{pct}}% today, and only that is added to the total.",
+    "heldNote_one": "{{count}} holder is added with the shares it holds: its filed percentage also counts shares still to be issued.",
+    "heldNote_other": "{{count}} holders are added with the shares they hold: their filed percentages also count shares still to be issued.",
     "votingReading": "Shown: voting power.",
     "votingReadingPartial_one": "Shown: voting power. Nobody states it for {{count}} holder, so there is no total.",
     "votingReadingPartial_other": "Shown: voting power. Nobody states it for {{count}} holders, so there is no total."
@@ -851,7 +855,9 @@
     "votingPower": "Voting power",
     "asFiled": "As filed",
     "ofWholeCompany": "{{pct}}% of the whole company",
-    "votesAsOwned": "{{pct}}% — one share class, votes as owned"
+    "votesAsOwned": "{{pct}}% — one share class, votes as owned",
+    "held": "Of which held",
+    "heldValue": "{{pct}}% — {{shares}} shares. The rest of the filed count are shares still to be issued (warrants, options, convertible notes); they are not added to the total."
   },
   "health": {
     "title": "Source health",

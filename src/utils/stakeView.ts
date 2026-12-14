@@ -75,6 +75,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     stake_percent: pct,
     ownership_type: (v.type ?? rel.ownership_type) as T['ownership_type'],
     stake_basis: v.basis ?? null,
+    // what the holder holds of its filed count — the ownership reading's own
+    held: view === 'ownership' ? v.held ?? null : null,
     other_percent: shown(other?.pct, other?.basis),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
@@ -104,4 +106,13 @@ export function personAsRead(profile: PersonProfile, view: StakeView): PersonPro
 
 export function treeAsRead(tree: SubsidiaryTree, view: StakeView): SubsidiaryTree {
   return { ...tree, edges: tree.edges?.map(e => ({ ...e, relationship: relAsRead(e.relationship, view) })) }
+}
+
+/** The held shares as the row and the menu print them: two decimals, "0" for
+ *  a count that is all still to be issued, "<0.01" for a part too small for a
+ *  percentage — it is known, and next to nothing. */
+export function heldPctLabel(held: { pct: number | null; shares: number }): string {
+  if (!held.shares) return '0'
+  if (held.pct == null || held.pct < 0.01) return '<0.01'
+  return String(Math.round(held.pct * 100) / 100)
 }
