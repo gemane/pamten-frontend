@@ -1621,6 +1621,47 @@ describe("shares counted in another owner's stake", () => {
     return row.querySelector('.action-menu__list') as HTMLElement
   }
 
+  // findings item 239: a 13D/G on another security than the company's shares
+  it.each([
+    ['preferred', 'of the preferred shares', 'MuniFund Preferred Shares'],
+    ['fund_series', 'of one fund', 'Genter Capital Taxable Quality Intermediate ETF'],
+    ['debt', 'of a debt issue', 'Global Medium Term Notes Series A'],
+  ])('says on the row what a %s percentage is of', async (kind, word, title) => {
+    const row = await show({ security_kind: kind, share_class: title },
+                           { disclosed_pct: 47.9, exceeds_100: false, unknown_owners: 0, other_security_owners: 1 })
+    expect(row.textContent).toContain('23.2%')
+    const badge = row.querySelector('[data-testid="security-kind-badge"]') as HTMLElement
+    expect(badge.textContent).toBe(word)
+    expect(badge.getAttribute('title')).toContain('Not added to the total.')
+    expect(badge.getAttribute('title')).toContain(title)
+    expect(document.querySelectorAll('[data-testid="security-kind-badge"]')).toHaveLength(1)
+    expect(screen.getByTestId('other-security-note').textContent)
+      .toBe("1 holder's percentage is of another security — one fund, preferred shares or debt — and is not part of the total.")
+  })
+
+  it('shows neither the word nor the note for the company\'s own shares, or a kind it does not know', async () => {
+    const row = await show({ security_kind: 'warrants', share_class: 'Common Stock' },
+                           { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0, other_security_owners: 0 })
+    expect(row.querySelector('[data-testid="security-kind-badge"]')).toBeNull()
+    expect(screen.queryByTestId('other-security-note')).toBeNull()
+  })
+
+  it("says it on the holder's own panel too, beside what it holds", async () => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'bny', name: 'Bank of New York Mellon Corp', type: 'company' } as Entity,
+      owners: [], executives: [],
+      subsidiaries: [
+        { entity: { id: 'trust', name: 'Spinnaker ETF Series', type: 'company' },
+          relationship: { stake_percent: 47.4, security_kind: 'fund_series', share_class: 'Genter Capital Taxable Quality Intermediate ETF' } },
+        { entity: { id: 'co', name: 'Plain Co', type: 'company' }, relationship: { stake_percent: 6.1 } },
+      ],
+    } } as never)
+    render(<NodePanel node={entityNode('bny', 'Bank of New York Mellon Corp')} refreshKey={0} />)
+    const row = (await screen.findByText('Spinnaker ETF Series')).closest('.rel-row') as HTMLElement
+    expect((row.querySelector('[data-testid="security-kind-badge"]') as HTMLElement).textContent).toBe('of one fund')
+    expect(document.querySelectorAll('[data-testid="security-kind-badge"]')).toHaveLength(1)
+  })
+
   it('keeps the holder in the list with its own percent, marked as not added', async () => {
     const row = await show(MARK, LEFT_OUT)
     expect(row.textContent).toContain('23.2%')

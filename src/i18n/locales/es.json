@@ -229,6 +229,10 @@
     "heldHint": "Declarado: {{filed}}% — incluye acciones que este titular aún puede recibir (warrants, opciones, bonos convertibles). Hoy posee el {{pct}}%, y solo eso se suma al total.",
     "heldNote_one": "{{count}} titular se suma con las acciones que posee: su porcentaje declarado también cuenta acciones aún por emitir.",
     "heldNote_other": "{{count}} titulares se suman con las acciones que poseen: sus porcentajes declarados también cuentan acciones aún por emitir.",
+    "otherSecurityNote_one": "El porcentaje de {{count}} titular es de otro valor —un fondo, acciones preferentes o deuda— y no forma parte del total.",
+    "otherSecurityNote_other": "Los porcentajes de {{count}} titulares son de otro valor —un fondo, acciones preferentes o deuda— y no forman parte del total.",
+    "securityKind": {"fund_series": "de un fondo", "preferred": "de las acciones preferentes", "debt": "de una emisión de deuda"},
+    "securityKindHint": {"fund_series": "Un porcentaje de un solo fondo de este fideicomiso, no del fideicomiso. No se suma al total.", "preferred": "Un porcentaje de las acciones preferentes, no de la empresa. No se suma al total.", "debt": "Un porcentaje de una emisión de bonos o pagarés, no de la empresa. No se suma al total."},
     "votingReading": "Se muestra: poder de voto.",
     "votingReadingPartial_one": "Se muestra: poder de voto. Nadie lo declara para {{count}} titular, por lo que no hay total.",
     "votingReadingPartial_other": "Se muestra: poder de voto. Nadie lo declara para {{count}} titulares, por lo que no hay total."

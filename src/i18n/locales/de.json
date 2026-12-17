@@ -229,6 +229,10 @@
     "heldHint": "Gemeldet: {{filed}}% — darin sind Aktien mitgezählt, die dieser Inhaber noch erhalten kann (Optionsscheine, Optionen, Wandelanleihen). Heute hält er {{pct}}%, und nur das wird zur Summe addiert.",
     "heldNote_one": "{{count}} Inhaber wird mit den gehaltenen Aktien addiert: sein gemeldeter Prozentsatz zählt auch noch auszugebende Aktien mit.",
     "heldNote_other": "{{count}} Inhaber werden mit den gehaltenen Aktien addiert: ihre gemeldeten Prozentsätze zählen auch noch auszugebende Aktien mit.",
+    "otherSecurityNote_one": "Der Prozentsatz von {{count}} Inhaber bezieht sich auf ein anderes Wertpapier – einen einzelnen Fonds, Vorzugsaktien oder eine Anleihe – und ist nicht Teil der Summe.",
+    "otherSecurityNote_other": "Die Prozentsätze von {{count}} Inhabern beziehen sich auf ein anderes Wertpapier – einen einzelnen Fonds, Vorzugsaktien oder eine Anleihe – und sind nicht Teil der Summe.",
+    "securityKind": {"fund_series": "von einem Fonds", "preferred": "der Vorzugsaktien", "debt": "einer Anleihe"},
+    "securityKindHint": {"fund_series": "Ein Prozentsatz eines einzelnen Fonds dieses Trusts, nicht des Trusts. Nicht zur Summe addiert.", "preferred": "Ein Prozentsatz der Vorzugsaktien, nicht des Unternehmens. Nicht zur Summe addiert.", "debt": "Ein Prozentsatz einer Anleihe- oder Schuldverschreibungsserie, nicht des Unternehmens. Nicht zur Summe addiert."},
     "votingReading": "Angezeigt: Stimmrechte.",
     "votingReadingPartial_one": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe.",
     "votingReadingPartial_other": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe."

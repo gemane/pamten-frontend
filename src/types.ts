@@ -143,6 +143,10 @@ export interface OwnsRelationship {
   /** Which security this percentage is a percentage OF — from the filing's
    *  cover page. Absent on pre-2024 SEC filings and on non-SEC sources. */
   share_class?: string | null
+  /** What that security is, where it is not the company's own shares: one
+   *  fund of an umbrella trust, preferred shares, debt. Such a percentage is
+   *  shown with its label and is in no sum (findings item 239). */
+  security_kind?: 'fund_series' | 'preferred' | 'debt' | null
   /** Which kind of record states the holding: "13G/A", "Form 4", "13F", "RR"… */
   filing_type?: string | null
   /** When the record behind this edge was filed/published by its source. */
@@ -447,6 +451,9 @@ interface OwnershipSummary {
   /** Ownership reading: the holders the sum counts with the shares they hold
    *  rather than their filed percentage (`StakeReading.held`). */
   held_owners?: number
+  /** Holders of another security than the company's shares
+   *  (`OwnsRelationship.security_kind`): listed, in no figure here. */
+  other_security_owners?: number
   exceeds_100?: boolean           // disclosed stakes sum past 100% (overlapping sources/dates)
   /** The sum that passed 100 % — the total, or with several securities one
    *  security's (findings item 110) — and that security (null for the total). */
