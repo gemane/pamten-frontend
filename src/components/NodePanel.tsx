@@ -976,6 +976,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <CompanyName e={h.entity} />
               <CorroborationBadge rel={h.relationship} />
               <ReadingBadge rel={h.relationship} />
+              <SecurityKindBadge rel={h.relationship} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
@@ -1299,6 +1300,23 @@ function WithBelow({ n, bound, children }: { n: number | null | undefined; bound
   return <span className="rel-item__stack">{children}<BelowBadge n={n} bound={bound} /></span>
 }
 
+/** What a holding's percentage is a percentage OF, where it is not the
+ *  company's own shares — one fund of an umbrella trust, preferred shares, a
+ *  note series (`security_kind`, findings item 239). Without the word the
+ *  number reads as a stake in the company, and the total as a mistake. */
+const SECURITY_KINDS = ['fund_series', 'preferred', 'debt'] as const
+function SecurityKindBadge({ rel }: { rel?: OwnsRelationship | null }) {
+  const { t } = useTranslation()
+  const kind = SECURITY_KINDS.find(k => k === rel?.security_kind)
+  if (!kind) return null
+  return (
+    <span className="security-kind-badge" data-testid="security-kind-badge"
+          title={[t(`panel.securityKindHint.${kind}`), rel?.share_class].filter(Boolean).join(' — ')}>
+      {t(`panel.securityKind.${kind}`)}
+    </span>
+  )
+}
+
 function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   node: NodeData | null
   onNavigate?: (n: NodeData) => void
@@ -1566,6 +1584,7 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
                                     sourceName: sourceName.get(rel?.source_id ?? ''),
                                     descendantsBound: tree.truncated })}>
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
+            <SecurityKindBadge rel={rel} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares} />
             </WithBelow>
@@ -1946,6 +1965,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                   {t('panel.notAdded')}
                 </span>
               )}
+              <SecurityKindBadge rel={o.relationship} />
               {/* Shown as filed, added as held: without a word on the row the
                   total reads as a mistake in the list (findings item 253). */}
               {o.relationship?.held && (
@@ -2005,6 +2025,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {ownership?.stake_view !== 'voting' && (ownership?.held_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="held-note">
               {t('panel.heldNote', { count: ownership?.held_owners })}
+            </div>
+          )}
+          {/* Listed, and in no figure above: a percentage of another security. */}
+          {(ownership?.other_security_owners ?? 0) > 0 && (
+            <div className="ownership-note" data-testid="other-security-note">
+              {t('panel.otherSecurityNote', { count: ownership?.other_security_owners })}
             </div>
           )}
           {countedShown > 0 && (
@@ -2088,6 +2114,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     InBev's side. Suppressed on a voting group's own panel for
                     the same reason it is suppressed on its row: "this voting
                     group's control is voting" says nothing. */}
+                <SecurityKindBadge rel={s.relationship} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}

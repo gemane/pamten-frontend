@@ -229,6 +229,10 @@
     "heldHint": "Filed: {{filed}}% — that counts shares this holder may still receive (warrants, options, convertible notes). It holds {{pct}}% today, and only that is added to the total.",
     "heldNote_one": "{{count}} holder is added with the shares it holds: its filed percentage also counts shares still to be issued.",
     "heldNote_other": "{{count}} holders are added with the shares they hold: their filed percentages also count shares still to be issued.",
+    "otherSecurityNote_one": "{{count}} holder's percentage is of another security — one fund, preferred shares or debt — and is not part of the total.",
+    "otherSecurityNote_other": "{{count}} holders' percentages are of another security — one fund, preferred shares or debt — and are not part of the total.",
+    "securityKind": {"fund_series": "of one fund", "preferred": "of the preferred shares", "debt": "of a debt issue"},
+    "securityKindHint": {"fund_series": "A percentage of one fund this trust issues, not of the trust. Not added to the total.", "preferred": "A percentage of the preferred shares, not of the company. Not added to the total.", "debt": "A percentage of one issue of notes or bonds, not of the company. Not added to the total."},
     "votingReading": "Shown: voting power.",
     "votingReadingPartial_one": "Shown: voting power. Nobody states it for {{count}} holder, so there is no total.",
     "votingReadingPartial_other": "Shown: voting power. Nobody states it for {{count}} holders, so there is no total."

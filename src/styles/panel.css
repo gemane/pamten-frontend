@@ -518,6 +518,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    from the two trust chips beside it — this one is about the sum, not about
    how far to trust the row. */
 .counted-badge,
+.security-kind-badge,
 .held-badge {
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-bold);
