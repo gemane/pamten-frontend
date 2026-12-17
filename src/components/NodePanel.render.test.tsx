@@ -1639,6 +1639,25 @@ describe("shares counted in another owner's stake", () => {
       .toBe("1 holder's percentage is of another security — one fund, preferred shares or debt — and is not part of the total.")
   })
 
+  // findings item 291: a 13G/A that says "Less than 5%"
+  it('writes a ceiling as "< 5%" on the row and in its menu, and says it is in no total', async () => {
+    const row = await show({ stake_percent: 5, stake_is_upper_bound: true },
+                           { disclosed_pct: 47.9, exceeds_100: false, unknown_owners: 0, upper_bound_owners: 1 })
+    const badge = row.querySelector('.ownership-badge') as HTMLElement
+    expect(badge.textContent).toContain('< 5%')
+    expect(badge.getAttribute('title')).toContain('less than 5%')
+    expect(screen.getByTestId('upper-bound-note').textContent)
+      .toBe('1 holder\'s filing states only a ceiling ("less than …") and is not part of the total.')
+    const stake = [...menuOf(row).querySelectorAll('.action-menu__detail')].find(d => d.textContent?.includes('less than 5%'))
+    expect(stake).toBeTruthy()
+  })
+
+  it('a figure of 5% has neither the sign nor the note', async () => {
+    const row = await show({ stake_percent: 5 }, { disclosed_pct: 52.9, exceeds_100: false, unknown_owners: 0, upper_bound_owners: 0 })
+    expect((row.querySelector('.ownership-badge') as HTMLElement).textContent).toContain('· 5%')
+    expect(screen.queryByTestId('upper-bound-note')).toBeNull()
+  })
+
   it('shows neither the word nor the note for the company\'s own shares, or a kind it does not know', async () => {
     const row = await show({ security_kind: 'warrants', share_class: 'Common Stock' },
                            { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0, other_security_owners: 0 })

@@ -231,6 +231,8 @@
     "heldNote_other": "{{count}} holders are added with the shares they hold: their filed percentages also count shares still to be issued.",
     "otherSecurityNote_one": "{{count}} holder's percentage is of another security — one fund, preferred shares or debt — and is not part of the total.",
     "otherSecurityNote_other": "{{count}} holders' percentages are of another security — one fund, preferred shares or debt — and are not part of the total.",
+    "upperBoundNote_one": "{{count}} holder's filing states only a ceiling (\"less than …\") and is not part of the total.",
+    "upperBoundNote_other": "{{count}} holders' filings state only a ceiling (\"less than …\") and are not part of the total.",
     "securityKind": {"fund_series": "of one fund", "preferred": "of the preferred shares", "debt": "of a debt issue"},
     "securityKindHint": {"fund_series": "A percentage of one fund this trust issues, not of the trust. Not added to the total.", "preferred": "A percentage of the preferred shares, not of the company. Not added to the total.", "debt": "A percentage of one issue of notes or bonds, not of the company. Not added to the total."},
     "votingReading": "Shown: voting power.",
@@ -392,6 +394,7 @@
     "owned": "Owned",
     "specialVoting": "Special voting",
     "specialVotingHint": "Voting power far exceeds the economic stake — a golden share, a super-voting class, or a voting agreement with other shareholders",
+    "upperBoundHint": "The filing states only a ceiling: less than {{pct}}%. Not added to the total.",
     "sharesCompact": "{{n}} shares"
   },
   "parentReason": {
@@ -859,6 +862,7 @@
     "votingPower": "Voting power",
     "asFiled": "As filed",
     "ofWholeCompany": "{{pct}}% of the whole company",
+    "lessThan": "less than {{pct}}%",
     "votesAsOwned": "{{pct}}% — one share class, votes as owned",
     "held": "Of which held",
     "heldValue": "{{pct}}% — {{shares}} shares. The rest of the filed count are shares still to be issued (warrants, options, convertible notes); they are not added to the total."

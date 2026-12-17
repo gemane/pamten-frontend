@@ -505,6 +505,17 @@ describe('a holding crossing the 5 % line', () => {
     expect(screen.getAllByText('Owned by')).toHaveLength(1)
   })
 
+  it('a drop on a statement that says "Less than 5%" reads "< 5 %"', async () => {
+    // findings item 291: Columbia Wanger's closing 13G/A on Pool
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'stake_dropped', direction: 'in', party: { id: 'cw', name: 'Columbia Wanger' }, since: '2015-02-10',
+        stake_percent: 5, stake_is_upper_bound: true, previous_percent: 7.3, source_id: 'sec' },
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    expect(await screen.findByTestId('tl-crossing-move')).toHaveTextContent('7.3 % → < 5 %, as stated on 2015-02-10')
+    expect(screen.getByText(/fell below 5 %/)).toBeInTheDocument()
+  })
+
   it('a stake withdrawn reads "not stated"', async () => {
     mockHistory.mockResolvedValue({ data: [
       { kind: 'stake_dropped', direction: 'in', party: { id: 'br', name: 'BlackRock' }, since: '2025-02-13',

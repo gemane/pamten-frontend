@@ -147,6 +147,11 @@ export interface OwnsRelationship {
    *  fund of an umbrella trust, preferred shares, debt. Such a percentage is
    *  shown with its label and is in no sum (findings item 239). */
   security_kind?: 'fund_series' | 'preferred' | 'debt' | null
+  /** The filing states `stake_percent` as a CEILING — "Less than 5%" on a
+   *  closing 13G/A (findings item 291). Shown "< 5%" and in no sum; read it
+   *  through `isUpperBound` (utils/stakeView), which knows when the number
+   *  on show is the filed one. */
+  stake_is_upper_bound?: boolean | null
   /** Which kind of record states the holding: "13G/A", "Form 4", "13F", "RR"… */
   filing_type?: string | null
   /** When the record behind this edge was filed/published by its source. */
@@ -322,6 +327,8 @@ export interface StakeHistoryRow {
    *  the holder did not file; the same statement's filed percent is the row
    *  before it. With the total it was divided by, and the class. */
   restated?: boolean | null
+  /** The statement gave this percent as a ceiling, "Less than 5%" (item 291). */
+  stake_is_upper_bound?: boolean | null
   shares_outstanding?: number | null
   share_class?: string | null
 }
@@ -454,6 +461,9 @@ interface OwnershipSummary {
   /** Holders of another security than the company's shares
    *  (`OwnsRelationship.security_kind`): listed, in no figure here. */
   other_security_owners?: number
+  /** Holders whose filing states only a ceiling, "less than 5 %"
+   *  (`OwnsRelationship.stake_is_upper_bound`): listed, in no figure here. */
+  upper_bound_owners?: number
   exceeds_100?: boolean           // disclosed stakes sum past 100% (overlapping sources/dates)
   /** The sum that passed 100 % — the total, or with several securities one
    *  security's (findings item 110) — and that security (null for the total). */

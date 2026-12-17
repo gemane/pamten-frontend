@@ -33,7 +33,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { heldPctLabel } from '../utils/stakeView'
+import { heldPctLabel, isUpperBound, percentText } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -980,6 +980,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
+                upperBound={isUpperBound(h.relationship)}
                 votingPct={h.relationship?.voting_power_pct}
                 shares={h.relationship?.shares}
               />
@@ -1085,6 +1086,8 @@ interface RelTarget {
    *  the source filed and the other reading's (utils/stakeView). */
   stakeView?: 'ownership' | 'voting'
   stakeBasis?: string | null
+  /** the stake is a ceiling the filing states, "Less than 5%" (item 291) */
+  stakeUpperBound?: boolean
   /** Of the count, the shares the holder holds (ownership reading). */
   held?: HeldShares | null
   filedPct?: number | null
@@ -1179,6 +1182,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     votingPct: rel?.voting_power_pct,
     stakeView: rel?.stake_view,
     stakeBasis: rel?.stake_basis,
+    stakeUpperBound: isUpperBound(rel),
     held: rel?.held,
     filedPct: rel?.filed_percent,
     otherPct: rel?.other_percent,
@@ -1223,7 +1227,9 @@ function StakeHistoryList({ fromId, toId }: { fromId: string; toId: string }) {
             {rows.map((r, i) => (
               <li key={i} className="stake-history__row">
                 <span className="stake-history__date">{formatDate(r.as_of, i18n.language) ?? '—'}</span>
-                <span className="stake-history__stake">{pct(r.stake_percent)}</span>
+                <span className="stake-history__stake">
+                  {r.stake_is_upper_bound && r.stake_percent != null ? `< ${pct(r.stake_percent)}` : pct(r.stake_percent)}
+                </span>
                 {r.previous_percent != null && (
                   <span className="stake-history__prev">{t('stakeHistory.was', { pct: pct(r.previous_percent) })}</span>
                 )}
@@ -1372,7 +1378,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       ? { label: t('menu.votingPower'),
           value: rel.stakeBasis === 'ownership' ? t('menu.votesAsOwned', { pct: rel.stake }) : `${rel.stake}%` }
       : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
-          value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake }) : `${rel.stake}%` })
+          value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake })
+            : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake }) : `${rel.stake}%` })
   }
   // Of the filed percentage, what the holder holds today: the rest are shares
   // it may still receive, which the filing counts and the total does not.
@@ -1586,7 +1593,8 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
             <SecurityKindBadge rel={rel} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
-              <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares} />
+              <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
+                              upperBound={isUpperBound(rel)} />
             </WithBelow>
           </RelRow>
         </div>
@@ -1977,6 +1985,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               <OwnershipBadge
                 type={o.relationship?.ownership_type}
                 percent={o.relationship?.stake_percent}
+                upperBound={isUpperBound(o.relationship)}
                 shares={o.relationship?.shares}
                 // Not on a voting group's own row: "this voting group votes more
                 // than it owns" is what a voting group is. The bloc figure is in
@@ -2031,6 +2040,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {(ownership?.other_security_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="other-security-note">
               {t('panel.otherSecurityNote', { count: ownership?.other_security_owners })}
+            </div>
+          )}
+          {/* Listed, and in no figure above: a filing that states only a ceiling. */}
+          {(ownership?.upper_bound_owners ?? 0) > 0 && (
+            <div className="ownership-note" data-testid="upper-bound-note">
+              {t('panel.upperBoundNote', { count: ownership?.upper_bound_owners })}
             </div>
           )}
           {countedShown > 0 && (
@@ -2118,6 +2133,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}
+                                  upperBound={isUpperBound(s.relationship)}
                                   shares={s.relationship?.shares}
                                   votingPct={isGroup ? null : s.relationship?.voting_power_pct} />
                 </WithBelow>
