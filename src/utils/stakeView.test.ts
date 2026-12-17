@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
+import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
          treeAsRead } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -189,5 +189,33 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
     expect(heldPctLabel({ pct: null, shares: 0 })).toBe('0')
     expect(heldPctLabel({ pct: 0.0001, shares: 50 })).toBe('<0.01')
     expect(heldPctLabel({ pct: null, shares: 2 })).toBe('<0.01')
+  })
+})
+
+// findings item 291: "Less than 5%" on a closing 13G/A
+describe('a percentage the filing states as a ceiling', () => {
+  const UBS: OwnsRelationship = { stake_percent: 5, ownership_type: 'minority', stake_is_upper_bound: true }
+
+  it('is one where the filed figure is on show', () => {
+    expect(isUpperBound(UBS)).toBe(true)
+    expect(isUpperBound(relAsRead(UBS, 'ownership'))).toBe(true)
+    expect(isUpperBound(relAsRead({ ...UBS, views: { ownership: { pct: 5, basis: 'filed', type: 'minority' },
+                                                    voting: { pct: 5, basis: 'ownership', type: 'minority' } } }, 'voting'))).toBe(true)
+  })
+
+  it('is none without the word, without a number, or for another number in its place', () => {
+    expect(isUpperBound({ stake_percent: 5 })).toBe(false)
+    expect(isUpperBound({ stake_percent: null, stake_is_upper_bound: true })).toBe(false)
+    expect(isUpperBound(null)).toBe(false)
+    // a stated voting power, a share of the whole company: figures of their own
+    expect(isUpperBound(relAsRead({ ...UBS, voting_power_pct: 12 }, 'voting'))).toBe(false)
+    expect(isUpperBound(relAsRead({ ...UBS, views: { ownership: { pct: 1.2, basis: 'company', type: 'minority' },
+                                                    voting: { pct: null, basis: null, type: 'minority' } } }, 'ownership'))).toBe(false)
+  })
+
+  it('is written with its sign', () => {
+    expect(percentText(5, true)).toBe('< 5%')
+    expect(percentText(5, false)).toBe('5%')
+    expect(percentText(0.1)).toBe('0.1%')
   })
 })

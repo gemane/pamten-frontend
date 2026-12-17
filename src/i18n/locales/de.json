@@ -231,6 +231,8 @@
     "heldNote_other": "{{count}} Inhaber werden mit den gehaltenen Aktien addiert: ihre gemeldeten Prozentsätze zählen auch noch auszugebende Aktien mit.",
     "otherSecurityNote_one": "Der Prozentsatz von {{count}} Inhaber bezieht sich auf ein anderes Wertpapier – einen einzelnen Fonds, Vorzugsaktien oder eine Anleihe – und ist nicht Teil der Summe.",
     "otherSecurityNote_other": "Die Prozentsätze von {{count}} Inhabern beziehen sich auf ein anderes Wertpapier – einen einzelnen Fonds, Vorzugsaktien oder eine Anleihe – und sind nicht Teil der Summe.",
+    "upperBoundNote_one": "Die Meldung von {{count}} Inhaber nennt nur eine Obergrenze („weniger als …“) und ist nicht Teil der Summe.",
+    "upperBoundNote_other": "Die Meldungen von {{count}} Inhabern nennen nur eine Obergrenze („weniger als …“) und sind nicht Teil der Summe.",
     "securityKind": {"fund_series": "von einem Fonds", "preferred": "der Vorzugsaktien", "debt": "einer Anleihe"},
     "securityKindHint": {"fund_series": "Ein Prozentsatz eines einzelnen Fonds dieses Trusts, nicht des Trusts. Nicht zur Summe addiert.", "preferred": "Ein Prozentsatz der Vorzugsaktien, nicht des Unternehmens. Nicht zur Summe addiert.", "debt": "Ein Prozentsatz einer Anleihe- oder Schuldverschreibungsserie, nicht des Unternehmens. Nicht zur Summe addiert."},
     "votingReading": "Angezeigt: Stimmrechte.",
@@ -392,6 +394,7 @@
     "owned": "Beteiligung",
     "specialVoting": "Sonderstimmrecht",
     "specialVotingHint": "Die Stimmrechte übersteigen die wirtschaftliche Beteiligung deutlich — goldene Aktie, Mehrstimmrechtsaktien oder eine Stimmbindungsvereinbarung mit anderen Aktionären",
+    "upperBoundHint": "Die Meldung nennt nur eine Obergrenze: weniger als {{pct}} %. Nicht Teil der Summe.",
     "sharesCompact": "{{n}} Aktien"
   },
   "parentReason": {
@@ -859,6 +862,7 @@
     "votingPower": "Stimmrechte",
     "asFiled": "Laut Meldung",
     "ofWholeCompany": "{{pct}} % des gesamten Unternehmens",
+    "lessThan": "weniger als {{pct}} %",
     "votesAsOwned": "{{pct}} % — eine Aktienklasse, Stimmen wie Eigentum",
     "held": "Davon gehalten",
     "heldValue": "{{pct}}% — {{shares}} Aktien. Der Rest der gemeldeten Zahl sind noch auszugebende Aktien (Optionsscheine, Optionen, Wandelanleihen); sie werden nicht zur Summe addiert."

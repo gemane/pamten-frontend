@@ -116,3 +116,18 @@ export function heldPctLabel(held: { pct: number | null; shares: number }): stri
   if (held.pct == null || held.pct < 0.01) return '<0.01'
   return String(Math.round(held.pct * 100) / 100)
 }
+
+/** Whether the percentage on show is a CEILING the filing states — "Less
+ *  than 5%" (`stake_is_upper_bound`, findings item 291). Only for the filed
+ *  figure — as filed, or votes read off it ('ownership'): a stated voting
+ *  power or a share of the whole company put in its place by a reading
+ *  (`relAsRead`) is a number of its own. */
+export function isUpperBound(rel?: Pick<OwnsRelationship, 'stake_is_upper_bound' | 'stake_percent' | 'stake_basis'> | null): boolean {
+  return !!rel?.stake_is_upper_bound && rel.stake_percent != null
+    && (rel.stake_basis == null || rel.stake_basis === 'filed' || rel.stake_basis === 'ownership')
+}
+
+/** A percentage as text, with the "<" of a ceiling: "5%" or "< 5%". */
+export function percentText(percent: number, upperBound?: boolean | null): string {
+  return upperBound ? `< ${percent}%` : `${percent}%`
+}

@@ -231,6 +231,8 @@
     "heldNote_other": "{{count}} titulares se suman con las acciones que poseen: sus porcentajes declarados también cuentan acciones aún por emitir.",
     "otherSecurityNote_one": "El porcentaje de {{count}} titular es de otro valor —un fondo, acciones preferentes o deuda— y no forma parte del total.",
     "otherSecurityNote_other": "Los porcentajes de {{count}} titulares son de otro valor —un fondo, acciones preferentes o deuda— y no forman parte del total.",
+    "upperBoundNote_one": "La declaración de {{count}} titular solo indica un máximo («menos del …») y no forma parte del total.",
+    "upperBoundNote_other": "Las declaraciones de {{count}} titulares solo indican un máximo («menos del …») y no forman parte del total.",
     "securityKind": {"fund_series": "de un fondo", "preferred": "de las acciones preferentes", "debt": "de una emisión de deuda"},
     "securityKindHint": {"fund_series": "Un porcentaje de un solo fondo de este fideicomiso, no del fideicomiso. No se suma al total.", "preferred": "Un porcentaje de las acciones preferentes, no de la empresa. No se suma al total.", "debt": "Un porcentaje de una emisión de bonos o pagarés, no de la empresa. No se suma al total."},
     "votingReading": "Se muestra: poder de voto.",
@@ -392,6 +394,7 @@
     "owned": "Participación",
     "specialVoting": "Voto especial",
     "specialVotingHint": "El poder de voto supera con creces la participación económica — acción de oro, clase con voto múltiple o un acuerdo de voto con otros accionistas",
+    "upperBoundHint": "La declaración solo indica un máximo: menos del {{pct}}%. No se suma al total.",
     "sharesCompact": "{{n}} acciones"
   },
   "parentReason": {
@@ -859,6 +862,7 @@
     "votingPower": "Poder de voto",
     "asFiled": "Según la declaración",
     "ofWholeCompany": "{{pct}}% de toda la empresa",
+    "lessThan": "menos del {{pct}}%",
     "votesAsOwned": "{{pct}}% — una sola clase de acciones, vota como posee",
     "held": "De las cuales posee",
     "heldValue": "{{pct}}% — {{shares}} acciones. El resto de la cifra declarada son acciones aún por emitir (warrants, opciones, bonos convertibles); no se suman al total."

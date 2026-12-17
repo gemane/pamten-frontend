@@ -16,6 +16,8 @@ interface TimelineEvent {
   active?: boolean
   role?: string
   stake_percent?: number | null
+  /** a crossing whose statement says "Less than 5%" (findings item 291) */
+  stake_is_upper_bound?: boolean | null
   ownership_type?: string | null
   party?: { name?: string; full_name?: string; id?: string } | null
   /** 'merged' / 'split': the companies GLEIF links as the successors
@@ -198,7 +200,7 @@ function StakeCrossingRow({ ev }: { ev: TimelineEvent }) {
         </div>
         <div className="tl-event__name">{partyName(ev.party)}</div>
         <div className="tl-event__meta tl-event__reason" data-testid="tl-crossing-move">
-          {t('timeline.stakeMove', { from: pct(ev.previous_percent), to: pct(ev.stake_percent), date: ev.since ?? '' })}
+          {t('timeline.stakeMove', { from: pct(ev.previous_percent), to: (ev.stake_is_upper_bound && ev.stake_percent != null ? '< ' : '') + pct(ev.stake_percent), date: ev.since ?? '' })}
           {ev.source_url && (
             <>
               {' '}

@@ -230,6 +230,17 @@ describe('buildPersonProfileElements', () => {
     expect((ownsEdge!.data as unknown as { label: string }).label).toBe('20.5%')
   })
 
+  it('labels the edge "< 5%" where the filing states only a ceiling', () => {
+    // findings item 291
+    const p: PersonProfile = {
+      person: person('ubs', 'A Holder'), positions: [],
+      holdings: [{ entity: entity('bidu', 'Baidu'), relationship: { stake_percent: 5, stake_is_upper_bound: true } },
+                 { entity: entity('other', 'Other'), relationship: { stake_percent: 5 } }],
+    }
+    const label = (id: string) => (edges(buildPersonProfileElements(p)).find(e => e.data.id === id)!.data as unknown as { label: string }).label
+    expect([label('ubs__owns__bidu'), label('ubs__owns__other')]).toEqual(['< 5%', '5%'])
+  })
+
   it('emits nothing but the person node when there are neither holdings nor positions', () => {
     const els = buildPersonProfileElements({ person: person('solo'), positions: [], holdings: [] })
     expect(nodes(els).map(e => e.data.id)).toEqual(['solo'])

@@ -1,6 +1,7 @@
 import { entityLabel } from './displayName'
 import type { GraphElement, FullProfile, PersonProfile, Entity, Person, GroupParty, OwnsRelationship, EntityType, SubsidiaryTree, VotingGroupEntry } from '../types'
 import { endedBy, evidenceDate, startedAfter, type Tenure } from './asOf'
+import { isUpperBound, percentText } from './stakeView'
 
 // Cytoscape element builders. Each takes a `loadedIds`/`seen` set and only
 // emits nodes/edges whose id isn't already present, so a graph can be grown
@@ -157,7 +158,8 @@ function ownershipElements(
     els.push({ data: {
       id:             ownsId,
       source, target,
-      label:          stake != null ? `${stake}%` : '',
+      // "< 5%" where the filing states only a ceiling (findings item 291)
+      label:          stake != null ? percentText(stake, isUpperBound(rel)) : '',
       edgeType:       'owns',
       edgeDir:        dir,
       ownershipType:  rel?.ownership_type || '',

@@ -8,6 +8,21 @@ describe('OwnershipBadge (render)', () => {
     expect(screen.getByText('Minority · 12%')).toBeInTheDocument()
   })
 
+  it('writes a ceiling with its sign and says why on hover', () => {
+    // findings item 291: UBS on Baidu, "Less than 5%"
+    render(<OwnershipBadge type="minority" percent={5} upperBound />)
+    const badge = screen.getByText('Minority · < 5%')
+    expect(badge.getAttribute('title')).toBe('The filing states only a ceiling: less than 5%. Not added to the total.')
+    expect(badge.getAttribute('data-upper-bound')).toBe('true')
+  })
+
+  it('a figure has neither the sign nor the hint', () => {
+    render(<OwnershipBadge type="minority" percent={5} upperBound={false} />)
+    const badge = screen.getByText('Minority · 5%')
+    expect(badge.getAttribute('title')).toBeNull()
+    expect(badge.getAttribute('data-upper-bound')).toBeNull()
+  })
+
   it('falls back to the neutral "Owned" label for unknown/absent type', () => {
     render(<OwnershipBadge type="unknown" />)
     expect(screen.getByText('Owned')).toBeInTheDocument()
