@@ -541,7 +541,11 @@
     "shareTotalCount_one": "{{shares}} share",
     "shareTotalCount_other": "{{shares}} shares",
     "shareTotalMeta_one": "The total reported for {{date}}. The percentage of {{count}} holding was recalculated against it.",
-    "shareTotalMeta_other": "The total reported for {{date}}. The percentages of {{count}} holdings were recalculated against it."
+    "shareTotalMeta_other": "The total reported for {{date}}. The percentages of {{count}} holdings were recalculated against it.",
+    "shareTotalRise": "About {{percent}} % more shares than the oldest of these statements counted ({{date}}). Across such a rise a recalculated percentage is an estimate: a holder that received or bought new shares owns more than it shows.",
+    "shareTotalRiseUndated": "About {{percent}} % more shares than these statements counted. Across such a rise a recalculated percentage is an estimate: a holder that received or bought new shares owns more than it shows.",
+    "shareTotalMerger": "On {{date}} the company reported its merger with {{name}} as completed, with shares issued for it.",
+    "shareTotalCompletion": "On {{date}} the company reported an acquisition or a sale as completed."
   },
   "toast": {
     "personGraphError": "Could not load person graph.",
