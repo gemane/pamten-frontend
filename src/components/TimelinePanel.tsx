@@ -74,6 +74,26 @@ interface TimelineEvent {
   shares_outstanding?: number | null
   share_class?: string | null
   holders?: number | null
+  /** … and, where the total stands a quarter or more above what those
+   *  holders' statements divided by: by how much (the holder it moved most),
+   *  the earliest of those statements' days, and what the company reported
+   *  as completed in between — two dated facts beside each other, never
+   *  worded as cause and effect. */
+  rise_percent?: number | null
+  statements_from?: string | null
+  deals?: ShareDeal[] | null
+}
+
+/** A deal the company reported as completed (its 8-K Item 2.01):
+ *  'share_merger' names the other company, which a Form 425 named and the
+ *  8-K too — shares were issued for it; 'completion' says only that an
+ *  acquisition or a sale closed. `source_url` is the 8-K. */
+export interface ShareDeal {
+  day: string
+  kind: 'share_merger' | 'completion'
+  other_cik?: string | null
+  other_name?: string | null
+  source_url?: string | null
 }
 
 /** A deal price as the panel says it: "$29.5 bn", "$2.7 m", "$950,000". */
@@ -219,7 +239,10 @@ function StakeCrossingRow({ ev }: { ev: TimelineEvent }) {
  *  total", the count with its class, then what it did — the percentages of
  *  so many holdings were recalculated against it. One entry for the total:
  *  a holder whose 7.3 % became 7.45 % that day filed nothing, and a row per
- *  holder would tell a movement nobody made. */
+ *  holder would tell a movement nobody made. A total far above the
+ *  statements says so, and that a recalculated percentage is an estimate
+ *  across it; then each deal the company reported as completed in between,
+ *  with its filing (Skyworks + Qorvo: + 56 %). */
 function ShareTotalRow({ ev }: { ev: TimelineEvent }) {
   const { t, i18n } = useTranslation()
   const color = KIND_COLOR.share_total
@@ -242,6 +265,28 @@ function ShareTotalRow({ ev }: { ev: TimelineEvent }) {
         <div className="tl-event__meta tl-event__reason">
           {t('timeline.shareTotalMeta', { date: ev.since ?? '', count: ev.holders ?? 0 })}
         </div>
+        {ev.rise_percent != null && (
+          <div className="tl-event__meta tl-event__reason" data-testid="tl-share-total-rise">
+            {ev.statements_from
+              ? t('timeline.shareTotalRise', { percent: Math.round(ev.rise_percent), date: ev.statements_from })
+              : t('timeline.shareTotalRiseUndated', { percent: Math.round(ev.rise_percent) })}
+          </div>
+        )}
+        {(ev.deals ?? []).map(deal => (
+          <div className="tl-event__meta tl-event__reason" data-testid="tl-share-total-deal" key={`${deal.day}|${deal.other_cik ?? ''}|${deal.source_url ?? ''}`}>
+            {deal.kind === 'share_merger' && deal.other_name
+              ? t('timeline.shareTotalMerger', { date: deal.day, name: deal.other_name })
+              : t('timeline.shareTotalCompletion', { date: deal.day })}
+            {deal.source_url && (
+              <>
+                {' '}
+                <a href={deal.source_url} target="_blank" rel="noreferrer">
+                  {t('timeline.filing')} <FiExternalLink />
+                </a>
+              </>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   )

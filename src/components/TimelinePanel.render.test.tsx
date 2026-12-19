@@ -132,6 +132,44 @@ describe('a real acquisition, and a running holding', () => {
     expect(screen.queryByTestId('tl-crossing')).toBeNull()
   })
 
+  it('a share total far above the statements says by how much and what was completed in between', async () => {
+    // findings item 257: Skyworks counted 150 M shares before it merged with Qorvo and 235 M after
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'share_total', party: null, since: '2026-11-04', shares_outstanding: 234854620, share_class: 'Common Stock',
+        holders: 8, rise_percent: 56.1, statements_from: '2026-03-31', deals: [
+          { day: '2026-10-05', kind: 'share_merger', other_cik: '0001604778', other_name: 'Qorvo, Inc.',
+            source_url: 'https://www.sec.gov/Archives/edgar/data/4127/x-index.htm' },
+          { day: '2026-10-20', kind: 'completion', other_cik: null, other_name: null, source_url: null },
+        ] },
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const row = await screen.findByTestId('tl-share-total')
+    expect(screen.getByTestId('tl-share-total-rise')).toHaveTextContent(
+      'About 56 % more shares than the oldest of these statements counted (2026-03-31). Across such a rise a recalculated percentage is an estimate')
+    const deals = screen.getAllByTestId('tl-share-total-deal')
+    expect(deals).toHaveLength(2)
+    expect(deals[0]).toHaveTextContent('On 2026-10-05 the company reported its merger with Qorvo, Inc. as completed, with shares issued for it.')
+    expect(deals[0].querySelector('a')).toHaveAttribute('href', 'https://www.sec.gov/Archives/edgar/data/4127/x-index.htm')
+    expect(deals[1]).toHaveTextContent('On 2026-10-20 the company reported an acquisition or a sale as completed.')
+    expect(deals[1].querySelector('a')).toBeNull()
+    expect(row).toHaveTextContent('The percentages of 8 holdings were recalculated against it.')
+  })
+
+  it('a share total that hardly moved says nothing more, and a rise without a statement day names none', async () => {
+    mockHistory.mockResolvedValue({ data: [
+      { kind: 'share_total', party: null, since: '2026-11-16', shares_outstanding: 52000000, share_class: null, holders: 1,
+        rise_percent: null, statements_from: null, deals: [] },
+      { kind: 'share_total', party: null, since: '2025-11-16', shares_outstanding: 40000000, share_class: null, holders: 1,
+        rise_percent: 50, statements_from: null, deals: [] },
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    await screen.findAllByTestId('tl-share-total')
+    const rises = screen.getAllByTestId('tl-share-total-rise')
+    expect(rises).toHaveLength(1)
+    expect(rises[0]).toHaveTextContent('About 50 % more shares than these statements counted.')
+    expect(screen.queryByTestId('tl-share-total-deal')).toBeNull()
+  })
+
   it('a share total that moved one holding, with no class named', async () => {
     mockHistory.mockResolvedValue({ data: [
       { kind: 'share_total', party: null, since: '2026-11-16', shares_outstanding: 52000000, share_class: null, holders: 1 },
