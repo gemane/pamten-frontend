@@ -519,6 +519,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
    how far to trust the row. */
 .counted-badge,
 .security-kind-badge,
+.estimate-badge,
 .held-badge {
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-bold);

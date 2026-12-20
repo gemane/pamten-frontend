@@ -30,10 +30,10 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares } from '../types'
+import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { heldPctLabel, isUpperBound, percentText } from '../utils/stakeView'
+import { heldPctLabel, isUpperBound, percentText, roundedPct } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -1090,6 +1090,8 @@ interface RelTarget {
   stakeUpperBound?: boolean
   /** Of the count, the shares the holder holds (ownership reading). */
   held?: HeldShares | null
+  /** What an estimate across a share merger stands on (ownership reading). */
+  merger?: MergerEstimate | null
   filedPct?: number | null
   otherPct?: number | null
   filedDate?: string | null
@@ -1184,6 +1186,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stakeBasis: rel?.stake_basis,
     stakeUpperBound: isUpperBound(rel),
     held: rel?.held,
+    merger: rel?.merger,
     filedPct: rel?.filed_percent,
     otherPct: rel?.other_percent,
     filedDate: rel?.source_date,
@@ -1379,6 +1382,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
           value: rel.stakeBasis === 'ownership' ? t('menu.votesAsOwned', { pct: rel.stake }) : `${rel.stake}%` }
       : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
           value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake })
+            : rel.stakeBasis === 'merger' ? t('menu.estimated', { pct: rel.stake })
             : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake }) : `${rel.stake}%` })
   }
   // Of the filed percentage, what the holder holds today: the rest are shares
@@ -1386,6 +1390,15 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   if (rel.held && rel.stakeView !== 'voting') {
     details.push({ label: t('menu.held'), wide: true,
                    value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
+  }
+  // An estimate says what it is made of: the number from the holder's own
+  // statement, and what it held of the company that merged in (item 309).
+  if (rel.merger) {
+    details.push({ label: t('menu.merger'), wide: true,
+                   value: t('menu.mergerValue', { recalculated: roundedPct(rel.merger.recalculated),
+                                                  target: roundedPct(rel.merger.target_pct),
+                                                  name: rel.merger.target_name ?? '?',
+                                                  date: formatDate(rel.merger.day, i18n.language) }) })
   }
   // … the other reading, where it is another number …
   if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
@@ -1982,6 +1995,19 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                   {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
                 </span>
               )}
+              {/* An estimate, not a filed number: the row says so beside it
+                  (findings item 309). */}
+              {o.relationship?.merger && (
+                <span className="estimate-badge" data-testid="estimate-badge"
+                      title={t('panel.estimateHint', {
+                        recalculated: roundedPct(o.relationship.merger.recalculated),
+                        target: roundedPct(o.relationship.merger.target_pct),
+                        name: o.relationship.merger.target_name ?? '?',
+                        date: formatDate(o.relationship.merger.day, i18n.language),
+                        pct: o.relationship.stake_percent })}>
+                  {t('panel.estimate')}
+                </span>
+              )}
               <OwnershipBadge
                 type={o.relationship?.ownership_type}
                 percent={o.relationship?.stake_percent}
@@ -2034,6 +2060,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {ownership?.stake_view !== 'voting' && (ownership?.held_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="held-note">
               {t('panel.heldNote', { count: ownership?.held_owners })}
+            </div>
+          )}
+          {/* Why the total holds a number no filing states. */}
+          {ownership?.stake_view !== 'voting' && (ownership?.merger_owners ?? 0) > 0 && (
+            <div className="ownership-note" data-testid="estimate-note">
+              {t('panel.estimateNote', { count: ownership?.merger_owners })}
             </div>
           )}
           {/* Listed, and in no figure above: a percentage of another security. */}

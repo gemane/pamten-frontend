@@ -1786,6 +1786,59 @@ describe("shares counted in another owner's stake", () => {
   })
 })
 
+describe('a holder of both companies of a share merger is shown with an estimate (findings item 309)', () => {
+  // MasterBrand after American Woodmark: BlackRock's statement from before the merger reads 9.51 %
+  const masterbrand = (view: 'ownership' | 'voting', mergerOwners?: number) => ({ data: {
+    entity: { id: 'm', name: 'MasterBrand', type: 'company' } as Entity,
+    subsidiaries: [], executives: [],
+    owners: [
+      { owner: { id: 'b', name: 'BlackRock, Inc.', type: 'company' },
+        relationship: { stake_percent: 15.08, stake_view: view, stake_basis: view === 'ownership' ? 'merger' : 'ownership',
+                        merger: view === 'ownership'
+                          ? { recalculated: 9.5105, target_pct: 15.0, target_name: 'AMERICAN WOODMARK CORP',
+                              day: '2026-05-28', source_url: 'https://www.sec.gov/amwd-index.htm' }
+                          : null } },
+      { owner: { id: 'c', name: 'Coliseum Capital', type: 'company' },
+        relationship: { stake_percent: 6.49, stake_view: view, stake_basis: 'filed' } },
+    ],
+    ownership: { disclosed_pct: 21.57, stake_view: view, merger_owners: mergerOwners },
+  } } as never)
+
+  it('marks the row as an estimate and says under the list that the total holds one', async () => {
+    mockProfile.mockResolvedValue(masterbrand('ownership', 1))
+    render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
+    await screen.findByText('BlackRock, Inc.')
+    const badges = screen.getAllByTestId('estimate-badge')
+    expect(badges.map(b => b.textContent)).toEqual(['estimate'])
+    const hint = badges[0].getAttribute('title') ?? ''
+    expect(hint).toMatch(/^About 15\.08% — an estimate\./)
+    expect(hint).toContain('gives 9.51% of today')
+    expect(hint).toContain('held 15% of AMERICAN WOODMARK CORP')
+    expect(hint).toContain('2026')
+    expect(screen.getByTestId('estimate-note').textContent).toMatch(/^1 holder is added with an estimate/)
+  })
+
+  it('names the parts in the row menu', async () => {
+    mockProfile.mockResolvedValue(masterbrand('ownership', 1))
+    render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
+    const name = await screen.findByText('BlackRock, Inc.')
+    const row = name.closest('.rel-row') as HTMLElement
+    fireEvent.contextMenu(row)
+    const menu = row.querySelector('.action-menu__list') as HTMLElement
+    expect(menu.textContent).toContain('about 15.08% (estimate)')
+    expect(menu.textContent).toContain('Across the merger')
+    expect(menu.textContent).toMatch(/9\.51% from its own statement, plus the shares it received for its 15% of AMERICAN WOODMARK CORP/)
+  })
+
+  it('says nothing in the voting reading, nor without such a holder', async () => {
+    mockProfile.mockResolvedValue(masterbrand('voting', 1))
+    render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
+    await screen.findByText('BlackRock, Inc.')
+    expect(screen.queryByTestId('estimate-badge')).toBeNull()
+    expect(screen.queryByTestId('estimate-note')).toBeNull()
+  })
+})
+
 describe('a holder shown as filed and added as held (findings item 253)', () => {
   // Wolfspeed: Renesas files 39.9 %, of which it holds 31.45 %; CSS files 5.91 %, nearly all of it notes
   const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {

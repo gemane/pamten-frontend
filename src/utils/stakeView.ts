@@ -47,7 +47,7 @@ export function setStakeView(view: StakeView): void {
  *  everything a row or a line can use. A filed number stays as filed. */
 function shown(pct: number | null | undefined, basis: string | null | undefined): number | null {
   if (pct == null) return null
-  return basis === 'company' && pct >= 0.01 ? Math.round(pct * 100) / 100 : pct
+  return (basis === 'company' || basis === 'merger') && pct >= 0.01 ? Math.round(pct * 100) / 100 : pct
 }
 
 /**
@@ -77,6 +77,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     stake_basis: v.basis ?? null,
     // what the holder holds of its filed count — the ownership reading's own
     held: view === 'ownership' ? v.held ?? null : null,
+    // what an estimate across a share merger stands on — with the estimate itself
+    merger: v.basis === 'merger' ? v.merger ?? null : null,
     other_percent: shown(other?.pct, other?.basis),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
@@ -116,6 +118,10 @@ export function heldPctLabel(held: { pct: number | null; shares: number }): stri
   if (held.pct == null || held.pct < 0.01) return '<0.01'
   return String(Math.round(held.pct * 100) / 100)
 }
+
+/** A percentage of an estimate's parts as the row prints it: two decimals. */
+export const roundedPct = (pct: number | null | undefined): string =>
+  pct == null ? '?' : String(Math.round(pct * 100) / 100)
 
 /** Whether the percentage on show is a CEILING the filing states — "Less
  *  than 5%" (`stake_is_upper_bound`, findings item 291). Only for the filed

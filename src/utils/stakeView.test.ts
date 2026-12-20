@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, setStakeView,
+import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -150,6 +150,43 @@ describe('the reading in force', () => {
   it('anything else in storage is ownership', () => {
     localStorage.setItem(STAKE_VIEW_KEY, 'both')
     expect(readStakeView()).toBe('ownership')
+  })
+})
+
+describe('an estimate across a share merger (findings item 309)', () => {
+  // BlackRock on MasterBrand: 9.5105 % recalculated, about 15.0812 % with its American Woodmark shares
+  const PARTS = { recalculated: 9.5105, target_pct: 15.0, target_name: 'AMERICAN WOODMARK CORP', day: '2026-05-28',
+                  source_url: 'https://www.sec.gov/amwd-index.htm' }
+  const BLACKROCK: OwnsRelationship = {
+    stake_percent: 9.5105, ownership_type: 'minority',
+    views: { ownership: { pct: 15.0812, basis: 'merger', type: 'minority', merger: PARTS },
+             voting: { pct: 15.0812, basis: 'ownership', type: 'minority' } },
+  }
+
+  it('ownership: the row shows the estimate, rounded, with its parts and the stored number', () => {
+    const r = relAsRead(BLACKROCK, 'ownership')
+    expect(r.stake_percent).toBe(15.08)
+    expect(r.stake_basis).toBe('merger')
+    expect(r.merger).toEqual(PARTS)
+    expect(r.filed_percent).toBe(9.5105)
+  })
+
+  it('voting: the number without the parts — the reading is of votes', () => {
+    const r = relAsRead(BLACKROCK, 'voting')
+    expect(r.merger).toBeNull()
+    expect(r.stake_basis).toBe('ownership')
+  })
+
+  it('a holding without one has none, and parts without the basis are not shown', () => {
+    expect(relAsRead(ONE_CLASS, 'ownership').merger).toBeNull()
+    const filed = { ...BLACKROCK, views: { ...BLACKROCK.views!, ownership: { pct: 9.5105, basis: 'filed', type: 'minority' as const, merger: PARTS } } }
+    expect(relAsRead(filed, 'ownership').merger).toBeNull()
+  })
+
+  it('the parts are printed with two decimals', () => {
+    expect(roundedPct(9.5105)).toBe('9.51')
+    expect(roundedPct(15)).toBe('15')
+    expect(roundedPct(null)).toBe('?')
   })
 })
 
