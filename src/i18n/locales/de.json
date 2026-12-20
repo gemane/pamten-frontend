@@ -541,7 +541,11 @@
     "shareTotalCount_one": "{{shares}} Aktie",
     "shareTotalCount_other": "{{shares}} Aktien",
     "shareTotalMeta_one": "Die für den {{date}} gemeldete Gesamtzahl. Der Prozentsatz von {{count}} Beteiligung wurde damit neu berechnet.",
-    "shareTotalMeta_other": "Die für den {{date}} gemeldete Gesamtzahl. Die Prozentsätze von {{count}} Beteiligungen wurden damit neu berechnet."
+    "shareTotalMeta_other": "Die für den {{date}} gemeldete Gesamtzahl. Die Prozentsätze von {{count}} Beteiligungen wurden damit neu berechnet.",
+    "shareTotalRise": "Rund {{percent}} % mehr Aktien, als die älteste dieser Meldungen zählte ({{date}}). Über einen solchen Anstieg hinweg ist ein neu berechneter Prozentsatz eine Schätzung: Wer neue Aktien erhalten oder gekauft hat, hält mehr, als er zeigt.",
+    "shareTotalRiseUndated": "Rund {{percent}} % mehr Aktien, als diese Meldungen zählten. Über einen solchen Anstieg hinweg ist ein neu berechneter Prozentsatz eine Schätzung: Wer neue Aktien erhalten oder gekauft hat, hält mehr, als er zeigt.",
+    "shareTotalMerger": "Am {{date}} meldete das Unternehmen den Abschluss seiner Fusion mit {{name}}, für die Aktien ausgegeben wurden.",
+    "shareTotalCompletion": "Am {{date}} meldete das Unternehmen den Abschluss eines Erwerbs oder Verkaufs."
   },
   "toast": {
     "personGraphError": "Personendiagramm konnte nicht geladen werden.",

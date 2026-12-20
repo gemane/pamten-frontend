@@ -541,7 +541,11 @@
     "shareTotalCount_one": "{{shares}} acción",
     "shareTotalCount_other": "{{shares}} acciones",
     "shareTotalMeta_one": "El total comunicado para el {{date}}. El porcentaje de {{count}} participación se recalculó con él.",
-    "shareTotalMeta_other": "El total comunicado para el {{date}}. Los porcentajes de {{count}} participaciones se recalcularon con él."
+    "shareTotalMeta_other": "El total comunicado para el {{date}}. Los porcentajes de {{count}} participaciones se recalcularon con él.",
+    "shareTotalRise": "Alrededor de un {{percent}} % más de acciones de las que contaba la más antigua de estas declaraciones ({{date}}). Tras un aumento así, un porcentaje recalculado es una estimación: quien recibió o compró acciones nuevas posee más de lo que muestra.",
+    "shareTotalRiseUndated": "Alrededor de un {{percent}} % más de acciones de las que contaban estas declaraciones. Tras un aumento así, un porcentaje recalculado es una estimación: quien recibió o compró acciones nuevas posee más de lo que muestra.",
+    "shareTotalMerger": "El {{date}} la empresa comunicó el cierre de su fusión con {{name}}, para la que se emitieron acciones.",
+    "shareTotalCompletion": "El {{date}} la empresa comunicó el cierre de una adquisición o una venta."
   },
   "toast": {
     "personGraphError": "No se pudo cargar el grafo de la persona.",
