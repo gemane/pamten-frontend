@@ -227,6 +227,9 @@ export interface OwnsRelationship {
   /** The held shares of the ownership reading (`StakeReading.held`); never
    *  set in the voting reading. */
   held?: HeldShares | null
+  /** What an estimate across a share merger stands on (`StakeReading.merger`);
+   *  set in the ownership reading only, where `stake_percent` IS the estimate. */
+  merger?: MergerEstimate | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
@@ -382,6 +385,21 @@ export interface StakeReading {
    *  well (findings item 253). `pct` above stays the filed figure; the sum of
    *  the reading takes these. `pct` here is null for a part too small for one. */
   held?: HeldShares | null
+  /** Ownership reading only, with `basis: 'merger'`: `pct` above is an
+   *  ESTIMATE for a holder of both companies of a share merger whose statement
+   *  is from before the closing (findings item 309) — this is what it stands on. */
+  merger?: MergerEstimate | null
+}
+
+/** The parts of an estimate across a share merger: the percentage recalculated
+ *  from the holder's statement, and what it held of the target before the
+ *  merger closed on `day` (its statement about the target: `source_url`). */
+export interface MergerEstimate {
+  recalculated: number | null
+  target_pct: number | null
+  target_name: string | null
+  day: string | null
+  source_url: string | null
 }
 
 export interface HeldShares {
@@ -458,6 +476,9 @@ interface OwnershipSummary {
   /** Ownership reading: the holders the sum counts with the shares they hold
    *  rather than their filed percentage (`StakeReading.held`). */
   held_owners?: number
+  /** Ownership reading: the holders the sum counts with an estimate across a
+   *  share merger (`StakeReading.merger`). */
+  merger_owners?: number
   /** Holders of another security than the company's shares
    *  (`OwnsRelationship.security_kind`): listed, in no figure here. */
   other_security_owners?: number
