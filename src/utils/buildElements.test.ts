@@ -230,6 +230,17 @@ describe('buildPersonProfileElements', () => {
     expect((ownsEdge!.data as unknown as { label: string }).label).toBe('20.5%')
   })
 
+  it('puts a question mark after a percentage its share count contradicts', () => {
+    // findings item 289
+    const p: PersonProfile = {
+      person: person('link', 'Link Co'), positions: [],
+      holdings: [{ entity: entity('khc', 'Kraft Heinz'), relationship: { stake_percent: 10, shares: 1, count_contradicts_percent: true } },
+                 { entity: entity('other', 'Other'), relationship: { stake_percent: 10, shares: 1000 } }],
+    }
+    const label = (id: string) => (edges(buildPersonProfileElements(p)).find(e => e.data.id === id)!.data as unknown as { label: string }).label
+    expect([label('link__owns__khc'), label('link__owns__other')]).toEqual(['10% ?', '10%'])
+  })
+
   it('labels the edge "< 5%" where the filing states only a ceiling', () => {
     // findings item 291
     const p: PersonProfile = {

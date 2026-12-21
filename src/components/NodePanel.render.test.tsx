@@ -1652,6 +1652,31 @@ describe("shares counted in another owner's stake", () => {
     expect(stake).toBeTruthy()
   })
 
+  // findings item 289: 'Link Co' filed 1 share of Kraft Heinz as 10 %
+  it('dims a holding whose share count contradicts its percentage, says why, and says it is in no total', async () => {
+    const row = await show({ stake_percent: 10, shares: 1, count_contradicts_percent: true },
+                           { disclosed_pct: 27.5, exceeds_100: false, unknown_owners: 0, contradicted_owners: 1 })
+    const item = row.querySelector('.rel-item') as HTMLElement
+    expect(item.className).toContain('rel-item--stale')
+    expect((row.querySelector('.ownership-badge') as HTMLElement).textContent).toContain('· 10%')   // as filed
+    const badge = row.querySelector('[data-testid="contradiction-badge"]') as HTMLElement
+    expect(badge.textContent).toBe('numbers disagree')
+    expect(badge.getAttribute('title')).toContain('1 shares as 10%')
+    expect(item.getAttribute('title')).toContain("The company's own share count contradicts that")
+    expect(screen.getByTestId('contradiction-note').textContent)
+      .toBe("1 holder's filing states a share count and a percentage that cannot both be true; it is not part of the total.")
+    const why = [...menuOf(row).querySelectorAll('.action-menu__detail')].find(d => d.textContent?.includes('Dimmed'))
+    expect(why?.textContent).toContain('one of the two numbers is a slip')
+  })
+
+  it('a holding whose numbers agree has neither the word nor the note and is not dimmed', async () => {
+    const row = await show({ stake_percent: 10, shares: 118_300_000 },
+                           { disclosed_pct: 37.5, exceeds_100: false, unknown_owners: 0, contradicted_owners: 0 })
+    expect((row.querySelector('.rel-item') as HTMLElement).className).not.toContain('rel-item--stale')
+    expect(row.querySelector('[data-testid="contradiction-badge"]')).toBeNull()
+    expect(screen.queryByTestId('contradiction-note')).toBeNull()
+  })
+
   it('a figure of 5% has neither the sign nor the note', async () => {
     const row = await show({ stake_percent: 5 }, { disclosed_pct: 52.9, exceeds_100: false, unknown_owners: 0, upper_bound_owners: 0 })
     expect((row.querySelector('.ownership-badge') as HTMLElement).textContent).toContain('· 5%')
