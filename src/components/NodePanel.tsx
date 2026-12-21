@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiDollarSign, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getStakeHistory, type MediaImage } from '../services/api'
 import ImageCredit, { useMediaImage } from './ImageCredit'
@@ -977,6 +978,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <CorroborationBadge rel={h.relationship} />
               <ReadingBadge rel={h.relationship} />
               <SecurityKindBadge rel={h.relationship} />
+              <ContradictionBadge rel={h.relationship} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
@@ -1088,6 +1090,8 @@ interface RelTarget {
   stakeBasis?: string | null
   /** the stake is a ceiling the filing states, "Less than 5%" (item 291) */
   stakeUpperBound?: boolean
+  /** the filing's share count and its percentage cannot both be true (item 289) */
+  contradicts?: boolean
   /** Of the count, the shares the holder holds (ownership reading). */
   held?: HeldShares | null
   /** What an estimate across a share merger stands on (ownership reading). */
@@ -1185,6 +1189,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stakeView: rel?.stake_view,
     stakeBasis: rel?.stake_basis,
     stakeUpperBound: isUpperBound(rel),
+    contradicts: !!rel?.count_contradicts_percent,
     held: rel?.held,
     merger: rel?.merger,
     filedPct: rel?.filed_percent,
@@ -1314,6 +1319,26 @@ function WithBelow({ n, bound, children }: { n: number | null | undefined; bound
  *  note series (`security_kind`, findings item 239). Without the word the
  *  number reads as a stake in the company, and the total as a mistake. */
 const SECURITY_KINDS = ['fund_series', 'preferred', 'debt'] as const
+/** A filing whose share count and percentage cannot both be true — 1 share
+ *  filed as 10 % of Kraft Heinz (`count_contradicts_percent`, findings item
+ *  289). The row shows what was filed; the word says why it is dimmed and
+ *  why the total leaves it out. */
+function ContradictionBadge({ rel }: { rel?: OwnsRelationship | null }) {
+  const { t } = useTranslation()
+  if (!rel?.count_contradicts_percent) return null
+  return (
+    <span className="contradiction-badge" data-testid="contradiction-badge" title={contradictionHint(t, rel.shares, rel.stake_percent)}>
+      {t('panel.contradiction')}
+    </span>
+  )
+}
+
+function contradictionHint(t: TFunction, shares?: number | null, pct?: number | null): string {
+  return shares != null && pct != null
+    ? t('panel.contradictionHint', { shares: shares.toLocaleString(), pct })
+    : t('panel.contradictionHintPlain')
+}
+
 function SecurityKindBadge({ rel }: { rel?: OwnsRelationship | null }) {
   const { t } = useTranslation()
   const kind = SECURITY_KINDS.find(k => k === rel?.security_kind)
@@ -1352,7 +1377,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // Dimmed when the staleness pass has marked the assertion, with the reason on
   // hover. Still clickable, still reportable: dimming is a statement about
   // confidence, not a removal.
-  const staleCls = (rel?.stale ? ' rel-item--stale' : '') + (unknownFor ? ' rel-item--unknown' : '')
+  // … and when the filing's own numbers contradict each other (item 289).
+  const staleCls = (rel?.stale || rel?.contradicts ? ' rel-item--stale' : '') + (unknownFor ? ' rel-item--unknown' : '')
   // The reason the backend recorded, in the Timeline's words — a holder's
   // last report at 5 % or less is dimmed the day it is filed, and "not
   // confirmed for over six months" on a three-week-old filing was wrong
@@ -1361,7 +1387,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     : rel.staleReason && rel.staleSince
       ? t(staleReasonKey(rel.staleReason), { date: formatDate(rel.staleSince, i18n.language) })
       : t('trust.staleHint')
-  const staleTitle = unknownFor ? t('asOf.rowHint', { year: unknownFor }) : staleWhy
+  const contradictWhy = rel?.contradicts ? contradictionHint(t, rel.shares, rel.stake) : undefined
+  const staleTitle = unknownFor ? t('asOf.rowHint', { year: unknownFor }) : (staleWhy ?? contradictWhy)
   const focusAttr = focusId ? { [FOCUS_ATTR]: focusId } : {}
   const row = (node && node.id && onNavigate)
     ? <button type="button" className={`rel-item rel-item--clickable${staleCls}`}
@@ -1473,6 +1500,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   if (rel.readFrom) details.push({ label: t('menu.readFrom'), value: t(`trust.readFrom.${rel.readFrom}`) })
   // Why the row is dimmed — in the menu too: a touch screen has no hover.
   if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy, wide: true })
+  if (contradictWhy) details.push({ label: t('menu.dimmed'), value: contradictWhy, wide: true })
   // Shares counted in another owner's stake: whose, whether the total left
   // this one out for it, the filing's own words, and that a model read them —
   // the reader must be able to check a reading no parser made.
@@ -1605,6 +1633,7 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
                                     descendantsBound: tree.truncated })}>
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
             <SecurityKindBadge rel={rel} />
+            <ContradictionBadge rel={rel} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
                               upperBound={isUpperBound(rel)} />
@@ -1987,6 +2016,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 </span>
               )}
               <SecurityKindBadge rel={o.relationship} />
+              <ContradictionBadge rel={o.relationship} />
               {/* Shown as filed, added as held: without a word on the row the
                   total reads as a mistake in the list (findings item 253). */}
               {o.relationship?.held && (
@@ -2080,6 +2110,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               {t('panel.upperBoundNote', { count: ownership?.upper_bound_owners })}
             </div>
           )}
+          {/* Listed, and in no figure above: a filing whose own numbers disagree. */}
+          {(ownership?.contradicted_owners ?? 0) > 0 && (
+            <div className="ownership-note" data-testid="contradiction-note">
+              {t('panel.contradictionNote', { count: ownership?.contradicted_owners })}
+            </div>
+          )}
           {countedShown > 0 && (
             <div className="ownership-note" data-testid="counted-in-note">
               {t('panel.countedInNote', { count: countedShown })}
@@ -2162,6 +2198,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     the same reason it is suppressed on its row: "this voting
                     group's control is voting" says nothing. */}
                 <SecurityKindBadge rel={s.relationship} />
+                <ContradictionBadge rel={s.relationship} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}

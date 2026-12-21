@@ -158,8 +158,11 @@ function ownershipElements(
     els.push({ data: {
       id:             ownsId,
       source, target,
-      // "< 5%" where the filing states only a ceiling (findings item 291)
-      label:          stake != null ? percentText(stake, isUpperBound(rel)) : '',
+      // "< 5%" where the filing states only a ceiling (findings item 291);
+      // "10% ?" where its share count contradicts the percentage (item 289)
+      label:          stake != null
+        ? percentText(stake, isUpperBound(rel)) + (rel?.count_contradicts_percent ? ' ?' : '')
+        : '',
       edgeType:       'owns',
       edgeDir:        dir,
       ownershipType:  rel?.ownership_type || '',
