@@ -1068,6 +1068,50 @@ describe('a company in a voting group', () => {
     expect(screen.getByText('Filed together by')).toBeInTheDocument()
     expect(screen.queryByText('Parties to the agreement')).toBeNull()
   })
+
+  // findings item 339: a party a newer statement of the group no longer names
+  const groupWith = async (kind: string | undefined, former_members: unknown[] | undefined) => {
+    mockProfile.mockResolvedValue({ data: {
+      entity: { id: 'g1', name: 'Joint filing · Norman D. Schwartz and 1 affiliate', type: 'voting_group', kind } as Entity,
+      owners: [], subsidiaries: [], executives: [],
+      group_members: [{ party: { id: 'p2', full_name: 'Norman D. Schwartz' }, kind: 'person',
+                        membership: { since: '2026-12-16', since_basis: 'newly_listed', until: null } }],
+      former_members,
+    } } as never)
+    render(<NodePanel node={entityNode('g1', 'Joint filing · Norman D. Schwartz and 1 affiliate')} refreshKey={0} />)
+    await screen.findByText('Joint filing · Norman D. Schwartz and 1 affiliate', { selector: 'h2' })
+  }
+  const ALICE = { party: { id: 'p1', full_name: 'Alice N. Schwartz' }, kind: 'person',
+                  membership: { since: '2025-07-18', since_basis: 'oldest_statement', until: '2026-12-16' } }
+
+  it('lists the former members with the year the filings stopped naming them', async () => {
+    await groupWith('joint_filing', [ALICE])
+    const section = screen.getByText('Formerly filed together by').closest('section, div')!.parentElement!
+    expect(within(section).getByText('Alice N. Schwartz')).toBeInTheDocument()
+    // the first day known is a lower bound: no start is stated
+    expect(screen.getByTestId('former-member-years')).toHaveTextContent(/^until 2026$/)
+    // … and she is not among the filers
+    const filers = screen.getByText('Filed together by')
+    expect(filers.compareDocumentPosition(screen.getByText('Alice N. Schwartz')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('states the start where an older statement proves the party joined', async () => {
+    await groupWith('joint_filing', [{ ...ALICE, membership: { since: '2021-03-02', since_basis: 'newly_listed', until: '2026-12-16' } }])
+    expect(screen.getByTestId('former-member-years')).toHaveTextContent('2021 \u2013 2026')
+  })
+
+  it('a voting pact names them as parties', async () => {
+    await groupWith('voting_pact', [ALICE])
+    expect(screen.getByText('Former parties to the agreement')).toBeInTheDocument()
+    expect(screen.queryByText('Formerly filed together by')).toBeNull()
+  })
+
+  it('shows no such section for a group nobody left', async () => {
+    await groupWith('joint_filing', [])
+    expect(screen.queryByText('Formerly filed together by')).toBeNull()
+    await groupWith('joint_filing', undefined)
+    expect(screen.queryByText('Formerly filed together by')).toBeNull()
+  })
 })
 
 describe('why a company reports no parent', () => {
