@@ -68,6 +68,14 @@ What the web app does, panel by panel. Setup and the project layout are in the [
   type label, its member section ("Filed together by" / "Parties to the agreement") and a company's
   own section ("Votes in" for a pact, "Files jointly in" for a joint filing) follow it. Groups
   written before 2026-11-11 carry no kind and read as voting groups.
+- **A 13D group lists the members it had** (findings item 339): under its members, "Formerly filed
+  together by" / "Former parties to the agreement" names the parties a newer statement of the group
+  no longer names, the last to leave first, each with "until {year}" — the year of the statement
+  that stopped naming it (Alice N. Schwartz on Bio-Rad's family group, until 2026). A start is
+  shown ("2021 – 2026") only where an older statement proves the party joined
+  (`membership.since_basis` = `newly_listed`); otherwise the first day known is a lower bound and
+  is not stated. In a past year the member list is that year's, sent by the backend
+  (`group_members` / `former_members` follow `as_of`). Former members are not drawn in the graph.
 - **Overview / Timeline tabs** for entities
 - **Export as PNG** (panel menu): the whole graph at 2× in a frame of its own background, with a header band — the logo, the name and the subtitle on the left, the **company and the date** (and "As of {year}" when the graph is a past one) on the right — and a footer band: a **legend of what the picture draws** (only the node types and line kinds in it, the ⓘ panel's colours) on the left; on the right **what it leaves out** (`Subsidiaries: Direct · Minimum stake: ≥1%`) over the **link to the live graph**. A picture pasted into a deck then says what it shows, what it hides and where it came from — filtered to ≥ 5 %, it used to look like the whole company. **Export as spreadsheet (.ods)** asks the server for the open company's workbook — Overview, Owners, Subsidiaries, Roles, Timeline, Sources, Claims, Stake history — as of the day, with the levels and the stake band the graph shows, but **every row**, not what the graph loaded (it replaced a CSV built from the graph's elements: two tables in one file, every number a string); the file is named by the server (`Microsoft as of 2019.ods`)
 - **Timeline for people too**, built from the positions and holdings the panel already fetched — Steve Jobs founding Apple in 1976, off the board in 1985, back in 1997, CEO until 2011. Grouped by year, newest first, with undated entries in their own group rather than given an invented date (a role from Wikidata's reverse lookup carries none). The tab appears only when something is dated: about half the people in the graph have no dated position, and a tab that always opens onto "no date recorded" is worse than no tab

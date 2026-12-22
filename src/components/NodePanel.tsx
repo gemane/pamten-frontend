@@ -1773,7 +1773,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   const { t, i18n } = useTranslation()
   const { entity, counts, industry = null, owners = [], subsidiaries = [], executives = [], dual_listed = [],
           succeeded_by = [], replaces = [], ownership, cross_holdings = [], registered_address: sameAddress = null,
-          group_members: groupParties = [], voting_groups: votingGroups = [] } = profile
+          group_members: groupParties = [], former_members: formerParties = [],
+          voting_groups: votingGroups = [] } = profile
   // Which source asserted each relationship, for the row menu's header — the
   // edge's own source_id, not the node's source list.
   const sourceName = sourceNames(sources)
@@ -1971,6 +1972,29 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     onNavigate={onNavigate}>
               <span className="rel-item__name">{m.kind === 'person' ? (m.party as Person).full_name : entityLabel(m.party as Entity)}
                 {m.kind === 'person' && <DiedMark person={m.party as Person} />}</span>
+            </RelRow>
+          ))}
+        </Section>
+      )}
+
+      {/* The parties a newer statement of the group no longer names (findings
+          item 339). The years are the filings': "until 2026" is the statement
+          that stopped naming the party, and a start is shown only where an
+          older statement proves the party joined — otherwise the first day
+          known is a lower bound, and stating it would invent a start. */}
+      {isGroup && (formerParties?.length ?? 0) > 0 && (
+        <Section title={t(entity.kind === 'joint_filing' ? 'panel.formerJointFilers' : 'panel.formerGroupMembers')}>
+          {formerParties!.map((m, i) => (
+            <RelRow key={i}
+                    node={m.kind === 'person'
+                            ? personToNode(m.party as Person)
+                            : entityToNode(m.party as Entity)}
+                    onNavigate={onNavigate}>
+              <span className="rel-item__name">{m.kind === 'person' ? (m.party as Person).full_name : entityLabel(m.party as Entity)}
+                {m.kind === 'person' && <DiedMark person={m.party as Person} />}</span>
+              <span className="rel-item__year" data-testid="former-member-years">{tenure({
+                since: m.membership?.since_basis === 'newly_listed' ? m.membership?.since : null,
+                until: m.membership?.until }, t)}</span>
             </RelRow>
           ))}
         </Section>

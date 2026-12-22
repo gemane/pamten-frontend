@@ -454,6 +454,9 @@ export interface FullProfile {
   cross_holdings?: Entity[]           // entities in a reciprocal (circular) ownership with this one
   /** Parties to a filing group. Only present on a voting_group entity. */
   group_members?: GroupParty[]
+  /** The parties a newer statement of the group no longer names, the last to
+   *  leave first (findings item 339). Only on a voting_group entity. */
+  former_members?: GroupParty[]
   /** The filing groups this entity is a party to — the mirror of the above,
    *  present on a member's profile so the graph can draw the bloc it votes in. */
   voting_groups?: VotingGroupEntry[]
@@ -532,6 +535,13 @@ export interface GroupParty {
    *  `name` and a `type`, which a Person has neither of. */
   party: Partial<Entity> & Partial<Person> & { id: string }
   kind: 'entity' | 'person'
+  /** The period of the membership, from the filing days of the group's
+   *  statements (findings item 339): `since` the oldest one naming the party —
+   *  a lower bound unless `since_basis` is `newly_listed` (an older statement
+   *  does not name it: it joined) — and `until` the first one that no longer
+   *  does. */
+  membership?: { since?: string | null; since_basis?: string | null
+                 until?: string | null; source_date?: string | null }
 }
 
 // A succession neighbour (predecessor/successor) plus when it took effect.
