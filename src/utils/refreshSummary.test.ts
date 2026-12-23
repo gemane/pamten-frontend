@@ -36,6 +36,17 @@ describe('summarizeRefresh', () => {
       .toBe('toast.refreshDone(company=Acme,summary=toast.refreshPart13fFresh)')
   })
 
+  it('counts the holders of a 13F run that lost a search, and says it is not whole', () => {
+    // the toast said "nothing new" over 358 holders (backend findings item 343)
+    expect(summarizeRefresh(t, 'Berkshire', { instant: 'scraped', sec13f: { status: 'partial', total: 358 }, secEx21: null, secAcq: null }))
+      .toBe('toast.refreshDone(company=Berkshire,summary=toast.refreshPart13f(count=358) · toast.refreshPart13fPartial)')
+  })
+
+  it('does not call a 13F run nothing new when every search was lost', () => {
+    expect(summarizeRefresh(t, 'Berkshire', { instant: 'nothing', sec13f: { status: 'partial', total: 0 }, secEx21: null, secAcq: null }))
+      .toBe('toast.refreshDone(company=Berkshire,summary=toast.refreshPart13fPartial)')
+  })
+
   it('says so when nothing changed — the reader waited and must be told it is over', () => {
     expect(summarizeRefresh(t, 'Acme', { instant: 'nothing', sec13f: null, secEx21: null, secAcq: null }))
       .toBe('toast.refreshDoneNothing(company=Acme)')
@@ -70,6 +81,8 @@ describe('secRunWrote', () => {
   it('is true when edges were drawn or dated, false for fresh, failed or empty runs', () => {
     expect(secRunWrote({ status: 'ok', total: 3 })).toBe(true)
     expect(secRunWrote({ status: 'ok', total: 0, enriched: 1 })).toBe(true)
+    expect(secRunWrote({ status: 'partial', total: 358 })).toBe(true)
+    expect(secRunWrote({ status: 'partial', total: 0 })).toBe(false)
     expect(secRunWrote({ status: 'ok', total: 0 })).toBe(false)
     expect(secRunWrote({ status: 'fresh', total: 5 })).toBe(false)
     expect(secRunWrote(null)).toBe(false)
