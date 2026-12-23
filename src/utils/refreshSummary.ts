@@ -28,9 +28,14 @@ export interface RefreshOutcome {
   stillRunning?: boolean
 }
 
+/** The run read its source: all of it, or — `partial` — what the network left of
+ *  it. A partial run's edges are in the graph like any other's; what it lost is
+ *  read by a later run (backend findings items 331, 343). */
+const wasRead = (r: SecRunOutcome | null): r is SecRunOutcome => r?.status === 'ok' || r?.status === 'partial'
+
 /** A SEC run changed the graph: it drew edges, or dated ones that were there. */
 export function secRunWrote(r: SecRunOutcome | null): boolean {
-  return r?.status === 'ok' && ((r.total ?? 0) > 0 || (r.enriched ?? 0) > 0)
+  return wasRead(r) && ((r.total ?? 0) > 0 || (r.enriched ?? 0) > 0)
 }
 
 /** Catalogue names are identifiers; these are the names on the coverage page. */
@@ -46,11 +51,13 @@ export function summarizeRefresh(t: T, company: string, o: RefreshOutcome): stri
       if (total > 0) parts.push(`${SOURCE_LABELS[name] ?? name}: ${total}`)
     }
   }
-  if (o.sec13f?.status === 'ok' && (o.sec13f.total ?? 0) > 0) {
+  if (wasRead(o.sec13f) && (o.sec13f.total ?? 0) > 0) {
     parts.push(t('toast.refreshPart13f', { count: o.sec13f.total }))
   } else if (o.sec13f?.status === 'fresh') {
     parts.push(t('toast.refreshPart13fFresh'))
   }
+  // also when it wrote nothing: "nothing new" would be said of holders nobody could ask for
+  if (o.sec13f?.status === 'partial') parts.push(t('toast.refreshPart13fPartial'))
   if (o.secEx21?.status === 'ok' && (o.secEx21.total ?? 0) > 0) {
     parts.push(t('toast.refreshPartEx21', { count: o.secEx21.total }))
   }

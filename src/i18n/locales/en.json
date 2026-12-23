@@ -579,6 +579,7 @@
     "refreshDoneNothing": "Refresh of {{company}} finished — nothing new from the sources",
     "refreshPart13f": "13F: {{count}} holders",
     "refreshPart13fFresh": "13F already current this quarter",
+    "refreshPart13fPartial": "13F incomplete, EDGAR did not answer every search",
     "refreshPartEx21": "Exhibit 21: {{count}} subsidiaries",
     "refreshPartAcq_one": "Acquisitions: {{count}} company bought",
     "refreshPartAcq_other": "Acquisitions: {{count}} companies bought",

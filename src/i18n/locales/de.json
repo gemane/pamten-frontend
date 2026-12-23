@@ -579,6 +579,7 @@
     "refreshDoneNothing": "Aktualisierung von {{company}} abgeschlossen — nichts Neues aus den Quellen",
     "refreshPart13f": "13F: {{count}} Anteilseigner",
     "refreshPart13fFresh": "13F für dieses Quartal bereits aktuell",
+    "refreshPart13fPartial": "13F unvollständig, EDGAR hat nicht jede Suche beantwortet",
     "refreshPartEx21": "Exhibit 21: {{count}} Tochtergesellschaften",
     "refreshPartAcq_one": "Übernahmen: {{count}} gekauftes Unternehmen",
     "refreshPartAcq_other": "Übernahmen: {{count}} gekaufte Unternehmen",
