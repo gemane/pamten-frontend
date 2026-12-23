@@ -18,6 +18,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiChevronDown, FiChevronRight } from 'react-icons/fi'
 import { formatDate } from '../utils/dates'
+import { safeHref } from '../utils/safeHref'
 import type { MergeTier, PersonIdentity, PersonNamesake } from '../types'
 
 /** Weakest first — the order the backend ranks them in. */
@@ -26,7 +27,7 @@ export const TIERS: MergeTier[] = ['likely', 'strong', 'confirmed', 'proof']
 /** Every basis the backend can state (`merge_quality.BASES`); anything else is
  *  worded as a plain name match rather than shown as a raw code. */
 export const BASES = [
-  'manual', 'register_number', 'birth_date', 'birth_month_rare_name', 'name_and_company', 'name',
+  'manual', 'register_number', 'filing', 'birth_date', 'birth_month_rare_name', 'name_and_company', 'name',
   'birth_month_and_company', 'birth_month_and_co_owner', 'birth_month_and_ownership',
   'birth_month_and_office', 'birth_month_and_verification', 'birth_month_and_postcode',
 ] as const
@@ -73,16 +74,23 @@ export default function PersonIdentitySection({ identity, onOpenPerson }: {
       {open && (<>
         {merged.entries.length > 0 && (
           <ul className="identity__list" aria-label={t('identity.mergedList')}>
-            {merged.entries.map((e, i) => (
+            {merged.entries.map((e, i) => {
+              const filing = safeHref(e.evidence_url)
+              return (
               <li key={i} className="identity__row">
                 <span className="identity__name">{e.name ?? t('identity.unnamed')}</span>
-                <span className="identity__basis">{t(basisKey(e.basis))}</span>
+                <span className="identity__basis">
+                  {filing
+                    ? <a className="identity__link" href={filing} target="_blank" rel="noreferrer">{t(basisKey(e.basis))}</a>
+                    : t(basisKey(e.basis))}
+                </span>
                 <span className={`identity__tier identity__tier--${e.tier}`} title={t(`identity.tierHint.${e.tier}`)}>
                   {t(`identity.tier.${e.tier}`)}
                 </span>
                 {e.at && <span className="rel-item__year">{formatDate(e.at.slice(0, 10), i18n.language)}</span>}
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
         {namesakes && others > 0 && (<>

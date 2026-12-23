@@ -265,12 +265,13 @@
     "tierHint": {
       "proof": "Die Nummer der Quelle selbst weist diese Person aus",
       "confirmed": "Die Einträge wurden von Hand zusammengeführt",
-      "strong": "Name und vollständiges Geburtsdatum stimmen überein, oder der Geburtsmonat und eine zweite Tatsache",
+      "strong": "Name und vollständiges Geburtsdatum stimmen überein, oder der Geburtsmonat und eine zweite Tatsache, oder eine Meldung nennt die Person bei beiden Unternehmen",
       "likely": "Name und Geburtsmonat stimmen bei einem seltenen Namen überein, oder Name und Unternehmen — hier zuerst nachsehen, falls es zwei Personen sein könnten"
     },
     "basis": {
       "manual": "Von Redaktion zusammengeführt",
       "register_number": "Dieselbe Melde-Nummer bei der SEC",
+      "filing": "Eine Meldung nennt diese Person bei beiden Unternehmen",
       "birth_date": "Gleicher Name und gleiches Geburtsdatum",
       "birth_month_rare_name": "Gleicher seltener Name und Geburtsmonat",
       "name_and_company": "Gleicher Name im selben Unternehmen",

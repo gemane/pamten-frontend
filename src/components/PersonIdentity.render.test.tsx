@@ -82,6 +82,30 @@ describe('a person made of several records', () => {
   })
 })
 
+describe('a record combined on a filing (backend findings item 276)', () => {
+  const FILING = 'https://www.sec.gov/Archives/edgar/data/217410/000165495422007672/a3638n.htm'
+  const open = (evidence_url?: string | null) => {
+    const identity = { merged: merged(['Nelson Peltz', 'filing', 'strong']), namesakes: null }
+    render(<PersonIdentitySection identity={{ ...identity, merged: { ...identity.merged,
+      entries: identity.merged.entries.map(e => ({ ...e, evidence_url })) } }} />)
+    fireEvent.click(screen.getByRole('button', { name: 'How this record was put together' }))
+  }
+
+  it('links the evidence to the filing that says so', () => {
+    open(FILING)
+    const link = screen.getByRole('link', { name: 'A filing names this person at both companies' })
+    expect(link).toHaveAttribute('href', FILING)
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+    expect(screen.getAllByText('Well supported')).toHaveLength(2)          // the person's, and the record's
+  })
+
+  it('says it without a link where there is none, or none to trust', () => {
+    open('javascript:alert(1)')
+    expect(screen.getByText('A filing names this person at both companies')).toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+  })
+})
+
 describe('the others of the name and birth month', () => {
   it('says how many there are and that they were not combined', () => {
     render(<PersonIdentitySection identity={SMITH} />)

@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { safeHref } from '../utils/safeHref'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
@@ -495,22 +496,6 @@ function parseReasons(raw?: string | null): ParentExceptionReason[] {
     out.push({ key, fallback: key.toLowerCase().replace(/_/g, ' ') })
   }
   return out
-}
-
-/** A reference we are willing to turn into a link.
- *
- *  http(s) only, and no scheme-guessing: prepending `https://` to a register's
- *  free text would fabricate a destination we were never given. Anything else —
- *  `javascript:`, a bare `www.…`, a sentence naming a filing — is still shown,
- *  as text. */
-function safeHref(reference: string | null): string | null {
-  if (!reference) return null
-  try {
-    const url = new URL(reference)
-    return url.protocol === 'http:' || url.protocol === 'https:' ? reference : null
-  } catch {
-    return null
-  }
 }
 
 /** A search we offer, not a fact we assert. Constant prefix + encoded query,
