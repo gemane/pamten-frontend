@@ -265,12 +265,13 @@
     "tierHint": {
       "proof": "El número de la propia fuente identifica a esta persona",
       "confirmed": "Un editor combinó estos registros a mano",
-      "strong": "Coinciden el nombre y la fecha de nacimiento completa, o el mes de nacimiento y un segundo dato",
+      "strong": "Coinciden el nombre y la fecha de nacimiento completa, o el mes de nacimiento y un segundo dato, o un informe nombra a la persona en ambas empresas",
       "likely": "Coinciden el nombre y el mes de nacimiento con un nombre poco común, o el nombre y la empresa — el primer lugar donde mirar si parecen dos personas"
     },
     "basis": {
       "manual": "Combinado por un editor",
       "register_number": "Mismo número de declarante en la SEC",
+      "filing": "Un informe nombra a esta persona en ambas empresas",
       "birth_date": "Mismo nombre y fecha de nacimiento",
       "birth_month_rare_name": "Mismo nombre poco común y mes de nacimiento",
       "name_and_company": "Mismo nombre en la misma empresa",

@@ -573,7 +573,8 @@ export interface PersonProfile {
 
 /** How sure a merge of two person records is — weakest to strongest: `likely`
  *  (name and birth month under an uncommon name, or name and company),
- *  `strong` (a birth date to the day, or the month beside a second fact),
+ *  `strong` (a birth date to the day, or the month beside a second fact, or a
+ *  filing that names the person at both companies),
  *  `confirmed` (an editor merged them), `proof` (the source's own number). */
 export type MergeTier = 'likely' | 'strong' | 'confirmed' | 'proof'
 
@@ -583,6 +584,9 @@ export interface PersonMergeEntry {
   /** The evidence, as a code the client words (`identity.basis.*`). */
   basis: string
   tier: MergeTier
+  /** The filing that shows the two records to be one person, where one does
+   *  (basis `filing`); an older backend sends none. */
+  evidence_url?: string | null
 }
 
 /** Another person of the same name and birth month that was NOT merged. */

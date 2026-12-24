@@ -265,12 +265,13 @@
     "tierHint": {
       "proof": "The source's own number identifies this person",
       "confirmed": "An editor combined these records by hand",
-      "strong": "Name and full birth date match, or the birth month and a second fact",
+      "strong": "Name and full birth date match, or the birth month and a second fact, or a filing names the person at both companies",
       "likely": "Name and birth month match under an uncommon name, or name and company — the first place to look if this seems to be two people"
     },
     "basis": {
       "manual": "Combined by an editor",
       "register_number": "Same filer number at the SEC",
+      "filing": "A filing names this person at both companies",
       "birth_date": "Same name and birth date",
       "birth_month_rare_name": "Same uncommon name and birth month",
       "name_and_company": "Same name at the same company",
