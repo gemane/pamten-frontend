@@ -133,7 +133,8 @@ function ownershipElements(
   const els: GraphElement[] = []
   const stake = rel?.stake_percent
   const vote  = rel?.voting_power_pct
-  const importance = vote ?? stake ?? 0
+  // a group whose votes nobody states is as large as the class part it reports
+  const importance = vote ?? stake ?? rel?.bloc_percent ?? 0
   const [source, target] = dir === 'in' ? [other.id, centreId] : [centreId, other.id]
 
   if (!loadedIds.has(other.id)) {

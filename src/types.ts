@@ -212,6 +212,11 @@ export interface OwnsRelationship {
   shortcut?: boolean | null
   stake_percent?: number | null
   voting_power_pct?: number | null
+  /** What a 13D filing group's statement reports (or one party's to a voting
+   *  agreement, which repeats the bloc's): a percentage of ONE share class —
+   *  no stake, and no share of the votes where the company has several
+   *  classes. See utils/stakeView.classPart. */
+  bloc_percent?: number | null
   ownership_type?: OwnershipType | null
   /** The holding as a share of the WHOLE company, where the company has
    *  several classes of shares — the holder's count over every ordinary share

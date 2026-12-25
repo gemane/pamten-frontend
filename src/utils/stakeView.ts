@@ -82,10 +82,29 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     other_percent: shown(other?.pct, other?.basis),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
-    // "votes more than it owns" beside it (the ⚡ marker, a second line).
-    voting_power_pct: view === 'voting' ? pct : rel.voting_power_pct,
+    // "votes more than it owns" beside it (the ⚡ marker, a second line). In the
+    // ownership reading a filing group's part of a company's only class of
+    // shares is its votes, and the server says so (basis "bloc").
+    voting_power_pct: view === 'voting' ? pct
+      : rel.voting_power_pct ?? (other?.basis === 'bloc' ? other.pct : rel.voting_power_pct),
   }
 }
+
+/** What a filing group reports of one share class, where that is NOT its share
+ *  of the votes: the company has several classes ("54% of Class A" beside
+ *  93.7 % of the votes, backend findings item 378). Null where the figure is on
+ *  show as the votes already, or where there is none. `cls`: the class by its
+ *  letter, null when its title names none. */
+export function classPart(rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_class' | 'views'> | null): { pct: number; cls: string | null } | null {
+  if (rel?.bloc_percent == null || !rel.views || rel.views.voting.basis === 'bloc') return null
+  const named = /\b(class|series)\s+([a-z]|\d{1,2})\b/i.exec(rel.share_class ?? '')
+  return { pct: rel.bloc_percent, cls: named ? `${named[1][0].toUpperCase()}${named[1].slice(1).toLowerCase()} ${named[2].toUpperCase()}` : null }
+}
+
+/** The votes a holding casts, whatever reading the app is in: the server's
+ *  voting reading, or the stated figure of a server without readings. */
+export const votesOf = (rel?: Pick<OwnsRelationship, 'voting_power_pct' | 'views'> | null): number | null =>
+  (rel?.views ? rel.views.voting.pct : rel?.voting_power_pct) ?? null
 
 /** A company's profile as `view` reads it: every owner's and subsidiary's
  *  relationship, and the summary of that reading in place of the filed one
@@ -97,12 +116,20 @@ export function profileAsRead(profile: FullProfile, view: StakeView): FullProfil
     ...profile,
     owners: profile.owners?.map(o => ({ ...o, relationship: relAsRead(o.relationship, view) })),
     subsidiaries: profile.subsidiaries?.map(s => ({ ...s, relationship: relAsRead(s.relationship, view) })),
+    voting_groups: groupsAsRead(profile.voting_groups, view),
     ownership: summary && read ? { ...summary, ...read, filed: summary, stake_view: view } : summary,
   }
 }
 
+/** What a node's filing groups hold, as `view` reads it — the line from the
+ *  group to the company is drawn from here. */
+function groupsAsRead(groups: FullProfile['voting_groups'], view: StakeView): FullProfile['voting_groups'] {
+  return groups?.map(g => ({ ...g, holds: g.holds?.map(h => ({ ...h, relationship: relAsRead(h.relationship, view) })) }))
+}
+
 export function personAsRead(profile: PersonProfile, view: StakeView): PersonProfile {
   return { ...profile,
+           voting_groups: groupsAsRead(profile.voting_groups, view),
            holdings: profile.holdings?.map(h => ({ ...h, relationship: relAsRead(h.relationship, view) })) }
 }
 
