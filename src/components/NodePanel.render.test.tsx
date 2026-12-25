@@ -1030,6 +1030,31 @@ describe('a company in a voting group', () => {
     expect(within(section).getByTestId('votes-in-controls')).toHaveTextContent('controls DaVita Inc., 45 % of the votes')
   })
 
+  // Backend findings item 378: a group reports a percentage of ONE share class
+  const tpg = (voting: { pct: number | null; basis: string | null }, kind?: string) => ({ data: {
+    entity: { id: 'gpa', name: 'TPG GP A, LLC', type: 'company' } as Entity,
+    owners: [], subsidiaries: [], executives: [],
+    voting_groups: [{ group: { id: 'g1', name: 'Group · 3 parties', type: 'voting_group', kind } as Entity,
+                      holds: [{ entity: { id: 'tpg', name: 'TPG Inc.', type: 'company' } as Entity,
+                                relationship: { bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value',
+                                                voting_power_pct: voting.basis === 'stated' ? voting.pct : null,
+                                                views: { ownership: { pct: null, basis: null, type: null },
+                                                         voting: { ...voting, type: null } } } as never }] }],
+  } } as never)
+
+  it.each([
+    ['the votes the company states for it', { pct: 93.7, basis: 'stated' }, undefined, 'controls TPG Inc., 93.7 % of the votes'],
+    ['its part of the class where nobody states them', { pct: null, basis: null }, undefined, 'votes 54 % of Class A of TPG Inc. together'],
+    ['its part of the only class, which is its votes', { pct: 54, basis: 'bloc' }, undefined, 'controls TPG Inc., 54 % of the votes'],
+    ['a joint filing: what it reports, of the class it is of', { pct: 93.7, basis: 'stated' }, 'joint_filing', 'reports 54 % of Class A of TPG Inc. together'],
+    ['a joint filing over the only class', { pct: 54, basis: 'bloc' }, 'joint_filing', 'reports 54 % of TPG Inc. together'],
+  ])('says of its group %s', async (_, voting, kind, text) => {
+    mockProfile.mockResolvedValue(tpg(voting, kind))
+    render(<NodePanel node={entityNode('gpa', 'TPG GP A, LLC')} refreshKey={0} />)
+    await screen.findByText('TPG GP A, LLC')
+    expect(screen.getByTestId('votes-in-controls')).toHaveTextContent(text)
+  })
+
   it('a company in no group has no such section', async () => {
     mockProfile.mockResolvedValue({ data: profile('e1', 'Acme Corp') } as never)
     render(<NodePanel node={entityNode('e1', 'Acme Corp')} refreshKey={0} />)
@@ -2000,6 +2025,33 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(said).toContain('Voting power7.3% — one share class, votes as owned')
     expect(said).not.toContain('As filed')
     expect(said).not.toContain('Ownership')
+  })
+
+  // Backend findings item 378: the TPG founders' group reports 54 % of the Class A stock; the company's table: 93.7 % of the votes
+  const GROUP = { stake_percent: null, bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value', stake_view: 'ownership',
+                  views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 93.7, basis: 'stated', type: 'majority' } } }
+
+  it('a group says of which class its percentage is, in both readings, beside the votes', async () => {
+    const { row } = await panel({ ...GROUP, voting_power_pct: 93.7 })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent('54% of Class A')
+    expect(within(row).getByTestId('class-part-badge')).toHaveAttribute('title', expect.stringMatching(/not of the votes.*Class A Common Stock/))
+    const said = menu(row)
+    expect(said).toContain('Of the class54%')
+    expect(said).toContain('Voting93.7%')
+  })
+
+  it('… and without them, where nobody states what it votes', async () => {
+    const { row } = await panel({ ...GROUP, share_class: 'Common Stock', stake_view: 'voting', voting_power_pct: null,
+                                  views: { ...GROUP.views, voting: { pct: null, basis: null, type: null } } })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent('54% of one share class')
+    expect(row.textContent).not.toContain('93.7')
+  })
+
+  it('… and not where the class is the only one: the percentage is its votes', async () => {
+    const { row } = await panel({ ...GROUP, stake_percent: 54, voting_power_pct: 54, stake_view: 'voting', stake_basis: 'bloc',
+                                  views: { ...GROUP.views, voting: { pct: 54, basis: 'bloc', type: 'majority' } } })
+    expect(within(row).queryByTestId('class-part-badge')).toBeNull()
+    expect(menu(row)).not.toContain('Of the class')
   })
 
   it('a filed percentage in the ownership reading is just the ownership', async () => {

@@ -5,8 +5,8 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
-         treeAsRead } from './stakeView'
+import { STAKE_VIEW_KEY, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+         treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
 const BENNETT: OwnsRelationship = {
@@ -254,5 +254,46 @@ describe('a percentage the filing states as a ceiling', () => {
     expect(percentText(5, true)).toBe('< 5%')
     expect(percentText(5, false)).toBe('5%')
     expect(percentText(0.1)).toBe('0.1%')
+  })
+})
+
+describe('what a filing group reports of one share class (backend findings item 378)', () => {
+  const views = (pct: number | null, basis: string | null) => ({ ownership: { pct: null, basis: null, type: null }, voting: { pct, basis, type: null } })
+  const group = (v: ReturnType<typeof views>, more = {}) =>
+    ({ stake_percent: null, bloc_percent: 54, share_class: 'CLASS A COMMON STOCK, PAR VALUE $0.001', views: v, ...more }) as unknown as OwnsRelationship
+
+  it('is named with its class where it is no share of the votes', () => {
+    expect(classPart(group(views(93.7, 'stated')))).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPart(group(views(null, null)))).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPart(group(views(null, null), { share_class: 'Series B Preferred' }))).toEqual({ pct: 54, cls: 'Series B' })
+    expect(classPart(group(views(null, null), { share_class: 'Common Stock' }))).toEqual({ pct: 54, cls: null })
+  })
+
+  it('is nothing of its own where it is the votes, or not stated, or from a server without readings', () => {
+    expect(classPart(group(views(54, 'bloc')))).toBeNull()
+    expect(classPart(group(views(9, 'stated'), { bloc_percent: null }))).toBeNull()
+    expect(classPart(group(views(9, 'stated'), { views: undefined }))).toBeNull()
+    expect(classPart(null)).toBeNull()
+  })
+
+  it('stays the group’s voting power in the ownership reading of a one-class company', () => {
+    expect(relAsRead(group(views(54, 'bloc')), 'ownership').voting_power_pct).toBe(54)
+    // … not at a company with several classes, and never over a stated figure
+    expect(relAsRead(group(views(null, null)), 'ownership').voting_power_pct ?? null).toBeNull()
+    expect(relAsRead(group(views(93.7, 'stated'), { voting_power_pct: 93.7 }), 'ownership').voting_power_pct).toBe(93.7)
+  })
+
+  it('the votes of a holding are the voting reading’s, whatever reading the app is in', () => {
+    expect(votesOf(group(views(93.7, 'stated')))).toBe(93.7)
+    expect(votesOf(group(views(null, null), { voting_power_pct: 54 }))).toBeNull()
+    expect(votesOf({ voting_power_pct: 45 })).toBe(45)
+    expect(votesOf(undefined)).toBeNull()
+  })
+
+  it('reaches what a member’s groups hold, on a company’s page and on a person’s', () => {
+    const voting_groups = [{ group: { id: 'g' }, holds: [{ entity: { id: 'tpg' }, relationship: group(views(93.7, 'stated')) }] }]
+    const company = profileAsRead({ voting_groups } as unknown as FullProfile, 'voting')
+    const person = personAsRead({ voting_groups } as unknown as PersonProfile, 'voting')
+    for (const p of [company, person]) expect(p.voting_groups![0].holds![0].relationship!.stake_percent).toBe(93.7)
   })
 })

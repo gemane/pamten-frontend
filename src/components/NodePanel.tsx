@@ -35,7 +35,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { heldPctLabel, isUpperBound, percentText, roundedPct } from '../utils/stakeView'
+import { classPart, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -179,6 +179,16 @@ function GroupSection({ groups, title, line, onNavigate }: {
 }) {
   const { t } = useTranslation()
   if (!groups.length) return null
+  /** "controls DaVita Inc., 45 % of the votes" — of the votes only where they
+   *  are votes: at a company with several share classes a group reports its part
+   *  of one, and what it votes is the company's to state (utils/stakeView). */
+  const groupHolds = (h: NonNullable<VotingGroupEntry['holds']>[number], key: string) => {
+    const company = entityLabel(h.entity), part = classPart(h.relationship), votes = votesOf(h.relationship)
+    if (part && (votes == null || key === 'panel.filesJointlyInReports')) {
+      return t(`${key}Class`, { company, pct: part.pct, cls: part.cls ?? t('panel.oneClass') })
+    }
+    return t(key, { company, pct: votes ?? '?' })
+  }
   return (
     <Section title={t(title)}>
       {groups.map((g, i) => (
@@ -190,10 +200,7 @@ function GroupSection({ groups, title, line, onNavigate }: {
             {displayName(g.group).primary}
             {(g.holds ?? []).map((h, j) => (
               <span key={j} className="rel-item__place rel-item__controls" data-testid="votes-in-controls">
-                {t(line, {
-                  company: entityLabel(h.entity),
-                  pct: h.relationship?.voting_power_pct ?? '?',
-                })}
+                {groupHolds(h, line)}
               </span>
             ))}
           </span>
@@ -963,6 +970,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <CorroborationBadge rel={h.relationship} />
               <ReadingBadge rel={h.relationship} />
               <SecurityKindBadge rel={h.relationship} />
+              <ClassPartBadge rel={h.relationship} />
               <ContradictionBadge rel={h.relationship} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
@@ -1069,6 +1077,8 @@ interface RelTarget {
   shareClass?: string | null
   stake?: number | null
   votingPct?: number | null
+  /** a filing group's part of its class, where that is not its votes */
+  classPart?: number | null
   /** The reading the row is in, what its number stands on, the percentage
    *  the source filed and the other reading's (utils/stakeView). */
   stakeView?: 'ownership' | 'voting'
@@ -1171,6 +1181,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     shareClass: rel?.share_class,
     stake: rel?.stake_percent,
     votingPct: rel?.voting_power_pct,
+    classPart: classPart(rel)?.pct,
     stakeView: rel?.stake_view,
     stakeBasis: rel?.stake_basis,
     stakeUpperBound: isUpperBound(rel),
@@ -1336,6 +1347,21 @@ function SecurityKindBadge({ rel }: { rel?: OwnsRelationship | null }) {
   )
 }
 
+/** "54% of Class A": what a filing group reports, where that is no share of the
+ *  votes (backend findings item 378) — beside the votes the company's own table
+ *  states for it, or beside none. */
+function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
+  const { t } = useTranslation()
+  const part = classPart(rel)
+  if (!part) return null
+  return (
+    <span className="security-kind-badge" data-testid="class-part-badge"
+          title={[t('panel.classPartHint'), rel?.share_class].filter(Boolean).join(' — ')}>
+      {t('panel.classPart', { pct: part.pct, cls: part.cls ?? t('panel.oneClass') })}
+    </span>
+  )
+}
+
 function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   node: NodeData | null
   onNavigate?: (n: NodeData) => void
@@ -1385,6 +1411,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // stated it, so a Wikidata edge shows none of them and its menu is unchanged.
   const details: MenuDetail[] = []
   if (rel.shareClass) details.push({ label: t('menu.class'), value: rel.shareClass })
+  // what a filing group reports of that class, where it is no share of the votes
+  if (rel.classPart != null) details.push({ label: t('menu.classPart'), value: `${rel.classPart}%` })
   // The number the row shows, named for the reading it is in (the Ownership /
   // Voting power switch, utils/stakeView) and for what it stands on: a share
   // of the whole company is not the percentage the filing states.
@@ -1618,6 +1646,7 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
                                     descendantsBound: tree.truncated })}>
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
             <SecurityKindBadge rel={rel} />
+            <ClassPartBadge rel={rel} />
             <ContradictionBadge rel={rel} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
@@ -2025,6 +2054,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 </span>
               )}
               <SecurityKindBadge rel={o.relationship} />
+              <ClassPartBadge rel={o.relationship} />
               <ContradictionBadge rel={o.relationship} />
               {/* Shown as filed, added as held: without a word on the row the
                   total reads as a mistake in the list (findings item 253). */}
@@ -2207,6 +2237,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     the same reason it is suppressed on its row: "this voting
                     group's control is voting" says nothing. */}
                 <SecurityKindBadge rel={s.relationship} />
+                <ClassPartBadge rel={s.relationship} />
                 <ContradictionBadge rel={s.relationship} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
