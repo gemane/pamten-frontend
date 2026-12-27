@@ -18,12 +18,12 @@ export default function DevBanner() {
   const lang = (i18n.resolvedLanguage ?? i18n.language ?? 'en').slice(0, 2)
   const text = TEXT[lang] ?? TEXT.en
   return (
-    <div className="dev-banner" role="note">
+    <aside className="dev-banner">
       <span aria-hidden="true">⚠</span>{' '}
       {/* the long line is cut off on a phone; the CSS shows one of the two, and
           display: none keeps the other from screen readers too */}
       <span className="dev-banner__long">{text.long}</span>
       <span className="dev-banner__short">{text.short}</span>
-    </div>
+    </aside>
   )
 }

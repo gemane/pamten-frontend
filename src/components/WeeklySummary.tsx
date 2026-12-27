@@ -60,10 +60,10 @@ export default function WeeklySummary() {
                 disabled={!shown} onClick={() => shown && setWeek(shiftWeek(shown, -1))}>
           <FiChevronLeft />
         </button>
-        <div className="weekly__title">
+        <h2 className="weekly__title">
           {t('weekly.title')}
           {report && <span className="weekly__label"> · {report.label}</span>}
-        </div>
+        </h2>
         <button type="button" className="weekly__nav" aria-label={t('weekly.next')}
                 disabled={!canForward} onClick={() => shown && setWeek(shiftWeek(shown, 1))}>
           <FiChevronRight />
@@ -76,7 +76,7 @@ export default function WeeklySummary() {
       {report && !loading && (
         <div className="weekly__grid">
           <section className="weekly__block">
-            <h4>{t('weekly.searches')}</h4>
+            <h3 className="weekly__block-title">{t('weekly.searches')}</h3>
             <div className="weekly__big">{report.searches.total.toLocaleString()}</div>
             <div className="weekly__sub">
               {t('weekly.searchesSub', { queries: report.searches.distinct_queries,
@@ -96,7 +96,7 @@ export default function WeeklySummary() {
           </section>
 
           <section className="weekly__block">
-            <h4>{t('weekly.scrapes')}</h4>
+            <h3 className="weekly__block-title">{t('weekly.scrapes')}</h3>
             <div className="weekly__big">{report.scrapes.runs.toLocaleString()}</div>
             <div className="weekly__sub">
               {t('weekly.scrapesSub', { records: report.scrapes.records_written,
@@ -125,7 +125,7 @@ export default function WeeklySummary() {
           </section>
 
           <section className="weekly__block">
-            <h4>{t('weekly.imports')}</h4>
+            <h3 className="weekly__block-title">{t('weekly.imports')}</h3>
             {Object.keys(report.imports).length === 0
               ? <div className="weekly__sub">{t('weekly.none')}</div>
               : Object.entries(report.imports).map(([src, d]) => (
@@ -137,7 +137,7 @@ export default function WeeklySummary() {
           </section>
 
           <section className="weekly__block">
-            <h4>{t('weekly.graph')}{report.graph.since && <span className="weekly__label"> · {t('weekly.since', { week: report.graph.since })}</span>}</h4>
+            <h3 className="weekly__block-title">{t('weekly.graph')}{report.graph.since && <span className="weekly__label"> · {t('weekly.since', { week: report.graph.since })}</span>}</h3>
             {(['companies', 'people', 'relationships', 'roles'] as const).map(k => (
               <div key={k} className="weekly__row">
                 <span>{t(`weekly.total.${k}`)}</span>

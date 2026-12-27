@@ -51,10 +51,12 @@ export default function PersonIdentitySection({ identity, onOpenPerson }: {
   const others = namesakes?.count ?? 0
   return (
     <div className="panel-section identity">
-      <button type="button" className="panel-section__toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
-        <span className="panel-section__title panel-section__title--inline">{t('identity.title')}</span>
-      </button>
+      <h2>
+        <button type="button" className="panel-section__toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+          {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
+          <span className="panel-section__title panel-section__title--inline">{t('identity.title')}</span>
+        </button>
+      </h2>
 
       {/* Always visible: how many records, and how sure the least sure merge is. */}
       {merged.count > 0 && (

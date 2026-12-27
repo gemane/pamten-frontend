@@ -83,16 +83,25 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   render() {
     if (this.state.error) {
       return (
-        <div className="app-crash">
-          <strong>Render error — please reload the page.</strong>{'\n\n'}
+        <main className="app-crash">
+          <h1 className="app-crash__title">Render error — please reload the page.</h1>{'\n\n'}
           {String(this.state.error)}
-        </div>
+        </main>
       )
     }
     return this.props.children
   }
 }
 
+
+/** The tabs, in the order both navigations show them. */
+const TABS = [
+  { key: 'graph',    icon: FiSearch,   name: 'nav.graph' },
+  { key: 'map',      icon: FiGlobe,    name: 'nav.map' },
+  { key: 'coverage', icon: FiBookOpen, name: 'nav.coverage' },
+  { key: 'scraper',  icon: FiDatabase, name: 'nav.scraper' },
+  { key: 'settings', icon: FiSettings, name: 'settings.title' },
+]
 
 function AppInner() {
   const { user, logout } = useAuth()
@@ -1115,6 +1124,29 @@ function AppInner() {
     })
   }, [activeTab, centerLabel, selectedNode, selectedCountry, t])
 
+  // For a screen reader the page has areas to jump between: the header with the tabs,
+  // the search, the picture (the graph or the map, which it cannot read) and, as the
+  // main area, the panel: what the picture shows stands there in words. Exactly one
+  // tab is open, so there is always one <main> (docs/development.md, "Headings and
+  // landmarks").
+  const pictureName = activeTab === 'map' ? t('nav.map') : t('nav.graph')
+
+  // beside the logo on a desktop, along the bottom edge on a phone
+  const navigation = (className: string, button: string) => (
+    <nav className={className} aria-label={t('nav.main')}>
+      {TABS.map(({ key, icon: Icon, name }) => {
+        const open = key === activeTab
+        return (
+          <button key={key} className={`${button} ${open ? `${button}--active` : ''}`} title={t(name)}
+                  aria-current={open ? 'page' : undefined}
+                  onClick={key === 'graph' ? handleSearchTab : () => handleTabChange(key)}>
+            <Icon /><span>{t(name)}</span>
+          </button>
+        )
+      })}
+    </nav>
+  )
+
   return (
     <div className="app">
       <UpdateGate state={updateState} />
@@ -1134,7 +1166,7 @@ function AppInner() {
       {/* Desktop sidebar — hidden on mobile */}
       {!isMobile && (
         <div className="left-panel">
-          <div className="left-panel__header">
+          <header className="left-panel__header">
             <div className="left-panel__header-row">
               <div
                 className="logo-group logo-group--clickable"
@@ -1148,20 +1180,14 @@ function AppInner() {
                   <span className="logo-sub">Ownership Graph</span>
                 </div>
               </div>
-              <div className="tab-toggle">
-                <button className={`tab-btn ${activeTab === 'graph' ? 'tab-btn--active' : ''}`} onClick={handleSearchTab} title={t('nav.graph')}><FiSearch /><span>{t('nav.graph')}</span></button>
-                <button className={`tab-btn ${activeTab === 'map' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('map')} title={t('nav.map')}><FiGlobe /><span>{t('nav.map')}</span></button>
-                <button className={`tab-btn ${activeTab === 'coverage' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('coverage')} title={t('nav.coverage')}><FiBookOpen /><span>{t('nav.coverage')}</span></button>
-                <button className={`tab-btn ${activeTab === 'scraper' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('scraper')} title={t('nav.scraper')}><FiDatabase /><span>{t('nav.scraper')}</span></button>
-                <button className={`tab-btn ${activeTab === 'settings' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('settings')} title={t('settings.title')}><FiSettings /><span>{t('settings.title')}</span></button>
-              </div>
+              {navigation('tab-toggle', 'tab-btn')}
             </div>
-          </div>
+          </header>
 
           {activeTab === 'graph' && (
             <>
               <Breadcrumb history={navHistory} onNavigate={handleBreadcrumbNav} />
-              <div className="left-panel__detail left-panel__detail--panel">
+              <main className="left-panel__detail left-panel__detail--panel">
                 <NodePanel
                   node={selectedNode}
                   refreshKey={enrichNonce}
@@ -1184,11 +1210,11 @@ function AppInner() {
                     graphPickId={graphPick?.id ?? null}
                     onPickMiss={handlePickMiss}
                 />
-              </div>
+              </main>
             </>
           )}
           {activeTab === 'map' && (
-            <div className="left-panel__detail">
+            <main className="left-panel__detail">
               <MapPanel
                 countryData={countryData}
                 onOpenPin={canOpenPin ? openPin : undefined}
@@ -1207,20 +1233,20 @@ function AppInner() {
                 focusedId={mapFocusId}
                 pinHoverIds={mapPinHover}
               />
-            </div>
+            </main>
           )}
           {activeTab === 'scraper' && (
-            <div className="left-panel__detail">
+            <main className="left-panel__detail">
               <ScraperPanel onLoadIntoGraph={handleLoadIntoGraph} user={user} />
-            </div>
+            </main>
           )}
           {activeTab === 'coverage' && (
-            <div className="left-panel__detail">
+            <main className="left-panel__detail">
               <CoveragePage />
-            </div>
+            </main>
           )}
           {activeTab === 'settings' && (
-            <div className="left-panel__detail">
+            <main className="left-panel__detail">
               <SettingsPanel
                 themeMode={themeMode}
                 onSetThemeMode={setThemeMode}
@@ -1228,7 +1254,7 @@ function AppInner() {
                 onLogin={() => setShowAuth(true)}
                 onLogout={logout}
               />
-            </div>
+            </main>
           )}
         </div>
       )}
@@ -1239,10 +1265,10 @@ function AppInner() {
           <>
             {activeTab === 'graph' && (
               <>
-                <div className="graph-topbar">
+                <div className="graph-topbar" role="search">
                   <SearchBar ref={searchBarRef} onSelect={handleSearchSelect} selectedLabel={searchLabel} country={searchCountry} onCountryChange={setSearchCountry} onScrapeQuery={handleScrapeQuery} canScrape={userCanScrape} onRequestLogin={() => setShowAuth(true)} />
                 </div>
-                <div className="mobile-canvas">
+                <section className="mobile-canvas" aria-label={pictureName}>
                   {elements.length > 0 && <GraphLegend />}
                   <Graph
                     ref={graphRef}
@@ -1271,8 +1297,8 @@ function AppInner() {
                     focusedId={graphFocusId}
                     onNodeHover={isMobile ? undefined : setGraphHoverId}
                   />
-                </div>
-                <div className="mobile-panel mobile-panel--panel">
+                </section>
+                <main className="mobile-panel mobile-panel--panel">
                   <Breadcrumb history={navHistory} onNavigate={handleBreadcrumbNav} />
                   <NodePanel
                     node={selectedNode}
@@ -1296,12 +1322,12 @@ function AppInner() {
                     graphPickId={graphPick?.id ?? null}
                     onPickMiss={handlePickMiss}
                   />
-                </div>
+                </main>
               </>
             )}
             {activeTab === 'map' && (
               <>
-                <div className="mobile-canvas">
+                <section className="mobile-canvas" aria-label={pictureName}>
                   <MapView
                     countryData={countryData}
                     subdivisionData={subdivisionData}
@@ -1314,8 +1340,8 @@ function AppInner() {
                     openPrimaryPin={pinRequest}
                     focusedId={mapFocusId}
                   />
-                </div>
-                <div className="mobile-panel">
+                </section>
+                <main className="mobile-panel">
                   <MapPanel
                     countryData={countryData}
                     onOpenPin={canOpenPin ? openPin : undefined}
@@ -1333,21 +1359,21 @@ function AppInner() {
                     onFocus={setMapFocusId}
                     focusedId={mapFocusId}
                   />
-                </div>
+                </main>
               </>
             )}
             {activeTab === 'scraper' && (
-              <div className="mobile-full-panel">
+              <main className="mobile-full-panel">
                 <ScraperPanel onLoadIntoGraph={handleLoadIntoGraph} user={user} />
-              </div>
+              </main>
             )}
             {activeTab === 'coverage' && (
-              <div className="mobile-full-panel">
+              <main className="mobile-full-panel">
                 <CoveragePage />
-              </div>
+              </main>
             )}
             {activeTab === 'settings' && (
-              <div className="mobile-full-panel">
+              <main className="mobile-full-panel">
                 <SettingsPanel
                   themeMode={themeMode}
                   onSetThemeMode={setThemeMode}
@@ -1355,18 +1381,18 @@ function AppInner() {
                   onLogin={() => setShowAuth(true)}
                   onLogout={logout}
                 />
-              </div>
+              </main>
             )}
           </>
         ) : (
           /* ── Desktop layout ── */
           <>
             {activeTab === 'graph' && (
-              <div className="graph-topbar">
+              <div className="graph-topbar" role="search">
                 <SearchBar ref={searchBarRef} onSelect={handleSearchSelect} selectedLabel={searchLabel} country={searchCountry} onCountryChange={setSearchCountry} onScrapeQuery={handleScrapeQuery} canScrape={userCanScrape} onRequestLogin={() => setShowAuth(true)} />
               </div>
             )}
-            <div className="graph-area">
+            <section className="graph-area" aria-label={pictureName}>
               {activeTab === 'graph' && elements.length > 0 && <GraphLegend />}
               {activeTab === 'map'
                 ? <MapView
@@ -1411,30 +1437,12 @@ function AppInner() {
                   />
               }
               {activeTab === 'graph' && scrapingCompany && <ScrapeOverlay company={scrapingCompany} />}
-            </div>
+            </section>
           </>
         )}
       </div>
 
-      {isMobile && (
-        <nav className="app-bottom-nav">
-          <button className={`bottom-nav-btn ${activeTab === 'graph' ? 'bottom-nav-btn--active' : ''}`} onClick={handleSearchTab}>
-            <FiSearch /><span>{t('nav.graph')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'map' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('map')}>
-            <FiGlobe /><span>{t('nav.map')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'coverage' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('coverage')}>
-            <FiBookOpen /><span>{t('nav.coverage')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'scraper' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('scraper')}>
-            <FiDatabase /><span>{t('nav.scraper')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'settings' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('settings')}>
-            <FiSettings /><span>{t('settings.title')}</span>
-          </button>
-        </nav>
-      )}
+      {isMobile && navigation('app-bottom-nav', 'bottom-nav-btn')}
     </div>
   )
 }

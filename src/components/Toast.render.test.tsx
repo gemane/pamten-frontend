@@ -12,15 +12,15 @@ describe('Toast (render)', () => {
   })
 
   it('shows the message and a type-specific class', () => {
-    const { container } = render(<Toast toast={{ message: 'Saved!', type: 'success' }} onClose={vi.fn()} />)
+    render(<Toast toast={{ message: 'Saved!', type: 'success' }} onClose={vi.fn()} />)
     expect(screen.getByText('Saved!')).toBeInTheDocument()
-    expect(container.querySelector('.toast')).toHaveClass('toast--success')
+    expect(screen.getByRole('status')).toHaveClass('toast--success')
   })
 
   it('calls onClose when the close button is clicked', async () => {
     const onClose = vi.fn()
     render(<Toast toast={{ message: 'Oops', type: 'error' }} onClose={onClose} />)
-    await userEvent.click(screen.getByRole('button'))
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(onClose).toHaveBeenCalledTimes(1)
   })
 

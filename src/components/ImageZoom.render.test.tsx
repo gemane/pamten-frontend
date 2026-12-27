@@ -60,6 +60,7 @@ describe('the portrait opens big', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
     await userEvent.keyboard('{Escape}')
     expect(screen.queryByTestId('image-zoom')).toBeNull()
+    expect(screen.getByRole('button', { name: /Show the photo of .* larger/ })).toHaveFocus()
 
     await open()
     await userEvent.click(screen.getByRole('button', { name: 'Close' }))

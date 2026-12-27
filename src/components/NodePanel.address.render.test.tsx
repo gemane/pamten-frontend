@@ -47,6 +47,7 @@ describe('registered at the same address', () => {
     const block = await screen.findByTestId('same-address')
     expect(block).toHaveTextContent('Registered at the same address')
     expect(block).toHaveTextContent('2')
+    expect(screen.getByRole('heading', { level: 2, name: /^Registered at the same address/ })).toBeInTheDocument()
     // nothing to open, nobody named, nothing fetched
     expect(screen.queryByRole('button', { name: /Registered at the same address/ })).toBeNull()
     expect(screen.queryByText('Beta Finance LLC')).toBeNull()

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { FiChevronRight } from 'react-icons/fi'
 import type { NodeData } from '../types'
 
@@ -7,9 +8,10 @@ interface BreadcrumbProps {
 }
 
 export default function Breadcrumb({ history, onNavigate }: BreadcrumbProps) {
+  const { t } = useTranslation()
   if (history.length <= 1) return null
   return (
-    <div className="breadcrumb">
+    <nav className="breadcrumb" aria-label={t('nav.breadcrumb')}>
       {history.map((node, i) => (
         <span key={`${node.id}-${i}`} className="breadcrumb__item">
           {i > 0 && <FiChevronRight className="breadcrumb__sep" />}
@@ -22,6 +24,6 @@ export default function Breadcrumb({ history, onNavigate }: BreadcrumbProps) {
           )}
         </span>
       ))}
-    </div>
+    </nav>
   )
 }

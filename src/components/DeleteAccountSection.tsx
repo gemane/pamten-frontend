@@ -35,10 +35,10 @@ export default function DeleteAccountSection({ onDeleted }: DeleteAccountSection
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section__title">
+      <h2 className="settings-section__title">
         <FiAlertTriangle className="heading-icon" />
         {t('settings.deleteAccount.title')}
-      </h4>
+      </h2>
 
       {!open && (
         <div className="mfa-box">

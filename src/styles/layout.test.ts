@@ -328,3 +328,20 @@ describe("a menu fact's value never shrinks to a sliver beside a long label", ()
     expect(rulesFor('.action-menu__detail dt').join('')).toMatch(/max-width:\s*100%/)
   })
 })
+
+describe('a title looks as its class says, never as its level', () => {
+  // The level is for a screen reader and follows the page's structure. While a rule said
+  // `.weekly__block h4`, putting the level right would have changed the look.
+  it('only the reset names an element h1 to h6', () => {
+    const selectors = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map(m => m[1].trim())
+    expect(selectors.filter(s => /(^|[\s,>+~(])h[1-6]\b/.test(s))).toEqual([':is(h1, h2, h3, h4, h5, h6)'])
+    expect(ruleFor(':is(h1, h2, h3, h4, h5, h6)')).toMatch(/font:\s*inherit/)
+  })
+
+  it('a title for a screen reader only is out of sight, and still there for it', () => {
+    const rule = ruleFor('.visually-hidden')
+    expect(rule).toMatch(/position:\s*absolute/)
+    expect(rule).toMatch(/clip-path:\s*inset\(50%\)/)
+    expect(rule).not.toMatch(/display:\s*none|visibility:\s*hidden/)
+  })
+})

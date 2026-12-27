@@ -5,6 +5,7 @@ import MfaSection from './MfaSection'
 import ChangePasswordSection from './ChangePasswordSection'
 import DeleteAccountSection from './DeleteAccountSection'
 import ModeratorQueue from './ModeratorQueue'
+import ViewTitle from './ViewTitle'
 import type { ThemeMode } from '../hooks/useTheme'
 import type { AuthUser } from '../types'
 import { systemLanguage } from '../utils/systemLanguage'
@@ -48,7 +49,7 @@ function UserRow({ u, currentId, onRoleChange, onDelete }: {
       <div className="user-row__actions">
         <div className="user-row__select-wrap">
           <select
-            className="user-row__role-select"
+            className="user-row__role-select" aria-label={t('settings.roleOf', { email: u.email })}
             value={u.role}
             onChange={e => onRoleChange(u.id, e.target.value)}
           >
@@ -117,14 +118,15 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
 
   return (
     <div className="settings-panel">
+      <ViewTitle>{t('settings.title')}</ViewTitle>
       {/* ── Moderation (moderators and admins) — first on purpose: the queue is
             the reason a moderator opens this page, so it must not sit below
             the language switcher. */}
       {canModerate && (
         <div className="settings-group">
-          <div className="settings-group__label">{t('settings.groups.moderation')}</div>
+          <h2 className="settings-group__label">{t('settings.groups.moderation')}</h2>
           <div className="settings-section">
-            <h4 className="settings-section__title">{t('modQueue.title')}</h4>
+            <h3 className="settings-section__title">{t('modQueue.title')}</h3>
             <button className="scraper-dup-link" onClick={() => setShowQueue(true)}>
               <FiFlag /> {t('modQueue.open')}
             </button>
@@ -134,14 +136,14 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
 
       {/* ── Appearance ───────────────────────────────────────────────────────── */}
       <div className="settings-group">
-        <div className="settings-group__label">{t('settings.groups.appearance')}</div>
+        <h2 className="settings-group__label">{t('settings.groups.appearance')}</h2>
       <div className="settings-section">
-        <h4 className="settings-section__title">{t('settings.language')}</h4>
+        <h3 className="settings-section__title">{t('settings.language')}</h3>
         <div className="lang-switcher">
           {LANGS.map(l => (
             <button
               key={l.code}
-              className={`lang-btn ${langPref === l.code ? 'lang-btn--active' : ''}`}
+              className={`lang-btn ${langPref === l.code ? 'lang-btn--active' : ''}`} aria-pressed={langPref === l.code}
               onClick={() => applyLang(l.code)}
             >
               {l.label ?? t(l.labelKey!)}
@@ -151,12 +153,12 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
       </div>
 
       <div className="settings-section">
-        <h4 className="settings-section__title">{t('settings.theme')}</h4>
+        <h3 className="settings-section__title">{t('settings.theme')}</h3>
         <div className="lang-switcher">
           {THEME_MODES.map(m => (
             <button
               key={m.mode}
-              className={`lang-btn ${themeMode === m.mode ? 'lang-btn--active' : ''}`}
+              className={`lang-btn ${themeMode === m.mode ? 'lang-btn--active' : ''}`} aria-pressed={themeMode === m.mode}
               onClick={() => onSetThemeMode(m.mode)}
             >
               {t(m.labelKey)}
@@ -168,9 +170,9 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
 
       {/* ── Account: who you are, and its keys ───────────────────────────────── */}
       <div className="settings-group">
-        <div className="settings-group__label">{t('settings.groups.account')}</div>
+        <h2 className="settings-group__label">{t('settings.groups.account')}</h2>
       <div className="settings-section">
-        <h4 className="settings-section__title">{t('settings.account')}</h4>
+        <h3 className="settings-section__title">{t('settings.account')}</h3>
         {user ? (
           <div className="settings-account">
             <div className="settings-account__info">
@@ -195,13 +197,13 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
 
       {/* ── Feedback & legal ─────────────────────────────────────────────────── */}
       <div className="settings-group">
-        <div className="settings-group__label">{t('settings.groups.feedbackLegal')}</div>
+        <h2 className="settings-group__label">{t('settings.groups.feedbackLegal')}</h2>
         {/* Build-time address (VITE_FEEDBACK_EMAIL) so no personal address
             lives in the repo; without one the section says nothing rather
             than offering a dead mailto. */}
         {FEEDBACK_EMAIL && (
           <div className="settings-section">
-            <h4 className="settings-section__title">{t('settings.feedback.title')}</h4>
+            <h3 className="settings-section__title">{t('settings.feedback.title')}</h3>
             <p className="help-feedback-text">{t('settings.feedback.text')}</p>
             <a className="help-feedback-btn"
                href={`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('Owlgraph feedback')}`}>
@@ -217,9 +219,9 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
       {/* ── Administration (admins only) ─────────────────────────────────────── */}
       {user?.role === 'admin' && (
         <div className="settings-group">
-          <div className="settings-group__label">{t('settings.groups.admin')}</div>
+          <h2 className="settings-group__label">{t('settings.groups.admin')}</h2>
         <div className="settings-section">
-          <h4 className="settings-section__title">{t('settings.users')}</h4>
+          <h3 className="settings-section__title">{t('settings.users')}</h3>
           {usersErr && <p className="settings-error">{usersErr}</p>}
           <div className="user-list">
             {users.map(u => (
@@ -264,7 +266,7 @@ function LegalSection() {
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section__title">{t('settings.legal')}</h4>
+      <h3 className="settings-section__title">{t('settings.legal')}</h3>
       <div className="settings-legal">
         <a href={page('privacy')} target="_blank" rel="noreferrer">{t('settings.legalPrivacy')}</a>
         <a href={page('imprint')} target="_blank" rel="noreferrer">{t('settings.legalImprint')}</a>

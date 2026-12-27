@@ -177,7 +177,7 @@ describe('tokens read from TypeScript', () => {
     expect(css).toMatch(/\.graph-legend__edge--role\s*\{ border-top-color: var\(--role\)/)
     expect(read('components/TimelinePanel.tsx')).toContain("'var(--role)'")
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
-    expect(css).toMatch(/\.role-badge \{[^}]*color: var\(--role\)/)
+    expect(css).toMatch(/\.role-badge \{[^}]*color: color-mix\(in srgb, var\(--role\) /)
     // the data tab's examples of the graph's lines
     expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
   })
@@ -258,6 +258,8 @@ describe('text contrast', () => {
     return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5)
   }
   const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
+  const mix = (a: string, b: string, p: number) => '#' + [1, 3, 5].map(i =>
+    Math.round(parseInt(a.slice(i, i + 2), 16) * p + parseInt(b.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('')
   // A node type's badge: half the type's colour mixed into the text colour, on a fifth of
   // the type's colour over the panel. Every type, every surface, both themes.
   it('a node type\'s badge is readable in its own colour', () => {
@@ -267,8 +269,6 @@ describe('text contrast', () => {
     expect(types.map(t => t[0]).sort()).toEqual(['brand', 'company', 'foundation', 'fund', 'government', 'holding', 'nonprofit', 'person', 'voting_group'])
     // the badge of a type is the colour of its node in the graph
     for (const [type, name] of types) expect(`var(--${name})`).toBe(ENTITY_COLORS[type].fillVar)
-    const mix = (a: string, b: string, p: number) => '#' + [1, 3, 5].map(i =>
-      Math.round(parseInt(a.slice(i, i + 2), 16) * p + parseInt(b.slice(i, i + 2), 16) * (1 - p)).toString(16).padStart(2, '0')).join('')
     const weak: [string, string, string, number][] = []
     for (const theme of ['dark', 'light'] as const) for (const on of ['page', 'surface', 'surface-raised']) for (const [type, name] of [...types, ['other', 'entity-neutral']]) {
       const c = token(name, theme)
@@ -315,6 +315,23 @@ describe('text contrast', () => {
     }
     expect(used.size).toBeGreaterThan(25)   // the parser finds them at all
     expect(low).toEqual([])
+  })
+
+  // A holding's badge and a role's: a quarter of the text's colour in the relationship's own.
+  // The pure colour passes on the white panel and fails on the fill of a row (majority
+  // 4.20 : 1), most of all on the picked one (majority 3.45, controlling 3.88, a role 3.85).
+  it('the badge of a holding and of a role reads on every row', () => {
+    const panel = readFileSync(join(__dirname, 'panel.css'), 'utf-8')
+    expect(panel).toMatch(/\.ownership-badge \{\s*color: color-mix\(in srgb, var\(--ownership, var\(--text-muted\)\) 75%, var\(--text\)\);/)
+    expect(panel).toMatch(/\.role-badge \{[^}]*color: color-mix\(in srgb, var\(--role\) 75%, var\(--text\)\);\s*background: color-mix\(in srgb, var\(--role\) 15%, transparent\);/)
+    const weak: [string, string, string, number][] = []
+    for (const theme of ['dark', 'light'] as const) for (const on of ON)
+      for (const [name, tint] of [['ownership-majority', 0], ['ownership-minority', 0], ['ownership-controlling', 0], ['text-muted', 0], ['role', 0.15]] as const) {
+        const c = token(name, theme)
+        const r = ratio(mix(c, token('text', theme), 0.75), mix(c, token(on, theme), tint))
+        if (r < 4.5) weak.push([name, theme, on, Math.round(r * 100) / 100])
+      }
+    expect(weak).toEqual([])
   })
 
   it('white words read on a filled button', () => {
@@ -448,10 +465,15 @@ describe('the style files', () => {
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, ''))
     const rules = files.join('\n')
     expect(rules).toMatch(/(^|\n):focus-visible\s*\{\s*outline:\s*2px solid var\(--focus-ring\)/)
-    const removed = (rules.match(/outline\s*:\s*(none|0)\b/g) ?? []).length
+    // but for a dialog, which has the focus when it opens and is no stop of the Tab key
+    const dialog = '[role="dialog"]:focus-visible, [role="alertdialog"]:focus-visible { outline: none; }'
+    expect(rules).toContain(dialog)
+    const removed = (rules.replace(dialog, '').match(/outline\s*:\s*(none|0)\b/g) ?? []).length
     const halos = (rules.match(/box-shadow:\s*var\(--focus-halo\)/g) ?? []).length
     expect(removed).toBeGreaterThan(0)
     expect(halos).toBeGreaterThanOrEqual(removed)
+    // a timeline's box fills its panel, which would cut off a ring round it
+    expect(rules).toMatch(/\.node-panel__scroll:focus-visible \{ outline-offset: -2px; \}/)
   })
 
   // Type has a scale of tokens (tokens.css). A size or weight the scale holds is written

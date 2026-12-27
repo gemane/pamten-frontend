@@ -1,6 +1,6 @@
 # Development
 
-The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
+The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, what a page is for a screen reader, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
 
 ## Branch protection
 
@@ -54,6 +54,101 @@ item 414 (2026-12-27):
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).
+
+## Headings and landmarks
+
+A screen reader does not show the layout. Who uses one jumps from area to area and from
+heading to heading, so both have to be there and say what the eye sees. Until 2026-12-27
+the app had no main area and no top-level heading, and under a company's name (level 2)
+its sections began at level 4 (backend findings item 433).
+
+- **Areas.** The header holds the tabs (`<nav>`), the search stands apart
+  (`role="search"`), the graph or the map is a named `<section>`, and the panel is
+  `<main>`: the picture cannot be read out, and what it shows stands in the panel in
+  words. Every tab has exactly one `<main>` (`App.tsx`). Nothing stands outside an area,
+  the dev site's strip included (`<aside>`). The legal pages are built the same way:
+  header, `<main>`, footer.
+- **One `h1` a view, and it says what the view is about:** the company, the person or the
+  country, else the name of the page. A view that shows no title has one for a screen
+  reader only (`components/ViewTitle.tsx`): the start, the settings, the list of
+  countries, the timelines, and the company panel while it loads.
+- **No level is skipped.** The sections of a view are `h2`, a section inside another one
+  is `h3`. In the company and person panel `Section` and `CollapsibleSection` take their
+  level from where they stand. A section that folds has its button inside the heading
+  (`<h2><button aria-expanded>`), so it is found as both. A dialog's title is an `h2`.
+- **A title looks as its class says, never as its level.** `base.css` takes the browser's
+  own look from `h1` to `h6`, and a test fails on a rule that names one of them. So a
+  level can follow the structure without moving a pixel.
+
+## Names, states and dialogs
+
+A screen reader says what a control is called and what state it is in. Both are easily
+left out, because the eye takes them from an icon, a colour or a place. And whoever works
+without a mouse has to get everywhere with the keyboard. The rules, from backend findings
+item 434 (2026-12-27):
+
+- **Everything to press or to fill in has a name:** `aria-label` on a button that shows
+  only an icon and on a list to choose from, `<label htmlFor>` where the words stand above
+  a field. A placeholder is no name, it goes with the first letter typed.
+- **The chosen one of several says so,** not only by its `--active` class: the open tab
+  with `aria-current="page"`, a button of a group with `aria-pressed`.
+- **A number after a title has a space before it** (`Count` in `NodePanel.tsx`), or
+  "Subsidiaries 15" is heard as "Subsidiaries15".
+- **The Tab key gets to every box that scrolls.** Chrome and Firefox stop at one without
+  controls by themselves, Safari does not. A box that may hold nothing but text is a stop
+  itself (`tabIndex={0}`, and `role="group"` on a plain `<div>`): the list of past
+  scrapes, a timeline, the queue of reports, a wide table on the legal pages. Its name
+  comes from the title or the tab that stands over it (`aria-labelledby`), not from an
+  `aria-label`: with that, Android's screen reader reads the label alone and leaves out
+  the rows. The box of a whole page needs nothing as long as something in it is a stop,
+  for the arrow keys move the page on from there.
+- **The page says which language it is in.** `i18n/index.ts` sets `<html lang>` with every
+  switch, or German words are read with English sounds.
+
+**A dialog is made with `components/Modal.tsx`,** whatever is in it. It says that it is
+one and what it is called (`label`, the title it shows), its X has a name, and it takes
+the focus: the field with `autoFocus`, else the dialog itself. When it closes, the focus
+is back where it came from.
+
+- **Only the topmost layer can be used.** `hooks/useLayer.ts` sets `inert` on `#root` and
+  on every layer beneath the topmost, so neither the mouse nor the Tab key nor a screen
+  reader gets there. Escape closes the topmost and no other. The picture opened big and
+  "Update required" are such layers too, the second one without a way out.
+- **What must stay usable over a dialog stands beside `#root`** (a portal into the body):
+  `Toast` and `UpdateGate`. "Your address is verified" comes together with the sign-in
+  dialog. This is also why it is not the browser's own `<dialog>`: that one lies over
+  everything, whatever its `z-index`, and switches everything else off.
+- **Open a dialog beside the row it is about, not in it.** React hands what happens in a
+  dialog on to the components it was opened from. `Modal` keeps the click to itself, but a
+  row also takes the right click and the long press for its menu, and the field for a note
+  needs them to paste.
+
+## What the tests see of it
+
+`src/a11y.test.tsx` opens the views and dialogs of the real app, for a visitor and an
+admin, at a desktop's and a phone's width, and the legal pages, and lets axe-core look for
+what is wrong. (axe-core is a development tool under MPL 2.0, without packages of its
+own.) What to know about it:
+
+- **jsdom draws nothing, and axe needs some answers from a browser.** Without
+  `document.elementFromPoint` its two rules for the main area and the top-level heading
+  stop half way. axe does not count that as a violation, so the test was green over a
+  page that had neither. `src/test/axe.ts` supplies what axe asks for, and fails when a
+  rule could not finish.
+- **What axe does not ask is asked beside it** (`unsaid` in `src/test/axe.ts`): the chosen
+  one of several that says so by its class only, a `<label>` that belongs to no field, a
+  box that scrolls (told from the stylesheets) without a stop for the Tab key, and one
+  whose label would hide its rows on Android. Contrast is computed in
+  `styles/tokens.test.ts`.
+- **What only a browser can show:** jsdom does not know `inert`, so the tests look at the
+  attribute. That the Tab key stays inside a dialog was seen in Chromium, and has to be
+  looked at again when `useLayer` changes.
+- **What it reports and is no gap stands in the test by name,** with the reason: the panel
+  of a map that is still loading scrolls by its class and holds a single line.
+- **`getByText` means what is seen.** It does not find a title for a screen reader only
+  (`src/test/setup.ts`); `getByRole('heading')` does. Before, waiting for a company's name
+  ended while the panel was still loading, and "there is no such button" was asked of an
+  empty panel.
 
 ## Security updates
 
@@ -255,7 +350,8 @@ What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest firs
 with the things on it. A rule writes `z-index: var(--z-modal)`, never a number; a new
 layer is added to the ladder in order (a test checks both). A floating thing casts one
 of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
-`-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer.
+`-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer. What can
+be used while a dialog is open is another matter: *Names, states and dialogs*, above.
 
 ### The exported picture
 
@@ -280,9 +376,10 @@ holder stood close to it. The tree's lines place their own labels (`applyTreeRou
 `base.css` draws one ring (`--focus-ring`) round whatever the Tab key reaches, with
 `:focus-visible`, so a click draws none. Do not write `outline: none` on a new control.
 A text field is the exception: it removes the outline and shows `--focus-halo` on its
-border; a test fails when a rule removes the outline and no halo stands for it. A row
-that fills a scrolling list takes the ring inside (`outline-offset: -2px`, the list in
-`base.css`), where the list cannot clip it.
+border; a test fails when a rule removes the outline and no halo stands for it. A dialog
+has the focus when it opens, but is no stop of the Tab key, and has no ring. A row that
+fills a scrolling list takes the ring inside (`outline-offset: -2px`, the list in
+`base.css`), where the list cannot clip it, and so does a box that fills its panel.
 
 The other sizes have no tokens, but one scale; use a value from it:
 
@@ -317,6 +414,9 @@ surfaces, in both themes. Three rules follow from that:
 - **A node type's badge** names its colour once (`--badge: var(--entity-person)`); the
   rule mixes a fifth of it into the fill and half of it into the text colour for the
   words. A node colour is a fill for white words, never text on its own tint.
+- **The badge of a holding or of a role** mixes a quarter of the text's colour into the
+  relationship's own. The pure colour reads on the white panel, but not on the fill of a
+  row ("Majority" had 4.20 : 1 there in the light theme, and 3.45 : 1 on the picked row).
 
 Not held to it: a disabled control and the logo.
 

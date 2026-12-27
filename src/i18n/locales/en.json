@@ -1,5 +1,8 @@
 {
   "nav": {
+    "main": "Main",
+    "breadcrumb": "Breadcrumb",
+    "close": "Close",
     "graph": "Graph",
     "map": "Map",
     "login": "Login",
@@ -101,6 +104,7 @@
     "labelOwns": "owns {{pct}}%"
   },
   "legend": {
+    "title": "Legend",
     "nodes": "Nodes",
     "company": "Company",
     "brand": "Brand",
@@ -645,6 +649,7 @@
     "account": "Account",
     "users": "Users",
     "deleteUser": "Delete user",
+    "roleOf": "Role of {{email}}",
     "usersLoadError": "Could not load users.",
     "roleUpdateError": "Could not update role.",
     "deleteUserError": "Could not delete user.",
@@ -679,6 +684,7 @@
       "enabled": "Two-factor is on",
       "disable": "Disable two-factor",
       "scan": "Scan this QR code with your authenticator app, then enter the code it shows.",
+      "qr": "QR code",
       "manualKey": "Or enter this key manually:",
       "enterCode": "Code from the app",
       "confirm": "Confirm",

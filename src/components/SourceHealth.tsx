@@ -95,7 +95,7 @@ export default function SourceHealth() {
     <div className="src-health">
       <div className="src-health__head">
         <FiHeart size={13} />
-        <span>{t('health.title')}</span>
+        <h2>{t('health.title')}</h2>
         {health.import_lock.held && (
           <span className="src-health__lock"><FiLock size={10} /> {t('health.lockHeld')}</span>
         )}

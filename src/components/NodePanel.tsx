@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { createContext, useState, useContext, useEffect, useMemo, useRef, useCallback } from 'react'
 import { safeHref } from '../utils/safeHref'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,8 @@ import PersonTimeline, { hasDatedRows } from './PersonTimeline'
 import PersonIdentitySection from './PersonIdentity'
 import ActionMenu, { type MenuDetail } from './ActionMenu'
 import ReportModal    from './ReportModal'
+import ViewTitle      from './ViewTitle'
+import { SITE } from '../utils/pageTitle'
 import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
 import { byStakeDesc } from '../utils/ordering'
@@ -370,6 +372,11 @@ function MetaRow({ icon: Icon, label, value, href }: MetaRowProps) {
   )
 }
 
+/** The level of a section's title: 2 under the panel's name (its h1), 3 for a section
+ *  inside another one, as Indirect holdings in Subsidiaries. It comes from where the
+ *  section stands, so no caller has to say it and none can skip a level. */
+const TitleLevel = createContext<2 | 3>(2)
+
 function Section({ title, count, shown, children }: {
   title: string
   /** True total from the server. Not the child count: sections are capped, so what
@@ -382,13 +389,14 @@ function Section({ title, count, shown, children }: {
   children: React.ReactNode
 }) {
   const { t } = useTranslation()
+  const Title = `h${useContext(TitleLevel)}` as const
   const cut = count != null && shown != null && shown < count
   return (
     <div className="panel-section">
-      <h4 className="panel-section__title">
-        {title}{count != null && <span className="panel-section__count">{count}</span>}
-      </h4>
-      {children}
+      <Title className="panel-section__title">
+        {title}{count != null && <Count n={count} />}
+      </Title>
+      <TitleLevel.Provider value={3}>{children}</TitleLevel.Provider>
       {cut && (
         <div className="panel-section__cut" role="note">
           {t('panel.capped', { shown, total: count })}
@@ -397,6 +405,9 @@ function Section({ title, count, shown, children }: {
     </div>
   )
 }
+
+/** The number after a title. The space keeps "Subsidiaries 15" from being heard as "Subsidiaries15". */
+const Count = ({ n }: { n: number }) => <>{' '}<span className="panel-section__count">{n}</span></>
 
 /** Below this, grouping costs more than it gives — three subsidiaries do not need
  *  three headings. Barclays (118) and Unilever (112) are the cases it exists for. */
@@ -415,19 +426,22 @@ function CollapsibleSection({ title, count, defaultOpen = false, openFor = false
   const [open, setOpen] = useState(defaultOpen)
   useEffect(() => { if (openFor) setOpen(true) }, [openFor])
   useEffect(() => { onOpenChange?.(open) }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  const Title = `h${useContext(TitleLevel)}` as const
   return (
     <div className="panel-section">
-      <button
-        type="button"
-        className="panel-section__toggle"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-      >
-        {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
-        <span className="panel-section__title panel-section__title--inline">{title}</span>
-        {count != null && <span className="panel-section__count">{count}</span>}
-      </button>
-      {open && children}
+      <Title>
+        <button
+          type="button"
+          className="panel-section__toggle"
+          onClick={() => setOpen(o => !o)}
+          aria-expanded={open}
+        >
+          {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
+          <span className="panel-section__title panel-section__title--inline">{title}</span>
+          {count != null && <Count n={count} />}
+        </button>
+      </Title>
+      {open && <TitleLevel.Provider value={3}>{children}</TitleLevel.Provider>}
     </div>
   )
 }
@@ -721,10 +735,12 @@ function SectorSection({ industry }: { industry?: Industry | null }) {
   const shownStated = open ? stated : (lines.length ? [] : stated.slice(0, 1))
   return (
     <div className="panel-section">
-      <button type="button" className="panel-section__toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
-        {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
-        <span className="panel-section__title panel-section__title--inline">{t('panel.sector')}</span>
-      </button>
+      <h2>
+        <button type="button" className="panel-section__toggle" onClick={() => setOpen(o => !o)} aria-expanded={open}>
+          {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
+          <span className="panel-section__title panel-section__title--inline">{t('panel.sector')}</span>
+        </button>
+      </h2>
       {shownLines.length > 0 && (
         <ol className="sector-tree">
           {shownLines.map(l => (
@@ -880,8 +896,9 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
     return (
       <div className="node-panel">
         <PanelTabs active={activeView} onChange={setActiveView} />
-        <div className="node-panel__scroll">
+        <div className="node-panel__scroll" {...TIMELINE_BOX}>
           <div className="panel-body">
+            <ViewTitle>{raw.full_name}</ViewTitle>
             <PersonTimeline profile={profile} />
           </div>
         </div>
@@ -900,7 +917,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
       </>)}
       <span className="node-type-badge node-type-badge--person">{t('legend.person')}</span>
       <div className="panel-header-row">
-        <h2 className="panel-name">{raw.full_name}</h2>
+        <h1 className="panel-name">{raw.full_name}</h1>
         {/* Share and report live here now: one ⋮ beside the name, rather than a
           share button in the header, another floating on mobile, and a Report
           button of its own. */}
@@ -1589,12 +1606,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
                               ? rel.assertedBy.join(' + ')
                               : rel.sourceName) || undefined}
                     position={menuAt} onClose={() => setMenuAt(null)} />
-        {reporting && (
-          <ReportModal targetKind={rel.targetKind} targetLabel={rel.label ?? ''}
-                       fromId={rel.fromId} toId={rel.toId} role={rel.role}
-                       onClose={() => setReporting(false)} />
-        )}
       </div>
+      {/* beside the row, not in it: the row takes a right click and a long press for its
+          menu, and the note's field needs them to paste */}
+      {reporting && (
+        <ReportModal targetKind={rel.targetKind} targetLabel={rel.label ?? ''}
+                     fromId={rel.fromId} toId={rel.toId} role={rel.role}
+                     onClose={() => setReporting(false)} />
+      )}
       {historyOpen && <StakeHistoryList fromId={rel.fromId} toId={rel.toId} />}
     </>
   )
@@ -1909,7 +1928,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
         <span className="nominee-badge" title={t('panel.nomineeHint')}>{t('panel.nominee')}</span>
       )}
       <div className="panel-header-row">
-        <h2 className="panel-name">{names.primary}<DissolvedMark entity={entity} /></h2>
+        <h1 className="panel-name">{names.primary}<DissolvedMark entity={entity} /></h1>
         <NodeActions label={names.primary} nodeId={entity.id} targetKind="entity" onShare={onShare} />
       </div>
       {names.secondary && (
@@ -2362,7 +2381,7 @@ function SameAddressSection({ section, onViewOnMap }: {
     <>
       <FiMapPin size={12} />
       <span className="panel-section__title panel-section__title--inline">{t('panel.sameAddress')}</span>
-      <span className="panel-section__count">{section.count}</span>
+      <Count n={section.count} />
     </>
   )
   return (
@@ -2370,16 +2389,22 @@ function SameAddressSection({ section, onViewOnMap }: {
       {/* The title is the way to the list: it opens the map, whose panel names
           them (the user, 2026-11-22). Without a map to open it is a plain title. */}
       {onViewOnMap ? (
-        <button type="button" className="panel-section__toggle panel-section__toggle--link"
-                onClick={onViewOnMap} title={t('panel.viewOnMap')}>
-          {heading}
-        </button>
+        <h2>
+          <button type="button" className="panel-section__toggle panel-section__toggle--link"
+                  onClick={onViewOnMap} title={t('panel.viewOnMap')}>
+            {heading}
+          </button>
+        </h2>
       ) : (
-        <div className="panel-section__toggle panel-section__toggle--static">{heading}</div>
+        <h2 className="panel-section__toggle panel-section__toggle--static">{heading}</h2>
       )}
     </div>
   )
 }
+
+/** A timeline can be long and hold nothing to press: the box it scrolls in is a stop of the Tab
+ *  key itself, and from there the arrow keys move it. Its tab names it. */
+const TIMELINE_BOX = { tabIndex: 0, role: 'group', 'aria-labelledby': 'panel-timeline' }
 
 function PanelTabs({ active, onChange }: { active: string; onChange: (tab: string) => void }) {
   const { t } = useTranslation()
@@ -2394,13 +2419,14 @@ function PanelTabs({ active, onChange }: { active: string; onChange: (tab: strin
   return (
     <div className="panel-tabs">
       <button
-        className={`panel-tab ${active === 'overview' ? 'panel-tab--active' : ''}`}
+        className={`panel-tab ${active === 'overview' ? 'panel-tab--active' : ''}`} aria-pressed={active === 'overview'}
         onClick={pick('overview')}
       >
         <FiList /> {t('panel.overview')}
       </button>
       <button
-        className={`panel-tab ${active === 'timeline' ? 'panel-tab--active' : ''}`}
+        id="panel-timeline"
+        className={`panel-tab ${active === 'timeline' ? 'panel-tab--active' : ''}`} aria-pressed={active === 'timeline'}
         onClick={pick('timeline')}
       >
         <FiClock /> {t('panel.timeline')}
@@ -2488,6 +2514,7 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
   if (!node) {
     return (
       <div className="panel-empty">
+        <ViewTitle>{SITE}</ViewTitle>
         <div className="panel-empty-icon">◈</div>
         <p>{t('panel.empty').split('\n').map((line, i) => <span key={i}>{line}{i === 0 && <br />}</span>)}</p>
       </div>
@@ -2505,12 +2532,13 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
   if (loading) {
     return (
       <div className="panel-empty">
+        <ViewTitle>{node.label}</ViewTitle>
         <span className="panel-spinner" />
       </div>
     )
   }
 
-  if (!profile) return null
+  if (!profile) return <ViewTitle>{node.label}</ViewTitle>
 
   // The tab bar above a body that scrolls on its own, so the bar is never
   // part of what scrolls: the scrollbar starts under it, and a row never
@@ -2518,12 +2546,15 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
   return (
     <div className="node-panel">
       <PanelTabs active={activeView} onChange={setActiveView} />
-      <div className="node-panel__scroll">
+      <div className="node-panel__scroll" {...(activeView === 'timeline' && TIMELINE_BOX)}>
       {activeView === 'overview'
         ? <div ref={focusScopeRef}>
             <EntityOverview refreshingId={refreshingId} profile={profile} sources={sources} node={node} onReScrape={onReScrape} canReScrape={canReScrape} graphPickId={graphPickId} onRowsChange={bumpRows} onExportPng={onExportPng} onExportSpreadsheet={onExportSpreadsheet} onViewOnMap={onViewOnMap} onShare={onShare} onNavigate={onNavigate} stakeFilter={stakeFilter} tree={tree} asOf={asOf} />
           </div>
-        : <TimelinePanel entityId={profile.entity.id} asOf={asOf} onYearSelect={onYearSelect} />}
+        : <>
+            <ViewTitle>{displayName(profile.entity).primary}</ViewTitle>
+            <TimelinePanel entityId={profile.entity.id} asOf={asOf} onYearSelect={onYearSelect} />
+          </>}
       </div>
     </div>
   )

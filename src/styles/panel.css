@@ -372,8 +372,10 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .ownership-badges { display: inline-flex; gap: 4px; align-items: center; flex-shrink: 0; }
 
+/* The words of these two badges: a quarter of the text's colour in their own, or they do not
+   read on a row's fill (majority in the light theme: 4.20 : 1, on the picked row 3.45 : 1). */
 .ownership-badge {
-  color: var(--ownership, var(--text-muted));
+  color: color-mix(in srgb, var(--ownership, var(--text-muted)) 75%, var(--text));
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
@@ -395,7 +397,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 
 .role-badge {
   font-size: var(--font-size-xs);
-  color: var(--role);
+  color: color-mix(in srgb, var(--role) 75%, var(--text));
   background: color-mix(in srgb, var(--role) 15%, transparent);
   padding: 2px 8px;
   border-radius: var(--radius-pill);

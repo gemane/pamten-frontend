@@ -50,7 +50,7 @@ export default function CoveragePage() {
 
   return (
     <div className="coverage">
-      <h2 className="coverage__title">{t('coverage.title')}</h2>
+      <h1 className="coverage__title">{t('coverage.title')}</h1>
       <p className="coverage__intro">{t('coverage.intro')}</p>
 
       {stats && (

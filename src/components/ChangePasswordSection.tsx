@@ -36,10 +36,10 @@ export default function ChangePasswordSection() {
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section__title">
+      <h3 className="settings-section__title">
         <FiKey className="heading-icon" />
         {t('settings.password.title')}
-      </h4>
+      </h3>
 
       {!open && (
         <div className="mfa-box">

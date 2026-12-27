@@ -1,4 +1,6 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { FiX, FiAlertCircle, FiCheckCircle, FiInfo } from 'react-icons/fi'
 import type { IconType } from 'react-icons'
 
@@ -19,10 +21,11 @@ const ICONS: Record<string, IconType>  = { error: FiAlertCircle, success: FiChec
 const COLORS: Record<string, string> = { error: 'var(--danger)', success: 'var(--success)', info: 'var(--accent)' }
 
 export default function Toast({ toast, onClose }: ToastProps) {
+  const { t } = useTranslation()
   useEffect(() => {
     if (!toast || toast.sticky) return
-    const t = setTimeout(onClose, 4000)
-    return () => clearTimeout(t)
+    const timer = setTimeout(onClose, 4000)
+    return () => clearTimeout(timer)
   }, [toast, onClose])
 
   if (!toast) return null
@@ -30,12 +33,14 @@ export default function Toast({ toast, onClose }: ToastProps) {
   const Icon  = ICONS[toast.type]  || FiInfo
   const color = COLORS[toast.type] || COLORS.info
 
-  return (
+  // beside the app, not in it: a dialog that is open switches the app off (hooks/useLayer)
+  return createPortal(
     <div className={`toast toast--${toast.type}`} style={{ borderLeftColor: color }}
          role="status" aria-live="polite">
       <Icon className="toast__icon" style={{ color }} />
       <span className="toast__msg">{toast.message}</span>
-      <button className="toast__close" onClick={onClose}><FiX /></button>
-    </div>
+      <button className="toast__close" onClick={onClose} aria-label={t('nav.close')}><FiX /></button>
+    </div>,
+    document.body,
   )
 }

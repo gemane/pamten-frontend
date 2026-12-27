@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiX, FiGitMerge, FiRotateCcw, FiEyeOff, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
+import { FiGitMerge, FiRotateCcw, FiEyeOff, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/dates'
 import { undoPersonMerge } from '../services/api'
+import Modal from './Modal'
 import type { MergedPersonQuestion, MergeUndoReport } from '../types'
 
 interface MergeQuestionModalProps {
@@ -60,56 +61,53 @@ export default function MergeQuestionModal({ question, targetLabel, onClose, onC
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose} aria-label={t('mergeQuestion.close')}><FiX /></button>
-        <h3 className="modal__heading"><FiGitMerge /> {t('mergeQuestion.title')}</h3>
+    <Modal label={t('mergeQuestion.title')} onClose={onClose}>
+      <h2 className="modal__heading"><FiGitMerge /> {t('mergeQuestion.title')}</h2>
 
-        {undone ? (
-          <>
-            <p className="modal__note"><FiCheck /> {t('mergeQuestion.undone')}</p>
-            {undone.held_back.length > 0 && (
-              <p className="modal__note">{t('mergeQuestion.heldBack', { count: undone.held_back.length })}</p>
-            )}
-            {undone.written_since.length > 0 && (
-              <p className="modal__note">{t('mergeQuestion.writtenSince', { count: undone.written_since.length })}</p>
-            )}
-            <p className="modal__note">{t('mergeQuestion.reportStays')}</p>
-            <button className="modal__submit" onClick={onClose}>{t('mergeQuestion.close')}</button>
-          </>
-        ) : (
-          <>
-            <p className="modal__note">{t('mergeQuestion.intro', { name: targetLabel })}</p>
+      {undone ? (
+        <>
+          <p className="modal__note"><FiCheck /> {t('mergeQuestion.undone')}</p>
+          {undone.held_back.length > 0 && (
+            <p className="modal__note">{t('mergeQuestion.heldBack', { count: undone.held_back.length })}</p>
+          )}
+          {undone.written_since.length > 0 && (
+            <p className="modal__note">{t('mergeQuestion.writtenSince', { count: undone.written_since.length })}</p>
+          )}
+          <p className="modal__note">{t('mergeQuestion.reportStays')}</p>
+          <button className="modal__submit" onClick={onClose}>{t('mergeQuestion.close')}</button>
+        </>
+      ) : (
+        <>
+          <p className="modal__note">{t('mergeQuestion.intro', { name: targetLabel })}</p>
 
-            <div className="merge-question">
-              {question.merges.map(m => (
-                <div key={m.snapshot_id} className="merge-question__merge">
-                  <div className="merge-question__names">
-                    <strong>{m.keep_name}</strong> + <strong>{m.dup_name}</strong>
-                  </div>
-                  <div className="merge-question__meta">
-                    {[m.at ? formatDate(m.at, i18n.language) : null, m.reason].filter(Boolean).join(' · ')}
-                  </div>
-                  {m.link && (
-                    <div className="merge-question__whose">
-                      {t(`mergeQuestion.whose.${m.link}`, { kept: m.keep_name, duplicate: m.dup_name })}
-                    </div>
-                  )}
-                  <button className="dup-undo-btn" disabled={busy !== null} onClick={() => undo(m.snapshot_id)}>
-                    {busy === m.snapshot_id ? <FiLoader className="spin" /> : <FiRotateCcw />} {t('mergeQuestion.undo')}
-                  </button>
+          <div className="merge-question">
+            {question.merges.map(m => (
+              <div key={m.snapshot_id} className="merge-question__merge">
+                <div className="merge-question__names">
+                  <strong>{m.keep_name}</strong> + <strong>{m.dup_name}</strong>
                 </div>
-              ))}
-            </div>
+                <div className="merge-question__meta">
+                  {[m.at ? formatDate(m.at, i18n.language) : null, m.reason].filter(Boolean).join(' · ')}
+                </div>
+                {m.link && (
+                  <div className="merge-question__whose">
+                    {t(`mergeQuestion.whose.${m.link}`, { kept: m.keep_name, duplicate: m.dup_name })}
+                  </div>
+                )}
+                <button className="dup-undo-btn" disabled={busy !== null} onClick={() => undo(m.snapshot_id)}>
+                  {busy === m.snapshot_id ? <FiLoader className="spin" /> : <FiRotateCcw />} {t('mergeQuestion.undo')}
+                </button>
+              </div>
+            ))}
+          </div>
 
-            {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
 
-            <button className="modal__submit" disabled={busy !== null} onClick={confirm}>
-              {busy === 'confirm' ? <FiLoader className="spin" /> : <FiEyeOff />} {t('mergeQuestion.confirm')}
-            </button>
-          </>
-        )}
-      </div>
-    </div>
+          <button className="modal__submit" disabled={busy !== null} onClick={confirm}>
+            {busy === 'confirm' ? <FiLoader className="spin" /> : <FiEyeOff />} {t('mergeQuestion.confirm')}
+          </button>
+        </>
+      )}
+    </Modal>
   )
 }

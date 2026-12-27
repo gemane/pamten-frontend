@@ -58,10 +58,10 @@ export default function MfaSection() {
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section__title">
+      <h3 className="settings-section__title">
         <FiShield className="heading-icon" />
         {t('settings.mfa.title')}
-      </h4>
+      </h3>
 
       {/* ── Not enrolled ─────────────────────────────────────────────── */}
       {!enabled && step === 'idle' && (
@@ -77,10 +77,11 @@ export default function MfaSection() {
       {step === 'setup' && setup && (
         <div className="mfa-box">
           <p className="mfa-box__desc">{t('settings.mfa.scan')}</p>
-          <div className="mfa-qr"><QRCodeSVG value={setup.otpauth_uri} size={160} /></div>
+          <div className="mfa-qr"><QRCodeSVG value={setup.otpauth_uri} size={160} title={t('settings.mfa.qr')} /></div>
           <p className="mfa-box__manual">{t('settings.mfa.manualKey')}<br /><code>{setup.secret}</code></p>
-          <label className="modal__label">{t('settings.mfa.enterCode')}</label>
+          <label className="modal__label" htmlFor="mfa-code">{t('settings.mfa.enterCode')}</label>
           <input
+            id="mfa-code"
             className="modal__input" type="text" inputMode="numeric" autoComplete="one-time-code"
             placeholder="123456" value={code} onChange={e => setCode(e.target.value)} autoFocus
           />

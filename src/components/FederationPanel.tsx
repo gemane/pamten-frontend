@@ -105,7 +105,7 @@ export default function FederationPanel() {
   return (
     <div className="fed-panel">
       <div className="fed-panel__header">
-        <h4 className="fed-panel__title"><FiServer /> {t('federation.title')}</h4>
+        <h2 className="fed-panel__title"><FiServer /> {t('federation.title')}</h2>
         {status && (
           <span className={`fed-badge ${status.enabled ? 'fed-badge--on' : 'fed-badge--off'}`}>
             {status.enabled ? t('federation.on') : t('federation.off')}
@@ -186,7 +186,7 @@ export default function FederationPanel() {
 
           {/* add peer */}
           <div className="fed-add">
-            <div className="fed-add__title">{t('federation.addTitle')}</div>
+            <h3 className="fed-add__title">{t('federation.addTitle')}</h3>
             <input className="scraper-input" type="text" placeholder={t('federation.namePlaceholder')}
               value={name} onChange={e => setName(e.target.value)} disabled={adding} />
             <input className="scraper-input" type="url" placeholder={t('federation.urlPlaceholder')}

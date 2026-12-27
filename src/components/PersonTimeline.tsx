@@ -188,10 +188,10 @@ export default function PersonTimeline({ profile }: { profile: PersonProfile }) 
     <div className="timeline">
       {groupByYear(rows).map(([year, group]) => (
         <div key={year} className="tl-group">
-          <div className="tl-group__label">
+          <h2 className="tl-group__label">
             <FiClock />
             {year === '__undated' ? t('timeline.noDate') : year}
-          </div>
+          </h2>
           <div className="tl-group__events">
             {group.map((row, i) => <Row key={i} row={row} />)}
           </div>
