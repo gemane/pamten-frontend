@@ -17,8 +17,8 @@
  *
  * The evidence date is `since` when stated or bounded (a start date is the
  * source's own assertion that the holding existed by then), else the
- * `source_date`. With no as-of day every rule is a no-op: the present behaves
- * exactly as before.
+ * `source_date`. With no as-of day only an end is judged, against today
+ * (`endedBy`); every other rule is a no-op.
  *
  * Dates compare as ISO strings. Filers write partial dates ("2023-04-00"), and
  * a bare year ("2019") sorts before "2019-12-31" — which is the intended
@@ -50,10 +50,20 @@ export const asOfFromYear = (year: string | number): string => `${year}-12-31`
 
 export const asOfYear = (asOf: string): string => asOf.slice(0, 4)
 
-/** Ended by the day. Without a day: ended at all — today's `!!until` rule. */
+/** The day the present is measured against: UTC, as every date the server
+ *  writes and its own rule for what is in force (`edge_filters.not_ended`). */
+export const today = (): string => new Date().toISOString().slice(0, 10)
+
+/** Ended by the day; without one, by today. An end that lies ahead is an
+ *  announcement: a company reports in December that its CFO leaves in
+ *  February, and until then that is its CFO (backend findings item 415). */
 export function endedBy(rel: Tenure | null | undefined, asOf: string | null): boolean {
-  if (!rel?.until) return false
-  return asOf ? rel.until <= asOf : true
+  return !!rel?.until && rel.until <= (asOf ?? today())
+}
+
+/** The end a source has announced and that lies ahead, else null. */
+export function announcedEnd(rel: Tenure | null | undefined): string | null {
+  return rel?.until && !endedBy(rel, null) ? rel.until : null
 }
 
 /** A start after the day: a STATED one, or a FIRST LISTING (`newly_listed`: the

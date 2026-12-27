@@ -479,6 +479,7 @@
     "roleEndedMerged": "{{role}} hasta la fusión de la empresa en su sucesora",
     "roleEndedSplit": "{{role}} hasta la escisión de la empresa",
     "endReason": {
+      "announced": "La fuente indica el {{date}} como día en que termina.",
       "gleif_inactive": "GLEIF registra la consolidación como terminada el {{date}}.",
       "gleif_dropped": "La relación ya no aparece en los registros de GLEIF desde el {{date}}; el fin puede ser anterior.",
       "ceased": "Companies House registra que esta persona dejó de ser persona con control significativo el {{date}}.",
@@ -499,6 +500,8 @@
     "forValue": "por {{value}}",
     "filing": "informe",
     "until": "hasta {{year}}",
+    "announced": "anunciado",
+    "announcedHint": "Anunciado para más adelante; hasta entonces sigue vigente.",
     "diedYear": "falleció en {{year}}",
     "noDate": "Sin fecha registrada",
     "loading": "Cargando cronología…",

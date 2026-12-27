@@ -219,7 +219,8 @@ describe('opening the selected company\'s pin on request', () => {
   })
 
   it('closes the street map on a second request, and opens it on a third (the user, 2026-11-29)', async () => {
-    const { rerender } = render(view(1, [sub, london]))
+    const { rerender } = render(view(0, [sub, london]))
+    rerender(view(1, [sub, london]))
     await screen.findByTestId('street-map')
     rerender(view(2, [sub, london]))
     expect(screen.queryByTestId('street-map')).toBeNull()
@@ -229,7 +230,8 @@ describe('opening the selected company\'s pin on request', () => {
   })
 
   it('opens this company\'s street map while another one\'s is open', async () => {
-    const { rerender } = render(view(1, [london]))
+    const { rerender } = render(view(0, [london]))
+    rerender(view(1, [london]))
     await screen.findByTestId('street-map')
     rerender(view(2, [grandCayman]))
     expect(await screen.findByTestId('street-map')).toHaveTextContent(grandCayman.label)
@@ -237,13 +239,20 @@ describe('opening the selected company\'s pin on request', () => {
   })
 
   it('does not reopen for another company without a new request', async () => {
-    const { rerender } = render(view(1, [london]))
-    await screen.findByTestId('street-map')
-    cleanup()
-    const again = render(view(0, [london]))
-    again.rerender(view(0, [grandCayman]))
+    const { rerender } = render(view(0, [london]))
+    rerender(view(0, [grandCayman]))
     expect(screen.queryByTestId('street-map')).toBeNull()
-    void rerender
+    cleanup()
+  })
+
+  it('does not reopen when the reader comes back to the map (backend findings item 414)', () => {
+    // the counter is the app's and stays at 1; the map is drawn anew with every visit of the tab
+    const { rerender } = render(view(1, [london]))
+    expect(screen.queryByTestId('street-map')).toBeNull()
+    rerender(view(1, [grandCayman]))
+    expect(screen.queryByTestId('street-map')).toBeNull()
+    rerender(view(2, [grandCayman]))
+    expect(screen.getByTestId('street-map')).toHaveTextContent(grandCayman.label)
     cleanup()
   })
 

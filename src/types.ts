@@ -386,7 +386,7 @@ export interface SearchResult {
  *  company) or `filed` for ownership; `stated` (a source states the voting
  *  power) or `ownership` (one share class: one share, one vote) for voting;
  *  null with no number. */
-export interface StakeReading {
+interface StakeReading {
   pct: number | null
   basis: string | null
   type: OwnershipType | null
@@ -583,7 +583,7 @@ export interface PersonProfile {
  *  `confirmed` (an editor merged them), `proof` (the source's own number). */
 export type MergeTier = 'likely' | 'strong' | 'confirmed' | 'proof'
 
-export interface PersonMergeEntry {
+interface PersonMergeEntry {
   name: string | null
   at: string | null
   /** The evidence, as a code the client words (`identity.basis.*`). */

@@ -78,7 +78,7 @@ src/
 |---|---|
 | Features — graph, detail panel, timeline, map, scraper and federation panels, sign-in | [`docs/features.md`](docs/features.md) |
 | Releases, versions and the installed app's minimum-version check | [`docs/releases.md`](docs/releases.md) |
-| Branch protection and security updates | [`docs/development.md`](docs/development.md) |
+| Branch protection, linting and security updates | [`docs/development.md`](docs/development.md) |
 | Play Store data-safety answers | [`docs/store-privacy-answers.md`](docs/store-privacy-answers.md) |
 | The API this app talks to | [pamten-backend](https://github.com/gemane/pamten-backend) |
 

@@ -10,6 +10,7 @@
  * The bands and their rules live here; the control itself is a row in the
  * graph's Filters panel (`GraphFilters`).
  */
+import { endedBy } from '../utils/asOf'
 
 export interface StakeFilter {
   id: string
@@ -79,7 +80,7 @@ export interface StakeFacts {
   /** the security the count is of, as the filing words it */
   shareClass?: string | null
   filingType?: string | null
-  /** closed (`until`) or dimmed (`stale`): its share total is not borrowed */
+  /** ended (`endedBy`) or dimmed (`stale`): its share total is not borrowed */
   past?: boolean
 }
 
@@ -89,7 +90,7 @@ export function stakeFacts(rel: {
   share_class?: string | null, filing_type?: string | null, until?: string | null, stale?: boolean | null,
 } | null | undefined): StakeFacts {
   return { stake: rel?.stake_percent, shares: rel?.shares, sharesOutstanding: rel?.shares_outstanding,
-           shareClass: rel?.share_class, filingType: rel?.filing_type, past: !!(rel?.until || rel?.stale) }
+           shareClass: rel?.share_class, filingType: rel?.filing_type, past: endedBy(rel, null) || !!rel?.stale }
 }
 
 // A title that names a bundle of shares — a depositary receipt, Televisa's

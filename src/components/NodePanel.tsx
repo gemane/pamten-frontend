@@ -17,7 +17,6 @@ import OwnershipBadge from './OwnershipBadge'
 import TimelinePanel  from './TimelinePanel'
 import NodeFlags      from './NodeFlags'
 import PersonTimeline, { hasDatedRows } from './PersonTimeline'
-import { useAddressPages } from '../hooks/useAddressPages'
 import PersonIdentitySection from './PersonIdentity'
 import ActionMenu, { type MenuDetail } from './ActionMenu'
 import ReportModal    from './ReportModal'
@@ -35,8 +34,8 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { classPart, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
-import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
+import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
+import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
 // otherwise render in arbitrary backend order.
@@ -57,6 +56,16 @@ export function tenure(role: { since?: string | null; until?: string | null } | 
   const to = role?.until?.slice(0, 4)
   if (!to) return ''
   return from ? `${from} \u2013 ${to}` : t('timeline.until', { year: to })
+}
+
+/** Beside a seat still held: the year its announced end falls in ("until 2027").
+ *  Not in a past view, which says nothing about what came after its day. */
+function AnnouncedEnd({ role, asOf }: { role: Tenure | null | undefined; asOf: string | null }) {
+  const { t } = useTranslation()
+  const end = asOf ? null : announcedEnd(role)
+  return end && <span className="rel-item__year" title={t('timeline.announcedHint')}>
+    {t('timeline.until', { year: end.slice(0, 4) })}
+  </span>
 }
 
 /** Most recent first: a career reads backwards from what someone last did.
@@ -136,7 +145,7 @@ function DiedMark({ person }: { person: Person | null | undefined }) {
 
 /** The word for a company's end: "Dissolved", or "Merged" / "Split up" when
  *  the source said how it ended (`end_kind`, findings item 85c). */
-export function endLabelKey(entity: { end_kind?: string | null } | null | undefined): string {
+function endLabelKey(entity: { end_kind?: string | null } | null | undefined): string {
   return entity?.end_kind === 'merged' ? 'panel.merged'
        : entity?.end_kind === 'split' ? 'panel.split'
        : 'panel.dissolved'
@@ -850,7 +859,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
   // Current = not ended (by the chosen day, in the as-of view) and not started
   // after it; "former" is a present-tense notion and has no place in a past view.
   const positions = allPositions.filter(p => !endedBy(p.role, asOf) && !startedAfter(p.role, asOf))
-  const formerPositions = asOf ? [] : allPositions.filter(p => p.role?.until)
+  const formerPositions = asOf ? [] : allPositions.filter(p => endedBy(p.role, null))
   const holdings  = allHoldings.filter(h => !endedBy(h.relationship, asOf) && !startedAfter(h.relationship, asOf))
     .filter(h => keepsEdge(effectiveStakePct(h.relationship?.stake_percent, h.relationship?.shares, h.relationship?.shares_outstanding), stakeFilter))
 
@@ -897,7 +906,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
           button of its own. */}
         <NodeActions label={raw.full_name} nodeId={node.id} targetKind="person" onShare={onShare} />
       </div>
-      <NodeFlags nodeId={node.id} targetKind="person" label={raw.full_name} />
+      <NodeFlags nodeId={node.id} />
       {raw.description && <p className="panel-desc">{raw.description}</p>}
       <div className="panel-meta">
         <MetaRow icon={FiCalendar} label={t('panel.age')}
@@ -936,6 +945,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <CorroborationBadge rel={p.role} />
               <ReadingBadge rel={p.role} />
               <span className="role-badge">{p.role?.role}</span>
+              <AnnouncedEnd role={p.role} asOf={asOf} />
             </RelRow>
           ))}
         </Section>
@@ -1126,7 +1136,7 @@ interface CountedIn {
 /** The mark on an owner's edge, for its row — null when the edge carries none
  *  or the owner it names is not in the list (nothing to point at, and the
  *  total does not act on such a mark either). */
-export function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
+function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
                             names: Map<string, string>,
                             leftOut: { owner: string; in: string }[] | undefined): CountedIn | null {
   const name = rel?.counted_in ? names.get(rel.counted_in) : undefined
@@ -1911,7 +1921,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           <span className="panel-name-alt__kind">{t(names.secondaryKind === 'legal' ? 'panel.legalName' : 'panel.latinName')}</span>
         </p>
       )}
-      <NodeFlags nodeId={entity.id} targetKind="entity" label={entity.name} />
+      <NodeFlags nodeId={entity.id} />
       {entity.description && <p className="panel-desc">{entity.description}</p>}
 
       <div className="panel-meta">
@@ -2302,6 +2312,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               <CorroborationBadge rel={e.role} />
               <ReadingBadge rel={e.role} />
               <span className="role-badge">{e.role?.role}</span>
+              <AnnouncedEnd role={e.role} asOf={asOf} />
             </RelRow>
           ))}
         </Section>
@@ -2485,7 +2496,9 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
 
 
   if (node.nodeType === 'person') {
-    return <PersonView refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
+    // the key: the next person starts with a page of their own, not on the
+    // timeline and under the "Disputed" badge of the one before
+    return <PersonView key={node.id} refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
                        onReScrape={onReScrape} canReScrape={canReScrape} stakeFilter={stakeFilter} />
   }
 

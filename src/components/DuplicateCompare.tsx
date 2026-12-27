@@ -21,7 +21,7 @@ interface Member { id: string; full_name: string }
 type Loaded = Record<string, PersonProfile | 'error'>
 
 /** One company line of a record: the seat or the holding, with its years. */
-export interface CompanyLine { entityId: string; name: string; what: string; years: string }
+interface CompanyLine { entityId: string; name: string; what: string; years: string }
 
 function year(value?: string | null): string {
   return value ? String(value).slice(0, 4) : ''
@@ -61,13 +61,13 @@ export default function DuplicateCompare({ members }: { members: Member[] }) {
   useEffect(() => {
     let live = true
     setLoaded({})
-    for (const m of members) {
-      getPersonProfile(m.id)
-        .then(r => { if (live) setLoaded(prev => ({ ...prev, [m.id]: r.data })) })
-        .catch(() => { if (live) setLoaded(prev => ({ ...prev, [m.id]: 'error' })) })
+    // by the ids alone: the members array itself is new on every render
+    for (const id of ids.split('|')) {
+      getPersonProfile(id)
+        .then(r => { if (live) setLoaded(prev => ({ ...prev, [id]: r.data })) })
+        .catch(() => { if (live) setLoaded(prev => ({ ...prev, [id]: 'error' })) })
     }
     return () => { live = false }
-    // keyed by the ids: the members array itself is new on every render
   }, [ids])
 
   const profiles = members.map(m => loaded[m.id])

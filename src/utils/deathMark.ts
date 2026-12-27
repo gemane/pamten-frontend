@@ -9,7 +9,7 @@ function yearOf(date: string | null | undefined): string | null {
 }
 
 /** "† 2018": the mark for a recorded end, or null when none is recorded. */
-export function endMark(date: string | null | undefined): string | null {
+function endMark(date: string | null | undefined): string | null {
   const year = yearOf(date)
   return year ? `\u2020 ${year}` : null
 }

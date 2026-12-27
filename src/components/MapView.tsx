@@ -32,7 +32,6 @@ interface MapViewProps {
   /** Counts per ISO 3166-2 code, for the state-level view. Empty means no country
    *  can be drilled into — which is also the case under the headquarters basis. */
   subdivisionData?: CountryEntityGroup[]
-  selectedCountry?: string | null
   onCountryClick: (country: string) => void
   contextCountries?: ContextCountry[]
   theme?: 'dark' | 'light'
@@ -209,7 +208,6 @@ export function countryFill(
 export default function MapView({
   countryData = [],
   subdivisionData = [],
-  selectedCountry,
   onCountryClick,
   contextCountries = [],
   theme = 'dark',
@@ -234,11 +232,15 @@ export default function MapView({
   // map (the user, 2026-11-22), and a second click on it closes the map again
   // (2026-11-29) — while another company's map is open, it opens this one's.
   // Only a NEW request acts: the pins change with every selection, and an old
-  // request must not reopen the popup.
+  // request must not reopen the popup — nor when the reader comes back to the
+  // map, which is drawn anew each time its tab is opened while the app's
+  // counter stands where it stood (backend findings item 414).
   const pinsRef = useRef(contextCountries)
   pinsRef.current = contextCountries
+  const answered = useRef(openPrimaryPin)
   useEffect(() => {
-    if (openPrimaryPin <= 0) return
+    if (openPrimaryPin === answered.current) return
+    answered.current = openPrimaryPin
     const pin = primaryPin(pinsRef.current)
     if (!pin) return
     const next = pinDetail(pin)

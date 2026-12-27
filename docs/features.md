@@ -76,6 +76,12 @@ What the web app does, panel by panel. Setup and the project layout are in the [
   (`membership.since_basis` = `newly_listed`); otherwise the first day known is a lower bound and
   is not stated. In a past year the member list is that year's, sent by the backend
   (`group_members` / `former_members` follow `as_of`). Former members are not drawn in the graph.
+- **An end that lies ahead is an announcement** (backend findings item 415): HubSpot's 8-K of
+  December 2026 says that its CFO leaves on 11 February. Until that day the seat stays among the
+  current positions and executives and in the person's graph, with "until 2027" beside it (the year
+  alone, as for every date about a person); on the day it moves to "Former positions". One rule
+  asks it, `endedBy` in `src/utils/asOf.ts`, against the UTC day as the server does. A past year
+  says nothing about an end that came after it.
 - **Overview / Timeline tabs** for entities
 - **Export as PNG** (panel menu): the whole graph at 2× in a frame of its own background, with a header band — the logo, the name and the subtitle on the left, the **company and the date** (and "As of {year}" when the graph is a past one) on the right — and a footer band: a **legend of what the picture draws** (only the node types and line kinds in it, the ⓘ panel's colours) on the left; on the right **what it leaves out** (`Subsidiaries: Direct · Minimum stake: ≥1%`) over the **link to the live graph**. A picture pasted into a deck then says what it shows, what it hides and where it came from — filtered to ≥ 5 %, it used to look like the whole company. **Export as spreadsheet (.ods)** asks the server for the open company's workbook — Overview, Owners, Subsidiaries, Roles, Timeline, Sources, Claims, Stake history — as of the day, with the levels and the stake band the graph shows, but **every row**, not what the graph loaded (it replaced a CSV built from the graph's elements: two tables in one file, every number a string); the file is named by the server (`Microsoft as of 2019.ods`)
 - **Timeline for people too**, built from the positions and holdings the panel already fetched — Steve Jobs founding Apple in 1976, off the board in 1985, back in 1997, CEO until 2011. Grouped by year, newest first, with undated entries in their own group rather than given an invented date (a role from Wikidata's reverse lookup carries none). The tab appears only when something is dated: about half the people in the graph have no dated position, and a tab that always opens onto "no date recorded" is worse than no tab
@@ -91,6 +97,8 @@ A company's panel shows, right beneath **Details**, the title with **how many** 
 ## Timeline view
 - Shows ownership changes, subsidiaries acquired, and executive roles grouped by year
 - Undated relationships appear under "No date recorded"
+- An end that lies ahead has its entry under its own year, marked "announced"; that year is a
+  heading and no button, since there is nothing to travel to yet
 - **It begins with the company's beginning**: "Founded" under the year the business began (a year — Wikidata records no more) and "Incorporated" under the day the register entered the legal entity, the two facts the panel's details show. Both are told where both are recorded, also in one year (Alphabet: 2015 and 2015-07-23) — the register's day does not say when the business began. They are the timeline's last lines, as "Dissolved" is its first; neither names a party (the backend's `founded` / `incorporated` events, `BeginningRow`).
 
 ## Map view

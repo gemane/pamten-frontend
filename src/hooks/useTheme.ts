@@ -1,7 +1,6 @@
-import { token } from '../styles/tokens'
+import { token, type Theme } from '../styles/tokens'
 import { useState, useEffect } from 'react'
 
-type Theme = 'dark' | 'light'
 export type ThemeMode = 'system' | 'light' | 'dark'
 
 const STORAGE_KEY = 'owlgraph-theme'

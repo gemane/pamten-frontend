@@ -26,7 +26,7 @@ vi.mock('../services/api', () => ({
   undoPersonMerge: vi.fn(),
 }))
 vi.mock('./PinModal', () => ({ default: () => null }))
-import { getFlags, getFlagGroups, getSuppressions, getPins, suppressFlag, undoPersonMerge } from '../services/api'
+import { getFlags, getFlagGroups, getSuppressions, getPins, suppressFlag, undoPersonMerge, updateFlagStatus } from '../services/api'
 
 const flagGroup = (o: Partial<FlagGroup> = {}): FlagGroup => ({
   target_kind: 'entity', from_id: '', to_id: '', role: '', node_id: 'Acme Corp',
@@ -68,6 +68,32 @@ describe('scoped to one company', () => {
     scoped()
     expect(await screen.findByText('Acme Corp')).toBeInTheDocument()
     expect(screen.getByText(/isn't a real entity/i)).toBeInTheDocument()
+  })
+
+  it('shows the reports of the tab in front, whichever answer comes last', async () => {
+    const answers: Record<string, (data: unknown) => void> = {}
+    vi.mocked(getFlagGroups).mockImplementation(({ status }: { status?: string }) =>
+      new Promise(resolve => { answers[status ?? ''] = data => resolve({ data } as never) }))
+    scoped()
+    await userEvent.click(screen.getByRole('button', { name: /Reviewing/i }))
+    answers.reviewing([flagGroup({ node_id: 'Under Review Ltd' })])
+    expect(await screen.findByText('Under Review Ltd')).toBeInTheDocument()
+    answers.open([flagGroup({ node_id: 'Still Open Ltd' })])
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(screen.getByText('Under Review Ltd')).toBeInTheDocument()
+    expect(screen.queryByText('Still Open Ltd')).toBeNull()
+  })
+
+  it('leaves a report just rejected in the tab it went to', async () => {
+    let rejected = () => {}
+    vi.mocked(updateFlagStatus).mockImplementation(() => new Promise(resolve => { rejected = () => resolve({} as never) }))
+    scoped()
+    await userEvent.click(await screen.findByRole('button', { name: /Reject$/i }))
+    await userEvent.click(screen.getByRole('button', { name: 'Rejected' }))
+    expect(await screen.findByText('Acme Corp')).toBeInTheDocument()
+    rejected()
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(screen.getByText('Acme Corp')).toBeInTheDocument()
   })
 
   it('keeps the scope when the tab changes', async () => {

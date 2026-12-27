@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart, FiFlag, FiFileText } from 'react-icons/fi'
 import { getHistory } from '../services/api'
 import OwnershipBadge from './OwnershipBadge'
-import { asOfFromYear, asOfYear } from '../utils/asOf'
+import { announcedEnd, asOfFromYear, asOfYear, today } from '../utils/asOf'
 
 interface TimelineEvent {
   kind?: string
@@ -14,6 +14,8 @@ interface TimelineEvent {
   since_basis?: string | null
   until?: string | null
   active?: boolean
+  /** 'ended', added here (withTransitionEvents): the end lies ahead */
+  announced?: boolean
   role?: string
   stake_percent?: number | null
   /** a crossing whose statement says "Less than 5%" (findings item 291) */
@@ -88,7 +90,7 @@ interface TimelineEvent {
  *  'share_merger' names the other company, which a Form 425 named and the
  *  8-K too — shares were issued for it; 'completion' says only that an
  *  acquisition or a sale closed. `source_url` is the 8-K. */
-export interface ShareDeal {
+interface ShareDeal {
   day: string
   kind: 'share_merger' | 'completion'
   other_cik?: string | null
@@ -109,9 +111,9 @@ const reasonKey = staleReasonKey
 /** The timeline tells transitions, never states. A row from the API is the
  *  start of a holding or a role; this adds the other transitions it implies,
  *  each filed under its own year: the day the holding ENDED (every row with an
- *  `until`), and the day it stopped being CONFIRMED (a dimmed holding with a
- *  dated reason — one marked before the reason was recorded keeps only the
- *  badge on its own row). */
+ *  `until`; one that lies ahead is `announced`), and the day it stopped being
+ *  CONFIRMED (a dimmed holding with a dated reason — one marked before the
+ *  reason was recorded keeps only the badge on its own row). */
 function withTransitionEvents(events: TimelineEvent[]): TimelineEvent[] {
   const out: TimelineEvent[] = []
   for (const ev of events) {
@@ -123,7 +125,7 @@ function withTransitionEvents(events: TimelineEvent[]): TimelineEvent[] {
     }
     if (ev.until && (ownership || ev.kind === 'role')) {
       out.push({ ...ev, kind: 'ended', origin: ev.kind, since: ev.until, since_basis: null,
-                 until: null, active: false })
+                 until: null, active: false, announced: !!announcedEnd(ev) })
     }
   }
   return out
@@ -134,6 +136,7 @@ const END_REASONS = new Set(['gleif_inactive', 'gleif_dropped', 'ceased', 'withd
                              'reported_by_parent', 'class_ended', 'not_in_issuer_table',
                              'holder_is_subsidiary', 'passed_to_estate'])
 function endReasonKey(ev: TimelineEvent): string {
+  if (ev.announced) return 'timeline.endReason.announced'
   if (ev.until_reason && END_REASONS.has(ev.until_reason)) return `timeline.endReason.${ev.until_reason}`
   if (/^13[DG]/.test(ev.filing_type ?? '')) return 'timeline.endReason.amendment'
   return 'timeline.endReason.unknown'
@@ -437,6 +440,11 @@ function EndedRow({ ev }: { ev: TimelineEvent }) {
             <FiLogOut />
             {label}
           </span>
+          {ev.announced && (
+            <span className="tl-event__badge tl-event__badge--bound" title={t('timeline.announcedHint')}>
+              {t('timeline.announced')}
+            </span>
+          )}
         </div>
         <div className="tl-event__name">{name}</div>
         {ev.origin !== 'role' && (
@@ -627,8 +635,9 @@ export default function TimelinePanel({ entityId, asOf = null, onYearSelect }: T
       {groups.map(([year, evs]) => (
         <div key={year} className="tl-group">
           {/* A dated year is a way into the past; "No date recorded" has no
-              date to travel to and stays a heading. */}
-          {year !== '__undated' && onYearSelect ? (() => {
+              date to travel to and stays a heading, and so does a year that
+              has not begun: only an announced end is filed there. */}
+          {year !== '__undated' && year <= asOfYear(today()) && onYearSelect ? (() => {
             const selected = asOf != null && asOfYear(asOf) === year
             return (
               <button type="button" className="tl-group__label tl-group__label--btn"

@@ -479,6 +479,7 @@
     "roleEndedMerged": "{{role}} bis zur Fusion des Unternehmens in seinen Nachfolger",
     "roleEndedSplit": "{{role}} bis zur Aufspaltung des Unternehmens",
     "endReason": {
+      "announced": "Die Quelle nennt den {{date}} als Tag des Endes.",
       "gleif_inactive": "GLEIF verzeichnet die Konsolidierung als am {{date}} beendet.",
       "gleif_dropped": "Die Beziehung erscheint ab {{date}} nicht mehr in den GLEIF-Daten; das Ende kann früher liegen.",
       "ceased": "Companies House verzeichnet, dass diese Person am {{date}} nicht mehr Person mit maßgeblicher Kontrolle war.",
@@ -499,6 +500,8 @@
     "forValue": "für {{value}}",
     "filing": "Meldung",
     "until": "bis {{year}}",
+    "announced": "angekündigt",
+    "announcedHint": "Für einen späteren Tag angekündigt; bis dahin gilt es noch.",
     "diedYear": "gestorben {{year}}",
     "noDate": "Kein Datum erfasst",
     "loading": "Zeitverlauf wird geladen…",

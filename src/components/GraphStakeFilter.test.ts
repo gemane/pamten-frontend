@@ -156,6 +156,7 @@ describe('a count-only insider holding is judged by a neighbour\'s share total',
                         filing_type: 'Form 4', until: null, stale: null }))
       .toEqual({ stake: null, shares: 5, sharesOutstanding: 10, shareClass: 'Common', filingType: 'Form 4', past: false })
     expect(stakeFacts({ until: '2025-01-01' }).past).toBe(true)
+    expect(stakeFacts({ until: '2099-01-01' }).past).toBe(false)      // announced: it still holds
     expect(stakeFacts({ stale: true }).past).toBe(true)
     expect(stakeFacts(null).past).toBe(false)
   })

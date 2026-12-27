@@ -517,6 +517,16 @@ describe('classifyElements — a count-only insider holding', () => {
   it('shows them all under Any', () => {
     expect(classifyElements(els, ANY_STAKE, 'co', null).visible.map(el => el.data.id)).toContain('officer__owns__co')
   })
+
+  it('borrows the total of a holding whose end lies ahead, not of one that ended', () => {
+    // backend findings item 415
+    const shown = (until: string) => {
+      const dated = els.map(el => el.data.id === 'fund__owns__co' ? { data: { ...el.data, until } } as GraphElement : el)
+      return classifyElements(dated, gte1, 'co', null).visible.map(el => el.data.id)
+    }
+    expect(shown('2099-01-01')).not.toContain('officer__owns__co')
+    expect(shown('2020-01-01')).toContain('officer__owns__co')       // nobody states a total: kept
+  })
 })
 
 describe('classifyElements — the as-of view', () => {

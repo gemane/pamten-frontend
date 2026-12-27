@@ -208,6 +208,16 @@ describe('buildPersonProfileElements', () => {
     expect((edges(els)[0].data as EdgeData).label).toBe('Chairman')   // not "CEO · Chairman"
   })
 
+  it('draws a seat whose end is only announced (backend findings item 415)', () => {
+    const p: PersonProfile = {
+      person: person('b', 'Kathryn Bueker'),
+      positions: [{ entity: entity('hubs', 'HubSpot'), role: { role: 'CFO', since: '2018-06-18', until: '2099-02-11' } }],
+      holdings: [],
+    }
+    expect(edges(buildPersonProfileElements(p)).map(e => (e.data as EdgeData).label)).toEqual(['CFO'])
+    expect(edges(buildPersonProfileElements(p, new Set(), '2099-12-31'))).toEqual([])
+  })
+
   it('a company with both a stake and a role gets both edges', () => {
     const p: PersonProfile = {
       person: person('musk', 'Elon Musk'),

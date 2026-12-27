@@ -17,7 +17,7 @@ import { displayName } from '../utils/displayName'
 import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
 import { withLineLabels, withOtherReading } from '../utils/lineLabels'
-import { asOfYear, edgePresence, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
+import { asOfYear, edgePresence, endedBy, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
 import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
 
@@ -335,7 +335,7 @@ export function classifyElements(
   // is judged by the share total a neighbour's filing states (borrowedTotal).
   const factsOf = (d: EdgeData): StakeFacts => ({
     stake: d.stakePct, shares: d.shares, sharesOutstanding: d.sharesOutstanding,
-    shareClass: d.shareClass, filingType: d.filingType, past: !!(d.until || d.stale) })
+    shareClass: d.shareClass, filingType: d.filingType, past: endedBy(d, null) || !!d.stale })
   const holdingsIn = new Map<string, StakeFacts[]>()
   for (const el of elements) {
     const d = el.data
@@ -1170,7 +1170,9 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     })
     layout.on('layoutstop', place)
     layout.run()
-  }, [elements, centerId])
+    // not on `allLevels`: the elements that belong to the new mode land a moment
+    // after the switch, and only then is it adopted (see modeChanged)
+  }, [elements, centerId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mark the focused (centered) node so the stylesheet can render it larger. Runs after
   // the element-building effect above (source order), so the node is present.
