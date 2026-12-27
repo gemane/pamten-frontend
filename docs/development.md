@@ -1,12 +1,34 @@
 # Development
 
-The branch rules GitHub enforces, how a request and its answer are kept together, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
+The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
 
 ## Branch protection
 
 A repository ruleset protects both branches, requiring `Test & Build` on each. `develop` requires a pull request (no approving review, so a solo maintainer can self-merge) and rejects direct pushes. `main` takes no pull request — that's what allows the fast-forward push, since GitHub's merge button can't do one — but a push is accepted only if that exact commit already passed CI on `develop`; anything unverified is rejected. Neither branch has bypass actors, and force-pushes are blocked on both; `develop` lets an admin force-merge a red PR when a dev-only experiment warrants it. CI runs on pushes and PRs to both branches.
 
 Keep the two repos in step — a frontend change that needs a backend change should reach `main` in the same promotion round, since both deploy from the same branch names.
+
+## Linting
+
+`npm run lint` runs ESLint over the TypeScript, the tests and the scripts
+(`eslint.config.js`): the recommended sets of ESLint and typescript-eslint, and React's
+rules of hooks. The job `Test & Build` runs it after the type check, and everything it
+reports fails the job (since 2026-12-27).
+
+- **A hook names everything it uses.** Six callbacks in `App.tsx` left out `t`: after a
+  switch of the language their messages still came in the old one. Where a dependency is
+  left out on purpose, the line says so
+  (`// eslint-disable-line react-hooks/exhaustive-deps -- <the reason>`). The two dashes
+  matter: without them the reason is read as part of the rule's name and nothing is
+  switched off. A comment that switches off nothing is reported as well.
+- **Two rules are off**, `set-state-in-effect` and `refs`: they ask for what the React
+  Compiler needs, and the app does not use it.
+
+The linter is a development tool: none of its packages is in what ships. They are under
+MIT, Apache 2.0, ISC and BSD licences, but for `caniuse-lite`, a table of browser versions
+under CC-BY-4.0 that the hooks plugin brings along.
+
+ESLint does not see an answer that comes too late; that is the next section.
 
 ## Requests and their answers
 

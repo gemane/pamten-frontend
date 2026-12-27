@@ -34,7 +34,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { classPart, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
+import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
 import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -896,7 +896,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
           button of its own. */}
         <NodeActions label={raw.full_name} nodeId={node.id} targetKind="person" onShare={onShare} />
       </div>
-      <NodeFlags nodeId={node.id} targetKind="person" label={raw.full_name} />
+      <NodeFlags nodeId={node.id} />
       {raw.description && <p className="panel-desc">{raw.description}</p>}
       <div className="panel-meta">
         <MetaRow icon={FiCalendar} label={t('panel.age')}
@@ -1910,7 +1910,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           <span className="panel-name-alt__kind">{t(names.secondaryKind === 'legal' ? 'panel.legalName' : 'panel.latinName')}</span>
         </p>
       )}
-      <NodeFlags nodeId={entity.id} targetKind="entity" label={entity.name} />
+      <NodeFlags nodeId={entity.id} />
       {entity.description && <p className="panel-desc">{entity.description}</p>}
 
       <div className="panel-meta">

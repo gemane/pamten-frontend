@@ -113,7 +113,7 @@ function Basemap({ lat, lng, zoom, precise }: Target) {
       map.remove()
       mapRef.current = null
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps — one map per mount
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- one map per mount
 
   useEffect(() => {
     const map = mapRef.current

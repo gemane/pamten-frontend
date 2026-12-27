@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { getFlagSummary } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import ModeratorQueue from './ModeratorQueue'
-import type { FlagTargetKind } from '../types'
 
 /**
  * What sits under a node's name: whether the record is disputed, and — for a
@@ -24,11 +23,7 @@ import type { FlagTargetKind } from '../types'
  * subsidiary row belongs to the panel it was filed from, so "Disputed (2)" and
  * the two rows in the queue are the same two.
  */
-export default function NodeFlags({ nodeId, targetKind: _targetKind, label: _label }: {
-  nodeId: string
-  targetKind: Extract<FlagTargetKind, 'entity' | 'person'>
-  label: string
-}) {
+export default function NodeFlags({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation()
   const { user } = useAuth()
   const [open, setOpen] = useState<number>(0)

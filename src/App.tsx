@@ -1305,7 +1305,6 @@ function AppInner() {
                   <MapView
                     countryData={countryData}
                     subdivisionData={subdivisionData}
-                    selectedCountry={selectedCountry}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}
                     onBasisChange={handleBasisChange}
@@ -1373,7 +1372,6 @@ function AppInner() {
                 ? <MapView
                     countryData={countryData}
                     subdivisionData={subdivisionData}
-                    selectedCountry={selectedCountry}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}
                     onBasisChange={handleBasisChange}

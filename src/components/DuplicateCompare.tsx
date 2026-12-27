@@ -61,13 +61,13 @@ export default function DuplicateCompare({ members }: { members: Member[] }) {
   useEffect(() => {
     let live = true
     setLoaded({})
-    for (const m of members) {
-      getPersonProfile(m.id)
-        .then(r => { if (live) setLoaded(prev => ({ ...prev, [m.id]: r.data })) })
-        .catch(() => { if (live) setLoaded(prev => ({ ...prev, [m.id]: 'error' })) })
+    // by the ids alone: the members array itself is new on every render
+    for (const id of ids.split('|')) {
+      getPersonProfile(id)
+        .then(r => { if (live) setLoaded(prev => ({ ...prev, [id]: r.data })) })
+        .catch(() => { if (live) setLoaded(prev => ({ ...prev, [id]: 'error' })) })
     }
     return () => { live = false }
-    // keyed by the ids: the members array itself is new on every render
   }, [ids])
 
   const profiles = members.map(m => loaded[m.id])

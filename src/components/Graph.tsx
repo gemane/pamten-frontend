@@ -1170,7 +1170,9 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     })
     layout.on('layoutstop', place)
     layout.run()
-  }, [elements, centerId])
+    // not on `allLevels`: the elements that belong to the new mode land a moment
+    // after the switch, and only then is it adopted (see modeChanged)
+  }, [elements, centerId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mark the focused (centered) node so the stylesheet can render it larger. Runs after
   // the element-building effect above (source order), so the node is present.

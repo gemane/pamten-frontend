@@ -29,7 +29,7 @@ import { getFlagSummary } from '../services/api'
 const summary = (open: number) =>
   vi.mocked(getFlagSummary).mockResolvedValue({ data: { open } } as never)
 
-const show = () => render(<NodeFlags nodeId="e1" targetKind="entity" label="Acme Corp" />)
+const show = () => render(<NodeFlags nodeId="e1" />)
 
 beforeEach(() => { auth.user = null; vi.mocked(getFlagSummary).mockReset() })
 

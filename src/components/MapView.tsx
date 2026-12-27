@@ -32,7 +32,6 @@ interface MapViewProps {
   /** Counts per ISO 3166-2 code, for the state-level view. Empty means no country
    *  can be drilled into — which is also the case under the headquarters basis. */
   subdivisionData?: CountryEntityGroup[]
-  selectedCountry?: string | null
   onCountryClick: (country: string) => void
   contextCountries?: ContextCountry[]
   theme?: 'dark' | 'light'
@@ -209,7 +208,6 @@ export function countryFill(
 export default function MapView({
   countryData = [],
   subdivisionData = [],
-  selectedCountry,
   onCountryClick,
   contextCountries = [],
   theme = 'dark',
