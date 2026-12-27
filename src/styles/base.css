@@ -66,7 +66,7 @@ body {
     .graph-filters__toggle, .graph-filters__select, .login-btn, .graph-welcome__chip,
     .panel-export__btn, .panel-rescrape__btn, .help-feedback-btn, .modal__tab, .panel-tab,
     .map-panel__door-more, .source-mode, .update-banner__later, .settings-logout-btn,
-    .report-btn
+    .report-btn, .coverage__jump-btn
   ) { position: relative; }
   /* the area, centred on the control: at least 44 px each way */
   .search-clear-btn::after, .map-country-row__toggle::after, .rel-row__history::after,
@@ -81,7 +81,7 @@ body {
   .graph-welcome__chip::after, .panel-export__btn::after, .panel-rescrape__btn::after,
   .help-feedback-btn::after, .modal__tab::after, .panel-tab::after,
   .map-panel__door-more::after, .source-mode::after, .update-banner__later::after,
-  .settings-logout-btn::after, .report-btn::after {
+  .settings-logout-btn::after, .report-btn::after, .coverage__jump-btn::after {
     content: ''; position: absolute; top: 50%; left: 50%;
     width: max(100%, var(--touch-target)); height: max(100%, var(--touch-target));
     transform: translate(-50%, -50%);

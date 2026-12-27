@@ -113,7 +113,7 @@ describe('the moderation queue section', () => {
 describe('Feedback & legal', () => {
   it('the glossary no longer lives here — it moved to the Data page', () => {
     renderPanel({ user: null })
-    expect(screen.queryByText('Help — reading the graph')).toBeNull()
+    expect(screen.queryByText('Help — what the marks mean')).toBeNull()
     expect(document.querySelector('.help-glossary')).toBeNull()
   })
 

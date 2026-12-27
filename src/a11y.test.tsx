@@ -270,7 +270,8 @@ describe('the headings of a page', () => {
     ['a person', '#graph/p/p1', '1 Alex Example', [
       '2 Files jointly in', '2 Positions', '2 Ownerships', '2 How this record was put together', '2 Sources 1']],
     ['a company on the map', '#map/n/e1', '1 Example Corp', ['2 Registered at the same address 2']],
-    ['the data page', '#coverage', '1 Data coverage', ['2 Help — reading the graph']],
+    ['the data page', '#coverage', '1 Data coverage', [
+      '2 Help — what the marks mean', '3 The graph', '3 Holdings and positions', '3 The timeline', '3 The map', '2 Where the data comes from']],
     ['the scraper', '#scraper', '1 Scraper Status', [
       '2 Recent activity', '2 Source health', '2 Weekly report · 21-27 Dec', '3 Searches', '3 Scrapes', '3 Imports',
       '3 Graph · change since 2026-W51', '2 Run source', '2 Source toggles', '2 Bulk ownership datasets',

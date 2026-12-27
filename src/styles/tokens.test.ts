@@ -178,8 +178,11 @@ describe('tokens read from TypeScript', () => {
     expect(read('components/TimelinePanel.tsx')).toContain("'var(--role)'")
     expect(read('components/PersonTimeline.tsx')).toContain("'var(--role)'")
     expect(css).toMatch(/\.role-badge \{[^}]*color: color-mix\(in srgb, var\(--role\) /)
-    // the data tab's examples of the graph's lines
-    expect(css).toMatch(/\.help-edge--votes \{[^}]*var\(--edge-votes\)/)
+    // the other lines, whose samples the legend and the help on the Data page share
+    for (const [line, name] of [['votes', 'edge-votes'], ['member', 'entity-group'], ['unstated', 'edge']]) {
+      expect(read('components/Graph.tsx')).toMatch(new RegExp(`token\\('${name}'`))
+      expect(css).toMatch(new RegExp(`\\.graph-legend__edge--${line}\\s*\\{[^}]*var\\(--${name}\\)`))
+    }
   })
 
   it('no component holds a colour of its own', () => {
