@@ -273,7 +273,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
   return (
     <div className="scraper-panel">
       <div className="scraper-panel__header">
-        <h3 className="scraper-panel__title">{t('scraper.title')}</h3>
+        <h1 className="scraper-panel__title">{t('scraper.title')}</h1>
         {masterStatus && (
           <div className={`scraper-status ${masterOn ? 'scraper-status--on' : 'scraper-status--off'}`}>
             <span className="scraper-status__dot" />
@@ -331,7 +331,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       {/* Source selector */}
       {canManage && (
         <div className="scraper-source-selector">
-          <div className="scraper-sources__label">{t('scraper.runSource')}</div>
+          <h2 className="scraper-sources__label">{t('scraper.runSource')}</h2>
           <div className="scraper-source-btns">
             {[
               { key: 'wikidata',         label: 'Wikidata' },
@@ -361,7 +361,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
           are require_admin, so a contributor seeing these got a silent 403. */}
       {canAdminister && sources.length > 0 && (
         <div className="scraper-sources">
-          <div className="scraper-sources__label">{t('scraper.sourceToggles')}</div>
+          <h2 className="scraper-sources__label">{t('scraper.sourceToggles')}</h2>
           {sources.map(s => (
             <SourceToggle
               key={s.name}
@@ -432,7 +432,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
           <div className="scraper-bods__divider" />
 
           <div className="scraper-bods__header">
-            <h4 className="scraper-bods__title">{t('scraper.bods.title')}</h4>
+            <h2 className="scraper-bods__title">{t('scraper.bods.title')}</h2>
             <p className="scraper-bods__subtitle">{t('scraper.bods.subtitle')}</p>
           </div>
 

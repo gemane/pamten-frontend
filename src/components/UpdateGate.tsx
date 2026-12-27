@@ -31,7 +31,7 @@ export default function UpdateGate({ state }: { state: UpdateState }) {
       <div className="update-gate" role="alertdialog" aria-modal="true"
            aria-labelledby="update-gate-title" aria-describedby="update-gate-text">
         <div className="update-gate__card">
-          <h2 id="update-gate-title">{t('update.requiredTitle')}</h2>
+          <h2 id="update-gate-title" className="update-gate__title">{t('update.requiredTitle')}</h2>
           <p id="update-gate-text">{state.message ?? t('update.requiredText')}</p>
           {state.storeUrl && (
             <button type="button" className="update-gate__button" onClick={() => openStore(state.storeUrl!)}>

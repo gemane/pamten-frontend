@@ -640,19 +640,21 @@ export default function TimelinePanel({ entityId, asOf = null, onYearSelect }: T
           {year !== '__undated' && year <= asOfYear(today()) && onYearSelect ? (() => {
             const selected = asOf != null && asOfYear(asOf) === year
             return (
-              <button type="button" className="tl-group__label tl-group__label--btn"
-                      aria-pressed={selected}
-                      title={selected ? t('timeline.showPresent') : t('timeline.showAsOf', { year })}
-                      onClick={() => onYearSelect(selected ? null : asOfFromYear(year))}>
-                <FiClock />
-                {year}
-              </button>
+              <h2>
+                <button type="button" className="tl-group__label tl-group__label--btn"
+                        aria-pressed={selected}
+                        title={selected ? t('timeline.showPresent') : t('timeline.showAsOf', { year })}
+                        onClick={() => onYearSelect(selected ? null : asOfFromYear(year))}>
+                  <FiClock />
+                  {year}
+                </button>
+              </h2>
             )
           })() : (
-            <div className="tl-group__label">
+            <h2 className="tl-group__label">
               <FiClock />
               {year === '__undated' ? t('timeline.noDate') : year}
-            </div>
+            </h2>
           )}
           <div className="tl-group__events">
             {evs.map((ev, i) => <EventRow key={i} ev={ev} />)}

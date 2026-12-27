@@ -37,7 +37,7 @@ export default function ScraperActivity() {
     <div className="scr-activity">
       <div className="scr-activity__head">
         <FiActivity className="scr-activity__icon" />
-        <span className="scr-activity__title">{t('activity.title')}</span>
+        <h2 className="scr-activity__title">{t('activity.title')}</h2>
         {runningCount > 0 && <span className="scr-activity__live">{t('activity.running', { count: runningCount })}</span>}
       </div>
       <ul className="scr-activity__list">

@@ -9,6 +9,7 @@ import type { CountryEntityGroup, Entity, NodeData } from '../types'
 import { colorFor } from '../utils/entityColors'
 import ActionMenu from './ActionMenu'
 import ReportModal from './ReportModal'
+import ViewTitle from './ViewTitle'
 import { useAddressPages } from '../hooks/useAddressPages'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import { FOCUS_ATTR } from '../utils/graphFocus'
@@ -73,11 +74,11 @@ function SameAddressList({ address, selfId, onLoad }: {
   }
   return (
     <div className="map-panel__door">
-      <div className="map-panel__door-title">
+      <h2 className="map-panel__door-title">
         <FiMapPin size={14} className="map-panel__door-icon" aria-hidden="true" />
         <span className="map-panel__door-label">{t('panel.sameAddress')}</span>
         <span className="map-panel__door-count">{total}</span>
-      </div>
+      </h2>
       <p className="map-panel__door-hint">{t('panel.sameAddressHint')}</p>
       <div className="map-panel__entity-list">
         {visible.map(e => <EntityItem key={e.id} entity={e} onLoad={onLoad} />)}
@@ -193,6 +194,7 @@ export default function MapPanel({
   if (loading) {
     return (
       <div className="map-panel">
+        <ViewTitle>{t('nav.map')}</ViewTitle>
         <div className="map-panel__loading"><FiLoader className="spin" /> {t('map.loadingData')}</div>
       </div>
     )
@@ -215,7 +217,7 @@ export default function MapPanel({
           <span className="map-entity-dot map-entity-dot--context"
                 style={{ background: pinFill('primary', basis) }} />
           <div className="map-panel__context-text">
-            <div className="map-panel__country-name">{contextNode.label}</div>
+            <h1 className="map-panel__country-name">{contextNode.label}</h1>
             {primaryCountry && (
               <div className="map-panel__country-count">{countryName(primaryCountry, i18n.language)}</div>
             )}
@@ -286,13 +288,13 @@ export default function MapPanel({
         <div className="map-panel__country-header">
           <FiMapPin />
           <div>
-            <div className="map-panel__country-name">
+            <h1 className="map-panel__country-name">
               {selected.country
                 ? (isSubdivision(selected.country)
                     ? `${subdivisionName(selected.country)}, ${countryName(subdivisionCountry(selected.country), i18n.language)}`
                     : countryName(selected.country, i18n.language))
                 : t('map.noCountry')}
-            </div>
+            </h1>
             <div className="map-panel__country-count">{t('map.entityCount', { count: selected.count })}</div>
           </div>
         </div>
@@ -318,6 +320,7 @@ export default function MapPanel({
 
   return (
     <div className="map-panel">
+      <ViewTitle>{t('nav.map')}</ViewTitle>
       <p className="map-panel__hint">
         {t('map.panelHint')}
       </p>

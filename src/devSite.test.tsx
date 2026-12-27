@@ -30,7 +30,7 @@ describe('the banner gate', () => {
     const Lazy = (await import('./devSite')).DevBanner
     expect(Lazy).not.toBeNull()
     render(<Suspense fallback={null}>{Lazy && <Lazy />}</Suspense>)
-    expect(await screen.findByRole('note')).toHaveTextContent(/Development site/)
+    expect(await screen.findByRole('complementary')).toHaveTextContent(/Development site/)
   })
 })
 
@@ -40,7 +40,7 @@ describe('DevBanner', () => {
   it('says the data may be dropped', async () => {
     await i18n.changeLanguage('en')
     render(<DevBanner />)
-    expect(screen.getByRole('note')).toHaveTextContent(
+    expect(screen.getByRole('complementary')).toHaveTextContent(
       'Development site: test data, may be reset or deleted at any time')
   })
 
@@ -54,7 +54,7 @@ describe('DevBanner', () => {
   it('speaks the UI language', async () => {
     await i18n.changeLanguage('de')
     render(<DevBanner />)
-    expect(screen.getByRole('note')).toHaveTextContent(/^⚠ Entwicklungsseite: Testdaten/)
+    expect(screen.getByRole('complementary')).toHaveTextContent(/^⚠ Entwicklungsseite: Testdaten/)
   })
 
   it('has no close button', () => {

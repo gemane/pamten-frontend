@@ -58,10 +58,10 @@ export default function MfaSection() {
 
   return (
     <div className="settings-section">
-      <h4 className="settings-section__title">
+      <h3 className="settings-section__title">
         <FiShield className="heading-icon" />
         {t('settings.mfa.title')}
-      </h4>
+      </h3>
 
       {/* ── Not enrolled ─────────────────────────────────────────────── */}
       {!enabled && step === 'idle' && (

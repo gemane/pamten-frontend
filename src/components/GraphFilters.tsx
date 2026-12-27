@@ -157,7 +157,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
              style={sheet ? { top: sheet.top, maxHeight: `calc(100dvh - ${sheet.top + BOTTOM_NAV}px)` } : undefined}>
           {hasGraph && onAllLevelsChange && (
             <section className="graph-filters__row" role="radiogroup" aria-label={t('graph.levelsLabel')}>
-              <h4 className="graph-filters__label">{t('graph.levelsLabel')}</h4>
+              <h2 className="graph-filters__label">{t('graph.levelsLabel')}</h2>
               <div className="graph-filters__segments">
                 {([[false, 'graph.levelsDirect', 'graph.levelsDirectHint'],
                    [true, 'graph.levelsAll', 'graph.levelsAllHint']] as const).map(([value, label, hint]) => (
@@ -175,7 +175,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
 
           {hasGraph && (
             <section className="graph-filters__row" role="radiogroup" aria-label={t('graph.filterTitle')}>
-              <h4 className="graph-filters__label">{t('graph.filterTitle')}</h4>
+              <h2 className="graph-filters__label">{t('graph.filterTitle')}</h2>
               <div className="graph-filters__chips">
                 {STAKE_FILTERS.map(f => (
                   <button
@@ -195,7 +195,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
 
           {hasGraph && onAsOfChange && (
             <section className="graph-filters__row">
-              <h4 className="graph-filters__label" id="graph-filters-year">{t('graph.filtersYear')}</h4>
+              <h2 className="graph-filters__label" id="graph-filters-year">{t('graph.filtersYear')}</h2>
               <div className="graph-filters__value">
                 <select
                   className="graph-filters__select" aria-labelledby="graph-filters-year"
@@ -231,7 +231,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
 
           {showCountry && (
             <section className="graph-filters__row">
-              <h4 className="graph-filters__label">{t('graph.filtersCountry')}</h4>
+              <h2 className="graph-filters__label">{t('graph.filtersCountry')}</h2>
               <div className="graph-filters__value">
                 <button type="button" className="graph-filters__select" aria-expanded={countryOpen}
                         onClick={() => setCountryOpen(o => !o)}>

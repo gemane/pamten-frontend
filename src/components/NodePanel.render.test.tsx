@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { setViewerLanguages } from '../utils/displayName'
-import { render, screen, waitFor, fireEvent, within, cleanup } from '@testing-library/react'
+import { act, render, screen, waitFor, fireEvent, within, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import NodePanel, { entityToNode } from './NodePanel'
 import type { NodeData, FullProfile, Entity } from '../types'
@@ -246,6 +246,16 @@ describe('NodePanel (render)', () => {
     expect(document.querySelector('.panel-spinner')).toBeNull()
     expect(await screen.findByText('Enriched Co')).toBeInTheDocument()
     expect(mockProfile).toHaveBeenCalledTimes(2)
+  })
+
+  it('has its title for a screen reader while it loads, and when nothing came', async () => {
+    let fail!: () => void
+    mockProfile.mockReturnValue(new Promise((_, reject) => { fail = () => reject(new Error('down')) }) as never)
+    render(<NodePanel node={entityNode('e1', 'Slow Co')} refreshKey={0} />)
+    expect(screen.getByRole('heading', { level: 1, name: 'Slow Co' })).toBeInTheDocument()
+    await act(async () => fail())
+    expect(document.querySelector('.panel-spinner')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1, name: 'Slow Co' })).toBeInTheDocument()
   })
 
   it('does not refetch when neither node nor refreshKey changes', async () => {
@@ -1070,7 +1080,7 @@ describe('a voting group panel', () => {
       owners: [], subsidiaries: [], executives: [],
     } } as never)
     render(<NodePanel node={entityNode('g1', 'Voting group · 8 parties')} refreshKey={0} onReScrape={() => {}} />)
-    await screen.findByText('Voting group · 8 parties', { selector: 'h2' })
+    await screen.findByText('Voting group · 8 parties', { selector: 'h1' })
     expect(screen.queryByText('Refresh from sources')).toBeNull()
   })
 
@@ -1158,7 +1168,7 @@ describe('a company in a voting group', () => {
       group_members: [{ party: { id: 'ni', name: 'National Indemnity Company', type: 'company' }, kind: 'entity' }],
     } } as never)
     render(<NodePanel node={entityNode('g1', 'Joint filing · Berkshire Hathaway Inc. and 7 affiliates')} refreshKey={0} />)
-    await screen.findByText('Joint filing · Berkshire Hathaway Inc. and 7 affiliates', { selector: 'h2' })
+    await screen.findByText('Joint filing · Berkshire Hathaway Inc. and 7 affiliates', { selector: 'h1' })
     expect(screen.getByText('Joint filing')).toBeInTheDocument()
     expect(screen.getByText('Filed together by')).toBeInTheDocument()
     expect(screen.queryByText('Parties to the agreement')).toBeNull()
@@ -1174,7 +1184,7 @@ describe('a company in a voting group', () => {
       former_members,
     } } as never)
     render(<NodePanel node={entityNode('g1', 'Joint filing · Norman D. Schwartz and 1 affiliate')} refreshKey={0} />)
-    await screen.findByText('Joint filing · Norman D. Schwartz and 1 affiliate', { selector: 'h2' })
+    await screen.findByText('Joint filing · Norman D. Schwartz and 1 affiliate', { selector: 'h1' })
   }
   const ALICE = { party: { id: 'p1', full_name: 'Alice N. Schwartz' }, kind: 'person',
                   membership: { since: '2025-07-18', since_basis: 'oldest_statement', until: '2026-12-16' } }
@@ -1245,7 +1255,7 @@ describe('why a company reports no parent', () => {
     expect(within(detailsSection()).getByText('Liquidation')).toBeInTheDocument()
     const mark = screen.getByTestId('dissolved-mark')
     expect(mark).toHaveTextContent('\u2020 2023')
-    expect(mark.closest('h2')).not.toBeNull()
+    expect(mark.closest('h1')).not.toBeNull()
   })
 
   it('a company in liquidation shows it as its Status, unless the register words the status itself (item 85d)', async () => {
@@ -3073,7 +3083,7 @@ describe('company names in the viewer\'s order', () => {
     setViewerLanguages(['de-AT'])
     mockProfile.mockResolvedValue({ data: { entity: korea, owners: [], subsidiaries: [], executives: [] } } as never)
     render(<NodePanel node={entityNode('kr', 'Nestle Korea')} refreshKey={0} />)
-    expect(await screen.findByRole('heading', { name: 'Nestle Korea' })).toBeInTheDocument()
+    expect(await screen.findByText('Nestle Korea', { selector: 'h1' })).toBeInTheDocument()
     const alt = document.querySelector('.panel-name-alt')!
     expect(alt).toHaveTextContent('네슬레코리아 유한책임회사')
     expect(alt).toHaveTextContent('legal name')
@@ -3083,7 +3093,7 @@ describe('company names in the viewer\'s order', () => {
     setViewerLanguages(['ko-KR', 'en'])
     mockProfile.mockResolvedValue({ data: { entity: korea, owners: [], subsidiaries: [], executives: [] } } as never)
     render(<NodePanel node={entityNode('kr', 'x')} refreshKey={0} />)
-    expect(await screen.findByRole('heading', { name: '네슬레코리아 유한책임회사' })).toBeInTheDocument()
+    expect(await screen.findByText('네슬레코리아 유한책임회사', { selector: 'h1' })).toBeInTheDocument()
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('Nestle Korea')
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('in Latin script')
   })
@@ -3098,7 +3108,7 @@ describe('company names in the viewer\'s order', () => {
   it('no second line for a Latin name', async () => {
     mockProfile.mockResolvedValue({ data: profile('e1', 'Acme Corp') } as never)
     render(<NodePanel node={entityNode('e1', 'Acme Corp')} refreshKey={0} />)
-    await screen.findByRole('heading', { name: 'Acme Corp' })
+    await screen.findByText('Acme Corp', { selector: 'h1' })
     expect(document.querySelector('.panel-name-alt')).toBeNull()
   })
 

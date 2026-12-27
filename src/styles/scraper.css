@@ -439,7 +439,7 @@
 
 /* ── Federation panel (in Scraper tab) ──────────────────────────────────────── */
 .fed-panel__header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-.fed-panel__title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: var(--font-size-xl); color: var(--text); }
+.fed-panel__title { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: var(--font-size-xl); font-weight: var(--font-weight-bold); color: var(--text); }
 .fed-badge { font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 2px 8px; border-radius: var(--radius-md); }
 .fed-badge--on  { color: var(--text-success); background: var(--surface-success); }
 .fed-badge--off { color: var(--text-subtle); background: var(--surface-chip); }
@@ -556,7 +556,7 @@
 .weekly__error { color: var(--text-danger); }
 .weekly__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .weekly__block { background: var(--page); border-radius: var(--radius-md); padding: 10px; min-width: 0; }
-.weekly__block h4 { margin: 0 0 6px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--steel); }
+.weekly__block-title { margin: 0 0 6px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--tracking-label); color: var(--steel); }
 .weekly__big { font-size: 22px; font-weight: var(--font-weight-bold); color: var(--text); line-height: var(--line-tight); }
 .weekly__sub { font-size: var(--font-size-sm); color: var(--ash); margin-top: 2px; }
 .weekly__caption { font-size: var(--font-size-xs); color: var(--text-link); margin: 8px 0 3px; }
@@ -572,7 +572,7 @@
 
 /* ── Coverage page: what data is here, from where, how fresh ── */
 .coverage { padding: 20px 16px; }
-.coverage__title { font-size: var(--font-size-2xl); margin: 4px 0 8px; color: var(--text); }
+.coverage__title { font-size: var(--font-size-2xl); font-weight: var(--font-weight-bold); margin: 4px 0 8px; color: var(--text); }
 .coverage__intro { font-size: var(--font-size-md); line-height: var(--line-relaxed); color: var(--text-muted); margin: 0 0 14px; }
 .coverage__stats { display: flex; flex-wrap: wrap; gap: 10px 18px; font-size: var(--font-size-sm); color: var(--steel); border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--surface-card); padding: 10px 14px; margin-bottom: 14px; }
 .coverage__stats strong { color: var(--text); font-size: var(--font-size-lg); margin-right: 4px; }

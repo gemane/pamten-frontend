@@ -1,5 +1,7 @@
 {
   "nav": {
+    "main": "Hauptmenü",
+    "breadcrumb": "Navigationspfad",
     "graph": "Graph",
     "map": "Karte",
     "login": "Anmelden",

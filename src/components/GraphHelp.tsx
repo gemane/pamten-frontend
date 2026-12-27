@@ -10,7 +10,7 @@ export default function GraphHelp() {
   const { t } = useTranslation()
   return (
     <section className="graph-help">
-      <h3 className="graph-help__title">{t('coverage.help.title')}</h3>
+      <h2 className="graph-help__title">{t('coverage.help.title')}</h2>
       <div className="help-glossary">
         <div className="help-item">
           <span className="help-sample">

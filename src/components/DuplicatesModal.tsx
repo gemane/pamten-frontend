@@ -140,7 +140,7 @@ export default function DuplicatesModal({ onClose, onAfterMerge }: DuplicatesMod
         <button className="modal__close" onClick={onClose}><FiX /></button>
 
         <div className="dup-modal__head">
-          <h3 className="dup-modal__title">{t('duplicates.title')}</h3>
+          <h2 className="dup-modal__title">{t('duplicates.title')}</h2>
           <p className="dup-modal__desc">{t('duplicates.desc')}</p>
         </div>
 

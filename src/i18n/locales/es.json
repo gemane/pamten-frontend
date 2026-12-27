@@ -1,5 +1,7 @@
 {
   "nav": {
+    "main": "Principal",
+    "breadcrumb": "Ruta de navegación",
     "graph": "Grafo",
     "map": "Mapa",
     "login": "Iniciar sesión",

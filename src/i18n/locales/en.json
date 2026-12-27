@@ -1,5 +1,7 @@
 {
   "nav": {
+    "main": "Main",
+    "breadcrumb": "Breadcrumb",
     "graph": "Graph",
     "map": "Map",
     "login": "Login",

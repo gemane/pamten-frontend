@@ -45,7 +45,7 @@ export default function PinModal({ flagId, targetLabel, onClose, onPinned }: Pin
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <button className="modal__close" onClick={onClose}><FiX /></button>
-        <h3 className="modal__heading"><FiEdit3 /> {t('pin.title')}</h3>
+        <h2 className="modal__heading"><FiEdit3 /> {t('pin.title')}</h2>
         <p className="modal__note">{t('pin.subtitle', { name: targetLabel })}</p>
 
         <form className="modal__form" onSubmit={submit}>

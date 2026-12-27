@@ -130,7 +130,7 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal modal--wide" onClick={e => e.stopPropagation()}>
         <button className="modal__close" onClick={onClose}><FiX /></button>
-        <h3 className="modal__heading"><FiFlag /> {t('modQueue.title')}</h3>
+        <h2 className="modal__heading"><FiFlag /> {t('modQueue.title')}</h2>
 
         <div className="modal__tabs">
           {TABS.map(tb => (

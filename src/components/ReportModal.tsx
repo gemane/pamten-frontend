@@ -61,7 +61,7 @@ export default function ReportModal(props: ReportModalProps) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <button className="modal__close" onClick={onClose}><FiX /></button>
-        <h3 className="modal__heading"><FiFlag /> {t('report.title')}</h3>
+        <h2 className="modal__heading"><FiFlag /> {t('report.title')}</h2>
         <p className="modal__note">{t('report.subtitle', { name: targetLabel })}</p>
 
         {done ? (

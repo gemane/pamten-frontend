@@ -1,6 +1,6 @@
 # Development
 
-The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
+The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, what a page is for a screen reader, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
 
 ## Branch protection
 
@@ -54,6 +54,51 @@ item 414 (2026-12-27):
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).
+
+## Headings and landmarks
+
+A screen reader does not show the layout. Who uses one jumps from area to area and from
+heading to heading, so both have to be there and say what the eye sees. Until 2026-12-27
+the app had no main area and no top-level heading, and under a company's name (level 2)
+its sections began at level 4 (backend findings item 433).
+
+- **Areas.** The header holds the tabs (`<nav>`), the search stands apart
+  (`role="search"`), the graph or the map is a named `<section>`, and the panel is
+  `<main>`: the picture cannot be read out, and what it shows stands in the panel in
+  words. Every tab has exactly one `<main>` (`App.tsx`). Nothing stands outside an area,
+  the dev site's strip included (`<aside>`). The legal pages are built the same way:
+  header, `<main>`, footer.
+- **One `h1` a view, and it says what the view is about:** the company, the person or the
+  country, else the name of the page. A view that shows no title has one for a screen
+  reader only (`components/ViewTitle.tsx`): the start, the settings, the list of
+  countries, the timelines, and the company panel while it loads.
+- **No level is skipped.** The sections of a view are `h2`, a section inside another one
+  is `h3`. In the company and person panel `Section` and `CollapsibleSection` take their
+  level from where they stand. A section that folds has its button inside the heading
+  (`<h2><button aria-expanded>`), so it is found as both. A dialog's title is an `h2`.
+- **A title looks as its class says, never as its level.** `base.css` takes the browser's
+  own look from `h1` to `h6`, and a test fails on a rule that names one of them. So a
+  level can follow the structure without moving a pixel.
+
+`src/a11y.test.tsx` opens the views and dialogs of the real app, for a visitor and an
+admin, at a desktop's and a phone's width, and the legal pages, and lets axe-core look for
+what is wrong. (axe-core is a development tool under MPL 2.0, without packages of its
+own.) What to know about it:
+
+- **jsdom draws nothing, and axe needs some answers from a browser.** Without
+  `document.elementFromPoint` its two rules for the main area and the top-level heading
+  stop half way. axe does not count that as a violation, so the test was green over a
+  page that had neither. `src/test/axe.ts` supplies what axe asks for, and fails when a
+  rule could not finish.
+- **It does not see everything.** Contrast is computed in `styles/tokens.test.ts`. A list
+  that scrolls but cannot be reached with the keyboard, or a page whose `lang` is not the
+  language of its words, takes a look in a browser.
+- **What is still wrong stands in the test by name** (backend findings item 434: the
+  dialogs). Whoever closes a gap takes its line out.
+- **`getByText` means what is seen.** It does not find a title for a screen reader only
+  (`src/test/setup.ts`); `getByRole('heading')` does. Before, waiting for a company's name
+  ended while the panel was still loading, and "there is no such button" was asked of an
+  empty panel.
 
 ## Security updates
 

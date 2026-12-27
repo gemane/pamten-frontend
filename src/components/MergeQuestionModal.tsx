@@ -63,7 +63,7 @@ export default function MergeQuestionModal({ question, targetLabel, onClose, onC
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={e => e.stopPropagation()}>
         <button className="modal__close" onClick={onClose} aria-label={t('mergeQuestion.close')}><FiX /></button>
-        <h3 className="modal__heading"><FiGitMerge /> {t('mergeQuestion.title')}</h3>
+        <h2 className="modal__heading"><FiGitMerge /> {t('mergeQuestion.title')}</h2>
 
         {undone ? (
           <>
