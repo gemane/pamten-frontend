@@ -156,7 +156,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
              role="dialog" aria-label={t('graph.filters')}
              style={sheet ? { top: sheet.top, maxHeight: `calc(100dvh - ${sheet.top + BOTTOM_NAV}px)` } : undefined}>
           {hasGraph && onAllLevelsChange && (
-            <section className="graph-filters__row" role="radiogroup" aria-label={t('graph.levelsLabel')}>
+            <div className="graph-filters__row" role="radiogroup" aria-label={t('graph.levelsLabel')}>
               <h2 className="graph-filters__label">{t('graph.levelsLabel')}</h2>
               <div className="graph-filters__segments">
                 {([[false, 'graph.levelsDirect', 'graph.levelsDirectHint'],
@@ -170,11 +170,11 @@ export default function GraphFilters(props: GraphFiltersProps) {
                   </button>
                 ))}
               </div>
-            </section>
+            </div>
           )}
 
           {hasGraph && (
-            <section className="graph-filters__row" role="radiogroup" aria-label={t('graph.filterTitle')}>
+            <div className="graph-filters__row" role="radiogroup" aria-label={t('graph.filterTitle')}>
               <h2 className="graph-filters__label">{t('graph.filterTitle')}</h2>
               <div className="graph-filters__chips">
                 {STAKE_FILTERS.map(f => (
@@ -190,7 +190,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
               <p className="graph-filters__note">
                 {t('graph.filterCoverage', { stated, total })} {t('graph.filterCoverageRest')}
               </p>
-            </section>
+            </div>
           )}
 
           {hasGraph && onAsOfChange && (
@@ -254,7 +254,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
                   />
                   <ul className="graph-filters__list">
                     <li>
-                      <button type="button" className={`graph-filters__item ${!country ? 'graph-filters__item--active' : ''}`}
+                      <button type="button" className={`graph-filters__item ${!country ? 'graph-filters__item--active' : ''}`} aria-pressed={!country}
                               onClick={() => pick('')}>
                         {t('search.allCountries')}
                       </button>
@@ -263,6 +263,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
                       <li key={c.country}>
                         <button type="button"
                                 className={`graph-filters__item ${country === c.country ? 'graph-filters__item--active' : ''}`}
+                                aria-pressed={country === c.country}
                                 onClick={() => pick(c.country)}>
                           <span>{countryName(c.country, i18n.language)}</span>
                           <span className="graph-filters__count">{c.count.toLocaleString()}</span>

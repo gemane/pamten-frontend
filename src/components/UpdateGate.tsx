@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { useLayer } from '../hooks/useLayer'
 import { dismissKey, type UpdateState } from '../utils/appVersionCheck'
 
 function openStore(url: string) {
@@ -18,6 +20,9 @@ function isDismissed(key: string): boolean {
  *   deliberately no "continue anyway". Without a store link it still explains.
  * - **available** — a banner at the bottom with "Update" and "Later". "Later"
  *   is remembered per offered version, so the next release asks again.
+ *
+ * Both stand beside the app, not in it: a dialog that is open switches the app off
+ * (hooks/useLayer).
  */
 export default function UpdateGate({ state }: { state: UpdateState }) {
   const { t } = useTranslation()
@@ -26,25 +31,10 @@ export default function UpdateGate({ state }: { state: UpdateState }) {
 
   useEffect(() => { setDismissed(key ? isDismissed(key) : false) }, [key])
 
-  if (state.kind === 'required') {
-    return (
-      <div className="update-gate" role="alertdialog" aria-modal="true"
-           aria-labelledby="update-gate-title" aria-describedby="update-gate-text">
-        <div className="update-gate__card">
-          <h2 id="update-gate-title" className="update-gate__title">{t('update.requiredTitle')}</h2>
-          <p id="update-gate-text">{state.message ?? t('update.requiredText')}</p>
-          {state.storeUrl && (
-            <button type="button" className="update-gate__button" onClick={() => openStore(state.storeUrl!)}>
-              {t('update.button')}
-            </button>
-          )}
-        </div>
-      </div>
-    )
-  }
+  if (state.kind === 'required') return <UpdateRequired storeUrl={state.storeUrl} message={state.message} />
 
   if (state.kind === 'available' && !dismissed) {
-    return (
+    return createPortal(
       <div className="update-banner" role="status">
         <span className="update-banner__text">{state.message ?? t('update.availableText')}</span>
         {state.storeUrl && (
@@ -59,9 +49,30 @@ export default function UpdateGate({ state }: { state: UpdateState }) {
                 }}>
           {t('update.later')}
         </button>
-      </div>
+      </div>,
+      document.body,
     )
   }
 
   return null
+}
+
+function UpdateRequired({ storeUrl, message }: { storeUrl: string | null; message: string | null }) {
+  const { t } = useTranslation()
+  const layer = useLayer<HTMLDivElement>()      // no way out of it
+  return createPortal(
+    <div ref={layer} className="update-gate" role="alertdialog" aria-modal="true" tabIndex={-1}
+         aria-labelledby="update-gate-title" aria-describedby="update-gate-text">
+      <div className="update-gate__card">
+        <h2 id="update-gate-title" className="update-gate__title">{t('update.requiredTitle')}</h2>
+        <p id="update-gate-text">{message ?? t('update.requiredText')}</p>
+        {storeUrl && (
+          <button type="button" className="update-gate__button" onClick={() => openStore(storeUrl)}>
+            {t('update.button')}
+          </button>
+        )}
+      </div>
+    </div>,
+    document.body,
+  )
 }

@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  FiX, FiLoader, FiAlertCircle, FiCheckCircle, FiGitMerge, FiZap, FiStar,
+  FiLoader, FiAlertCircle, FiCheckCircle, FiGitMerge, FiZap, FiStar,
   FiAlertTriangle, FiUserX, FiRotateCcw, FiChevronLeft, FiChevronRight, FiColumns,
 } from 'react-icons/fi'
 import {
@@ -9,6 +9,7 @@ import {
   keepSeparate, undoKeepSeparate, getKeptSeparate, getMergeLog,
 } from '../services/api'
 import DuplicateCompare from './DuplicateCompare'
+import Modal from './Modal'
 import type { DuplicateGroup, KeptSeparatePair, MergeLogEntry } from '../types'
 
 interface DuplicatesModalProps {
@@ -135,142 +136,138 @@ export default function DuplicatesModal({ onClose, onAfterMerge }: DuplicatesMod
   useEffect(() => { if (list.current) list.current.scrollTop = 0 }, [page, tab])
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal--wide dup-modal" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose}><FiX /></button>
+    <Modal label={t('duplicates.title')} onClose={onClose} className="modal--wide dup-modal">
+      <div className="dup-modal__head">
+        <h2 className="dup-modal__title">{t('duplicates.title')}</h2>
+        <p className="dup-modal__desc">{t('duplicates.desc')}</p>
+      </div>
 
-        <div className="dup-modal__head">
-          <h2 className="dup-modal__title">{t('duplicates.title')}</h2>
-          <p className="dup-modal__desc">{t('duplicates.desc')}</p>
+      <div className="dup-tabs">
+        {tabs.map(tb => (
+          <button key={tb.key} id={`dup-${tb.key}`}
+            className={`dup-tab ${tab === tb.key ? 'dup-tab--active' : ''}`} aria-pressed={tab === tb.key}
+            onClick={() => setTab(tb.key)}>
+            {tb.label} <span className="dup-tab__n">{tb.n}</span>
+          </button>
+        ))}
+      </div>
+
+      {tab === 'review' && (
+        <div className="dup-modal__toolbar">
+          <button className="dup-auto-btn" onClick={handleAutoDedup} disabled={autoRun || loading}>
+            {autoRun
+              ? <><FiLoader className="spin" /> {t('duplicates.autoRunning')}</>
+              : <><FiZap /> {t('duplicates.autoRun')}</>}
+          </button>
         </div>
+      )}
 
-        <div className="dup-tabs">
-          {tabs.map(tb => (
-            <button key={tb.key}
-              className={`dup-tab ${tab === tb.key ? 'dup-tab--active' : ''}`}
-              onClick={() => setTab(tb.key)}>
-              {tb.label} <span className="dup-tab__n">{tb.n}</span>
-            </button>
-          ))}
-        </div>
+      {notice && <div className="dup-notice"><FiCheckCircle /> {notice}</div>}
+      {error  && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
 
-        {tab === 'review' && (
-          <div className="dup-modal__toolbar">
-            <button className="dup-auto-btn" onClick={handleAutoDedup} disabled={autoRun || loading}>
-              {autoRun
-                ? <><FiLoader className="spin" /> {t('duplicates.autoRunning')}</>
-                : <><FiZap /> {t('duplicates.autoRun')}</>}
-            </button>
-          </div>
+      <div className="dup-list" ref={list} tabIndex={0} role="group" aria-labelledby={`dup-${tab}`}>
+        {loading && <div className="dup-empty"><FiLoader className="spin" /> {t('duplicates.loading')}</div>}
+
+        {/* ── Review (pending duplicate groups) ─────────────────────────────── */}
+        {!loading && tab === 'review' && groups.length === 0 && !error && (
+          <div className="dup-empty"><FiCheckCircle /> {t('duplicates.none')}</div>
         )}
-
-        {notice && <div className="dup-notice"><FiCheckCircle /> {notice}</div>}
-        {error  && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
-
-        <div className="dup-list" ref={list}>
-          {loading && <div className="dup-empty"><FiLoader className="spin" /> {t('duplicates.loading')}</div>}
-
-          {/* ── Review (pending duplicate groups) ─────────────────────────────── */}
-          {!loading && tab === 'review' && groups.length === 0 && !error && (
-            <div className="dup-empty"><FiCheckCircle /> {t('duplicates.none')}</div>
-          )}
-          {!loading && tab === 'review' && onPage(groups).map(g => {
-            const key  = groupKey(g)
-            const keep = keepSel[key] || g.suggested_keep_id
-            const busy = busyKey === key
-            return (
-              <div key={key} className={`dup-group dup-group--${g.confidence}`}>
-                <div className="dup-group__top">
-                  <span className={`dup-conf dup-conf--${g.confidence}`}>{g.confidence}</span>
-                  {g.likely_distinct && (
-                    <span className="dup-distinct"><FiAlertTriangle /> {t('duplicates.likelyDistinct')}</span>
-                  )}
-                  <span className="dup-group__reason">{g.reason}</span>
-                  <button className={`dup-compare-btn ${compare === key ? 'dup-compare-btn--on' : ''}`}
-                    aria-expanded={compare === key}
-                    onClick={() => setCompare(c => (c === key ? null : key))}>
-                    <FiColumns /> {t(compare === key ? 'duplicates.compare.hide' : 'duplicates.compare.show')}
-                  </button>
-                </div>
-                <div className="dup-group__members">
-                  {g.members.map(m => (
-                    <button key={m.id}
-                      className={`dup-member ${m.id === keep ? 'dup-member--keep' : ''}`}
-                      onClick={() => setKeepSel(s => ({ ...s, [key]: m.id }))}
-                      disabled={busy} title={t('duplicates.chooseKeep')}>
-                      {m.id === keep && <FiStar className="dup-member__star" />}
-                      <span className="dup-member__name">{m.full_name}</span>
-                      {m.wikidata_id && <span className="dup-member__wd">WD</span>}
-                      {typeof m.connected === 'number' && <span className="dup-member__links">{m.connected}</span>}
-                    </button>
-                  ))}
-                </div>
-                {compare === key && <DuplicateCompare members={g.members} />}
-                <div className="dup-group__actions">
-                  <span className="dup-group__hint">{t('duplicates.keepHint')}</span>
-                  <button className="dup-sep-btn" onClick={() => handleKeepSeparate(g)} disabled={busy}
-                    title={t('duplicates.keepSeparateHint')}>
-                    <FiUserX /> {t('duplicates.keepSeparate')}
-                  </button>
-                  <button className="dup-merge-btn" onClick={() => handleMerge(g)} disabled={busy}>
-                    {busy
-                      ? <><FiLoader className="spin" /> {t('duplicates.merging')}</>
-                      : <><FiGitMerge /> {t('duplicates.merge')}</>}
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-
-          {/* ── Merged (history) ──────────────────────────────────────────────── */}
-          {!loading && tab === 'merged' && merged.length === 0 && (
-            <div className="dup-empty">{t('duplicates.noneMerged')}</div>
-          )}
-          {!loading && tab === 'merged' && onPage(merged).map(e => (
-            <div key={e.id} className="dup-row">
-              <FiGitMerge className="dup-row__icon dup-row__icon--merged" />
-              <span className="dup-row__from">{e.dup_name}</span>
-              <span className="dup-row__arrow">→</span>
-              <span className="dup-row__to">{e.keep_name}</span>
-              {e.count && e.count > 1 && <span className="dup-row__badge">×{e.count}</span>}
-            </div>
-          ))}
-
-          {/* ── Kept separate (not to be merged) ──────────────────────────────── */}
-          {!loading && tab === 'separate' && separate.length === 0 && (
-            <div className="dup-empty">{t('duplicates.noneSeparate')}</div>
-          )}
-          {!loading && tab === 'separate' && onPage(separate).map(p => {
-            const key = `${p.a_id}|${p.b_id}`
-            return (
-              <div key={key} className="dup-row">
-                <FiUserX className="dup-row__icon dup-row__icon--sep" />
-                <span className="dup-row__to">{p.a_name}</span>
-                <span className="dup-row__arrow">≠</span>
-                <span className="dup-row__to">{p.b_name}</span>
-                <button className="dup-undo-btn" onClick={() => handleUndoSeparate(p)}
-                  disabled={busyKey === key} title={t('duplicates.undoSeparate')}>
-                  <FiRotateCcw /> {t('duplicates.undo')}
+        {!loading && tab === 'review' && onPage(groups).map(g => {
+          const key  = groupKey(g)
+          const keep = keepSel[key] || g.suggested_keep_id
+          const busy = busyKey === key
+          return (
+            <div key={key} className={`dup-group dup-group--${g.confidence}`}>
+              <div className="dup-group__top">
+                <span className={`dup-conf dup-conf--${g.confidence}`}>{g.confidence}</span>
+                {g.likely_distinct && (
+                  <span className="dup-distinct"><FiAlertTriangle /> {t('duplicates.likelyDistinct')}</span>
+                )}
+                <span className="dup-group__reason">{g.reason}</span>
+                <button className={`dup-compare-btn ${compare === key ? 'dup-compare-btn--on' : ''}`}
+                  aria-expanded={compare === key}
+                  onClick={() => setCompare(c => (c === key ? null : key))}>
+                  <FiColumns /> {t(compare === key ? 'duplicates.compare.hide' : 'duplicates.compare.show')}
                 </button>
               </div>
-            )
-          })}
-        </div>
+              <div className="dup-group__members">
+                {g.members.map(m => (
+                  <button key={m.id}
+                    className={`dup-member ${m.id === keep ? 'dup-member--keep' : ''}`} aria-pressed={m.id === keep}
+                    onClick={() => setKeepSel(s => ({ ...s, [key]: m.id }))}
+                    disabled={busy} title={t('duplicates.chooseKeep')}>
+                    {m.id === keep && <FiStar className="dup-member__star" />}
+                    <span className="dup-member__name">{m.full_name}</span>
+                    {m.wikidata_id && <span className="dup-member__wd">WD</span>}
+                    {typeof m.connected === 'number' && <span className="dup-member__links">{m.connected}</span>}
+                  </button>
+                ))}
+              </div>
+              {compare === key && <DuplicateCompare members={g.members} />}
+              <div className="dup-group__actions">
+                <span className="dup-group__hint">{t('duplicates.keepHint')}</span>
+                <button className="dup-sep-btn" onClick={() => handleKeepSeparate(g)} disabled={busy}
+                  title={t('duplicates.keepSeparateHint')}>
+                  <FiUserX /> {t('duplicates.keepSeparate')}
+                </button>
+                <button className="dup-merge-btn" onClick={() => handleMerge(g)} disabled={busy}>
+                  {busy
+                    ? <><FiLoader className="spin" /> {t('duplicates.merging')}</>
+                    : <><FiGitMerge /> {t('duplicates.merge')}</>}
+                </button>
+              </div>
+            </div>
+          )
+        })}
 
-        {!loading && total > PAGE_SIZE && (
-          <div className="dup-pager">
-            <button className="dup-undo-btn" disabled={page === 0} onClick={() => turn(-1)}>
-              <FiChevronLeft /> {t('duplicates.prev')}
-            </button>
-            <span className="dup-pager__range">
-              {t('duplicates.range', { from: from + 1, to: Math.min(from + PAGE_SIZE, total), total })}
-            </span>
-            <button className="dup-undo-btn" disabled={from + PAGE_SIZE >= total} onClick={() => turn(1)}>
-              {t('duplicates.next')} <FiChevronRight />
-            </button>
-          </div>
+        {/* ── Merged (history) ──────────────────────────────────────────────── */}
+        {!loading && tab === 'merged' && merged.length === 0 && (
+          <div className="dup-empty">{t('duplicates.noneMerged')}</div>
         )}
+        {!loading && tab === 'merged' && onPage(merged).map(e => (
+          <div key={e.id} className="dup-row">
+            <FiGitMerge className="dup-row__icon dup-row__icon--merged" />
+            <span className="dup-row__from">{e.dup_name}</span>
+            <span className="dup-row__arrow">→</span>
+            <span className="dup-row__to">{e.keep_name}</span>
+            {e.count && e.count > 1 && <span className="dup-row__badge">×{e.count}</span>}
+          </div>
+        ))}
+
+        {/* ── Kept separate (not to be merged) ──────────────────────────────── */}
+        {!loading && tab === 'separate' && separate.length === 0 && (
+          <div className="dup-empty">{t('duplicates.noneSeparate')}</div>
+        )}
+        {!loading && tab === 'separate' && onPage(separate).map(p => {
+          const key = `${p.a_id}|${p.b_id}`
+          return (
+            <div key={key} className="dup-row">
+              <FiUserX className="dup-row__icon dup-row__icon--sep" />
+              <span className="dup-row__to">{p.a_name}</span>
+              <span className="dup-row__arrow">≠</span>
+              <span className="dup-row__to">{p.b_name}</span>
+              <button className="dup-undo-btn" onClick={() => handleUndoSeparate(p)}
+                disabled={busyKey === key} title={t('duplicates.undoSeparate')}>
+                <FiRotateCcw /> {t('duplicates.undo')}
+              </button>
+            </div>
+          )
+        })}
       </div>
-    </div>
+
+      {!loading && total > PAGE_SIZE && (
+        <div className="dup-pager">
+          <button className="dup-undo-btn" disabled={page === 0} onClick={() => turn(-1)}>
+            <FiChevronLeft /> {t('duplicates.prev')}
+          </button>
+          <span className="dup-pager__range">
+            {t('duplicates.range', { from: from + 1, to: Math.min(from + PAGE_SIZE, total), total })}
+          </span>
+          <button className="dup-undo-btn" disabled={from + PAGE_SIZE >= total} onClick={() => turn(1)}>
+            {t('duplicates.next')} <FiChevronRight />
+          </button>
+        </div>
+      )}
+    </Modal>
   )
 }

@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { FiX, FiFlag, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
+import { FiFlag, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { createFlag } from '../services/api'
+import Modal from './Modal'
 import type { FlagCategory, FlagTargetKind, FlagCreatePayload } from '../types'
 
 // Which report categories make sense for each target kind. Node targets can't be
@@ -58,41 +59,38 @@ export default function ReportModal(props: ReportModalProps) {
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose}><FiX /></button>
-        <h2 className="modal__heading"><FiFlag /> {t('report.title')}</h2>
-        <p className="modal__note">{t('report.subtitle', { name: targetLabel })}</p>
+    <Modal label={t('report.title')} onClose={onClose}>
+      <h2 className="modal__heading"><FiFlag /> {t('report.title')}</h2>
+      <p className="modal__note">{t('report.subtitle', { name: targetLabel })}</p>
 
-        {done ? (
-          <div className="report-done">
-            <FiCheck />
-            <p>{done === 'duplicate' ? t('report.alreadyReported') : t('report.thanks')}</p>
-            <button className="modal__submit" onClick={onClose}>{t('report.close')}</button>
-          </div>
-        ) : (
-          <form className="modal__form" onSubmit={submit}>
-            <label className="modal__label">{t('report.reason')}</label>
-            <select className="modal__input" value={category}
-                    onChange={e => setCategory(e.target.value as FlagCategory)}>
-              {categories.map(c => (
-                <option key={c} value={c}>{t(`report.category.${c}`)}</option>
-              ))}
-            </select>
+      {done ? (
+        <div className="report-done">
+          <FiCheck />
+          <p>{done === 'duplicate' ? t('report.alreadyReported') : t('report.thanks')}</p>
+          <button className="modal__submit" onClick={onClose}>{t('report.close')}</button>
+        </div>
+      ) : (
+        <form className="modal__form" onSubmit={submit}>
+          <label className="modal__label" htmlFor="report-reason">{t('report.reason')}</label>
+          <select id="report-reason" className="modal__input" value={category}
+                  onChange={e => setCategory(e.target.value as FlagCategory)}>
+            {categories.map(c => (
+              <option key={c} value={c}>{t(`report.category.${c}`)}</option>
+            ))}
+          </select>
 
-            <label className="modal__label">{t('report.note')}</label>
-            <textarea className="modal__input" rows={3} maxLength={1000}
-                      placeholder={t('report.notePlaceholder')}
-                      value={note} onChange={e => setNote(e.target.value)} />
+          <label className="modal__label" htmlFor="report-note">{t('report.note')}</label>
+          <textarea id="report-note" className="modal__input" rows={3} maxLength={1000}
+                    placeholder={t('report.notePlaceholder')}
+                    value={note} onChange={e => setNote(e.target.value)} />
 
-            {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
 
-            <button className="modal__submit" type="submit" disabled={loading}>
-              {loading ? <><FiLoader className="spin" /> {t('report.sending')}</> : t('report.submit')}
-            </button>
-          </form>
-        )}
-      </div>
-    </div>
+          <button className="modal__submit" type="submit" disabled={loading}>
+            {loading ? <><FiLoader className="spin" /> {t('report.sending')}</> : t('report.submit')}
+          </button>
+        </form>
+      )}
+    </Modal>
   )
 }

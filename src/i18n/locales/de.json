@@ -2,6 +2,7 @@
   "nav": {
     "main": "Hauptmenü",
     "breadcrumb": "Navigationspfad",
+    "close": "Schließen",
     "graph": "Graph",
     "map": "Karte",
     "login": "Anmelden",
@@ -103,6 +104,7 @@
     "labelOwns": "Eigentum {{pct}} %"
   },
   "legend": {
+    "title": "Legende",
     "nodes": "Knoten",
     "company": "Unternehmen",
     "brand": "Marke",
@@ -647,6 +649,7 @@
     "account": "Konto",
     "users": "Benutzer",
     "deleteUser": "Benutzer löschen",
+    "roleOf": "Rolle von {{email}}",
     "usersLoadError": "Benutzer konnten nicht geladen werden.",
     "roleUpdateError": "Rolle konnte nicht aktualisiert werden.",
     "deleteUserError": "Benutzer konnte nicht gelöscht werden.",
@@ -681,6 +684,7 @@
       "enabled": "Zwei-Faktor ist aktiv",
       "disable": "Zwei-Faktor deaktivieren",
       "scan": "Scanne diesen QR-Code mit deiner Authenticator-App und gib dann den angezeigten Code ein.",
+      "qr": "QR-Code",
       "manualKey": "Oder gib diesen Schlüssel manuell ein:",
       "enterCode": "Code aus der App",
       "confirm": "Bestätigen",

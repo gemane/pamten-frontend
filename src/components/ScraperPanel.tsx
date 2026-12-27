@@ -84,6 +84,7 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
       </button>
       <button
         className={`source-toggle ${source.enabled ? 'source-toggle--on' : 'source-toggle--off'}`}
+        role="switch" aria-checked={source.enabled} aria-label={SOURCE_LABEL[source.name] || source.name}
         onClick={handle}
         disabled={disabled || busy}
         title={source.enabled ? t('scraper.masterOn') : t('scraper.masterOff')}
@@ -109,7 +110,7 @@ function ResultList({ result }: { result: ResultData }) {
     <div className="scraper-result">
       <div className="scraper-result__summary">
         <FiCheckCircle className="scraper-result__icon" />
-        <span>{t('scraper.scraped', { count: result.total }).replace('<1>', '').replace('</1>', '')}</span>
+        <span id="scraper-result">{t('scraper.scraped', { count: result.total }).replace('<1>', '').replace('</1>', '')}</span>
       </div>
       <div className="scraper-result__types">
         {Object.entries(byType).map(([type, count]) => (
@@ -119,7 +120,7 @@ function ResultList({ result }: { result: ResultData }) {
           </span>
         ))}
       </div>
-      <ul className="scraper-result__list">
+      <ul className="scraper-result__list" tabIndex={0} aria-labelledby="scraper-result">
         {result.scraped.map((e, i) => (
           <li key={`${'qid' in e ? (e as { qid?: string }).qid || e.name : e.name}-${i}`} className="scraper-result__item">
             <span className="scraper-result__dot" style={{ background: typeColor(e.type) }} />
@@ -342,6 +343,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
               <button
                 key={key}
                 className={`scraper-source-btn ${selectedSource === key ? 'scraper-source-btn--active' : ''}`}
+                aria-pressed={selectedSource === key}
                 onClick={() => { setSelectedSource(key); setResult(null); setError(null) }}
                 disabled={running}
               >
@@ -391,12 +393,12 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
         />
 
         {selectedSource !== 'sec_edgar' && selectedSource !== 'open_corporates' && (
-          <div className="scraper-depth">
-            <label className="scraper-depth__label">{t('scraper.depth')}</label>
+          <div className="scraper-depth" role="group" aria-labelledby="scraper-depth">
+            <span className="scraper-depth__label" id="scraper-depth">{t('scraper.depth')}</span>
             <div className="scraper-depth__options">
               {[1, 2, 3].map(d => (
                 <button key={d}
-                  className={`depth-btn ${depth === d ? 'depth-btn--active' : ''}`}
+                  className={`depth-btn ${depth === d ? 'depth-btn--active' : ''}`} aria-pressed={depth === d}
                   onClick={() => setDepth(d)}
                   disabled={running}
                 >{d}</button>

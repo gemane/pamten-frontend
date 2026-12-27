@@ -617,6 +617,16 @@ describe('a relationship row', () => {
     expect(screen.getByText('search.gleif.org')).toBeInTheDocument()
   })
 
+  it('a report opened from the row stands beside it: a right click in the note is the browser\'s own', async () => {
+    // the row turns a right click and a long press into its menu; the note needs them to paste
+    const row = rowOf(await withSubsidiary(null))
+    fireEvent.contextMenu(row)
+    await userEvent.click(screen.getByRole('menuitem', { name: /Report relationship/i }))
+    expect(fireEvent.contextMenu(screen.getByLabelText('Details (optional)'))).toBe(true)     // not prevented
+    expect(screen.queryByRole('menuitem')).toBeNull()
+    expect(fireEvent.contextMenu(row)).toBe(false)
+  })
+
   it('offers no source when the relationship has none', async () => {
     // Omitted rather than disabled: a dead item invites a click that does nothing.
     const row = rowOf(await withSubsidiary(null))
@@ -867,6 +877,21 @@ describe('the person timeline tab', () => {
     body.scrollTo = scrollTo as unknown as typeof body.scrollTo
     await userEvent.click(screen.getByRole('button', { name: /timeline/i }))
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 })
+  })
+
+  it('the box of the timeline is a stop of the Tab key, named by its tab; that of the overview is none', async () => {
+    // Nothing in a timeline can be pressed, so there would be no way down it without a mouse.
+    withPositions([{ entity: { id: 'e1', name: 'Apple Inc.' },
+                     role: { role: 'CEO', since: '1997-09-01', until: '2011-08-23' } }])
+    const { container } = render(<NodePanel node={personNode} />)
+    const tab = await screen.findByRole('button', { name: /timeline/i })
+    expect(tab).toHaveAttribute('aria-pressed', 'false')
+    expect(container.querySelector('.node-panel__scroll')).not.toHaveAttribute('tabindex')
+    await userEvent.click(tab)
+    expect(tab).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.tab()
+    expect(screen.getByRole('group', { name: 'Timeline' })).toHaveFocus()
+    expect(screen.getByRole('group', { name: 'Timeline' })).toHaveClass('node-panel__scroll')
   })
 
   it('keeps the tab bar above the scrolling body, never inside it', async () => {
@@ -3035,9 +3060,9 @@ describe('the order of the company panel: its own facts first', () => {
     const { container } = render(<NodePanel node={entityNode('e1', 'Acme Corp')} refreshKey={0} />)
     await screen.findByText('Fay Founder')
 
-    // a section's title, with or without its count pill ("Founded by" + "1")
+    // a section's title, with or without its count pill ("Founded by 1")
     const at = (title: string) => {
-      const hits = [...container.querySelectorAll('*')].filter(e => new RegExp(`^${title}\\d*$`).test((e.textContent ?? '').trim()))
+      const hits = [...container.querySelectorAll('*')].filter(e => new RegExp(`^${title}( \\d+)?$`).test((e.textContent ?? '').trim()))
       expect(hits.length, title).toBeGreaterThan(0)
       return hits[hits.length - 1] as Element          // the innermost
     }

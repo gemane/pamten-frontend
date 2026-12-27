@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { FiX, FiFlag, FiEye, FiEyeOff, FiEdit3, FiSlash, FiRotateCcw, FiLoader, FiInbox, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
+import { FiFlag, FiEye, FiEyeOff, FiEdit3, FiSlash, FiRotateCcw, FiLoader, FiInbox, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/dates'
 import {
@@ -7,6 +7,7 @@ import {
   getSuppressions, removeSuppression, getPins, removePin,
 } from '../services/api'
 import type { Flag, FlagGroup, Suppression, Pin, MergedPersonQuestion } from '../types'
+import Modal from './Modal'
 import PinModal from './PinModal'
 import MergeQuestionModal from './MergeQuestionModal'
 
@@ -127,14 +128,13 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
   const emptyKey = tab === SUPPRESSIONS ? 'modQueue.emptySuppressions' : tab === PINS ? 'modQueue.emptyPins' : 'modQueue.empty'
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal modal--wide" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose}><FiX /></button>
+    <>
+      <Modal label={t('modQueue.title')} onClose={onClose} className="modal--wide">
         <h2 className="modal__heading"><FiFlag /> {t('modQueue.title')}</h2>
 
         <div className="modal__tabs">
           {TABS.map(tb => (
-            <button key={tb} className={`modal__tab ${tab === tb ? 'modal__tab--active' : ''}`}
+            <button key={tb} id={`queue-${tb}`} className={`modal__tab ${tab === tb ? 'modal__tab--active' : ''}`} aria-pressed={tab === tb}
                     onClick={() => { setTab(tb); setPage(0) }}>{tabLabel(tb)}</button>
           ))}
         </div>
@@ -183,7 +183,8 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
             ))}
           </div>
         ) : (
-          <div className="mod-queue">
+          // a stop of the Tab key itself: what is rejected or resolved has no button
+          <div className="mod-queue" tabIndex={0} role="group" aria-labelledby={`queue-${tab}`}>
             {groups.map(g => (
               <div key={gid(g)} className="mod-flag">
                 <div className="mod-flag__main">
@@ -243,7 +244,7 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
             </button>
           </div>
         )}
-      </div>
+      </Modal>
 
       {asked && (
         <MergeQuestionModal question={asked.question} targetLabel={describeTarget(asked.group)}
@@ -257,6 +258,6 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
                   onClose={() => setPinTarget(null)}
                   onPinned={() => dropGroup(pinTarget)} />
       )}
-    </div>
+    </>
   )
 }

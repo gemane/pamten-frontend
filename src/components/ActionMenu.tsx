@@ -14,6 +14,9 @@ import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 're
  * document, plus Escape. The touch listener is not optional — this replaces
  * controls that were reachable on a phone, and a menu that will not close by
  * tapping away is worse than no menu.
+ *
+ * Closed by Escape or a choice, it gives the focus back to where it was: the item that
+ * had it is gone, and a dialog it opens (Report) returns the focus to where it came from.
  */
 
 /**
@@ -76,18 +79,21 @@ export default function ActionMenu({
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const before = useRef<HTMLElement | null>(null)
   const [placed, setPlaced] = useState<{ left: number; top: number } | null>(null)
 
   const showing = anchored ? open : position !== null
   const close = () => { setOpen(false); onClose?.() }
+  const leave = () => { close(); before.current?.focus({ preventScroll: true }) }
 
   useEffect(() => {
     if (!showing) return
+    before.current = document.activeElement as HTMLElement | null
     const outside = (e: MouseEvent | TouchEvent) => {
       const target = e instanceof TouchEvent ? e.touches[0]?.target : (e as MouseEvent).target
       if (ref.current && !ref.current.contains(target as Node)) close()
     }
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') close() }
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }
     document.addEventListener('mousedown', outside)
     document.addEventListener('touchstart', outside)
     document.addEventListener('keydown', escape)
@@ -142,7 +148,7 @@ export default function ActionMenu({
         </dl>
       )}
       {items.map(item => (
-        <button key={item.key} role="menuitem" onClick={() => { close(); item.onSelect() }}>
+        <button key={item.key} role="menuitem" onClick={() => { leave(); item.onSelect() }}>
           {item.icon}{item.label}
         </button>
       ))}

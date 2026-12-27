@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { readFileSync } from 'fs'
 import { join } from 'path'
+import i18n from './index'
 
 const load = (locale: string) =>
   JSON.parse(readFileSync(join(__dirname, `locales/${locale}.json`), 'utf-8')) as Record<string, unknown>
@@ -18,6 +19,22 @@ const de = load('de')
 const es = load('es')
 
 const enPaths = leafPaths(en)
+
+// A screen reader takes the sounds from it: German words under lang="en" are read as English.
+describe('the page says which language its words are in', () => {
+  afterEach(async () => { await i18n.changeLanguage('en') })
+
+  it('from the start', () => {
+    expect(i18n.isInitialized).toBe(true)
+    expect(document.documentElement.lang).toBe('en')
+  })
+
+  it.each([['de', 'de'], ['es', 'es'], ['en', 'en'], ['de-AT', 'de'], ['fr', 'en']])('%s: %s', async (chosen, lang) => {
+    await i18n.changeLanguage(chosen === 'en' ? 'de' : 'en')
+    await i18n.changeLanguage(chosen)
+    expect(document.documentElement.lang).toBe(lang)
+  })
+})
 
 describe('i18n locale completeness', () => {
   it('de.json contains every key that en.json has', () => {

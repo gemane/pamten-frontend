@@ -49,7 +49,7 @@ function UserRow({ u, currentId, onRoleChange, onDelete }: {
       <div className="user-row__actions">
         <div className="user-row__select-wrap">
           <select
-            className="user-row__role-select"
+            className="user-row__role-select" aria-label={t('settings.roleOf', { email: u.email })}
             value={u.role}
             onChange={e => onRoleChange(u.id, e.target.value)}
           >
@@ -143,7 +143,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
           {LANGS.map(l => (
             <button
               key={l.code}
-              className={`lang-btn ${langPref === l.code ? 'lang-btn--active' : ''}`}
+              className={`lang-btn ${langPref === l.code ? 'lang-btn--active' : ''}`} aria-pressed={langPref === l.code}
               onClick={() => applyLang(l.code)}
             >
               {l.label ?? t(l.labelKey!)}
@@ -158,7 +158,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
           {THEME_MODES.map(m => (
             <button
               key={m.mode}
-              className={`lang-btn ${themeMode === m.mode ? 'lang-btn--active' : ''}`}
+              className={`lang-btn ${themeMode === m.mode ? 'lang-btn--active' : ''}`} aria-pressed={themeMode === m.mode}
               onClick={() => onSetThemeMode(m.mode)}
             >
               {t(m.labelKey)}

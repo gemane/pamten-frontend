@@ -71,7 +71,7 @@ describe('registered at the same address, in the map panel', () => {
     expect(after(screen.getByText('Alpha Holdings LLC'), door)).toBe(true)
     expect(after(screen.getByText('Beta Finance LLC'), screen.getByText('Sub One Ltd'))).toBe(true)
     // the number stands in the title
-    expect(door.parentElement).toHaveTextContent('Registered at the same address1')
+    expect(door.parentElement).toHaveTextContent('Registered at the same address 1')
   })
 
   it('fetches the rest on "show more"', async () => {

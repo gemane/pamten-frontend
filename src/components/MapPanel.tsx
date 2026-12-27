@@ -76,7 +76,7 @@ function SameAddressList({ address, selfId, onLoad }: {
     <div className="map-panel__door">
       <h2 className="map-panel__door-title">
         <FiMapPin size={14} className="map-panel__door-icon" aria-hidden="true" />
-        <span className="map-panel__door-label">{t('panel.sameAddress')}</span>
+        <span className="map-panel__door-label">{t('panel.sameAddress')}</span>{' '}
         <span className="map-panel__door-count">{total}</span>
       </h2>
       <p className="map-panel__door-hint">{t('panel.sameAddressHint')}</p>
@@ -326,13 +326,13 @@ export default function MapPanel({
       </p>
       <div className="map-sort-toggle">
         <button
-          className={`map-sort-btn ${sortBy === 'count' ? 'map-sort-btn--active' : ''}`}
+          className={`map-sort-btn ${sortBy === 'count' ? 'map-sort-btn--active' : ''}`} aria-pressed={sortBy === 'count'}
           onClick={() => changeSort('count')}
         >
           {t('map.sortByCount')}
         </button>
         <button
-          className={`map-sort-btn ${sortBy === 'name' ? 'map-sort-btn--active' : ''}`}
+          className={`map-sort-btn ${sortBy === 'name' ? 'map-sort-btn--active' : ''}`} aria-pressed={sortBy === 'name'}
           onClick={() => changeSort('name')}
         >
           {t('map.sortByName')}

@@ -200,3 +200,10 @@ Inside the Scraper tab, and shown only to admins — sync ownership data with **
 - **Scraper → Weekly report** (admins): the weekly activity digest — searches (per-week totals, top queries, how many found nothing), scrapes (companies scraped for the first time vs refreshed, records written, failures), imports, and graph totals with the change since the previous week; ‹ › walks back through stored weeks. The same numbers the Monday email carries (`GET /analytics/weekly`).
 - **Settings → Feedback & legal**: a feedback mailto (shown only when `VITE_FEEDBACK_EMAIL` is set at build time) and the links to the legal pages (privacy, imprint, terms, data sources)
 - **Settings → Delete account** permanently deletes your own account (password required, two-step confirm) and signs you out. Required by both app stores for any app with account creation, and the route for a GDPR erasure request. Reports you filed are kept but anonymised; the backend refuses for the `ADMIN_EMAIL` bootstrap account and for the last remaining admin, and shows its reason.
+
+## Keyboard and screen reader
+- **Without a mouse**: the Tab key goes through the tabs, the search, the panel and the dialogs. The graph and the map are pictures; what they show stands in the panel, in words.
+- **Dialogs**: Escape closes a dialog, the enlarged photo and a row's menu, and the focus is back where it was. While a dialog is open, the Tab key stays in it.
+- **A row's menu** opens with Shift+F10 or the menu key, as with a right click.
+- **Long lists without buttons** (a timeline, the recent scrapes) are a stop of their own: the arrow keys move them.
+- **A screen reader** finds areas and headings on every page, hears which tab, language or filter is chosen, and reads the words in the language they are in. How this is built and checked: [`development.md`](development.md#names-states-and-dialogs).

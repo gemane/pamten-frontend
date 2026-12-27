@@ -394,7 +394,7 @@ function Section({ title, count, shown, children }: {
   return (
     <div className="panel-section">
       <Title className="panel-section__title">
-        {title}{count != null && <span className="panel-section__count">{count}</span>}
+        {title}{count != null && <Count n={count} />}
       </Title>
       <TitleLevel.Provider value={3}>{children}</TitleLevel.Provider>
       {cut && (
@@ -405,6 +405,9 @@ function Section({ title, count, shown, children }: {
     </div>
   )
 }
+
+/** The number after a title. The space keeps "Subsidiaries 15" from being heard as "Subsidiaries15". */
+const Count = ({ n }: { n: number }) => <>{' '}<span className="panel-section__count">{n}</span></>
 
 /** Below this, grouping costs more than it gives — three subsidiaries do not need
  *  three headings. Barclays (118) and Unilever (112) are the cases it exists for. */
@@ -435,7 +438,7 @@ function CollapsibleSection({ title, count, defaultOpen = false, openFor = false
         >
           {open ? <FiChevronDown size={12} /> : <FiChevronRight size={12} />}
           <span className="panel-section__title panel-section__title--inline">{title}</span>
-          {count != null && <span className="panel-section__count">{count}</span>}
+          {count != null && <Count n={count} />}
         </button>
       </Title>
       {open && <TitleLevel.Provider value={3}>{children}</TitleLevel.Provider>}
@@ -893,7 +896,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
     return (
       <div className="node-panel">
         <PanelTabs active={activeView} onChange={setActiveView} />
-        <div className="node-panel__scroll">
+        <div className="node-panel__scroll" {...TIMELINE_BOX}>
           <div className="panel-body">
             <ViewTitle>{raw.full_name}</ViewTitle>
             <PersonTimeline profile={profile} />
@@ -1603,12 +1606,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
                               ? rel.assertedBy.join(' + ')
                               : rel.sourceName) || undefined}
                     position={menuAt} onClose={() => setMenuAt(null)} />
-        {reporting && (
-          <ReportModal targetKind={rel.targetKind} targetLabel={rel.label ?? ''}
-                       fromId={rel.fromId} toId={rel.toId} role={rel.role}
-                       onClose={() => setReporting(false)} />
-        )}
       </div>
+      {/* beside the row, not in it: the row takes a right click and a long press for its
+          menu, and the note's field needs them to paste */}
+      {reporting && (
+        <ReportModal targetKind={rel.targetKind} targetLabel={rel.label ?? ''}
+                     fromId={rel.fromId} toId={rel.toId} role={rel.role}
+                     onClose={() => setReporting(false)} />
+      )}
       {historyOpen && <StakeHistoryList fromId={rel.fromId} toId={rel.toId} />}
     </>
   )
@@ -2376,7 +2381,7 @@ function SameAddressSection({ section, onViewOnMap }: {
     <>
       <FiMapPin size={12} />
       <span className="panel-section__title panel-section__title--inline">{t('panel.sameAddress')}</span>
-      <span className="panel-section__count">{section.count}</span>
+      <Count n={section.count} />
     </>
   )
   return (
@@ -2397,6 +2402,10 @@ function SameAddressSection({ section, onViewOnMap }: {
   )
 }
 
+/** A timeline can be long and hold nothing to press: the box it scrolls in is a stop of the Tab
+ *  key itself, and from there the arrow keys move it. Its tab names it. */
+const TIMELINE_BOX = { tabIndex: 0, role: 'group', 'aria-labelledby': 'panel-timeline' }
+
 function PanelTabs({ active, onChange }: { active: string; onChange: (tab: string) => void }) {
   const { t } = useTranslation()
   // Switching views deep in a long list left the reader mid-way down the
@@ -2410,13 +2419,14 @@ function PanelTabs({ active, onChange }: { active: string; onChange: (tab: strin
   return (
     <div className="panel-tabs">
       <button
-        className={`panel-tab ${active === 'overview' ? 'panel-tab--active' : ''}`}
+        className={`panel-tab ${active === 'overview' ? 'panel-tab--active' : ''}`} aria-pressed={active === 'overview'}
         onClick={pick('overview')}
       >
         <FiList /> {t('panel.overview')}
       </button>
       <button
-        className={`panel-tab ${active === 'timeline' ? 'panel-tab--active' : ''}`}
+        id="panel-timeline"
+        className={`panel-tab ${active === 'timeline' ? 'panel-tab--active' : ''}`} aria-pressed={active === 'timeline'}
         onClick={pick('timeline')}
       >
         <FiClock /> {t('panel.timeline')}
@@ -2536,7 +2546,7 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
   return (
     <div className="node-panel">
       <PanelTabs active={activeView} onChange={setActiveView} />
-      <div className="node-panel__scroll">
+      <div className="node-panel__scroll" {...(activeView === 'timeline' && TIMELINE_BOX)}>
       {activeView === 'overview'
         ? <div ref={focusScopeRef}>
             <EntityOverview refreshingId={refreshingId} profile={profile} sources={sources} node={node} onReScrape={onReScrape} canReScrape={canReScrape} graphPickId={graphPickId} onRowsChange={bumpRows} onExportPng={onExportPng} onExportSpreadsheet={onExportSpreadsheet} onViewOnMap={onViewOnMap} onShare={onShare} onNavigate={onNavigate} stakeFilter={stakeFilter} tree={tree} asOf={asOf} />

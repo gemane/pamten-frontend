@@ -24,11 +24,12 @@ export default function GraphLegend() {
 
   return (
     <div className="graph-legend" ref={ref}>
-      <button className="graph-legend__toggle" onClick={() => setOpen(v => !v)} title="Legend">
+      <button id="graph-legend" className="graph-legend__toggle" onClick={() => setOpen(v => !v)}
+              title={t('legend.title')} aria-label={t('legend.title')} aria-expanded={open}>
         <FiInfo />
       </button>
       {open && (
-        <div className="graph-legend__panel">
+        <div className="graph-legend__panel" tabIndex={0} role="group" aria-labelledby="graph-legend">
           <div className="graph-legend__section">{t('legend.nodes')}</div>
           {/* Driven from the shared palette so the key cannot describe colours
               the graph no longer draws. Person last, matching the graph's rule

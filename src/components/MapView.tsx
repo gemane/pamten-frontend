@@ -336,14 +336,14 @@ export default function MapView({
       {onBasisChange && (
         <div className="map-basis" role="group" aria-label={t('map.basisLabel')}>
           <button
-            className={`map-basis-btn ${basis === 'jurisdiction' ? 'map-basis-btn--active' : ''}`}
+            className={`map-basis-btn ${basis === 'jurisdiction' ? 'map-basis-btn--active' : ''}`} aria-pressed={basis === 'jurisdiction'}
             onClick={() => onBasisChange('jurisdiction')}
             title={t('map.basisJurisdictionHint')}
           >
             {t('map.basisJurisdiction')}
           </button>
           <button
-            className={`map-basis-btn ${basis === 'hq' ? 'map-basis-btn--active' : ''}`}
+            className={`map-basis-btn ${basis === 'hq' ? 'map-basis-btn--active' : ''}`} aria-pressed={basis === 'hq'}
             onClick={() => onBasisChange('hq')}
             title={t('map.basisHqHint')}
           >

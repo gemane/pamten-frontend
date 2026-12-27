@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { FiX, FiEdit3, FiAlertCircle, FiLoader } from 'react-icons/fi'
+import { FiEdit3, FiAlertCircle, FiLoader } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { pinFlag } from '../services/api'
+import Modal from './Modal'
 
 const OWNERSHIP_TYPES = ['majority', 'minority', 'controlling', 'full']
 
@@ -42,33 +43,30 @@ export default function PinModal({ flagId, targetLabel, onClose, onPinned }: Pin
   }
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose}><FiX /></button>
-        <h2 className="modal__heading"><FiEdit3 /> {t('pin.title')}</h2>
-        <p className="modal__note">{t('pin.subtitle', { name: targetLabel })}</p>
+    <Modal label={t('pin.title')} onClose={onClose}>
+      <h2 className="modal__heading"><FiEdit3 /> {t('pin.title')}</h2>
+      <p className="modal__note">{t('pin.subtitle', { name: targetLabel })}</p>
 
-        <form className="modal__form" onSubmit={submit}>
-          <label className="modal__label">{t('pin.stake')}</label>
-          <input className="modal__input" type="number" min={0} max={100} step="0.1"
-                 placeholder={t('pin.stakePlaceholder')}
-                 value={stake} onChange={e => setStake(e.target.value)} />
+      <form className="modal__form" onSubmit={submit}>
+        <label className="modal__label" htmlFor="pin-stake">{t('pin.stake')}</label>
+        <input id="pin-stake" className="modal__input" type="number" min={0} max={100} step="0.1"
+               placeholder={t('pin.stakePlaceholder')}
+               value={stake} onChange={e => setStake(e.target.value)} />
 
-          <label className="modal__label">{t('pin.type')}</label>
-          <select className="modal__input" value={otype} onChange={e => setOtype(e.target.value)}>
-            <option value="">{t('pin.typeUnchanged')}</option>
-            {OWNERSHIP_TYPES.map(o => (
-              <option key={o} value={o}>{t(`ownershipType.${o}`)}</option>
-            ))}
-          </select>
+        <label className="modal__label" htmlFor="pin-type">{t('pin.type')}</label>
+        <select id="pin-type" className="modal__input" value={otype} onChange={e => setOtype(e.target.value)}>
+          <option value="">{t('pin.typeUnchanged')}</option>
+          {OWNERSHIP_TYPES.map(o => (
+            <option key={o} value={o}>{t(`ownershipType.${o}`)}</option>
+          ))}
+        </select>
 
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+        {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
 
-          <button className="modal__submit" type="submit" disabled={loading || !canSubmit}>
-            {loading ? <><FiLoader className="spin" /> {t('pin.saving')}</> : t('pin.submit')}
-          </button>
-        </form>
-      </div>
-    </div>
+        <button className="modal__submit" type="submit" disabled={loading || !canSubmit}>
+          {loading ? <><FiLoader className="spin" /> {t('pin.saving')}</> : t('pin.submit')}
+        </button>
+      </form>
+    </Modal>
   )
 }

@@ -41,7 +41,12 @@ body {
 /* A row that fills a scrolling list: the ring inside, where the list cannot clip it. */
 .rel-item:focus-visible, .map-entity-item:focus-visible, .action-menu__btn:focus-visible,
 .map-panel__address:focus-visible, .tl-group__label:focus-visible,
-.panel-section__toggle:focus-visible { outline-offset: -2px; }
+.panel-section__toggle:focus-visible,
+/* … and the box of a timeline, which fills its panel to the edge */
+.node-panel__scroll:focus-visible { outline-offset: -2px; }
+/* A dialog has the focus when it opens, so that the next Tab goes on inside it. It is no
+   stop of the Tab key itself, and has no ring. */
+[role="dialog"]:focus-visible, [role="alertdialog"]:focus-visible { outline: none; }
 
 /* ── Touch ─────────────────────────────────────────────── */
 /* Under a finger a control answers on at least 44 px, the size Apple and Google ask

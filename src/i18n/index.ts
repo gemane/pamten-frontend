@@ -9,6 +9,10 @@ import { systemLanguage } from '../utils/systemLanguage'
 const saved = localStorage.getItem('lang')
 const lng = !saved || saved === 'system' ? systemLanguage() : saved
 
+// The page says which language it is in, or a screen reader reads the German words with
+// English sounds. resolvedLanguage: the one the words come from ('de' for 'de-AT').
+i18n.on('languageChanged', () => { document.documentElement.lang = i18n.resolvedLanguage ?? 'en' })
+
 i18n
   .use(initReactI18next)
   .init({

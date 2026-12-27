@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { FiX, FiLogIn, FiUserPlus, FiAlertCircle, FiLoader, FiCheckCircle, FiMail, FiShield } from 'react-icons/fi'
+import { FiLogIn, FiUserPlus, FiAlertCircle, FiLoader, FiCheckCircle, FiMail, FiShield } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
+import Modal from './Modal'
 import { authResendVerification, authForgotPassword, authResetPassword } from '../services/api'
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset' | 'mfa'
@@ -90,136 +91,136 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
     : mode === 'login' ? t('auth.signIn') : t('auth.createAccount')
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal" onClick={e => e.stopPropagation()}>
-        <button className="modal__close" onClick={onClose}><FiX /></button>
+    <Modal label={title} onClose={onClose}>
+      {showTabs && (
+        <div className="modal__tabs">
+          <button
+            className={`modal__tab ${mode === 'login' ? 'modal__tab--active' : ''}`} aria-pressed={mode === 'login'}
+            onClick={() => switchMode('login')}
+          >
+            <FiLogIn /> {t('auth.signIn')}
+          </button>
+          <button
+            className={`modal__tab ${mode === 'register' ? 'modal__tab--active' : ''}`} aria-pressed={mode === 'register'}
+            onClick={() => switchMode('register')}
+          >
+            <FiUserPlus /> {t('auth.register')}
+          </button>
+        </div>
+      )}
 
-        {showTabs && (
-          <div className="modal__tabs">
-            <button
-              className={`modal__tab ${mode === 'login' ? 'modal__tab--active' : ''}`}
-              onClick={() => switchMode('login')}
-            >
-              <FiLogIn /> {t('auth.signIn')}
+      {!showTabs && (
+        <h2 className="modal__title">
+          {mode === 'mfa' && <FiShield className="heading-icon" />}
+          {title}
+        </h2>
+      )}
+
+      {info ? (
+        <div className="modal__success">
+          <FiCheckCircle className="modal__success-icon" />
+          <p>{info}</p>
+          <button className="modal__linkbtn" onClick={() => switchMode('login')}>
+            {t('auth.backToLogin')}
+          </button>
+        </div>
+      ) : (
+        <form className="modal__form" onSubmit={handleSubmit}>
+          {needsEmail && (
+            <>
+              <label className="modal__label" htmlFor="auth-email">{t('auth.email')}</label>
+              <input
+                key={mode === 'forgot' ? 'forgot' : 'sign-in'}   // a new one takes the focus (autoFocus): the button pressed is gone
+                id="auth-email"
+                className="modal__input"
+                type="email"
+                placeholder={t('auth.emailPlaceholder')}
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+                autoFocus
+              />
+            </>
+          )}
+
+          {needsPw && (
+            <>
+              <label className="modal__label" htmlFor="auth-password">
+                {mode === 'reset' ? t('auth.newPassword') : t('auth.password')}
+              </label>
+              <input
+                id="auth-password"
+                className="modal__input"
+                type="password"
+                placeholder={mode === 'login' ? '••••••••' : t('auth.passwordPlaceholderRegister')}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                required
+                autoFocus={mode === 'reset'}
+              />
+            </>
+          )}
+
+          {needsCode && (
+            <>
+              <p className="modal__note">{t('auth.mfaPrompt')}</p>
+              <label className="modal__label" htmlFor="auth-code">{t('auth.mfaCode')}</label>
+              <input
+                id="auth-code"
+                className="modal__input"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder={t('auth.mfaCodePlaceholder')}
+                value={code}
+                onChange={e => setCode(e.target.value)}
+                required
+                autoFocus
+              />
+            </>
+          )}
+
+          {error && (
+            <div className="modal__error">
+              <FiAlertCircle /> {error}
+            </div>
+          )}
+
+          {unverified && (
+            <button type="button" className="modal__linkbtn" onClick={handleResend} disabled={loading}>
+              <FiMail /> {t('auth.resend')}
             </button>
-            <button
-              className={`modal__tab ${mode === 'register' ? 'modal__tab--active' : ''}`}
-              onClick={() => switchMode('register')}
-            >
-              <FiUserPlus /> {t('auth.register')}
+          )}
+
+          {mode === 'login' && (
+            <button type="button" className="modal__linkbtn modal__linkbtn--muted"
+                    onClick={() => switchMode('forgot')}>
+              {t('auth.forgotPassword')}
             </button>
-          </div>
-        )}
+          )}
 
-        {!showTabs && (
-          <h2 className="modal__title">
-            {mode === 'mfa' && <FiShield className="heading-icon" />}
-            {title}
-          </h2>
-        )}
+          {mode === 'register' && (
+            <p className="modal__note">{t('auth.firstAdminNote')}</p>
+          )}
 
-        {info ? (
-          <div className="modal__success">
-            <FiCheckCircle className="modal__success-icon" />
-            <p>{info}</p>
-            <button className="modal__linkbtn" onClick={() => switchMode('login')}>
+          <button className="modal__submit" type="submit" disabled={loading}>
+            {loading
+              ? <><FiLoader className="spin" /> {t('auth.working')}</>
+              : mode === 'login'   ? t('auth.signIn')
+              : mode === 'register'? t('auth.createAccount')
+              : mode === 'forgot'  ? t('auth.forgotSubmit')
+              : mode === 'mfa'     ? t('auth.mfaSubmit')
+              : t('auth.resetSubmit')}
+          </button>
+
+          {(mode === 'forgot' || mode === 'reset' || mode === 'mfa') && (
+            <button type="button" className="modal__linkbtn modal__linkbtn--muted"
+                    onClick={() => switchMode('login')}>
               {t('auth.backToLogin')}
             </button>
-          </div>
-        ) : (
-          <form className="modal__form" onSubmit={handleSubmit}>
-            {needsEmail && (
-              <>
-                <label className="modal__label">{t('auth.email')}</label>
-                <input
-                  className="modal__input"
-                  type="email"
-                  placeholder={t('auth.emailPlaceholder')}
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </>
-            )}
-
-            {needsPw && (
-              <>
-                <label className="modal__label">
-                  {mode === 'reset' ? t('auth.newPassword') : t('auth.password')}
-                </label>
-                <input
-                  className="modal__input"
-                  type="password"
-                  placeholder={mode === 'login' ? '••••••••' : t('auth.passwordPlaceholderRegister')}
-                  value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  required
-                  autoFocus={mode === 'reset'}
-                />
-              </>
-            )}
-
-            {needsCode && (
-              <>
-                <p className="modal__note">{t('auth.mfaPrompt')}</p>
-                <label className="modal__label">{t('auth.mfaCode')}</label>
-                <input
-                  className="modal__input"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder={t('auth.mfaCodePlaceholder')}
-                  value={code}
-                  onChange={e => setCode(e.target.value)}
-                  required
-                  autoFocus
-                />
-              </>
-            )}
-
-            {error && (
-              <div className="modal__error">
-                <FiAlertCircle /> {error}
-              </div>
-            )}
-
-            {unverified && (
-              <button type="button" className="modal__linkbtn" onClick={handleResend} disabled={loading}>
-                <FiMail /> {t('auth.resend')}
-              </button>
-            )}
-
-            {mode === 'login' && (
-              <button type="button" className="modal__linkbtn modal__linkbtn--muted"
-                      onClick={() => switchMode('forgot')}>
-                {t('auth.forgotPassword')}
-              </button>
-            )}
-
-            {mode === 'register' && (
-              <p className="modal__note">{t('auth.firstAdminNote')}</p>
-            )}
-
-            <button className="modal__submit" type="submit" disabled={loading}>
-              {loading
-                ? <><FiLoader className="spin" /> {t('auth.working')}</>
-                : mode === 'login'   ? t('auth.signIn')
-                : mode === 'register'? t('auth.createAccount')
-                : mode === 'forgot'  ? t('auth.forgotSubmit')
-                : mode === 'mfa'     ? t('auth.mfaSubmit')
-                : t('auth.resetSubmit')}
-            </button>
-
-            {(mode === 'forgot' || mode === 'reset' || mode === 'mfa') && (
-              <button type="button" className="modal__linkbtn modal__linkbtn--muted"
-                      onClick={() => switchMode('login')}>
-                {t('auth.backToLogin')}
-              </button>
-            )}
-          </form>
-        )}
-      </div>
-    </div>
+          )}
+        </form>
+      )}
+    </Modal>
   )
 }

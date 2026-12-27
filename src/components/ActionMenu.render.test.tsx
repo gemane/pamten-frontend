@@ -86,6 +86,25 @@ describe('dismissal', () => {
     expect(screen.queryByText('Share')).toBeNull()
   })
 
+  it('gives the focus back to its button, on Escape and on a choice', async () => {
+    await open()
+    const trigger = screen.getByRole('button', { name: 'Actions' })
+    screen.getByRole('menuitem', { name: 'Report' }).focus()
+    await userEvent.keyboard('{Escape}')
+    expect(trigger).toHaveFocus()
+    await userEvent.click(trigger)
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Report' }))
+    expect(trigger).toHaveFocus()
+  })
+
+  it('leaves the focus where a click elsewhere puts it', async () => {
+    render(<input aria-label="elsewhere" />)
+    await open()
+    await userEvent.click(screen.getByLabelText('elsewhere'))
+    expect(screen.queryByText('Share')).toBeNull()
+    expect(screen.getByLabelText('elsewhere')).toHaveFocus()
+  })
+
   it('stays open when the click is inside it', async () => {
     await open()
     fireEvent.mouseDown(screen.getByText('Share'))

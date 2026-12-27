@@ -94,6 +94,15 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 }
 
 
+/** The tabs, in the order both navigations show them. */
+const TABS = [
+  { key: 'graph',    icon: FiSearch,   name: 'nav.graph' },
+  { key: 'map',      icon: FiGlobe,    name: 'nav.map' },
+  { key: 'coverage', icon: FiBookOpen, name: 'nav.coverage' },
+  { key: 'scraper',  icon: FiDatabase, name: 'nav.scraper' },
+  { key: 'settings', icon: FiSettings, name: 'settings.title' },
+]
+
 function AppInner() {
   const { user, logout } = useAuth()
   const { t } = useTranslation()
@@ -1122,6 +1131,22 @@ function AppInner() {
   // landmarks").
   const pictureName = activeTab === 'map' ? t('nav.map') : t('nav.graph')
 
+  // beside the logo on a desktop, along the bottom edge on a phone
+  const navigation = (className: string, button: string) => (
+    <nav className={className} aria-label={t('nav.main')}>
+      {TABS.map(({ key, icon: Icon, name }) => {
+        const open = key === activeTab
+        return (
+          <button key={key} className={`${button} ${open ? `${button}--active` : ''}`} title={t(name)}
+                  aria-current={open ? 'page' : undefined}
+                  onClick={key === 'graph' ? handleSearchTab : () => handleTabChange(key)}>
+            <Icon /><span>{t(name)}</span>
+          </button>
+        )
+      })}
+    </nav>
+  )
+
   return (
     <div className="app">
       <UpdateGate state={updateState} />
@@ -1155,13 +1180,7 @@ function AppInner() {
                   <span className="logo-sub">Ownership Graph</span>
                 </div>
               </div>
-              <nav className="tab-toggle" aria-label={t('nav.main')}>
-                <button className={`tab-btn ${activeTab === 'graph' ? 'tab-btn--active' : ''}`} onClick={handleSearchTab} title={t('nav.graph')}><FiSearch /><span>{t('nav.graph')}</span></button>
-                <button className={`tab-btn ${activeTab === 'map' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('map')} title={t('nav.map')}><FiGlobe /><span>{t('nav.map')}</span></button>
-                <button className={`tab-btn ${activeTab === 'coverage' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('coverage')} title={t('nav.coverage')}><FiBookOpen /><span>{t('nav.coverage')}</span></button>
-                <button className={`tab-btn ${activeTab === 'scraper' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('scraper')} title={t('nav.scraper')}><FiDatabase /><span>{t('nav.scraper')}</span></button>
-                <button className={`tab-btn ${activeTab === 'settings' ? 'tab-btn--active' : ''}`} onClick={() => handleTabChange('settings')} title={t('settings.title')}><FiSettings /><span>{t('settings.title')}</span></button>
-              </nav>
+              {navigation('tab-toggle', 'tab-btn')}
             </div>
           </header>
 
@@ -1423,25 +1442,7 @@ function AppInner() {
         )}
       </div>
 
-      {isMobile && (
-        <nav className="app-bottom-nav" aria-label={t('nav.main')}>
-          <button className={`bottom-nav-btn ${activeTab === 'graph' ? 'bottom-nav-btn--active' : ''}`} onClick={handleSearchTab}>
-            <FiSearch /><span>{t('nav.graph')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'map' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('map')}>
-            <FiGlobe /><span>{t('nav.map')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'coverage' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('coverage')}>
-            <FiBookOpen /><span>{t('nav.coverage')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'scraper' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('scraper')}>
-            <FiDatabase /><span>{t('nav.scraper')}</span>
-          </button>
-          <button className={`bottom-nav-btn ${activeTab === 'settings' ? 'bottom-nav-btn--active' : ''}`} onClick={() => handleTabChange('settings')}>
-            <FiSettings /><span>{t('settings.title')}</span>
-          </button>
-        </nav>
-      )}
+      {isMobile && navigation('app-bottom-nav', 'bottom-nav-btn')}
     </div>
   )
 }
