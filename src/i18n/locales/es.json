@@ -934,7 +934,7 @@
       "open_corporates": "más de 200 jurisdicciones"
     },
     "what": {
-      "sec_edgar": "Empresas cotizadas en EE. UU.: titulares del 5 % o más (13D/G y proxy statements), posiciones de grandes inversores (13F), consejeros y directivos (proxy statements, Forms 3 y 4), filiales (Exhibit 21) y adquisiciones. También los consejos de empresas privadas que captan capital (Form D).",
+      "sec_edgar": "Empresas cotizadas en EE. UU.: titulares del 5 % o más (13D/G y proxy statements), posiciones de grandes inversores (13F), consejeros y directivos (proxy statements, Forms 3, 4 y 5), filiales (Exhibits 21 y 8.1) y adquisiciones. También los consejos de empresas privadas que captan capital (Form D).",
       "bods_uk_psc": "Beneficiarios finales: las personas y empresas con control significativo sobre empresas registradas en el Reino Unido",
       "ch_officers": "Quién dirige una empresa británica: sus consejeros y miembros de LLP en ejercicio, con la fecha de nombramiento de cada uno",
       "bods_gleif": "Entidades jurídicas de todo el mundo con un LEI, y quién consolida a quién en sus cuentas",

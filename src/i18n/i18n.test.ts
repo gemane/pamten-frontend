@@ -86,3 +86,19 @@ describe('the reader is spoken to in one way', () => {
     expect(leafPaths(es).filter(p => formal.test(say(p)))).toEqual([])
   })
 })
+
+// "Forms 3, 4 and 5", "Exhibits 21 and 8.1": a form added to one language is easily forgotten in another
+// (backend findings item 439). The server's own sentence is held to the readers' list of forms by a test there.
+describe('the sentence of a source names the same filings in every language', () => {
+  const sentences = (locale: Record<string, unknown>) => (locale.coverage as { what: Record<string, string> }).what
+  const filings = (sentence: string) => sentence.match(/\bForm D\b|\d+(\.\d+)?[A-Z]?(\/[A-Z])?/g) ?? []
+
+  it.each(Object.keys(sentences(en)))('%s', source => {
+    expect(filings(sentences(de)[source])).toEqual(filings(sentences(en)[source]))
+    expect(filings(sentences(es)[source])).toEqual(filings(sentences(en)[source]))
+  })
+
+  it('sec_edgar', () => {
+    expect(filings(sentences(en).sec_edgar)).toEqual(['5', '13D/G', '13F', '3', '4', '5', '21', '8.1', 'Form D'])
+  })
+})

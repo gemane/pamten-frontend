@@ -934,7 +934,7 @@
       "open_corporates": "200+ jurisdictions"
     },
     "what": {
-      "sec_edgar": "US-listed companies: holders of 5 % and more (13D/G and proxy statements), large investors' positions (13F), directors and executives (proxy statements, Forms 3 and 4), subsidiaries (Exhibit 21) and acquisitions. Also the boards of private companies that raise money (Form D).",
+      "sec_edgar": "US-listed companies: holders of 5 % and more (13D/G and proxy statements), large investors' positions (13F), directors and executives (proxy statements, Forms 3, 4 and 5), subsidiaries (Exhibits 21 and 8.1) and acquisitions. Also the boards of private companies that raise money (Form D).",
       "bods_uk_psc": "Beneficial owners — the persons and companies with significant control over UK-registered companies",
       "ch_officers": "Who runs a UK company — its serving directors and LLP members, with the day each was appointed",
       "bods_gleif": "Legal entities worldwide that hold an LEI, and their accounting consolidation relationships (who consolidates whom)",
