@@ -57,7 +57,7 @@
     "scrapeSignIn": "Inicia sesión y verifica tu correo para buscar en fuentes externas.",
     "noResultsScrapeIn": "¿Sin coincidencias — buscar \"{{query}}\" en fuentes de {{country}}?",
     "alsoScrapeIn": "¿No es esta? Buscar \"{{query}}\" en fuentes de {{country}}",
-    "countryChipClear": "Buscando en {{country}} — haga clic para buscar en todos los países"
+    "countryChipClear": "Buscando en {{country}} — haz clic para buscar en todos los países"
   },
   "scrape": {
     "title": "Buscando {{company}} en las fuentes…",
@@ -121,6 +121,7 @@
     "votingPower": "Poder de voto",
     "role": "Rol",
     "indirect": "Participación indirecta (discontinua, en cualquier color)",
+    "member": "Miembro de un grupo",
     "voting_group": "Grupo de voto",
     "joint_filing": "Declaración conjunta"
   },
@@ -360,12 +361,12 @@
   },
   "mergeQuestion": {
     "title": "Esta persona es el resultado de una fusión",
-    "intro": "Antes de suprimir {{name}}: la persona se creó al fusionar dos registros. Si el aviso es correcto porque la fusión es errónea, deshaga la fusión en su lugar.",
+    "intro": "Antes de suprimir {{name}}: la persona se creó al fusionar dos registros. Si el aviso es correcto porque la fusión es errónea, deshaz la fusión en su lugar.",
     "undo": "Deshacer esta fusión",
     "confirm": "La fusión es correcta — suprimir",
     "close": "Cerrar",
     "undoError": "No se pudo deshacer la fusión.",
-    "confirmError": "No se pudo suprimir. Inténtelo de nuevo.",
+    "confirmError": "No se pudo suprimir. Inténtalo de nuevo.",
     "undone": "La fusión se ha deshecho: vuelven a ser dos personas.",
     "heldBack_one": "{{count}} elemento eliminado desde la fusión no se ha devuelto.",
     "heldBack_other": "{{count}} elementos eliminados desde la fusión no se han devuelto.",
@@ -444,9 +445,9 @@
       "narrative": "del texto corrido"
     },
     "readFromHint": {
-      "layout": "Leído del diseño de la página (una sangría, un encabezado, una tabla continuada), no de un campo etiquetado — compruebe la declaración.",
-      "prose": "Leído de una lista escrita como líneas de texto, no de un campo etiquetado ni de una tabla — compruebe la declaración.",
-      "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; compruebe la declaración."
+      "layout": "Leído del diseño de la página (una sangría, un encabezado, una tabla continuada), no de un campo etiquetado — comprueba la declaración.",
+      "prose": "Leído de una lista escrita como líneas de texto, no de un campo etiquetado ni de una tabla — comprueba la declaración.",
+      "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; comprueba la declaración."
     },
     "countedInRead": {
       "table": "un modelo de lenguaje, de las notas de la tabla de propiedad de la empresa",
@@ -601,7 +602,7 @@
     "refreshPartAcqDated_other": "{{count}} participaciones ahora con fecha y precio",
     "refreshPartCooldown": "fuentes en espera (actualizado recientemente)",
     "refreshNotifyTitle": "Owlgraph — actualización finalizada",
-    "refreshPartStillRunning": "el servidor sigue procesando una fuente; vuelva a abrir la empresa en unos minutos",
+    "refreshPartStillRunning": "el servidor sigue procesando una fuente; vuelve a abrir la empresa en unos minutos",
     "refreshPartRecovered": "recuperado del registro de ejecuciones del servidor tras perderse la conexión",
     "refreshPartInProgress": "otra actualización de esta empresa sigue en curso",
     "treeTruncated": "El árbol es grande: se muestran las primeras {{count}} empresas",

@@ -121,6 +121,7 @@
     "votingPower": "Voting power",
     "role": "Role",
     "indirect": "Indirect holding (dashed, in any colour)",
+    "member": "Member of a group",
     "voting_group": "Voting group",
     "joint_filing": "Joint filing"
   },

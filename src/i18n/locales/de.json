@@ -121,6 +121,7 @@
     "votingPower": "Stimmrecht",
     "role": "Rolle",
     "indirect": "Indirekte Beteiligung (gestrichelt, in jeder Farbe)",
+    "member": "Mitglied einer Gruppe",
     "voting_group": "Stimmrechtsgruppe",
     "joint_filing": "Gemeinsame Meldung"
   },

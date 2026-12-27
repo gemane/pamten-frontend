@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiInfo } from 'react-icons/fi'
-import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
+import { BOX_KINDS, ENTITY_COLORS, boxLabel } from '../utils/entityColors'
 
 export default function GraphLegend() {
   const { t } = useTranslation()
@@ -32,15 +32,15 @@ export default function GraphLegend() {
         <div className="graph-legend__panel" tabIndex={0} role="group" aria-labelledby="graph-legend">
           <div className="graph-legend__section">{t('legend.nodes')}</div>
           {/* Driven from the shared palette so the key cannot describe colours
-              the graph no longer draws. Person last, matching the graph's rule
-              order, and round like its node. */}
-          {[...['company'], ...ENTITY_SUBTYPES, 'person'].map(type => (
-            <div className="graph-legend__row" key={type}>
+              the graph no longer draws, each in its box's shape: a person round,
+              a group a diamond. */}
+          {BOX_KINDS.map(kind => (
+            <div className="graph-legend__row" key={kind}>
               <span
-                className={`graph-legend__node graph-legend__node--${type}`}
-                style={{ background: ENTITY_COLORS[type].fillVar, borderColor: ENTITY_COLORS[type].borderVar }}
+                className={`graph-legend__node graph-legend__node--${kind}`}
+                style={{ background: ENTITY_COLORS[kind].fillVar, borderColor: ENTITY_COLORS[kind].borderVar }}
               />
-              {t(`legend.${type}`)}
+              {boxLabel(t, kind)}
             </div>
           ))}
 
@@ -51,7 +51,7 @@ export default function GraphLegend() {
           <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--votes" />{t('legend.votingPower')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--indirect" />{t('legend.indirect')}</div>
           <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--role" />{t('legend.role')}</div>
-
+          <div className="graph-legend__row"><span className="graph-legend__edge graph-legend__edge--member" />{t('legend.member')}</div>
         </div>
       )}
     </div>

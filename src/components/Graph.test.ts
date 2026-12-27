@@ -4,6 +4,8 @@ import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { GraphElement } from '../types'
 import { token } from '../styles/tokens'
+import { ENTITY_COLORS } from '../utils/entityColors'
+import { legendItems } from '../utils/exportPng'
 
 const ruleFor = (selector: string) =>
   buildStylesheet('dark').find(r => (r as { selector: string }).selector === selector)
@@ -114,6 +116,46 @@ describe('buildStylesheet — a person who has died', () => {
     const fake = (label: string, raw: object) => ({ data: (k: string) => (k === 'label' ? label : raw) })
     expect(rule.style.label(fake('Compaq', { dissolved_on: '2002-00-00' }))).toBe('Compaq\n\u2020 2002')
     expect(rule.style.label(fake('Apple Inc.', {}))).toBe('Apple Inc.')
+  })
+})
+
+// A legend is a promise about the picture. Twice the code said amber and the graph drew something else: the
+// group was missing from the list its colour rule is made from, and the rule for its members' lines stood
+// before the rule for every line (backend findings item 438). So the style a box ends up with is compared.
+describe('the legend shows what the graph draws', () => {
+  const box = (id: string, data: Record<string, unknown>) =>
+    ({ data: { id, label: id, nodeType: 'entity', raw: {}, ...data } }) as unknown as GraphElement
+  const line = (id: string, data: Record<string, unknown>) =>
+    ({ data: { id, source: 'company', target: 'person', label: '', edgeType: 'owns', edgeDir: 'out', ...data } }) as unknown as GraphElement
+  const boxes = Object.keys(ENTITY_COLORS).map(kind => box(kind, kind === 'person' ? { nodeType: 'person' } : { entitySubtype: kind }))
+  const lines = [...['full', 'majority', 'minority', 'controlling'].map(type => line(type, { ownershipType: type })),
+    ...['votes', 'role', 'member'].map(type => line(type, { edgeType: type })),
+    line('indirect', { ownershipType: 'majority', directOrIndirect: 'indirect' })]
+  const rgb = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(',')})`
+
+  it.each(['dark', 'light'] as const)('%s', async theme => {
+    const cytoscape = (await import('cytoscape')).default
+    const cy = cytoscape({ headless: true, styleEnabled: true, elements: [...boxes, ...lines] as never, style: buildStylesheet(theme) as never })
+    const drawn = (id: string, ...names: string[]) => names.map(name => cy.$id(id).style(name))
+    const key = (el: GraphElement) => legendItems([el], name => name, theme)
+    for (const el of boxes) {
+      const [item] = key(el)
+      if (item.kind !== 'node') throw new Error('a box is a node')
+      expect(drawn(el.data.id, 'background-color', 'border-color', 'shape'), el.data.id)
+        .toEqual([rgb(item.fill), rgb(item.border), item.shape === 'circle' ? 'ellipse' : item.shape ?? 'roundrectangle'])
+    }
+    for (const el of lines.slice(0, -1)) {
+      const [item] = key(el)
+      if (item.kind !== 'line') throw new Error('a line is a line')
+      expect(drawn(el.data.id, 'line-color', 'target-arrow-color', 'line-style'), el.data.id)
+        .toEqual([rgb(item.color), rgb(item.color), item.dotted ? 'dotted' : item.dashed ? 'dashed' : 'solid'])
+    }
+    // the dashes say indirect, the colour is the holding's own: the legend's sample is neutral
+    expect(drawn('indirect', 'line-color', 'line-style')).toEqual([rgb(token('ownership-majority', theme)), 'dashed'])
+    // a group is no company, and a member holds nothing by its line: no arrow
+    expect(drawn('voting_group', 'border-style')).toEqual(['dashed'])
+    expect(drawn('member', 'target-arrow-shape')).toEqual(['none'])
+    expect(drawn('majority', 'target-arrow-shape')).toEqual(['triangle'])
   })
 })
 

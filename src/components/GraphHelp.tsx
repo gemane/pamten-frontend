@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiFlag, FiMousePointer, FiTrendingUp } from 'react-icons/fi'
-import { ENTITY_COLORS, ENTITY_SUBTYPES } from '../utils/entityColors'
+import { BOX_KINDS, ENTITY_COLORS, boxLabel } from '../utils/entityColors'
 import { pinFill, type MapBasis } from '../utils/mapBasis'
 import CorroborationBadge from './CorroborationBadge'
 import OwnershipBadge from './OwnershipBadge'
@@ -57,11 +57,11 @@ export default function GraphHelp() {
       <h2 className="coverage__heading">{t('coverage.help.title')}</h2>
 
       <Group id="help-graph" title={t('coverage.help.inGraph')}>
-        <HelpItem wide sample={['company', ...ENTITY_SUBTYPES, 'person', 'voting_group'].map(kind => (
+        <HelpItem wide sample={BOX_KINDS.map(kind => (
           <span key={kind} className="help-kind">
             <span className={`graph-legend__node graph-legend__node--${kind}`}
                   style={{ background: ENTITY_COLORS[kind].fillVar, borderColor: ENTITY_COLORS[kind].borderVar }} />
-            {t(`legend.${kind}`)}
+            {boxLabel(t, kind)}
           </span>
         ))}>{t('coverage.help.shapes')}</HelpItem>
         <HelpItem sample={[1, 2].map(size => (

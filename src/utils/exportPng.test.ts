@@ -27,7 +27,7 @@ const GRAPH = 'graph' as unknown as CanvasImageSource
 const LOGO = 'logo' as unknown as CanvasImageSource
 const legend: LegendItem[] = [
   { kind: 'node', label: 'Company', fill: '#4A90D9', border: '#2d6aa8' },
-  { kind: 'node', label: 'Person', fill: '#27AE60', border: '#1a7a42', round: true },
+  { kind: 'node', label: 'Person', fill: '#27AE60', border: '#1a7a42', shape: 'circle' },
   { kind: 'line', label: 'Minority', color: '#F39C12' },
   { kind: 'line', label: 'Role', color: '#6c7ae0', dashed: true },
 ]
@@ -230,6 +230,20 @@ describe('the export is set in the app\'s type', () => {
     const dash = (colour: string) => calls.find(c => c.op === 'stroke' && c.strokeStyle === colour)!.dash
     expect(dash('#111111')[0]).toBeLessThan(dash('#222222')[0])
   })
+
+  it('draws a group as a diamond with a dashed border, and the box after it solid', () => {
+    const { ctx, calls } = recorder()
+    drawExport(ctx, exportLayout(graph), { graph: GRAPH, logo: LOGO }, { ...text, legend: [
+      { kind: 'node', label: 'Group', fill: '#111111', border: '#222222', shape: 'diamond' }, { kind: 'node', label: 'Company', fill: '#333333', border: '#444444' }] })
+    const filled = calls.findIndex(c => c.op === 'fill' && c.fillStyle === '#111111')
+    const [top, right, bottom, left] = calls.slice(0, filled).filter(c => c.op === 'moveTo' || c.op === 'lineTo').map(c => c.args as number[])
+    expect([top[0], left[1]]).toEqual([bottom[0], right[1]])          // on its point
+    expect((left[0] + right[0]) / 2).toBeCloseTo(top[0])
+    expect(right[0] - left[0]).toBeCloseTo(bottom[1] - top[1])
+    const border = (colour: string) => calls.find(c => c.op === 'stroke' && c.strokeStyle === colour)!.dash
+    expect(border('#222222')).toHaveLength(2)
+    expect(border('#444444')).toEqual([])
+  })
 })
 
 describe('legendItems — only what the picture draws', () => {
@@ -241,9 +255,9 @@ describe('legendItems — only what the picture draws', () => {
   it('names the node types present, company first and person last, in the palette\'s colours', () => {
     const items = legendItems([n('p', { nodeType: 'person' }), n('h', { entitySubtype: 'holding' }), n('c'), n('odd', { entitySubtype: 'spaceship' })], t)
     expect(items).toEqual([
-      { kind: 'node', label: 'legend.company', fill: ENTITY_COLORS.company.fill, border: ENTITY_COLORS.company.border, round: false },
-      { kind: 'node', label: 'legend.holding', fill: ENTITY_COLORS.holding.fill, border: ENTITY_COLORS.holding.border, round: false },
-      { kind: 'node', label: 'legend.person', fill: ENTITY_COLORS.person.fill, border: ENTITY_COLORS.person.border, round: true },
+      { kind: 'node', label: 'legend.company', fill: ENTITY_COLORS.company.fill, border: ENTITY_COLORS.company.border },
+      { kind: 'node', label: 'legend.holding', fill: ENTITY_COLORS.holding.fill, border: ENTITY_COLORS.holding.border },
+      { kind: 'node', label: 'legend.person', fill: ENTITY_COLORS.person.fill, border: ENTITY_COLORS.person.border, shape: 'circle' },
     ])
   })
 
@@ -262,6 +276,24 @@ describe('legendItems — only what the picture draws', () => {
     expect(lit.find(i => i.label === 'legend.fullMajority')).toMatchObject({ color: token('ownership-majority', 'light') })
     expect(token('role', 'light')).not.toBe(token('role'))
     expect((items.find(i => i.label === 'legend.fullMajority') as { dashed?: boolean }).dashed).toBeUndefined()
+  })
+
+  it('gives every kind of box its own name and colour: none is counted as a company', () => {
+    for (const [kind, colour] of Object.entries(ENTITY_COLORS)) {
+      const items = legendItems([n('x', kind === 'person' ? { nodeType: 'person' } : { entitySubtype: kind })], t)
+      expect(items, kind).toMatchObject([{ kind: 'node', label: `legend.${kind}`, fill: colour.fill, border: colour.border }])
+    }
+  })
+
+  it('calls a group what it is in this picture, a diamond, and names the line of its members', () => {
+    const g = (id: string, kind?: string) => n(id, { entitySubtype: 'voting_group', raw: { kind } })
+    const names = (...els: GraphElement[]) => legendItems(els, t).map(i => i.label)
+    expect(names(g('j', 'joint_filing'))).toEqual(['legend.joint_filing'])
+    expect(names(g('v', 'voting_pact'))).toEqual(['legend.voting_group'])
+    expect(names(g('j', 'joint_filing'), g('v', 'voting_pact'), n('c'), n('p', { nodeType: 'person' }), e('p', 'j', { edgeType: 'member' })))
+      .toEqual(['legend.company', 'legend.voting_group / legend.joint_filing', 'legend.person', 'legend.member'])
+    expect(legendItems([g('j', 'joint_filing')], t)).toMatchObject([{ shape: 'diamond' }])
+    expect(legendItems([e('p', 'j', { edgeType: 'member' })], t)).toEqual([{ kind: 'line', label: 'legend.member', color: token('entity-group'), dotted: true }])
   })
 
   it('leaves out what is not there: a controlling-only graph has no minority line', () => {

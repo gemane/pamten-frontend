@@ -77,3 +77,12 @@ describe('i18n locale completeness', () => {
     expect(orphan, `Orphan keys in es.json: ${orphan.join(', ')}`).toHaveLength(0)
   })
 })
+
+// The Spanish texts say "tú". Seven of them said "usted" until December 2026 (backend findings item 438).
+describe('the reader is spoken to in one way', () => {
+  it('es.json says "tú"', () => {
+    const say = (p: string) => p.split('.').reduce((o: unknown, k) => (o as Record<string, unknown>)[k], es) as string
+    const formal = /\b(ustedes|usted|haga clic|deshaga|compruebe|inténtelo|introduzca|seleccione|pulse|verifique|vuelva a (abrir|cargar|intentar|iniciar))\b/i
+    expect(leafPaths(es).filter(p => formal.test(say(p)))).toEqual([])
+  })
+})

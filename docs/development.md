@@ -162,15 +162,15 @@ without an entry:
 - **every element with a `title` that is no control**, in every component: all its classes
   must be shown in the help;
 - **every rule of the graph's stylesheet** (`buildStylesheet`): a new line style or box style
-  must have its sample.
+  must have its sample (`src/test/graphStyles.ts` says which).
 
-What needs no entry stands in the test's two lists with the reason ("the address in full,
-where the line is cut off"). The test does not see a mark that has neither, such as a new
+What needs no entry stands in a list with the reason ("the address in full, where the line
+is cut off"). The test does not see a mark that has neither, such as a new
 colour of a pin on the map: write its entry unasked.
 
 - **The sample is the app's own**, its component (`OwnershipBadge`) or its class, never a
-  copy: it cannot look different from what it explains. The lines are the samples of the
-  graph's legend (`.graph-legend__edge--…` in `graph.css`).
+  copy: it cannot look different from what it explains. The boxes and lines are the samples
+  of the graph's legend (`.graph-legend__…` in `graph.css`).
 - **The text says what it means for the reader**, above all whether the number is in the
   total, in one or two sentences. The name of a button or a label is passed in
   (`{{allLevels}}`), or it is another one after the next change of words.
@@ -179,6 +179,22 @@ colour of a pin on the map: write its entry unasked.
 
 A new source needs its sentence in the three languages too, `coverage.what.<name>`; until
 then its card shows the server's English one.
+
+### A new box or line in the graph
+
+- **A kind of box joins two lists** in `utils/entityColors.ts`: `ENTITY_COLORS` and
+  `ENTITY_SUBTYPES`. The rules that colour it, the ⓘ legend, the exported picture and the
+  help are made from them.
+- **A rule for a line stands after the rule for every line** (`selector: 'edge'`). In
+  Cytoscape the last rule that fits wins, not the more exact one.
+- **It gets a row in the ⓘ legend,** or `GraphLegend.test.tsx` names the reason why the help
+  is enough.
+
+`Graph.test.ts` ("the legend shows what the graph draws") compares the style a box or a line
+ends up with to its sample, because reading the rules is not enough. A 13D group was meant to
+be amber, and every text and sample said so; until December 2026 its diamond was drawn in a
+company's blue, since it had joined the first list only, and its members' lines in the grey of
+any line and with an arrow, since their rule stood too early (backend findings item 438).
 
 ## Security updates
 
@@ -389,8 +405,8 @@ be used while a dialog is open is another matter: *Names, states and dialogs*, a
 stylesheet; it reads the same tokens through `token()`: its colours, its weights
 (`--font-weight-*`) and its small sizes (`--font-size-*`). Only the brand name and the
 company's title state their own size. The legend draws a thing as the graph draws it: a
-rounded square for a company, a circle for a person, a dashed or dotted line where the
-graph's is. A colour the graph writes as text (a voting-power percentage) needs a value
+rounded square for a company, a circle for a person, a diamond with a dashed border for a
+13D group, a dashed or dotted line where the graph's is. A colour the graph writes as text (a voting-power percentage) needs a value
 for each theme.
 
 ### A line's label in the graph
