@@ -591,7 +591,14 @@
 .coverage__fresh--muted { color: var(--text-faint); }
 .coverage__note { font-size: var(--font-size-sm); color: var(--text-faint); margin-top: 14px; line-height: var(--line-relaxed); }
 .coverage__paused { font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); text-transform: uppercase; padding: 1px 6px; border-radius: var(--radius-sm); color: var(--text-warning); background: var(--surface-warning); }
-.coverage__help { margin-bottom: 14px; }
+.coverage__help { margin-bottom: 24px; }
+/* the page's two parts, the help and the sources; a jump leaves a little room above a heading */
+:is(.coverage__heading, .graph-help__group) { scroll-margin-top: 12px; }
+.coverage__heading { font-size: var(--font-size-lg); font-weight: var(--font-weight-bold); margin: 0 0 6px; color: var(--text); }
+.coverage__jump { display: flex; flex-wrap: wrap; gap: 10px 8px; margin-bottom: 20px; }
+.coverage__jump-btn { padding: 4px 10px; font-size: var(--font-size-sm); color: var(--text-link); background: none; border: 1px solid var(--border-soft); border-radius: var(--radius-pill); cursor: pointer; transition: background var(--duration-fast); }
+.coverage__jump-btn:hover { background: var(--surface-hover); }
+.coverage__about { margin-bottom: 14px; }
 
 /* Per-source data-mode chip beside the enable toggle */
 .source-mode { flex-shrink: 0; font-size: var(--font-size-2xs); font-weight: var(--font-weight-bold); letter-spacing: var(--tracking-slight); padding: 4px 10px; border-radius: var(--radius-md); cursor: pointer; transition: filter var(--duration-fast); }
@@ -601,20 +608,26 @@
 .source-mode:hover:not(:disabled) { filter: brightness(1.35); }
 .source-mode:disabled { opacity: var(--opacity-disabled); cursor: not-allowed; }
 
-/* Graph help glossary (Data page) — and the feedback block in Settings */
+/* The help on the Data page: a mark as the app draws it, and what it means. The marks bring
+   their own classes (panel, timeline, graph legend, map); here is only what lays them out. */
+.graph-help__group { margin: 20px 0 10px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--tracking-wide); color: var(--text-faint); }
 .help-glossary { display: flex; flex-direction: column; gap: 10px; }
-.help-item { display: flex; align-items: center; gap: 12px; }
-.help-sample { flex-shrink: 0; min-width: 96px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.help-item { display: grid; grid-template-columns: 108px 1fr; align-items: center; gap: 12px; }
+.help-item--wide { grid-template-columns: 1fr; gap: 6px; }
+.help-sample { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; font-size: var(--font-size-md); }
+/* a badge is one line in a row; in this narrow column a long one wraps instead of running over */
+.help-sample > * { max-width: 100%; margin: 0; white-space: normal; }
 .help-text { font-size: var(--font-size-md); color: var(--text-muted); line-height: var(--line-normal); }
-.help-dot { width: 13px; height: 13px; border-radius: var(--radius-round); border: 2px solid; display: inline-block; }
+.help-item--wide .help-sample { gap: 6px 12px; }
+.help-kind { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-sm); color: var(--text-body); }
+.help-box--large { width: 28px; height: 20px; }
 .help-stale { font-size: var(--font-size-md); color: var(--text-muted); }
 .help-marker { color: var(--text-warning); font-size: var(--font-size-lg); }
-/* The examples are drawn in the graph's own colours (tokens.css), so the help shows
-   what the canvas shows. */
-.help-edge { display: inline-block; width: 34px; border-top: 2px solid var(--edge-parent); }
-/* an indirect holding: the dashes are the sign, the colour is the holding's own */
-.help-edge--dashed { border-top-style: dashed; border-top-color: var(--text-muted); }
-.help-edge--votes { border-top-style: dashed; border-top-width: 3px; border-top-color: var(--edge-votes); }
+.help-icon { display: inline-flex; color: var(--steel); }
+/* the map's pins: the company itself a little larger; a ring where only the country is known */
+.help-pin--main { width: 10px; height: 10px; }
+.help-pin--ring { width: 10px; height: 10px; border: 2px solid currentColor; background: color-mix(in srgb, currentColor 25%, transparent); }
+.help-shade { width: 80px; height: 12px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--map-count-low), var(--accent)); }
 .help-feedback-text { font-size: var(--font-size-md); color: var(--text-muted); margin: 0 0 10px; }
 .help-feedback-btn { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-md); font-weight: var(--font-weight-semibold); color: var(--text-link); background: var(--surface-hover); border: 1px solid var(--border-info); border-radius: var(--radius-md); padding: 8px 14px; text-decoration: none; }
 .help-feedback-btn:hover { filter: brightness(1.2); }
@@ -623,10 +636,6 @@
 .settings-group { margin-bottom: 26px; }
 .settings-group__label { font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--tracking-wide); color: var(--grey); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border-soft); }
 .settings-group .settings-section { margin-bottom: 16px; }
-/* The help glossary's own title (section-title typography without the
-   settings-* class), so it can sit on any page. */
-.graph-help__title { margin: 0 0 12px; font-size: var(--font-size-xs); font-weight: var(--font-weight-bold); text-transform: uppercase; letter-spacing: var(--tracking-wide); color: var(--text-faint); }
-
 /* Build version under the legal links in Settings: small, quiet, selectable. */
 .settings-version {
   margin: 12px 0 0;

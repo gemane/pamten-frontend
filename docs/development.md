@@ -150,6 +150,36 @@ own.) What to know about it:
   ended while the panel was still loading, and "there is no such button" was asked of an
   empty panel.
 
+## A new mark needs an entry in the help
+
+The Data tab explains every mark that does not say in words what it means
+(`components/GraphHelp.tsx`): a colour, a shape, a line or a symbol, and a word whose
+explanation is a hint on hover, because a phone has no hover. The list was kept by hand, and
+in December 2026 it explained eleven marks while the app drew three times as many (backend
+findings item 437). Since then `GraphHelp.test.tsx` reads the code and fails on a mark
+without an entry:
+
+- **every element with a `title` that is no control**, in every component: all its classes
+  must be shown in the help;
+- **every rule of the graph's stylesheet** (`buildStylesheet`): a new line style or box style
+  must have its sample.
+
+What needs no entry stands in the test's two lists with the reason ("the address in full,
+where the line is cut off"). The test does not see a mark that has neither, such as a new
+colour of a pin on the map: write its entry unasked.
+
+- **The sample is the app's own**, its component (`OwnershipBadge`) or its class, never a
+  copy: it cannot look different from what it explains. The lines are the samples of the
+  graph's legend (`.graph-legend__edge--…` in `graph.css`).
+- **The text says what it means for the reader**, above all whether the number is in the
+  total, in one or two sentences. The name of a button or a label is passed in
+  (`{{allLevels}}`), or it is another one after the next change of words.
+- **A sample too long for its column** goes above its text (`wide`). German is the longest:
+  "12 Tochtergesellschaften".
+
+A new source needs its sentence in the three languages too, `coverage.what.<name>`; until
+then its card shows the server's English one.
+
 ## Security updates
 
 **Security updates** (since 2026-10-24). The CI job `Dependency audit` runs `npm audit` on every push and PR: production dependencies at high or critical fail the job (that is what ships — the web bundle and the Android app), the dev tree (vite, vitest, the Capacitor CLI) only warns, since those advisories are frequent and reach no user. It is not a required check, so an advisory without a fixed release does not block unrelated work. Dependabot opens a PR against `develop` for a locked package with a known vulnerability (`.github/dependabot.yml`: security updates only, no version-bump PRs). To clear a finding by hand run `npm audit fix` — with a current npm (`npx -y npm@latest audit fix`) if the installed one crashes in its peer resolver, and never with `--legacy-peer-deps`, which drops peer packages such as `@testing-library/dom` from the lock. When the only fix `npm audit` offers is a breaking change to the package that pulls the vulnerable one in, pin the patched version under that package in `overrides` instead — e.g. `"xcode": { "uuid": "^11.1.1" }` (2026-10-27, GHSA-w5hq-g745-h8pq: the Capacitor CLI's `xcode@3` locks `uuid@7`, and the offered fix was a CLI downgrade; `xcode` only calls `uuid.v4()`, which 11 still exports for `require`). Also `"tar": "^8.1.0"` (2026-12-03, Dependabot alerts 8–10 and 14–27, fifteen of them high: path escapes through symlinks, PAX header forgery, extraction deadlocks; every fix is in tar 8.0.x). The Capacitor CLI asks for `tar@^7.5.3`, and its newest release (9.0.0) still does, so only an override reaches 8. The CLI makes one call, `tar.extract({ file, cwd })`, on its own bundled template archives (`util/template.js`, `util/spm.js`); all five of them unpack to the same files with the same modes under 7.5.22 and 8.1.0, and `npx cap sync android` runs through. tar 8 needs Node 22, which every workflow uses. Check this override again when the CLI moves to tar 8 itself.

@@ -4,7 +4,7 @@ import { FiExternalLink } from 'react-icons/fi'
 import { getScraperSources, getScraperHealth, getStats } from '../services/api'
 import { ago } from '../utils/relativeTime'
 import { formatDate } from '../utils/dates'
-import GraphHelp from './GraphHelp'
+import GraphHelp, { HelpItem } from './GraphHelp'
 import type { ScraperSource, ScraperHealth } from '../types'
 
 /** The public coverage page — the OpenCorporates lesson, second half: state
@@ -13,6 +13,21 @@ import type { ScraperSource, ScraperHealth } from '../types'
  *  data assembled from three public endpoints; no role gating anywhere. */
 
 interface Stats { companies: number; people: number; relationships: number; sources: number }
+
+/** The parts of the page, for the links at its top: the heading's id and its words. */
+const PARTS = [
+  ['help-graph', 'coverage.help.inGraph'], ['help-rows', 'coverage.help.inRows'],
+  ['help-timeline', 'coverage.help.inTimeline'], ['help-map', 'coverage.help.onMap'],
+  ['data-sources', 'scraper.sourcesTitle'],
+] as const
+
+/** To a heading further down, with the focus, so that a screen reader goes along. Not an
+ *  `<a href="#…">`: what stands after the # is the app's own route. */
+function jumpTo(id: string) {
+  const heading = document.getElementById(id)
+  heading?.scrollIntoView?.()
+  heading?.focus({ preventScroll: true })
+}
 
 function Freshness({ source, health }: { source: ScraperSource; health: ScraperHealth | null }) {
   const { t, i18n } = useTranslation()
@@ -62,6 +77,12 @@ export default function CoveragePage() {
         </div>
       )}
 
+      <nav className="coverage__jump" aria-label={t('coverage.onThisPage')}>
+        {PARTS.map(([id, words]) => (
+          <button key={id} type="button" className="coverage__jump-btn" onClick={() => jumpTo(id)}>{t(words)}</button>
+        ))}
+      </nav>
+
       {/* Above the cards on purpose: the source list below grows with every
           new scraper, and the note under it is a caveat, not a place a
           reader looks for help. */}
@@ -69,12 +90,19 @@ export default function CoveragePage() {
         <GraphHelp />
       </div>
 
+      <h2 id="data-sources" tabIndex={-1} className="coverage__heading">{t('scraper.sourcesTitle')}</h2>
+      <p className="coverage__intro">{t('scraper.sourcesIntro')}</p>
+      <dl className="help-glossary coverage__about">
+        <HelpItem wide sample={<span className="coverage__kind">{t('scraper.sourceKind.instant')}</span>}>{t('coverage.about.instant')}</HelpItem>
+        <HelpItem wide sample={<span className="coverage__kind">{t('scraper.sourceKind.bulk')}</span>}>{t('coverage.about.bulk')}</HelpItem>
+        <HelpItem wide sample={<span className="coverage__paused">{t('coverage.claimsOnly')}</span>}>{t('coverage.about.claimsOnly')}</HelpItem>
+      </dl>
       <div className="coverage__cards">
         {ordered.map(s => (
           <div key={s.name} className="coverage__card">
             <div className="coverage__card-head">
               <span className="coverage__name">{s.label || s.name}</span>
-              {s.region && <span className="coverage__region">{s.region}</span>}
+              {s.region && <span className="coverage__region">{t(`coverage.where.${s.name}`, { defaultValue: s.region })}</span>}
               {s.url && (
                 <a className="coverage__link" href={s.url} target="_blank" rel="noreferrer"
                    aria-label={s.label || s.name}>
@@ -82,12 +110,14 @@ export default function CoveragePage() {
                 </a>
               )}
             </div>
-            {s.coverage && <p className="coverage__what">{s.coverage}</p>}
+            {/* In the reader's language; a source this version has no words for yet
+                comes with the server's own sentence, in English. */}
+            {s.coverage && <p className="coverage__what">{t(`coverage.what.${s.name}`, { defaultValue: s.coverage })}</p>}
             <div className="coverage__meta">
               {s.quality && (
                 <span className="coverage__quality">
                   {t(`scraper.quality.${s.quality}`, { defaultValue: s.quality })}
-                  {s.credibility != null && <span className="coverage__score"> · {s.credibility}</span>}
+                  {s.credibility != null && <span className="coverage__score"> · {s.credibility}/100</span>}
                 </span>
               )}
               {s.kind && <span className="coverage__kind">{t(`scraper.sourceKind.${s.kind}`, { defaultValue: s.kind })}</span>}

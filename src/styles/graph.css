@@ -197,7 +197,7 @@
 /* The samples: which line, in the legend's own words. A dashed one is a top border. */
 .graph-legend__section--next { margin-top: 10px; }
 .graph-legend__node--person { border-radius: var(--radius-round); }
-.graph-legend__node--voting_group { transform: rotate(45deg); }   /* the graph's diamond */
+.graph-legend__node--voting_group { transform: rotate(45deg) scale(0.85); border-style: dashed; border-radius: 0; }   /* the graph's diamond */
 .graph-legend__edge--majority    { background: var(--ownership-majority); }
 .graph-legend__edge--minority    { background: var(--ownership-minority); }
 .graph-legend__edge--controlling { background: var(--ownership-controlling); }
@@ -205,6 +205,13 @@
 .graph-legend__edge--votes    { border-top-color: var(--edge-votes); }
 .graph-legend__edge--indirect { border-top-color: var(--text-muted); }
 .graph-legend__edge--role     { border-top-color: var(--role); }
+/* The lines the legend leaves to the help on the Data page (GraphHelp), in the look Graph.tsx gives them. */
+.graph-legend__edge--unstated { background: var(--edge); }
+.graph-legend__edge--member   { border-top: 3px dotted var(--entity-group); }
+.graph-legend__edge--dual     { background: repeating-linear-gradient(90deg, var(--role) 0 6px, var(--ownership-majority) 6px 12px); }
+.graph-legend__edge--stale    { background: color-mix(in srgb, var(--ownership-majority) 35%, transparent); }
+.graph-legend__edge--unknown  { border-top: 2px dashed color-mix(in srgb, var(--ownership-majority) 35%, transparent); }
+.graph-legend__edge--coholder { background: color-mix(in srgb, var(--ownership-majority) 30%, transparent); }
 
 /* ── Graph export button ────────────────────────────────── */
 /* ── Action menus (the ⋮ beside a name, and the row context menu) ──────────
