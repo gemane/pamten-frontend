@@ -462,7 +462,7 @@ describe('the tree is in the panel\'s order', () => {
   it('alphabetical where no stake is stated — whatever order the elements arrive in, however wide the names', () => {
     const names = ['Zeta Holdings International Limited', 'Alpha', 'Mu Media Pty Ltd', 'Beta Broadcasting Corporation of America',
                    'Omega', 'Gamma Newspapers', 'Delta', 'Kappa Publishing Group Limited', 'Eta', 'Theta Digital']
-    const els = labelled(names.map((n, i) => ['c', `s${i}`, null]), Object.fromEntries(names.map((n, i) => [`s${i}`, n])))
+    const els = labelled(names.map((_, i) => ['c', `s${i}`, null]), Object.fromEntries(names.map((n, i) => [`s${i}`, n])))
     const read = readingOrder(els, 'c', 'c').map(id => names[Number(id.slice(1))])
     expect(read).toEqual([...names].sort((a, b) => a.localeCompare(b)))
   })

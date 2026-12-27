@@ -90,7 +90,7 @@ interface TimelineEvent {
  *  'share_merger' names the other company, which a Form 425 named and the
  *  8-K too — shares were issued for it; 'completion' says only that an
  *  acquisition or a sale closed. `source_url` is the 8-K. */
-export interface ShareDeal {
+interface ShareDeal {
   day: string
   kind: 'share_merger' | 'completion'
   other_cik?: string | null

@@ -7,11 +7,11 @@
  *  "Status" is derived here: the latest entry of a type, when it is in
  *  progress, is the company's current state. */
 
-export const LEGAL_EVENT_TYPES = ['liquidation', 'bankruptcy', 'insolvency', 'voluntary_arrangement'] as const
-export type LegalEventType = typeof LEGAL_EVENT_TYPES[number]
-export type LegalEventStatus = 'in_progress' | 'completed' | 'withdrawn_cancelled'
+const LEGAL_EVENT_TYPES = ['liquidation', 'bankruptcy', 'insolvency', 'voluntary_arrangement'] as const
+type LegalEventType = typeof LEGAL_EVENT_TYPES[number]
+type LegalEventStatus = 'in_progress' | 'completed' | 'withdrawn_cancelled'
 
-export interface LegalEvent {
+interface LegalEvent {
   event: LegalEventType
   status: LegalEventStatus
   /** the event's own day, when the register states one */

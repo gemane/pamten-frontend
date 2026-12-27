@@ -145,7 +145,7 @@ function DiedMark({ person }: { person: Person | null | undefined }) {
 
 /** The word for a company's end: "Dissolved", or "Merged" / "Split up" when
  *  the source said how it ended (`end_kind`, findings item 85c). */
-export function endLabelKey(entity: { end_kind?: string | null } | null | undefined): string {
+function endLabelKey(entity: { end_kind?: string | null } | null | undefined): string {
   return entity?.end_kind === 'merged' ? 'panel.merged'
        : entity?.end_kind === 'split' ? 'panel.split'
        : 'panel.dissolved'
@@ -1136,7 +1136,7 @@ interface CountedIn {
 /** The mark on an owner's edge, for its row — null when the edge carries none
  *  or the owner it names is not in the list (nothing to point at, and the
  *  total does not act on such a mark either). */
-export function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
+function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
                             names: Map<string, string>,
                             leftOut: { owner: string; in: string }[] | undefined): CountedIn | null {
   const name = rel?.counted_in ? names.get(rel.counted_in) : undefined

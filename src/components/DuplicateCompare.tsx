@@ -21,7 +21,7 @@ interface Member { id: string; full_name: string }
 type Loaded = Record<string, PersonProfile | 'error'>
 
 /** One company line of a record: the seat or the holding, with its years. */
-export interface CompanyLine { entityId: string; name: string; what: string; years: string }
+interface CompanyLine { entityId: string; name: string; what: string; years: string }
 
 function year(value?: string | null): string {
   return value ? String(value).slice(0, 4) : ''

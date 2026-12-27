@@ -5,10 +5,10 @@
  *  nobody could tell which entry led where. The title names what is on
  *  screen, most specific first: the company or person in the centre of the
  *  graph (or picked on the map), else the map's country, else the tab. */
-export const SITE = 'Owlgraph'
+const SITE = 'Owlgraph'
 export const HOME_TITLE = 'Owlgraph – Corporate Ownership Map'
 
-export interface TitleParts {
+interface TitleParts {
   /** The graph's centre, or the node picked on the map. */
   name?: string | null
   /** The map's country, in the reader's language. */
