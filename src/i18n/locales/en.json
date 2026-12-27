@@ -479,6 +479,7 @@
     "roleEndedMerged": "{{role}} until the company merged into its successor",
     "roleEndedSplit": "{{role}} until the company was split up",
     "endReason": {
+      "announced": "The source names {{date}} as the day it ends.",
       "gleif_inactive": "GLEIF records the consolidation as ended on {{date}}.",
       "gleif_dropped": "The relationship no longer appears in GLEIF's records from {{date}}; the end may be earlier.",
       "ceased": "Companies House records that this person ceased to be a person with significant control on {{date}}.",
@@ -499,6 +500,8 @@
     "forValue": "for {{value}}",
     "filing": "filing",
     "until": "until {{year}}",
+    "announced": "announced",
+    "announcedHint": "Announced for a day ahead; it still applies until then.",
     "diedYear": "died {{year}}",
     "noDate": "No date recorded",
     "loading": "Loading timeline…",

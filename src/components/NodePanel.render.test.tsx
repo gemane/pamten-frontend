@@ -72,6 +72,27 @@ describe('the officers list reads the register where there is one', () => {
   })
 })
 
+describe('an officer whose departure is announced', () => {
+  it('is listed among the executives, with the year (backend findings item 415)', async () => {
+    const p = (id: string, name: string) => ({ id, first_name: '', last_name: '', full_name: name })
+    mockProfile.mockResolvedValue({ data: {
+      ...profile('hubs', 'HubSpot'), counts: { executives: 3 },
+      executives: [
+        { person: p('b', 'Kathryn Bueker'), role: { role: 'CFO', since: '2018-06-18', until: '2099-02-11' } },
+        { person: p('r', 'Yamini Rangan'), role: { role: 'CEO', since: '2021-09-07' } },
+        // the page stayed open past their last day: nothing is announced any more
+        { person: p('g', 'Gone Meanwhile'), role: { role: 'COO', since: '2019-01-01', until: '2020-01-01' } },
+      ],
+    } } as never)
+    render(<NodePanel node={entityNode('hubs', 'HubSpot')} refreshKey={0} />)
+    const row = (name: string) => screen.getByText(name).closest('.rel-item') as HTMLElement
+    await screen.findByText('Kathryn Bueker')
+    expect(within(row('Kathryn Bueker')).getByText('until 2099')).toBeInTheDocument()
+    expect(row('Yamini Rangan').querySelector('.rel-item__year')).toBeNull()
+    expect(row('Gone Meanwhile').querySelector('.rel-item__year')).toBeNull()
+  })
+})
+
 describe('a person who has died is marked on every list', () => {
   it('founder, officer and owner rows all carry "† year", the living none', async () => {
     const allen = { id: 'pa', first_name: 'Paul', last_name: 'Allen', full_name: 'Paul Allen', death_date: '2018-10-15' }
@@ -978,6 +999,43 @@ describe('current positions versus the whole career', () => {
     vi.mocked(getPersonSources).mockResolvedValue({ data: [] } as never)
     render(<NodePanel node={personNode} />)
     expect(await screen.findByText(/until 2011/i)).toBeInTheDocument()
+  })
+
+  // Backend findings item 415: HubSpot's 8-K of December 2026 says that its CFO
+  // leaves in February. Every list called the seat a former one from that day on.
+  const bueker = () => {
+    vi.mocked(getPersonProfile).mockResolvedValue({ data: {
+      person: { id: 'p1', full_name: 'Kathryn Bueker' },
+      positions: [
+        { entity: { id: 'e1', name: 'HubSpot' }, role: { role: 'CFO', since: '2018-06-18', until: '2099-02-11' } },
+        { entity: { id: 'e2', name: 'Wistia' }, role: { role: 'Board Member', since: '2019-01-01' } },
+        { entity: { id: 'e3', name: 'Akamai' }, role: { role: 'CFO', since: '2010-01-01', until: '2012-05-01' } },
+      ],
+      holdings: [],
+    } } as never)
+    vi.mocked(getPersonSources).mockResolvedValue({ data: [] } as never)
+  }
+
+  it('a seat whose end is announced stays a position, with the year it ends', async () => {
+    bueker()
+    render(<NodePanel node={personNode} />)
+    await screen.findByText('HubSpot')
+    const row = within(section(/^Positions$/)).getByText('HubSpot').closest('.rel-item') as HTMLElement
+    const year = within(row).getByText('until 2099')
+    expect(year).toHaveAttribute('title', 'Announced for a day ahead; it still applies until then.')
+    // a seat without an end says nothing, and what is over stands with the former ones
+    expect(within(section(/^Positions$/)).getByText('Wistia').closest('.rel-item')!.querySelector('.rel-item__year')).toBeNull()
+    expect(within(section(/^Positions$/)).queryByText('Akamai')).toBeNull()
+    const former = within(section(/former positions/i))
+    expect(former.getByText('Akamai')).toBeInTheDocument()
+    expect(former.queryByText('HubSpot')).toBeNull()
+  })
+
+  it('a past view says nothing of an end that came after its day', async () => {
+    bueker()
+    render(<NodePanel node={personNode} asOf="2020-12-31" />)
+    const row = (await screen.findByText('HubSpot')).closest('.rel-item')!
+    expect(row.querySelector('.rel-item__year')).toBeNull()
   })
 
   it('the timeline shows both spells on the same board', async () => {

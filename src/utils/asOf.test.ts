@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
-  asOfFromYear, asOfYear, edgePresence, endedBy, evidenceDate, isAsOf, isLowerBound, nodeExists,
-  rowPresence, startedAfter, tenureOfEdge,
+  announcedEnd, asOfFromYear, asOfYear, edgePresence, endedBy, evidenceDate, isAsOf, isLowerBound, nodeExists,
+  rowPresence, startedAfter, tenureOfEdge, today,
 } from './asOf'
 
 const Y19 = '2019-12-31'
@@ -15,11 +15,11 @@ describe('asOf rules', () => {
     expect(isAsOf(null)).toBe(false)
   })
 
-  it('without a day every rule is a no-op: the present behaves as before', () => {
+  it('without a day every rule but the end is a no-op', () => {
     expect(edgePresence({ since: '2030-01-01' }, null)).toBe('present')
     expect(edgePresence({}, null)).toBe('present')
     expect(startedAfter({ since: '2030-01-01' }, null)).toBe(false)
-    expect(endedBy({ until: '2010-01-01' }, null)).toBe(true)    // today's `!!until`
+    expect(endedBy({ until: '2010-01-01' }, null)).toBe(true)
     expect(endedBy({}, null)).toBe(false)
     expect(nodeExists({ founded: 2030 }, null)).toBe(true)
   })
@@ -127,5 +127,41 @@ describe('asOf rules', () => {
     expect(edgePresence(stale, '2024-07-01')).toBe('unknown')
     // without the mark's date the filing date still rules, as before
     expect(edgePresence({ ...stale, stale_since: null }, '2024-06-01')).toBe('unknown')
+  })
+})
+
+/** Backend findings item 415: HubSpot's 8-K of December 2026 says that its CFO
+ *  leaves on 2027-02-11. The seat was gone from every list the day it was read. */
+describe('an end that lies ahead', () => {
+  beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-27T12:00:00Z')) })
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs() })
+
+  it.each([
+    ['2026-12-26', true], ['2026-12-27', true], ['2026-12-28', false], ['2065-05-21', false],
+    // partial, as filers write them: a year or month that is running has ended
+    ['2026-12-00', true], ['2026', true], ['2027-01-00', false], ['2027', false],
+  ])('on 27 December 2026 an end of %s is over: %s', (until, over) => {
+    expect(endedBy({ until }, null)).toBe(over)
+    expect(announcedEnd({ until })).toBe(over ? null : until)
+  })
+
+  it('no end is none that is announced', () => {
+    expect(announcedEnd({ since: '2018-06-18' })).toBeNull()
+    expect(announcedEnd({ until: null })).toBeNull()
+    expect(announcedEnd(null)).toBeNull()
+  })
+
+  it('a chosen day is judged by itself, not by today', () => {
+    expect(endedBy({ until: '2027-02-11' }, '2026-12-31')).toBe(false)
+    expect(endedBy({ until: '2027-02-11' }, '2027-12-31')).toBe(true)
+    expect(endedBy({ until: '2024-05-01' }, '2019-12-31')).toBe(false)
+  })
+
+  it('today is the UTC day, as the server counts it', () => {
+    vi.stubEnv('TZ', 'Europe/Vienna')
+    vi.setSystemTime(new Date('2026-12-27T23:30:00Z'))         // 00:30 on the 28th in Vienna
+    expect(new Date().getDate()).toBe(28)
+    expect(today()).toBe('2026-12-27')
+    expect(endedBy({ until: '2026-12-28' }, null)).toBe(false)
   })
 })

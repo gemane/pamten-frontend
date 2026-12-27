@@ -35,7 +35,7 @@ import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Sou
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
 import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
-import { asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
+import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
 // otherwise render in arbitrary backend order.
@@ -56,6 +56,16 @@ export function tenure(role: { since?: string | null; until?: string | null } | 
   const to = role?.until?.slice(0, 4)
   if (!to) return ''
   return from ? `${from} \u2013 ${to}` : t('timeline.until', { year: to })
+}
+
+/** Beside a seat still held: the year its announced end falls in ("until 2027").
+ *  Not in a past view, which says nothing about what came after its day. */
+function AnnouncedEnd({ role, asOf }: { role: Tenure | null | undefined; asOf: string | null }) {
+  const { t } = useTranslation()
+  const end = asOf ? null : announcedEnd(role)
+  return end && <span className="rel-item__year" title={t('timeline.announcedHint')}>
+    {t('timeline.until', { year: end.slice(0, 4) })}
+  </span>
 }
 
 /** Most recent first: a career reads backwards from what someone last did.
@@ -849,7 +859,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
   // Current = not ended (by the chosen day, in the as-of view) and not started
   // after it; "former" is a present-tense notion and has no place in a past view.
   const positions = allPositions.filter(p => !endedBy(p.role, asOf) && !startedAfter(p.role, asOf))
-  const formerPositions = asOf ? [] : allPositions.filter(p => p.role?.until)
+  const formerPositions = asOf ? [] : allPositions.filter(p => endedBy(p.role, null))
   const holdings  = allHoldings.filter(h => !endedBy(h.relationship, asOf) && !startedAfter(h.relationship, asOf))
     .filter(h => keepsEdge(effectiveStakePct(h.relationship?.stake_percent, h.relationship?.shares, h.relationship?.shares_outstanding), stakeFilter))
 
@@ -935,6 +945,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <CorroborationBadge rel={p.role} />
               <ReadingBadge rel={p.role} />
               <span className="role-badge">{p.role?.role}</span>
+              <AnnouncedEnd role={p.role} asOf={asOf} />
             </RelRow>
           ))}
         </Section>
@@ -2301,6 +2312,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               <CorroborationBadge rel={e.role} />
               <ReadingBadge rel={e.role} />
               <span className="role-badge">{e.role?.role}</span>
+              <AnnouncedEnd role={e.role} asOf={asOf} />
             </RelRow>
           ))}
         </Section>

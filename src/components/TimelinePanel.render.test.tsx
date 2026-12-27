@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import TimelinePanel from './TimelinePanel'
 
@@ -253,6 +253,31 @@ describe('an end is a transition too', () => {
     expect(screen.getByText('2021')).toBeInTheDocument()
     expect(screen.getAllByText('until 2024')).toHaveLength(2)      // Vanguard and Dropped GmbH
     expect(screen.queryByText(/sold/i)).toBeNull()
+  })
+
+  it('an end that lies ahead reads as announced, for a seat and for a holding (backend findings item 415)', async () => {
+    const thisYear = String(new Date().getUTCFullYear())
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'role', role: 'CFO', since: '2018-06-18', until: '2099-02-11', party: { id: 'b', full_name: 'Kathryn Bueker' } }),
+      ev({ kind: 'role', role: 'COO', since: '2015-01-01', until: '2020-03-31', active: false, party: { id: 'l', full_name: 'Left Longago' } }),
+      ev({ kind: 'role', role: 'CEO', since: `${thisYear}-01-01`, party: { id: 'n', full_name: 'New Chief' } }),
+      // GLEIF: "until 2065-05-21", and the relationship is active
+      ev({ kind: 'ownership_in', since: '2017-05-22', until: '2098-05-21', filing_type: 'RR', party: { id: 'g', name: 'Holder SA' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" onYearSelect={() => {}} />)
+    await screen.findAllByText('Kathryn Bueker')
+    const ends = screen.getAllByTestId('tl-ended')
+    const by = (name: string) => ends.find(e => e.textContent!.includes(name))!
+    expect(by('Kathryn Bueker')).toHaveTextContent('No longer CFO')
+    expect(within(by('Kathryn Bueker')).getByText('announced'))
+      .toHaveAttribute('title', 'Announced for a day ahead; it still applies until then.')
+    expect(by('Holder SA')).toHaveTextContent('The source names 2098-05-21 as the day it ends.')
+    expect(within(by('Holder SA')).getByText('announced')).toBeInTheDocument()
+    expect(within(by('Left Longago')).queryByText('announced')).toBeNull()
+    // a year that has not begun is no way into the past
+    expect(screen.getByText('2099').closest('button')).toBeNull()
+    expect(screen.getByText('2020').closest('button')).not.toBeNull()
+    expect(screen.getByText(thisYear).closest('button')).not.toBeNull()
   })
 
   it("a holding its parent's newer report took over says so, not that the holder sold", async () => {
