@@ -797,6 +797,18 @@ describe('the person timeline tab', () => {
     expect(screen.getByText(/until 2011/i)).toBeInTheDocument()
   })
 
+  it('starts the next person on the overview, as the next company does (backend findings item 414)', async () => {
+    withPositions([{ entity: { id: 'e1', name: 'Apple Inc.' },
+                     role: { role: 'CEO', since: '1997-09-01', until: '2011-08-23' } }])
+    const { rerender } = render(<NodePanel node={personNode} />)
+    await userEvent.click(await screen.findByRole('button', { name: /timeline/i }))
+    withPositions([{ entity: { id: 'e1', name: 'Apple Inc.' }, role: { role: 'CEO', since: '2011-08-24' } }])
+    rerender(<NodePanel node={{ id: 'p2', label: 'Tim Cook', nodeType: 'person',
+                                raw: { id: 'p2', full_name: 'Tim Cook' } as never }} />)
+    expect(await screen.findByRole('button', { name: /overview/i })).toHaveClass('panel-tab--active')
+    expect(screen.getByRole('button', { name: /timeline/i })).not.toHaveClass('panel-tab--active')
+  })
+
   it('swaps the whole body, the way a company panel does', async () => {
     // Tabs at the top and one view at a time. Leaving the bio above the timeline
     // made the person panel behave unlike every other panel in the app.

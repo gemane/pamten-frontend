@@ -17,7 +17,6 @@ import OwnershipBadge from './OwnershipBadge'
 import TimelinePanel  from './TimelinePanel'
 import NodeFlags      from './NodeFlags'
 import PersonTimeline, { hasDatedRows } from './PersonTimeline'
-import { useAddressPages } from '../hooks/useAddressPages'
 import PersonIdentitySection from './PersonIdentity'
 import ActionMenu, { type MenuDetail } from './ActionMenu'
 import ReportModal    from './ReportModal'
@@ -2485,7 +2484,9 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
 
 
   if (node.nodeType === 'person') {
-    return <PersonView refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
+    // the key: the next person starts with a page of their own, not on the
+    // timeline and under the "Disputed" badge of the one before
+    return <PersonView key={node.id} refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
                        onReScrape={onReScrape} canReScrape={canReScrape} stakeFilter={stakeFilter} />
   }
 

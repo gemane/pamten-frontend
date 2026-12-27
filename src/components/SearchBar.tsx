@@ -1,5 +1,5 @@
 import { displayName, entityLabel } from '../utils/displayName'
-import { useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react'
+import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHandle } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiSearch, FiX } from 'react-icons/fi'
 import { search, reportEvent } from '../services/api'
@@ -78,6 +78,34 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
    */
   const pending    = useRef<{ query: string; country: string; hits: number } | null>(null)
 
+  const settle = useCallback((outcome: 'selected' | 'zero' | 'abandoned', rank?: number) => {
+    const p = pending.current
+    if (!p) return
+    pending.current = null
+    try {
+      reportEvent({ kind: 'search', query: p.query, country: p.country || undefined,
+                    outcome, ...(rank === undefined ? {} : { rank }) })
+    } catch {
+      // Measurement sits directly in front of selecting a company. `reportEvent`
+      // swallows its own network failures, but anything that throws on the way
+      // in must not stop the click doing what the user asked for.
+    }
+  }, [])
+
+  /** Nothing was taken: either there was nothing to take, or nothing appealed. */
+  const settleUnresolved = useCallback(() => {
+    const p = pending.current
+    if (p) settle(p.hits === 0 ? 'zero' : 'abandoned')
+  }, [settle])
+
+  /** What is in the field is not being looked up (it was emptied, or names what
+   *  the reader has gone to): an answer still on its way opens no list. */
+  const dropSearch = useCallback(() => {
+    if (timer.current) clearTimeout(timer.current)
+    reqSeq.current++
+    setLoading(false)
+  }, [])
+
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
@@ -87,8 +115,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     }
     document.addEventListener('mousedown', close)
     return () => document.removeEventListener('mousedown', close)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [settleUnresolved])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -100,15 +127,16 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [settleUnresolved])
 
   useEffect(() => {
     if (selectedLabel == null) return
     skipQuery.current = selectedLabel
+    dropSearch()
     setQuery(selectedLabel)
     setResults([])
     setOpen(false)
-  }, [selectedLabel])
+  }, [selectedLabel, dropSearch])
 
   useEffect(() => {
     const decision = consumeSkip(query, skipQuery.current)
@@ -116,6 +144,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     if (!decision.run) return
     const q = query.trim()   // keyboard autocomplete can append a space; trim so the exact match still ranks first
     if (q.length < 2) {
+      dropSearch()
       setResults([])
       setOpen(false)
       return
@@ -143,32 +172,12 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     return () => {
       if (timer.current) clearTimeout(timer.current)
     }
-  }, [query, country])
+  }, [query, country, dropSearch])
 
   useEffect(() => {
     if (active < 0) return
     listRef.current?.querySelector<HTMLElement>('.search-item--active')?.scrollIntoView?.({ block: 'nearest' })
   }, [active])
-
-  const settle = (outcome: 'selected' | 'zero' | 'abandoned', rank?: number) => {
-    const p = pending.current
-    if (!p) return
-    pending.current = null
-    try {
-      reportEvent({ kind: 'search', query: p.query, country: p.country || undefined,
-                    outcome, ...(rank === undefined ? {} : { rank }) })
-    } catch {
-      // Measurement sits directly in front of selecting a company. `reportEvent`
-      // swallows its own network failures, but anything that throws on the way
-      // in must not stop the click doing what the user asked for.
-    }
-  }
-
-  /** Nothing was taken: either there was nothing to take, or nothing appealed. */
-  const settleUnresolved = () => {
-    const p = pending.current
-    if (p) settle(p.hits === 0 ? 'zero' : 'abandoned')
-  }
 
   const handleSelect = (result: SearchResult, rank?: number) => {
     settle('selected', rank)
@@ -176,7 +185,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     // Setting query to the selected name must NOT re-trigger the debounced search
     // (which would reopen the dropdown). Also drop any in-flight request.
     skipQuery.current = nodeName || ''
-    reqSeq.current++
+    dropSearch()
     setQuery(nodeName || '')
     setResults([])
     setOpen(false)

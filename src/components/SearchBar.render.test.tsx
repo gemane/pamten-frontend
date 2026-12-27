@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SearchBar from './SearchBar'
 import type { SearchResult } from '../types'
@@ -344,5 +344,64 @@ describe('the keyboard walks the dropdown', () => {
     await userEvent.hover(await screen.findByText('Alpha Gamma SE'))
     expect(document.querySelectorAll('.search-item--active')).toHaveLength(1)
     expect(highlighted()).toContain('Alpha Gamma SE')
+  })
+})
+
+/** Searches a test answers when it wants to. */
+function heldSearches() {
+  const answers: ((rows: SearchResult[]) => Promise<void>)[] = []
+  mockSearch.mockImplementation(() => new Promise(resolve => {
+    answers.push(rows => act(async () => { resolve({ data: rows } as Awaited<ReturnType<typeof search>>) }))
+  }))
+  return answers
+}
+
+describe('an answer to a text that is no longer in the field (backend findings item 414)', () => {
+  const box = () => document.querySelector('.search-box')
+
+  it('opens no list under a field that was emptied', async () => {
+    const answers = heldSearches()
+    render(<SearchBar onSelect={vi.fn()} canScrape />)
+    await type('micro')
+    await waitFor(() => expect(answers).toHaveLength(1))
+    await userEvent.clear(screen.getByRole('combobox'))
+    await answers[0]([entityResult('e1', 'Microsoft Corporation')])
+    expect(screen.queryByText('Microsoft Corporation')).toBeNull()
+    expect(box()).not.toHaveClass('search-box--loading')
+  })
+
+  it('opens no list over the company the reader went to', async () => {
+    const answers = heldSearches()
+    const { rerender } = render(<SearchBar onSelect={vi.fn()} canScrape />)
+    await type('Apple Inc.')
+    await waitFor(() => expect(answers).toHaveLength(1))
+    // a click in the graph; the field already says its name, so its text does not change
+    rerender(<SearchBar onSelect={vi.fn()} canScrape selectedLabel="Apple Inc." />)
+    await answers[0]([entityResult('e1', 'Apple Hospitality REIT')])
+    expect(screen.queryByText('Apple Hospitality REIT')).toBeNull()
+    expect(box()).not.toHaveClass('search-box--loading')
+  })
+
+  it('does not start a search for it either', async () => {
+    heldSearches()
+    const { rerender } = render(<SearchBar onSelect={vi.fn()} canScrape />)
+    await type('Apple Inc.')
+    rerender(<SearchBar onSelect={vi.fn()} canScrape selectedLabel="Apple Inc." />)
+    await new Promise(resolve => setTimeout(resolve, 350))          // the field waits 300 ms before it asks
+    expect(mockSearch).not.toHaveBeenCalled()
+  })
+
+  it('stops showing that it searches once a result is taken', async () => {
+    const answers = heldSearches()
+    render(<SearchBar onSelect={vi.fn()} canScrape />)
+    await type('micro')
+    await waitFor(() => expect(answers).toHaveLength(1))
+    await answers[0]([entityResult('e1', 'Microsoft Corporation')])
+    await type('soft')
+    await waitFor(() => expect(answers).toHaveLength(2))
+    await userEvent.click(screen.getByText('Microsoft Corporation'))
+    await answers[1]([entityResult('e1', 'Microsoft Corporation')])
+    expect(screen.queryByRole('option')).toBeNull()
+    expect(box()).not.toHaveClass('search-box--loading')
   })
 })

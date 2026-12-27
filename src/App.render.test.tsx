@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
+import i18n from './i18n'
 import type { FullProfile, Entity, SearchResult } from './types'
 
 // Canvas / heavy / fetching children — stub so App renders in jsdom and we can drive the
@@ -173,6 +174,20 @@ describe('the browser tab names what is on screen', () => {
     await userEvent.type(screen.getByPlaceholderText(/Search companies/i), 'microsoft', { delay: null })
     await userEvent.click(await screen.findByText('Microsoft Corporation'))
     await waitFor(() => expect(document.title).toBe('Microsoft Corporation – Owlgraph'))
+  })
+})
+
+describe('the language of a toast', () => {
+  it('is the one chosen meanwhile, not the one the page was opened in (backend findings item 414)', async () => {
+    render(<App />)
+    try {
+      await act(async () => { await i18n.changeLanguage('de') })
+      mockProfile.mockRejectedValue(new Error('offline'))
+      await userEvent.click(screen.getByRole('button', { name: 'expand-e1' }))
+      expect(await screen.findByText('Knoten konnte nicht erweitert werden.')).toBeInTheDocument()
+    } finally {
+      await act(async () => { await i18n.changeLanguage('en') })
+    }
   })
 })
 

@@ -1,12 +1,37 @@
 # Development
 
-The branch rules GitHub enforces, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
+The branch rules GitHub enforces, how a request and its answer are kept together, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
 
 ## Branch protection
 
 A repository ruleset protects both branches, requiring `Test & Build` on each. `develop` requires a pull request (no approving review, so a solo maintainer can self-merge) and rejects direct pushes. `main` takes no pull request — that's what allows the fast-forward push, since GitHub's merge button can't do one — but a push is accepted only if that exact commit already passed CI on `develop`; anything unverified is rejected. Neither branch has bypass actors, and force-pushes are blocked on both; `develop` lets an admin force-merge a red PR when a dev-only experiment warrants it. CI runs on pushes and PRs to both branches.
 
 Keep the two repos in step — a frontend change that needs a backend change should reach `main` in the same promotion round, since both deploy from the same branch names.
+
+## Requests and their answers
+
+Two requests do not end in the order they began, and a page that takes the last answer for
+the right one shows one company's data under another. The rules, from backend findings
+item 414 (2026-12-27):
+
+- **An answer is shown only under the question it answers.** The reader selects a company,
+  then the next one, and the first answer arrives last: the companies at the address before
+  stood in the next one's list, the numbers by headquarters under "Registered", the open
+  reports under "Reviewing", and the result list opened under an emptied search field.
+  Three ways keep it out, from the simplest:
+  1. a React `key` that names the question (`<SameAddressList key={…}>`,
+     `<PersonView key={node.id}>`): the next question gets a component of its own, and the
+     old one's answer and state go with it;
+  2. a flag in the effect that its cleanup takes back
+     (`let live = true … return () => { live = false }`);
+  3. the answers kept by question, and what is on screen looked up there
+     (`hooks/useMapData.ts`).
+- **An answer may also come too early.** The companies of a country opened by its link came
+  before the numbers and were dropped, and the panel then loaded for ever. Nothing may
+  depend on which of two requests ends first (`src/MapData.render.test.tsx`).
+
+A test for this holds the answers back and gives them in the wrong order (`held` in that
+file).
 
 ## Security updates
 

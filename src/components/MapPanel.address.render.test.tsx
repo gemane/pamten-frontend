@@ -25,7 +25,7 @@ const panel = (node: NodeData, onLoadEntity = vi.fn()) => {
   return onLoadEntity
 }
 
-beforeEach(() => vi.mocked(getCompaniesAtAddress).mockReset())
+beforeEach(() => { vi.mocked(getCompaniesAtAddress).mockReset() })      // braces: vitest calls what a hook returns
 afterEach(cleanup)
 
 describe('the address under the company\'s name', () => {
@@ -111,5 +111,50 @@ describe('registered at the same address, in the map panel', () => {
     vi.mocked(getCompaniesAtAddress).mockReset()
     panel(context(undefined))
     expect(getCompaniesAtAddress).not.toHaveBeenCalled()
+  })
+
+  // Every company + address is a list of its own (backend findings item 414).
+  const shown = (node: NodeData) =>
+    <MapPanel countryData={[]} selectedCountry={null} onSelectCountry={() => {}} onLoadEntity={() => {}}
+              loading={false} contextNode={node} />
+  const other = (id: string, name: string, address: string): NodeData =>
+    ({ id, label: name, nodeType: 'entity', raw: { ...co(id, name), address } as Entity })
+  const names = () => [...document.querySelectorAll('.map-panel__door .map-entity-name')].map(e => e.textContent)
+
+  it('leaves out the company selected now, not the one before it at the same address', async () => {
+    answer(2, [co('A', 'Alpha Holdings LLC'), co('B', 'Beta Finance LLC')])
+    const { rerender } = render(shown(context(CSC)))
+    await screen.findByText('Beta Finance LLC')
+    rerender(shown(other('B', 'Beta Finance LLC', CSC)))
+    await vi.waitFor(() => expect(names()).toEqual(['Alpha Holdings LLC']))
+  })
+
+  it('takes no answer for the address the reader has left', async () => {
+    const late: ((v: unknown) => void)[] = []
+    vi.mocked(getCompaniesAtAddress).mockImplementation(() => new Promise(resolve => { late.push(resolve as never) }))
+    const { rerender } = render(shown(context(CSC)))
+    rerender(shown(other('N', 'November GmbH', 'Am Ring 1, Wien, AT')))
+    await vi.waitFor(() => expect(late).toHaveLength(2))
+    late[1]({ data: { key: 'k2', address: 'Am Ring 1, Wien, AT', count: 2, entities: [co('N', 'November GmbH'), co('O', 'Oscar GmbH')] } })
+    await screen.findByText('Oscar GmbH')
+    late[0]({ data: { key: 'k', address: CSC, count: 44, entities: [co('S', 'Stranger LLC')] } })
+    await new Promise(resolve => setTimeout(resolve, 0))
+    expect(names()).toEqual(['Oscar GmbH'])
+    expect(document.querySelector('.map-panel__door-count')).toHaveTextContent(/^1$/)
+  })
+
+  it('asks for more of the next company at the first click, though the one before was folded', async () => {
+    answer(44, Array.from({ length: PANEL_DOOR_ROWS + 1 }, (_, i) => co(`N${i}`, `Nominee ${i} LLC`)))
+    const { rerender } = render(shown(context(CSC)))
+    const more = await screen.findByRole('button', { name: /Show more/ })
+    answer(44, [co('Z', 'Zulu LLC')])
+    fireEvent.click(more)
+    await screen.findByText('Zulu LLC')
+    fireEvent.click(screen.getByRole('button', { name: 'Show less' }))
+    answer(30, Array.from({ length: PANEL_DOOR_ROWS + 1 }, (_, i) => co(`T${i}`, `Tenant ${i} GmbH`)))
+    rerender(shown(other('N', 'November GmbH', 'Am Ring 1, Wien, AT')))
+    await screen.findByText('Tenant 0 GmbH')
+    fireEvent.click(screen.getByRole('button', { name: /Show more/ }))
+    expect(getCompaniesAtAddress).toHaveBeenLastCalledWith('Am Ring 1, Wien, AT', PANEL_DOOR_ROWS + 1)
   })
 })

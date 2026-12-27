@@ -29,6 +29,7 @@ import Toast         from './components/Toast'
 import { useTheme } from './hooks/useTheme'
 import { useAndroidBackButton } from './hooks/useAndroidBackButton'
 import { useAppVersionCheck } from './hooks/useAppVersionCheck'
+import { useMapData } from './hooks/useMapData'
 import { DevBanner } from './devSite'
 import UpdateGate from './components/UpdateGate'
 import { useMobile } from './hooks/useMobile'
@@ -39,11 +40,6 @@ import {
   getSubsidiaryTree,
   getPersonProfile,
   search,
-  getEntitiesByCountry,
-  getCountryEntities,
-  getEntitiesWithoutCountry,
-  getEntitiesBySubdivision,
-  getSubdivisionEntities,
   getCountries,
   setUnauthorizedHandler,
   authVerifyEmail,
@@ -55,9 +51,8 @@ import {
   reportEvent,
   exportSpreadsheet,
 } from './services/api'
-import { readMapBasis, MAP_BASIS_KEY, NO_COUNTRY, type MapBasis } from './utils/mapBasis'
+import { readMapBasis, MAP_BASIS_KEY, type MapBasis } from './utils/mapBasis'
 import { currentStakeView, readStakeView, setStakeView, type StakeView } from './utils/stakeView'
-import { isSubdivision } from './utils/isoSubdivisions'
 import { buildContextCountries } from './utils/contextCountries'
 import { anchorOf, fitView } from './utils/mapFit'
 import { canScrape, canManageScrapes } from './utils/scrapeAccess'
@@ -68,7 +63,6 @@ import type {
   NodeData,
   FullProfile,
   SearchResult,
-  CountryEntityGroup,
   Person,
 } from './types'
 import {
@@ -163,17 +157,12 @@ function AppInner() {
   // 13F / Exhibit 21 phase has started (drives the top bar — deliberately NOT via
   // startScrapeBar, whose stop is shared with the idle deepen pass).
   const [refreshing,      setRefreshing]      = useState<{ id: string; slow: boolean } | null>(null)
-  const [countryData,     setCountryData]     = useState<CountryEntityGroup[]>([])
   // Registered-in versus run-from. Persisted, because it is a way of reading the
   // map rather than a transient filter.
   const [mapBasis,        setMapBasis]        = useState<MapBasis>(readMapBasis)
-  const [countryLoading,  setCountryLoading]  = useState<boolean>(false)
-  // Counts per ISO 3166-2 subdivision (US-DE, CA-ON), for the countries that state
-  // one. A separate list because it is a different key space: 'US-DE' is not a
-  // country and must never be mixed into countryData, where MapView would try to
-  // colour it.
-  const [subdivisionData, setSubdivisionData] = useState<CountryEntityGroup[]>([])
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
+  // the companies per country and per subdivision, and those of the selected one
+  const { countryData, subdivisionData, loading: countryLoading } = useMapData(activeTab === 'map', mapBasis, selectedCountry)
   // Country list for the search filter — fetched once here (not in SearchBar) so it's
   // available whichever tab the app opens on, not only after the graph SearchBar mounts.
   const [searchCountries, setSearchCountries] = useState<{ country: string; count: number }[]>([])
@@ -615,7 +604,7 @@ function AppInner() {
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, loadPerson, showToast, resetEnrichment, beginGraph, isCurrentGraph])
+  }, [loadEntity, loadPerson, showToast, t, resetEnrichment, beginGraph, isCurrentGraph])
 
   const handleExpand = useCallback(async (nodeId: string) => {
     reportEvent({ kind: 'usage', event: 'graph.expand' })
@@ -662,7 +651,7 @@ function AppInner() {
     } finally {
       setExpandingId(null)
     }
-  }, [showToast, isCurrentGraph])
+  }, [showToast, t, isCurrentGraph])
 
   const handleClearGraph = useCallback(() => {
     resetEnrichment()
@@ -783,28 +772,9 @@ function AppInner() {
     } finally {
       if (isCurrentGraph(fallback.gen)) setLoading(false)
     }
-  }, [loadEntity, showToast, beginGraph, isCurrentGraph])
+  }, [loadEntity, showToast, t, beginGraph, isCurrentGraph])
 
-  const handleTabChange = useCallback((tab: string) => {
-    setActiveTab(tab)
-    if (tab === 'map') {
-      if (countryData.length === 0) {
-        setCountryLoading(true)
-        getEntitiesByCountry(mapBasis)
-          .then(({ data }) => setCountryData(data))
-          .catch(() => {})
-          .finally(() => setCountryLoading(false))
-      }
-      // Only under the registration basis: a subdivision is where a company is
-      // registered, so it says nothing about where it is run. Failure is silent —
-      // the breakdown is an extra, and the map is fine without it.
-      if (mapBasis === 'jurisdiction' && subdivisionData.length === 0) {
-        getEntitiesBySubdivision()
-          .then(({ data }) => setSubdivisionData(data.filter(d => d.country)))
-          .catch(() => {})
-      }
-    }
-  }, [countryData.length, subdivisionData.length, mapBasis])
+  const handleTabChange = useCallback((tab: string) => setActiveTab(tab), [])
 
   /** The search icon. Two taps, doing different things on purpose.
    *
@@ -876,9 +846,9 @@ function AppInner() {
     // because the graph grew, must not fly again.)
   }, [activeTab, fitKey, hasContext])  // eslint-disable-line react-hooks/exhaustive-deps
 
-  /** Switching basis invalidates every count and list derived from the old one.
-   *  Refetching without clearing would leave one basis's counts beside the
-   *  other's entity lists — a map that looks right and is not. */
+  /** Registered or run from: another reading of every number and list
+   *  (useMapData keeps the two apart), so the country selected in the old one
+   *  is let go. */
   const handleBasisChange = useCallback((basis: MapBasis) => {
     if (basis === mapBasis) return
     // Which of the two the map is actually read in — the switch was a guess about
@@ -888,57 +858,7 @@ function AppInner() {
     localStorage.setItem(MAP_BASIS_KEY, basis)
     setSelectedCountry(null)
     entityCountryCache.current.clear()
-    setCountryLoading(true)
-    getEntitiesByCountry(basis)
-      .then(({ data }) => setCountryData(data))
-      .catch(() => setCountryData([]))
-      .finally(() => setCountryLoading(false))
-    // Subdivisions belong to the registration basis alone. Under headquarters they
-    // are dropped rather than left stale: a company registered in Delaware and run
-    // from London must not appear under Delaware in a view of where things are run.
-    if (basis === 'jurisdiction') {
-      getEntitiesBySubdivision()
-        .then(({ data }) => setSubdivisionData(data.filter(d => d.country)))
-        .catch(() => setSubdivisionData([]))
-    } else {
-      setSubdivisionData([])
-    }
   }, [mapBasis])
-
-  // Lazy-load entities for a country the first time it is selected
-  useEffect(() => {
-    if (!selectedCountry) return
-    // The API keys the unplaced group as country: null; the selection uses a
-    // sentinel, because null already means "nothing selected" here.
-    // A subdivision ('US-DE') is a row in the other list, loaded from the other
-    // endpoint. Country codes are two characters and the unplaced group uses a
-    // sentinel, so the hyphen tells them apart with nothing to keep in sync.
-    if (isSubdivision(selectedCountry)) {
-      const code = selectedCountry
-      if (subdivisionData.find(d => d.country === code)?.entities) return
-      getSubdivisionEntities(code)
-        .then(({ data: entities }) => {
-          setSubdivisionData(prev => prev.map(d =>
-            d.country === code ? { ...d, entities } : d
-          ))
-        })
-        .catch(() => {})
-      return
-    }
-    const key = selectedCountry === NO_COUNTRY ? null : selectedCountry
-    const already = countryData.find(d => d.country === key)
-    if (already?.entities) return
-    const load = key === null
-      ? getEntitiesWithoutCountry(mapBasis)
-      : getCountryEntities(key, mapBasis)
-    load
-      .then(({ data: entities }) => {
-        setCountryData(prev => prev.map(d =>
-          d.country === key ? { ...d, entities } : d
-        ))
-      })
-      .catch(() => {})
-  }, [selectedCountry, mapBasis]) // intentionally excludes countryData to avoid re-runs
 
   const handleEntityFromMap = useCallback(async (entityId: string) => {
     setActiveTab('graph')
@@ -963,7 +883,7 @@ function AppInner() {
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, showToast, beginGraph, isCurrentGraph])
+  }, [loadEntity, showToast, t, beginGraph, isCurrentGraph])
 
   const handleLoadIntoGraph = useCallback(async (queryStr: string) => {
     setActiveTab('graph')
@@ -985,7 +905,7 @@ function AppInner() {
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, showToast, beginGraph, isCurrentGraph])
+  }, [loadEntity, showToast, t, beginGraph, isCurrentGraph])
 
   // ── Browser history integration ──────────────────────────────────────────
   // Navigation state (tab, centered node, selected country) is mirrored into
@@ -1032,7 +952,7 @@ function AppInner() {
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, loadPerson, showToast, beginGraph, isCurrentGraph])
+  }, [loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph])
 
   // Rebuild the graph around the current centre for the day in asOfRef and the
   // mode in allLevelsRef — the loaded set belongs to one day and one mode, so

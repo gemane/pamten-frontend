@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { FiX, FiFlag, FiEye, FiEyeOff, FiEdit3, FiSlash, FiRotateCcw, FiLoader, FiInbox, FiChevronLeft, FiChevronRight } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/dates'
@@ -67,22 +67,31 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
   const [page,      setPage]      = useState<number>(0)
   const [total,     setTotal]     = useState<number | null>(null)
 
+  // The question in front, a new object each time one is asked. An answer to an
+  // earlier one is dropped: the statuses share one list, so the open reports
+  // that came late stood under "Reviewing" (backend findings item 414).
+  const front = useRef({ tab })
   const load = useCallback(() => {
+    const mine = { tab }
+    front.current = mine
+    const take = <A,>(asked: Promise<A>, show: (answer: A) => void, nothing: () => void) => {
+      const inFront = (then: () => void) => { if (front.current === mine) then() }
+      asked.then(answer => inFront(() => show(answer))).catch(() => inFront(nothing))
+        .finally(() => inFront(() => setLoading(false)))
+    }
     setLoading(true)
-    const done = () => setLoading(false)
-    if (tab === SUPPRESSIONS)      getSuppressions().then(({ data }) => setSups(data)).catch(() => setSups([])).finally(done)
-    else if (tab === PINS)         getPins().then(({ data }) => setPins(data)).catch(() => setPins([])).finally(done)
-    else if (relatedTo)            getFlagGroups({ status: tab, related_to: relatedTo })
-                                     .then(({ data }) => setGroups(data)).catch(() => setGroups([])).finally(done)
-    else                           getFlags({ status: tab, skip: page * PAGE_SIZE, limit: PAGE_SIZE })
-                                     .then(({ data, headers }) => {
-                                       setGroups(data.map(asGroup))
-                                       // No header ⇒ take what came back as the whole of it, which
-                                       // hides the pager rather than inventing a page that is not there.
-                                       const n = Number(headers?.['x-total-count'])
-                                       setTotal(Number.isFinite(n) && headers?.['x-total-count'] != null ? n : data.length)
-                                     })
-                                     .catch(() => { setGroups([]); setTotal(0) }).finally(done)
+    if (tab === SUPPRESSIONS)      take(getSuppressions(), ({ data }) => setSups(data), () => setSups([]))
+    else if (tab === PINS)         take(getPins(), ({ data }) => setPins(data), () => setPins([]))
+    else if (relatedTo)            take(getFlagGroups({ status: tab, related_to: relatedTo }),
+                                        ({ data }) => setGroups(data), () => setGroups([]))
+    else                           take(getFlags({ status: tab, skip: page * PAGE_SIZE, limit: PAGE_SIZE }),
+                                        ({ data, headers }) => {
+                                          setGroups(data.map(asGroup))
+                                          // No header ⇒ take what came back as the whole of it, which
+                                          // hides the pager rather than inventing a page that is not there.
+                                          const n = Number(headers?.['x-total-count'])
+                                          setTotal(Number.isFinite(n) && headers?.['x-total-count'] != null ? n : data.length)
+                                        }, () => { setGroups([]); setTotal(0) })
   }, [tab, page, relatedTo])
 
   useEffect(() => { load() }, [load])
@@ -93,7 +102,10 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
     finally { setBusy(null) }
   }
   // Acting on a row removes it, so the total has to follow or the range lies.
+  // Not when the reader has gone on to another tab meanwhile: the reports just
+  // rejected stand in "Rejected" now, and belong there.
   const dropGroup  = (g: FlagGroup) => {
+    if (front.current.tab !== tab) return
     setGroups(gs => gs.filter(x => gid(x) !== gid(g)))
     setTotal(n => (n === null ? null : Math.max(0, n - 1)))
   }

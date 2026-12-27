@@ -34,7 +34,6 @@ function EntityItem({ entity, onLoad }: EntityItemProps) {
   )
 }
 
-/** How many neighbours the map panel names before "show more". */
 /** A subsidiary row of the map panel: in focus (its marker is the one drawn
  *  larger on the map) and/or lit (the marker under the mouse stands for it). */
 export function rowClass(focused: boolean, pinHovered: boolean): string {
@@ -42,6 +41,7 @@ export function rowClass(focused: boolean, pinHovered: boolean): string {
     .filter(Boolean).join(' ')
 }
 
+/** How many neighbours the map panel names before "show more". */
 export const PANEL_DOOR_ROWS = 8
 
 /**
@@ -50,13 +50,14 @@ export const PANEL_DOOR_ROWS = 8
  * user: not in the pin's small map, not in the profile panel, and more visible
  * here): a framed block right under the company, above its subsidiaries. Keyed by the address as the
  * company states it, like the popup. Nothing while loading, on an error, or
- * when the company is alone there.
+ * when the company is alone there. Needs a React `key` of company and address
+ * (useAddressPages).
  */
 function SameAddressList({ address, selfId, onLoad }: {
   address: string; selfId: string; onLoad: (id: string) => void
 }) {
   const { t } = useTranslation()
-  const { rows, count, busy, more } = useAddressPages(address, null, null, selfId, PANEL_DOOR_ROWS + 1)
+  const { rows, count, busy, more } = useAddressPages(address, selfId, PANEL_DOOR_ROWS + 1)
   const total = count ?? 0
   // "Show more" had no way back (the user, 2026-11-22): the list can be folded
   // to the rows it opened with. What was fetched stays, so opening it again
@@ -243,7 +244,8 @@ export default function MapPanel({
                        nodeId={contextNode.id} onClose={() => setReporting(false)} />
         )}
         {primary.address && (
-          <SameAddressList address={primary.address} selfId={contextNode.id} onLoad={onLoadEntity} />
+          <SameAddressList key={`${contextNode.id}|${primary.address}`}
+                           address={primary.address} selfId={contextNode.id} onLoad={onLoadEntity} />
         )}
         {contextSubsidiaries.length > 0 ? (
           <div className="map-panel__entity-list" ref={focusScopeRef}>
