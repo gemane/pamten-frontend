@@ -51,8 +51,8 @@ npm test           # one file: npx vitest run src/utils/dates.test.ts
 npm run build      # into dist/
 ```
 
-How requests, texts, colours and names for a screen reader are done here:
-[`docs/development.md`](docs/development.md).
+What a pull request needs: [`CONTRIBUTING.md`](CONTRIBUTING.md). How requests, texts, colours
+and names for a screen reader are done here: [`docs/development.md`](docs/development.md).
 
 ---
 

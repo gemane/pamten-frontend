@@ -74,4 +74,11 @@ describe('the pages beside the code', () => {
       if (heading) expect([...headings(file)], link).toContain(heading)
     }
   })
+
+  it('an assistant is given the commands of the guide, and a test file there is', () => {
+    const notes = read('AGENTS.md')
+    for (const command of blocks[2].filter(c => c !== 'npm test')) expect(notes).toContain(`\n${command}\n`)
+    expect(existsSync(join(root, notes.match(/npx vitest run (\S+)/)![1]))).toBe(true)
+    expect(read('CLAUDE.md')).toBe('@AGENTS.md\n')
+  })
 })
