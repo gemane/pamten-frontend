@@ -84,6 +84,7 @@ A test stands beside the file it tests: `dates.ts`, `dates.test.ts`.
 
 | Topic | Where |
 |---|---|
+| How a filing becomes a line in the graph, step by step through both repositories | [`docs/overview.md` of the backend](https://github.com/gemane/pamten-backend/blob/develop/docs/overview.md) |
 | Features — graph, detail panel, timeline, map, scraper and federation panels, sign-in | [`docs/features.md`](docs/features.md) |
 | Releases, versions and the installed app's minimum-version check | [`docs/releases.md`](docs/releases.md) |
 | How things are done here: the data in development, requests, screen readers, styles, the graph's help, security updates | [`docs/development.md`](docs/development.md) |
