@@ -7,7 +7,8 @@ What is welcome, the way from a change to the merge, and the rules on licences, 
 data about people are the same as for the backend and stand in
 [its CONTRIBUTING.md](https://github.com/gemane/pamten-backend/blob/develop/CONTRIBUTING.md). In
 short: an issue first for anything bigger, a branch from `develop`, one topic for each pull request,
-tests and documentation in the same change, permissive licences only, green checks.
+tests and documentation in the same change, permissive licences only, green checks. The
+[code of conduct](CODE_OF_CONDUCT.md) holds in both repositories.
 
 This is what the page asks for beyond that:
 
