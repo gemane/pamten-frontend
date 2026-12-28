@@ -21,9 +21,10 @@ The page needs an API, and `npm run dev` gets there in one of two ways:
 - **Without a `.env`: the public dev site's data, for reading only.** The page asks the
   dev server it came from, and that passes the question on (`readOnlyApiPlugin` in
   `vite.config.ts`). Whatever is no reading request is answered by the dev server itself
-  with a 403 that says why, and never leaves the computer. Many people look at that
-  database, and the app writes more often than one thinks: opening a company alone asks
-  for a fresh scrape. No cookie and no token is passed on either.
+  with a 403 that says why, and never leaves the computer. Everybody who opens the dev site
+  sees that database, and the app writes more often than one thinks: opening a company is
+  counted, and when a contributor is signed in it starts a scrape. No cookie and no token is
+  passed on either.
 - **With `VITE_API_URL`: a backend of your own,** on this computer, with the invented
   companies of its [sample data](https://github.com/gemane/pamten-backend/blob/develop/docs/sample-data.md).
   Here you can sign in, change things and see the pages for moderators and admins. The start

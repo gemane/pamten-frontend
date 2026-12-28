@@ -88,8 +88,9 @@ export const READING_ONLY = 'This page shows the data of the public dev site, fo
  * dev site alone), so all a newcomer saw was a page that stayed empty (backend findings item 447).
  *
  * For reading only, whatever the app tries: a request that could change something is answered
- * here and never leaves this computer. Opening a company sends one by itself, the scrape on
- * demand. No cookie and no token goes along with the others, and none comes back.
+ * here and never leaves this computer. Opening a company alone sends one: it is counted, and a
+ * contributor's starts a scrape. No cookie and no token goes along with the others, and none
+ * comes back.
  */
 export function readOnlyApiPlugin(target: string): Plugin {
   return {
