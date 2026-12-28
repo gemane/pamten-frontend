@@ -1,10 +1,44 @@
 # Development
 
-The branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, what a page is for a screen reader, how security updates arrive and how the dev server may be run. The branch flow itself is in the [README](../README.md).
+Working on the app: what to run before a push, where the page's data comes from in development, the branch rules GitHub enforces, what the linter checks, how a request and its answer are kept together, what a page is for a screen reader, how security updates arrive, how the dev server may be run and how the styles are made. The start and the branch flow are in the [README](../README.md).
+
+## Before a push
+
+`npm run typecheck`, `npm run lint`, `npm test` and `npm run build`: CI's job `Test & Build`
+runs the same four, and nothing is merged before it is green. While you write,
+`npx vitest run <file>` runs one test file and `npx vitest <file>` runs it again with every
+change. There is no formatter, the code is laid out by hand: if your editor formats when it
+saves, switch that off for this repository.
+
+A text on the page has its key in all three files of `src/i18n/locales`, and
+`i18n.test.ts` fails when one of them lacks it. Whoever does not speak a language says so in the
+pull request, and somebody else looks at that text.
+
+## The data in development
+
+The page needs an API, and `npm run dev` gets there in one of two ways:
+
+- **Without a `.env`: the public dev site's data, for reading only.** The page asks the
+  dev server it came from, and that passes the question on (`readOnlyApiPlugin` in
+  `vite.config.ts`). Whatever is no reading request is answered by the dev server itself
+  with a 403 that says why, and never leaves the computer. Many people look at that
+  database, and the app writes more often than one thinks: opening a company alone asks
+  for a fresh scrape. No cookie and no token is passed on either.
+- **With `VITE_API_URL`: a backend of your own,** on this computer, with the invented
+  companies of its [sample data](https://github.com/gemane/pamten-backend/blob/develop/docs/sample-data.md).
+  Here you can sign in, change things and see the pages for moderators and admins. The start
+  page suggests sample companies then, since such a backend holds none of the real groups
+  (`src/utils/startExamples.ts`).
+
+The browser cannot ask the dev site's API itself: that API answers the dev site's own page
+and no other (`CORS_ORIGINS`). Until December 2026 the page tried, and all a new developer saw
+was a start page without numbers and a search without results (backend findings item 447).
+
+The tests use neither, whatever stands in your `.env` (`test.env` in `vite.config.ts`).
 
 ## Branch protection
 
-A repository ruleset protects both branches, requiring `Test & Build` on each. `develop` requires a pull request (no approving review, so a solo maintainer can self-merge) and rejects direct pushes. `main` takes no pull request — that's what allows the fast-forward push, since GitHub's merge button can't do one — but a push is accepted only if that exact commit already passed CI on `develop`; anything unverified is rejected. Neither branch has bypass actors, and force-pushes are blocked on both; `develop` lets an admin force-merge a red PR when a dev-only experiment warrants it. CI runs on pushes and PRs to both branches.
+A repository ruleset protects both branches, requiring `Test & Build` on each. `develop` requires a pull request (no approving review, so a solo maintainer can self-merge) and rejects direct pushes. `main` takes no pull request — that's what allows the fast-forward push, since GitHub's merge button can't do one — but a push is accepted only if that exact commit already passed CI on `develop`; anything unverified is rejected. `main` has no bypass actors, and force-pushes are blocked on both; `develop` lets an admin force-merge a red PR when a dev-only experiment warrants it. CI runs on pushes and PRs to both branches.
 
 Keep the two repos in step — a frontend change that needs a backend change should reach `main` in the same promotion round, since both deploy from the same branch names.
 

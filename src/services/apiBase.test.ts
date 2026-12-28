@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { API_BASE, resolveApiBase, DEV_API_FALLBACK } from './api'
+import { API_BASE, resolveApiBase } from './api'
 
 // The backend serves the real API under /v1; the unversioned paths still answer
 // but are deprecated. Every call goes through the shared axios client, so the
@@ -26,7 +26,7 @@ describe('API base URL', () => {
 //
 // The fallback used to be a hardcoded deployment, so a build with VITE_API_URL
 // unset came up looking healthy while reading and writing another environment's
-// data. Now that only happens in dev; a production build refuses to start.
+// data. A production build refuses to start now.
 
 describe('resolveApiBase', () => {
   it('uses the configured origin when given one', () => {
@@ -39,17 +39,9 @@ describe('resolveApiBase', () => {
     expect(() => resolveApiBase('', true)).toThrow(/refusing to guess/)
   })
 
-  it('falls back to the dev API only in development', () => {
-    expect(resolveApiBase(undefined, false)).toBe(DEV_API_FALLBACK)
-  })
-
-  it('the dev fallback is not a stale hardcoded deployment', () => {
-    expect(DEV_API_FALLBACK).not.toMatch(/onrender\.com/)
-  })
-
-  it('the dev fallback is same-site with the dev frontend', () => {
-    // dev.owlgraph.org and api-dev.owlgraph.org share a registrable domain,
-    // which is what lets a SameSite=Lax refresh cookie work between them.
-    expect(DEV_API_FALLBACK).toContain('owlgraph.org')
+  it('asks the server the page came from in development, never another one by itself', () => {
+    // the dev server passes reading requests on (readOnlyApiPlugin, scripts/read-only-api.test.ts)
+    expect(resolveApiBase(undefined, false)).toBe(window.location.origin)
+    expect(resolveApiBase('', false)).toBe(window.location.origin)
   })
 })
