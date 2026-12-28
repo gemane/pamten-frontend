@@ -52,9 +52,9 @@ export const EXPORT_MUTED: Record<'dark' | 'light', string> = { dark: token('tex
 /** The mark, where the export looks it up. */
 export const LOGO_SRC = '/icons/logo-128.png'
 
-import { ENTITY_COLORS, ENTITY_SUBTYPES } from './entityColors'
+import { BOX_KINDS, ENTITY_COLORS, ENTITY_SUBTYPES, boxLabel, typeLabelKey } from './entityColors'
 import { token } from '../styles/tokens'
-import type { GraphElement } from '../types'
+import type { Entity, GraphElement } from '../types'
 
 type Rect = { x: number; y: number; w: number; h: number }
 
@@ -124,10 +124,11 @@ export interface ExportContext {
   setLineDash(segments: number[]): void
 }
 
-/** One entry of the legend: a node type (a square, or a circle for a person)
- *  or a line kind (solid or dashed), as the graph draws it. */
+/** One entry of the legend: a node type (a square, a circle for a person, a
+ *  diamond for a group) or a line kind (solid, dashed or dotted), as the graph
+ *  draws it. */
 export type LegendItem =
-  | { kind: 'node'; label: string; fill: string; border: string; round?: boolean }
+  | { kind: 'node'; label: string; fill: string; border: string; shape?: 'circle' | 'diamond' }
   | { kind: 'line'; label: string; color: string; dashed?: boolean; dotted?: boolean }
 
 export interface ExportText {
@@ -226,8 +227,16 @@ export function drawExport(
       ctx.strokeStyle = item.border
       ctx.lineWidth = 1.5 * scale
       ctx.beginPath()
-      if (item.round) ctx.arc(x + swatch / 2, row, swatch / 2, 0, 2 * Math.PI)
-      else {
+      if (item.shape === 'circle') ctx.arc(x + swatch / 2, row, swatch / 2, 0, 2 * Math.PI)
+      else if (item.shape === 'diamond') {
+        // on its point and with a dashed border, as in the graph; from point to
+        // point a little more than a square's side, or it looks smaller than one
+        const middle = x + swatch / 2, half = swatch * 0.6
+        ctx.moveTo(middle, row - half)
+        ctx.lineTo(middle + half, row); ctx.lineTo(middle, row + half); ctx.lineTo(middle - half, row)
+        ctx.closePath()
+        ctx.setLineDash([3 * scale, 2 * scale])
+      } else {
         // rounded, as the graph draws a company: four sides, four corners
         const r = swatch * 0.22, top = row - swatch / 2, right = x + swatch, bottom = row + swatch / 2
         ctx.moveTo(x + r, top)
@@ -237,6 +246,7 @@ export function drawExport(
       }
       ctx.fill()
       ctx.stroke()
+      ctx.setLineDash([])
     } else {
       ctx.strokeStyle = item.color
       ctx.lineWidth = 2.5 * scale
@@ -266,18 +276,19 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 /** The legend for THESE elements: the node types and line kinds the picture
  *  actually draws, in the ⓘ panel's order and colours — nine node types and
- *  eight line kinds would be a key to a different picture. `t` names them. */
+ *  seven line kinds would be a key to a different picture. `t` names them. */
 export function legendItems(
   elements: GraphElement[], t: (key: string) => string, theme: 'dark' | 'light' = 'dark',
 ): LegendItem[] {
   const nodeTypes = new Set<string>()
+  const groups = new Set<string>()          // what the diamonds in the picture are called
   const lineKinds = new Set<string>()
   for (const el of elements) {
     const d = el.data as unknown as Record<string, unknown>
     if ('source' in d) {
       if (d.edgeType === 'role') lineKinds.add('role')
       else if (d.edgeType === 'votes') lineKinds.add('votingPower')
-      else if (d.edgeType === 'member') lineKinds.add('voting_group')
+      else if (d.edgeType === 'member') lineKinds.add('member')
       else if (d.edgeType === 'owns') {
         if (d.directOrIndirect === 'indirect') lineKinds.add('indirect')
         if (d.ownershipType === 'full' || d.ownershipType === 'majority') lineKinds.add('fullMajority')
@@ -285,15 +296,19 @@ export function legendItems(
         else if (d.ownershipType === 'controlling') lineKinds.add('controlling')
       }
     } else if (d.nodeType === 'person') nodeTypes.add('person')
-    else nodeTypes.add(typeof d.entitySubtype === 'string' && (ENTITY_SUBTYPES as readonly string[]).includes(d.entitySubtype) ? d.entitySubtype : 'company')
+    else {
+      if (d.entitySubtype === 'voting_group') groups.add(typeLabelKey('entity', 'voting_group', (d.raw as Entity | undefined)?.kind))
+      nodeTypes.add(typeof d.entitySubtype === 'string' && (ENTITY_SUBTYPES as readonly string[]).includes(d.entitySubtype) ? d.entitySubtype : 'company')
+    }
   }
-  const nodes: LegendItem[] = [...['company'], ...ENTITY_SUBTYPES, 'person'].filter(k => nodeTypes.has(k))
-    .map(k => ({ kind: 'node', label: t(`legend.${k}`), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border, round: k === 'person' }))
+  const nodes: LegendItem[] = BOX_KINDS.filter(k => nodeTypes.has(k))
+    .map(k => ({ kind: 'node', label: boxLabel(t, k, [...groups]), fill: ENTITY_COLORS[k].fill, border: ENTITY_COLORS[k].border,
+                 shape: k === 'person' ? 'circle' : k === 'voting_group' ? 'diamond' : undefined }))
   const LINES: Record<string, { color: string; dashed?: boolean; dotted?: boolean }> = {
     fullMajority: { color: token('ownership-majority', theme) }, minority: { color: token('ownership-minority', theme) }, controlling: { color: token('ownership-controlling', theme) },
     votingPower: { color: token('edge-votes'), dashed: true }, // an indirect holding is dashed in its own colour: the sample is neutral, the dashes are the sign
     indirect: { color: token('text-muted', theme), dashed: true },
-    role: { color: token('role', theme), dashed: true }, voting_group: { color: token('entity-group'), dotted: true },   // dotted in the graph too
+    role: { color: token('role', theme), dashed: true }, member: { color: token('entity-group'), dotted: true },   // dotted in the graph too
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))
     .map(k => ({ kind: 'line', label: t(`legend.${k}`), ...LINES[k] }))

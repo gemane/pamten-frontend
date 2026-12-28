@@ -8,6 +8,7 @@ import GraphHelp from './GraphHelp'
 import { buildStylesheet } from './Graph'
 import { ENTITY_COLORS } from '../utils/entityColors'
 import { pinFill } from '../utils/mapBasis'
+import { GRAPH_STYLES } from '../test/graphStyles'
 
 // loaded by Node itself: as an import Vite would transform the whole compiler first
 const ts: typeof TS = createRequire(import.meta.url)('typescript')
@@ -41,6 +42,8 @@ describe('GraphHelp: what the marks mean', () => {
       expect(box?.style.background, kind).toBe(ENTITY_COLORS[kind].fillVar)
       expect(box?.parentElement?.textContent?.length, kind).toBeGreaterThan(3)
     }
+    // a diamond is one of two things: most groups are joint filings
+    expect(page.querySelector('.graph-legend__node--voting_group')?.parentElement).toHaveTextContent('Voting group / Joint filing')
     expect(page.querySelectorAll('.help-kind .graph-legend__node')).toHaveLength(kinds.length)
   })
 
@@ -114,41 +117,6 @@ function hintsOnHover() {
     walk(source)
   }
   return found
-}
-
-/** What GraphHelp shows for each rule of the graph's stylesheet: a sample (a class), or why it needs none. */
-const GRAPH_STYLES: Record<string, string> = {
-  'node': 'what every box has',
-  'node[nodeType = "entity"]': '.graph-legend__node--company',
-  'node[nodeType = "person"]': '.graph-legend__node--person',
-  'node[entitySubtype = "brand"]': '.graph-legend__node--brand',
-  'node[entitySubtype = "holding"]': '.graph-legend__node--holding',
-  'node[entitySubtype = "government"]': '.graph-legend__node--government',
-  'node[entitySubtype = "foundation"]': '.graph-legend__node--foundation',
-  'node[entitySubtype = "fund"]': '.graph-legend__node--fund',
-  'node[entitySubtype = "nonprofit"]': '.graph-legend__node--nonprofit',
-  'node[entitySubtype = "voting_group"]': '.graph-legend__node--voting_group',
-  'node[importance > 0]': '.help-box--large',
-  'node.center': 'what was asked for, large and in the middle',
-  'node:selected': 'the answer to a click',
-  'node.expanding': 'while it loads',
-  'node.movable': 'the answer to holding a box: the entry on moving one',
-  'node.stale, node.unknown': '.help-stale',
-  'edge': '.graph-legend__edge--unstated',
-  'edge[ownershipType = "full"], edge[ownershipType = "majority"]': '.graph-legend__edge--majority',
-  'edge[ownershipType = "controlling"]': '.graph-legend__edge--controlling',
-  'edge[ownershipType = "minority"]': '.graph-legend__edge--minority',
-  'edge[directOrIndirect = "indirect"]': '.graph-legend__edge--indirect',
-  'edge[edgeType = "votes"]': '.graph-legend__edge--votes',
-  'edge[edgeType = "role"]': '.graph-legend__edge--role',
-  'edge[edgeType = "member"]': '.graph-legend__edge--member',
-  'edge.dual': '.graph-legend__edge--dual',
-  'edge.stale': '.graph-legend__edge--stale',
-  'edge.unknown': '.graph-legend__edge--unknown',
-  'edge.coholder': '.graph-legend__edge--coholder',
-  'edge.implied': 'not drawn',
-  'edge[edgeDir = "in"]': 'where the number stands',
-  'edge[edgeDir = "out"]': 'where the number stands',
 }
 
 describe('GraphHelp: a new mark needs an entry', () => {

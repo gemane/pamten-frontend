@@ -121,6 +121,7 @@
     "votingPower": "Stimmrecht",
     "role": "Rolle",
     "indirect": "Indirekte Beteiligung (gestrichelt, in jeder Farbe)",
+    "member": "Mitglied einer Gruppe",
     "voting_group": "Stimmrechtsgruppe",
     "joint_filing": "Gemeinsame Meldung"
   },
@@ -933,7 +934,7 @@
       "open_corporates": "über 200 Rechtsordnungen"
     },
     "what": {
-      "sec_edgar": "In den USA börsennotierte Unternehmen: Inhaber ab 5 % (13D/G und Proxy Statements), Positionen großer Anleger (13F), Direktoren und Führungskräfte (Proxy Statements, Forms 3 und 4), Tochtergesellschaften (Exhibit 21) und Übernahmen. Dazu die Boards privater Unternehmen, die Kapital aufnehmen (Form D).",
+      "sec_edgar": "In den USA börsennotierte Unternehmen: Inhaber ab 5 % (13D/G und Proxy Statements), Positionen großer Anleger (13F), Direktoren und Führungskräfte (Proxy Statements, Forms 3, 4 und 5), Tochtergesellschaften (Exhibits 21 und 8.1) und Übernahmen. Dazu die Boards privater Unternehmen, die Kapital aufnehmen (Form D).",
       "bods_uk_psc": "Wirtschaftlich Berechtigte — die Personen und Unternehmen mit maßgeblicher Kontrolle über britische Unternehmen",
       "ch_officers": "Wer ein britisches Unternehmen führt — seine amtierenden Direktoren und LLP-Mitglieder, jeweils mit dem Tag der Bestellung",
       "bods_gleif": "Rechtsträger weltweit mit einer LEI, und wer wen in seiner Rechnungslegung konsolidiert",

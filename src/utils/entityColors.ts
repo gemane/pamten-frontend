@@ -59,11 +59,17 @@ export const ENTITY_COLORS: Record<string, NodeColor> = {
  * Entity subtypes that get their own style, i.e. everything except the two the
  * graph handles with dedicated rules: `company` is the base entity style that
  * an unrecognised subtype falls back to, and `person` is not an entity subtype
- * at all.
+ * at all. A new entry of ENTITY_COLORS belongs here too: `voting_group` had its
+ * amber from August 2026 and was not in this list, so until December the graph
+ * drew it in a company's blue and no legend named it (backend findings item 438).
  */
 export const ENTITY_SUBTYPES = [
-  'brand', 'holding', 'government', 'foundation', 'fund', 'nonprofit',
+  'brand', 'holding', 'government', 'foundation', 'fund', 'nonprofit', 'voting_group',
 ] as const
+
+/** Every kind of box, in the order a key to the graph lists them: the ⓘ legend,
+ *  the exported picture, the help on the Data page. */
+export const BOX_KINDS = ['company', ...ENTITY_SUBTYPES, 'person'] as const
 
 /**
  * The colour for a node, from the same two fields the graph styles on.
@@ -92,4 +98,18 @@ export function typeLabelKey(nodeType?: string | null, entitySubtype?: string | 
   if (entitySubtype === 'voting_group' && kind === 'joint_filing') return 'legend.joint_filing'
   if (entitySubtype && ENTITY_COLORS[entitySubtype]) return `legend.${entitySubtype}`
   return 'legend.company'
+}
+
+/** What a diamond can be: an agreement over the votes, or one holder that files jointly
+ *  with its affiliates (281 of 300 in December 2026). */
+const GROUP_LABELS = ['legend.voting_group', 'legend.joint_filing'] as const
+
+/**
+ * What a key to the graph calls a kind of box. A key to every graph names both
+ * things a diamond can be; the key to one picture only those that are in it
+ * (`groups`: their `typeLabelKey`).
+ */
+export function boxLabel(t: (key: string) => string, kind: string, groups: readonly string[] = GROUP_LABELS): string {
+  if (kind !== 'voting_group') return t(`legend.${kind}`)
+  return GROUP_LABELS.filter(key => groups.includes(key)).map(key => t(key)).join(' / ')
 }

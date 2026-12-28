@@ -20,7 +20,7 @@ export interface StartExample {
 // a tree on the rebuilt dev database. A group that came back thin stays a scrape
 // target without a chip (Porsche SE: 4 subsidiaries, Volkswagen is not under it
 // in GLEIF; Mubadala, Al Jazeera, Nine, CITIC: no tree; Axel Springer: 5).
-export const START_EXAMPLES: StartExample[] = [
+const GROUPS: StartExample[] = [
   // North America
   { label: 'Alphabet',                 id: 'lei:5493006MHB84DD0ZWV18' },
   { label: 'Microsoft',                id: 'lei:INR2EJN1ERAN0W5ZP974' },
@@ -82,3 +82,20 @@ export const START_EXAMPLES: StartExample[] = [
   // Oceania
   { label: 'Wesfarmers',               id: 'lei:5493003L32ZX9557ST85' },
 ]
+
+// What a backend on this computer has instead: the invented companies of its sample data
+// (pamten-backend, docs/sample-data.md). It holds none of the groups above, and a chip that
+// opens nothing would be the first thing a new developer clicks.
+const SAMPLE: StartExample[] = [
+  { label: 'Tesselane Systems',        id: 'lei:SAMPLETESSELANE00000' },
+  { label: 'Tullwick Preserves',       id: 'gb-coh:ZZ100001' },
+  { label: 'Grauwacker Holding',       id: 'lei:SAMPLEGRAUWACKER0000' },
+  { label: 'Sunamori Electric',        id: 'lei:SAMPLESUNAMORI000000' },
+  { label: 'Ockelmoor',                id: 'lei:SAMPLEOCKELMOORPLC00' },
+]
+
+/** The dev server only: in a build `DEV` is the constant `false`, and the sample drops out. */
+export const START_EXAMPLES: StartExample[] =
+  import.meta.env.DEV && /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/|$)/.test(import.meta.env.VITE_API_URL ?? '')
+    ? SAMPLE
+    : GROUPS

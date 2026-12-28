@@ -67,7 +67,10 @@ What the web app does, panel by panel. Setup and the project layout are in the [
   — is a "Joint filing · {filer} and N affiliates". The backend sends the node's `kind`; the panel's
   type label, its member section ("Filed together by" / "Parties to the agreement") and a company's
   own section ("Votes in" for a pact, "Files jointly in" for a joint filing) follow it. Groups
-  written before 2026-11-11 carry no kind and read as voting groups.
+  written before 2026-11-11 carry no kind and read as voting groups. In the graph either is an
+  amber diamond with a dashed border, and dotted amber lines without an arrow lead to its members;
+  the ⓘ legend names both ("Voting group / Joint filing"), the exported picture what is in it
+  (findings item 438).
 - **A 13D group lists the members it had** (findings item 339): under its members, "Formerly filed
   together by" / "Former parties to the agreement" names the parties a newer statement of the group
   no longer names, the last to leave first, each with "until {year}" — the year of the statement

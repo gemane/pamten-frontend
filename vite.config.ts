@@ -4,6 +4,9 @@ import react from '@vitejs/plugin-react'
 // @ts-expect-error — a plain .mjs script, shared with the Android build (no types)
 import { resolveAppVersion } from './scripts/app-version.mjs'
 
+/** The API behind dev.owlgraph.org: test data, open to everybody for reading. */
+export const PUBLIC_DEV_API = 'https://api-dev.owlgraph.org'
+
 // Inject a strict Content-Security-Policy meta tag into the production build.
 // Kept out of the dev server so Vite's HMR (eval + websocket) keeps working.
 // The sha256 hash pins the inline theme script in index.html — regenerate it
@@ -75,13 +78,66 @@ export function devSiteHtmlPlugin(deployEnv: string | undefined): Plugin {
   }
 }
 
+/** What the dev server answers to everything that is no reading request. */
+export const READING_ONLY = 'This page shows the data of the public dev site, for reading only. ' +
+  'To sign in or to change something, run a backend of your own (README.md, "Getting started").'
+
+/**
+ * `npm run dev` without VITE_API_URL: the page gets its data from the public dev API, through
+ * this server. The browser itself may not ask that API from localhost (its CORS_ORIGINS name the
+ * dev site alone), so all a newcomer saw was a page that stayed empty (backend findings item 447).
+ *
+ * For reading only, whatever the app tries: a request that could change something is answered
+ * here and never leaves this computer. Opening a company alone sends one: it is counted, and a
+ * contributor's starts a scrape. No cookie and no token goes along with the others, and none
+ * comes back.
+ */
+export function readOnlyApiPlugin(target: string): Plugin {
+  return {
+    name: 'owlgraph-read-only-api',
+    apply: (_config, { command, isPreview }) => command === 'serve' && !isPreview,
+    config: () => ({
+      server: {
+        proxy: {
+          '/v1': {
+            target,
+            changeOrigin: true,
+            configure: proxy => {
+              proxy.on('proxyRes', answer => { delete answer.headers['set-cookie'] })
+            },
+          },
+        },
+      },
+    }),
+    configureServer(server) {
+      const { printUrls } = server
+      server.printUrls = () => {
+        printUrls()
+        server.config.logger.info(`  ➜  Data:    ${target}, for reading only (.env.example has the other way)`)
+      }
+      // what a plugin adds here runs before Vite's own steps, so before the proxy
+      server.middlewares.use('/v1', (request, response, next) => {
+        if (['GET', 'HEAD', 'OPTIONS'].includes(request.method ?? '')) {
+          delete request.headers.cookie
+          delete request.headers.authorization
+          next()
+          return
+        }
+        response.statusCode = 403
+        response.setHeader('Content-Type', 'application/json')
+        response.end(JSON.stringify({ detail: READING_ONLY }))
+      })
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   // Fallback is the canonical host, not the Render default (pamten-backend-yrbh
   // .onrender.com): both serve the same service, but only the owlgraph.org names
   // are the ones the deployed frontend and the docs use, and this value goes
   // into the page's CSP connect-src and img-src.
-  const apiUrl = env.VITE_API_URL || 'https://api-dev.owlgraph.org'
+  const apiUrl = env.VITE_API_URL || PUBLIC_DEV_API
   const appVersion: string = resolveAppVersion({ ...process.env, ...env })
 
   return {
@@ -92,16 +148,17 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       globals: true,
       setupFiles: ['./src/test/setup.ts'],
-      // A deterministic feedback address for the suite: CI has no .env, and
-      // the real address lives only in the Render build env — the tests pin
-      // behaviour against this reserved-domain example.
-      env: { VITE_FEEDBACK_EMAIL: 'feedback@example.com' },
+      // The same for everybody, whatever a developer's own .env.local says: CI has
+      // none. The real feedback address lives only in the Render build env — the
+      // tests pin behaviour against this reserved-domain example.
+      env: { VITE_FEEDBACK_EMAIL: 'feedback@example.com', VITE_API_URL: '', VITE_DEPLOY_ENV: '' },
       include: ['src/**/*.test.ts', 'src/**/*.test.tsx', 'scripts/**/*.test.ts'],
       // Stylesheets are empty in tests, with one exception: styles/tokens.ts reads
       // the text of tokens.css (`?raw`), and the graph's colours come from it.
       css: { include: [/styles\/tokens\.css/] },
     },
-    plugins: [react(), cspPlugin(apiUrl), versionMetaPlugin(appVersion), devSiteHtmlPlugin(env.VITE_DEPLOY_ENV)],
+    plugins: [react(), cspPlugin(apiUrl), versionMetaPlugin(appVersion), devSiteHtmlPlugin(env.VITE_DEPLOY_ENV),
+      env.VITE_API_URL ? null : readOnlyApiPlugin(PUBLIC_DEV_API)],
     // The product version, from the release tag (scripts/app-version.mjs).
     define: { __APP_VERSION__: JSON.stringify(appVersion) },
     build: {

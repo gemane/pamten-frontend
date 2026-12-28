@@ -107,17 +107,6 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
       },
     })),
     {
-      // Membership in a filing group: not ownership, so it must not look like
-      // an OWNS edge. Dotted, in the group's own amber, with no
-      // percentage on it — there is no share to state.
-      selector: 'edge[edgeType = "member"]',
-      style: {
-        'line-color': token('entity-group'), 'line-style': 'dotted',
-        'target-arrow-color': token('entity-group'), 'target-arrow-shape': 'none',
-        opacity: 0.85,
-      },
-    },
-    {
       // A voting group is an agreement between parties, not a firm — a diamond
       // says so at a glance. The generated subtype selectors above set colour
       // only, so the shape needs a rule of its own.
@@ -234,6 +223,19 @@ export function buildStylesheet(theme: 'dark' | 'light'): cytoscape.StylesheetSt
         'target-arrow-color': token('edge-votes'),
         'line-style': 'dashed',
         color: token('edge-votes-text', theme),
+      },
+    },
+    {
+      // Membership in a filing group: not ownership, so it must not look like
+      // an OWNS edge. Dotted, in the group's own amber, with no
+      // percentage on it — there is no share to state. After the rule for every
+      // line, as all of these: the last rule wins, and while this one stood
+      // before it the line was grey and had an arrow.
+      selector: 'edge[edgeType = "member"]',
+      style: {
+        'line-color': token('entity-group'), 'line-style': 'dotted',
+        'target-arrow-color': token('entity-group'), 'target-arrow-shape': 'none',
+        opacity: 0.85,
       },
     },
     {
