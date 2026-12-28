@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { stripVTControlCharacters } from 'node:util'
 import { createLogger, createServer, type ConfigEnv, type Plugin, type UserConfig, type ViteDevServer } from 'vite'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import config, { PUBLIC_DEV_API, READING_ONLY, readOnlyApiPlugin } from '../vite.config'
@@ -76,7 +77,8 @@ describe('the dev server without an API of its own', () => {
 
   it('says in the terminal whose data that is', () => {
     dev.printUrls()
-    expect(said.join('\n')).toMatch(/Local:[^\n]*\n[\s\S]*Data:\s+http:\/\/127\.0\.0\.1:\d+, for reading only/)
+    const lines = stripVTControlCharacters(said.join('\n'))                 // CI's terminal has colours
+    expect(lines).toMatch(/Local:[^\n]*\n[\s\S]*Data:\s+http:\/\/127\.0\.0\.1:\d+, for reading only/)
   })
 })
 
