@@ -98,6 +98,49 @@ describe('what the app stores declare', () => {
   })
 })
 
+describe('what the notice says about the address somebody comes from', () => {
+  /** The page promises that no IP address is logged against an account. The server keeps a hash of
+   *  one all the same, in two places: with a failed sign-in or a requested email, so that nobody
+   *  guesses passwords or floods an inbox, and with a report, so that the same one is not filed
+   *  twice, until the report is closed. Deleting an account takes both away. */
+  const deletion = read('public/legal/delete-account.html')
+
+  it('is a question the deletion page answers', () => {
+    expect(deletion).toMatch(/rate-limit counters/)
+    expect(deletion).toMatch(/Reports you filed[^]*?no longer be connected to you/)
+  })
+
+  const text = (page: string, selector: string) =>
+    [...new DOMParser().parseFromString(page, 'text/html').querySelectorAll(selector)].map(e => e.textContent!.replace(/\s+/g, ' '))
+
+  for (const [lang, page, says] of [
+    ['English', privacyEn, {
+      attempts: /^Failed sign-ins and requested emails/, hash: /hash \(made with a secret key\) in place of the email address and the IP address/,
+      days: /about two days/, reports: /^Reports you submit/, withReport: /hash of your IP address/,
+      kept: /^Reports[^]*hash of your IP address goes earlier: as soon as we have dealt with the report/,
+      promise: /We do not log your IP address[^]*In two places a hash of the address is kept: with a failed sign-in[^.]*with a report you send, until we have dealt with it/ }],
+    ['German', privacyDe, {
+      attempts: /^Fehlgeschlagene Anmeldungen und angeforderte E-Mails/, hash: /Hash \(mit einem geheimen Schlüssel gebildet\) anstelle der E-Mail-Adresse und der IP-Adresse/,
+      days: /etwa zwei Tage/, reports: /^Von Ihnen gemeldete Datenfehler/, withReport: /Hash Ihrer IP-Adresse/,
+      kept: /^Meldungen[^]*Hash Ihrer IP-Adresse löschen wir früher: sobald wir die Meldung bearbeitet haben/,
+      promise: /Wir protokollieren Ihre IP-Adresse[^]*An zwei Stellen bewahren wir einen Hash der Adresse auf: bei fehlgeschlagenen Anmeldungen[^.]*bei einer Meldung, die Sie uns schicken, bis wir sie bearbeitet haben/ }],
+  ] as const) {
+    it(`lists what is kept of a failed sign-in, and for how long, in ${lang}`, () => {
+      expect(text(page, '#part1 ~ table td').find(cell => says.attempts.test(cell))).toMatch(says.hash)
+      expect(text(page, 'li').find(item => says.attempts.test(item))).toMatch(says.days)
+    })
+
+    it(`lists what is kept with a report, and for how long, in ${lang}`, () => {
+      expect(text(page, '#part1 ~ table td').find(cell => says.reports.test(cell))).toMatch(says.withReport)
+      expect(text(page, 'li').filter(item => says.kept.test(item))).toHaveLength(1)
+    })
+
+    it(`names both places beside the promise, in ${lang}`, () => {
+      expect(text(page, 'p.note').join('\n')).toMatch(says.promise)
+    })
+  }
+})
+
 describe('what the notice says about a birth date', () => {
   it('does not claim the date is never shown', () => {
     // It was true until the timeline started marking the year of birth.
@@ -108,5 +151,49 @@ describe('what the notice says about a birth date', () => {
   it('says the year is published and the day and month are not', () => {
     expect(privacyEn).toMatch(/day and month[^]*?stay unpublished/)
     expect(privacyDe).toMatch(/Tag und Monat[^]*?bleiben unveröffentlicht/)
+  })
+})
+
+describe('what the notice says about who else gets to see the data', () => {
+  /** The panel shows what a language model read off a filing (`counted_in_*`). Such a filing names
+   *  people, so the company that runs the model gets their names, outside the EU: the page has to
+   *  name it, and cannot promise that nobody gets person data. */
+  const readByAModel = /counted_in_model\?/.test(read('src/types.ts'))
+
+  /** The rows of "services we rely on", each as [provider, what for, where]. */
+  const services = (page: string) => {
+    const table = new DOMParser().parseFromString(page, 'text/html').querySelector('#services ~ table')
+    expect(table, 'the table of services moved or vanished').not.toBeNull()
+    return [...table!.querySelectorAll('tr')].slice(1).map(row => [...row.cells].map(c => c.textContent!.replace(/\s+/g, ' ')))
+  }
+
+  it('is a question the code answers', () => {
+    // No reading by a model any more? Then the row and the sentence come off the page.
+    expect(readByAModel).toBe(true)
+  })
+
+  for (const [lang, page, abroad] of [['English', privacyEn, /United States[^]*Standard Contractual Clauses/],
+                                      ['German', privacyDe, /USA[^]*Standardvertragsklauseln/]] as const) {
+    it(`names the model's provider, where the text goes and on what terms, in ${lang}`, () => {
+      const row = services(page).find(([provider]) => provider.startsWith('Anthropic'))
+      expect(row, 'no row for Anthropic').toBeDefined()
+      expect(row![2]).toMatch(abroad)
+    })
+
+    it(`does not promise, in ${lang}, that nobody gets person data`, () => {
+      expect(page.replace(/\s+/g, ' ')).not.toMatch(/do not share person data with anyone|geben wir Personendaten an niemanden weiter/)
+    })
+
+    it(`says it where the people in the data look for it, in ${lang}`, () => {
+      // Part 2 is theirs; the list of services stands far below it, after the part on their rights.
+      const part2 = page.slice(page.indexOf('id="part2"'), page.indexOf('id="services"'))
+      expect(part2).toMatch(/Anthropic/)
+      expect(part2).toMatch(/href="#services"/)
+    })
+  }
+
+  it('lists the same services in both languages', () => {
+    const names = (page: string) => services(page).map(([provider]) => provider.split(/[ (,]/)[0])
+    expect(names(privacyDe)).toEqual(names(privacyEn))
   })
 })

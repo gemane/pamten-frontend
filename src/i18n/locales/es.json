@@ -599,6 +599,8 @@
     "scrapeNoResultsIn": "No se encontró nada para \"{{query}}\" en {{country}}.",
     "scrapeAlreadyMissed": "Ya se buscó \"{{query}}\" en las fuentes — sin resultados. Inténtalo más tarde.",
     "scrapeAlreadyMissedIn": "Ya se buscó \"{{query}}\" en fuentes de {{country}} — sin resultados. Inténtalo más tarde.",
+    "scrapeBusy": "Hay demasiadas consultas en este momento. No se preguntó por \"{{query}}\" en las fuentes, inténtalo más tarde.",
+    "scrapeInProgress": "Ya se está preguntando por \"{{query}}\" en las fuentes. Inténtalo de nuevo en un minuto.",
     "refreshDone": "Actualización de {{company}} finalizada — {{summary}}",
     "refreshDoneNothing": "Actualización de {{company}} finalizada — nada nuevo en las fuentes",
     "refreshPart13f": "13F: {{count}} accionistas",
@@ -614,6 +616,7 @@
     "refreshPartStillRunning": "el servidor sigue procesando una fuente; vuelve a abrir la empresa en unos minutos",
     "refreshPartRecovered": "recuperado del registro de ejecuciones del servidor tras perderse la conexión",
     "refreshPartInProgress": "otra actualización de esta empresa sigue en curso",
+    "refreshPartBusy": "hay demasiadas consultas en este momento, no se consultaron las fuentes; inténtalo más tarde",
     "treeTruncated": "El árbol es grande: se muestran las primeras {{count}} empresas",
     "treeTruncatedOf": "El árbol es grande: se muestran las primeras {{count}} de {{total}} empresas"
   },

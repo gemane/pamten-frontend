@@ -11,8 +11,9 @@ export interface SecRunOutcome { status: string; total?: number; enriched?: numb
 
 export interface RefreshOutcome {
   /** what the instant sources said: `cooldown` = refused as recently updated,
-   *  `in_progress` = another refresh of the same company is still running */
-  instant: 'scraped' | 'cooldown' | 'in_progress' | 'nothing' | 'skipped'
+   *  `in_progress` = another refresh of the same company is still running,
+   *  `busy` = not asked, too many look-ups at once */
+  instant: 'scraped' | 'cooldown' | 'in_progress' | 'busy' | 'nothing' | 'skipped'
   /** what each instant source wrote (catalogue name → count), when the backend says */
   sourceTotals?: Record<string, number>
   /** null = not run (viewer, person) or failed */
@@ -67,6 +68,7 @@ export function summarizeRefresh(t: T, company: string, o: RefreshOutcome): stri
   }
   if (o.instant === 'cooldown') parts.push(t('toast.refreshPartCooldown'))
   if (o.instant === 'in_progress') parts.push(t('toast.refreshPartInProgress'))
+  if (o.instant === 'busy') parts.push(t('toast.refreshPartBusy'))
   // Last, so the numbers come first and their provenance after: what was read
   // back from the log, and what the server had not finished.
   if (o.stillRunning) parts.push(t('toast.refreshPartStillRunning'))

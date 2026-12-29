@@ -95,6 +95,11 @@ to both. The in-app path is Settings → Delete account, and it re-authenticates
   secret and recovery codes.
 - **Stored per session:** SHA-256 token hash, family id, expiry, revoked flag. **No IP address and
   no user-agent** are recorded against an account or a session.
+- **Stored per failed sign-in and requested email:** the time, with a hash made with a secret key
+  in place of the email address and the IP address. Against guessed passwords and flooded inboxes.
+- **Stored per report about incorrect data:** the same hash of the IP address, to notice a report
+  that is sent twice, until the report is closed; and the account of somebody who is signed in.
+  Deleting the account takes both off its reports.
 - **Cookies:** one strictly-necessary `httpOnly` session cookie, 30 days.
 - **Stored as usage totals, tied to nobody:** counts per normalised search query + country
   (searched, found nothing, result taken), per named interaction, and per route template with a
@@ -106,7 +111,9 @@ to both. The in-app path is Settings → Delete account, and it re-authenticates
   attribution SDKs, and **no analytics SDK** — the counting above is first-party, into our own
   database, and reaches no other company.
 - **Retention:** account data until the user deletes it; sessions ≤ 30 days; sign-in tokens
-  15 minutes; usage totals deleted once untouched for 12 months (`manage.py prune-analytics`).
+  15 minutes; failed sign-ins and requested emails about two days; the hash of the address with a
+  report until the report is closed; usage totals deleted once untouched for 12 months
+  (`manage.py prune-analytics`).
 - **Deletion:** removes the user record, password hash, TOTP secret, recovery codes, all sessions
   and rate-limit counters; anonymises data-quality reports the user filed.
 
