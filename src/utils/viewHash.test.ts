@@ -116,3 +116,12 @@ describe('"all levels" and the day together', () => {
     expect(parseHash('#graph/e/x/all/asof/2019-12-31')).toEqual(v)
   })
 })
+
+describe('a link that is cut short or mistyped', () => {
+  it('keeps a part it cannot decode, and does not throw', () => {
+    expect(parseHash('#graph/e/lei%3')).toEqual({ tab: 'graph', entityId: 'lei%3', entityType: 'entity' })
+    expect(parseHash('#graph/p/100%/all')).toEqual({ tab: 'graph', entityId: '100%', entityType: 'person', allLevels: true })
+    expect(parseHash('#map/c/United%2')).toEqual({ tab: 'map', country: 'United%2' })
+    expect(parseHash('#map/n/%E0%A4%A')).toEqual({ tab: 'map', nodeId: '%E0%A4%A' })
+  })
+})
