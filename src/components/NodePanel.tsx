@@ -12,7 +12,7 @@ import { ageFrom } from '../utils/age'
 import { isSubdivision, subdivisionName } from '../utils/isoSubdivisions'
 import { colorFor, typeLabelKey } from '../utils/entityColors'
 import CorroborationBadge from './CorroborationBadge'
-import ReadingBadge, { readingGrade } from './ReadingBadge'
+import ReadingBadge from './ReadingBadge'
 import OwnershipBadge from './OwnershipBadge'
 import TimelinePanel  from './TimelinePanel'
 import NodeFlags      from './NodeFlags'
@@ -1135,6 +1135,9 @@ interface RelTarget {
   /** How surely the parser read this relationship (see types.ReadFrom). Every
    *  grade is listed in the menu — the row itself badges only layout/prose. */
   readFrom?: ReadFrom | null
+  /** A language model found the row in the issuer's ownership table (see
+   *  OwnsRelationship.read_by_model). */
+  readByModel?: boolean
   /** These shares are counted in another owner's stake (see
    *  OwnsRelationship.counted_in): that owner's name, whether the total left
    *  this stake out for it (the backend's call), and what the mark rests on. */
@@ -1227,6 +1230,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     votingShares: rel?.voting_shares,
     coFilers: coFilersOf(rel?.co_filers),
     readFrom: rel?.read_from,
+    readByModel: !!rel?.read_by_model,
     stakeHistory: rel?.stake_history,
     stakeAsOf: rel?.stake_as_of,
     countedIn: ids.countedIn,
@@ -1539,7 +1543,10 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // How surely it was read. The row badges only the two weak grades; the menu
   // names every one, so a reader can see that a silent row is a structured
   // field and not merely ungraded.
-  if (rel.readFrom) details.push({ label: t('menu.readFrom'), value: t(`trust.readFrom.${rel.readFrom}`) })
+  if (rel.readFrom) {
+    details.push({ label: t('menu.readFrom'),
+                   value: t(`trust.readFrom.${rel.readFrom}`) + (rel.readByModel ? ` · ${t('trust.readFrom.model')}` : '') })
+  }
   // Why the row is dimmed — in the menu too: a touch screen has no hover.
   if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy, wide: true })
   if (contradictWhy) details.push({ label: t('menu.dimmed'), value: contradictWhy, wide: true })
@@ -1752,9 +1759,6 @@ function SourcesSection({ sources, image = null, imageKind = 'entity' }: {
         // (a 13G stake beside a 13F position), and the kind is what tells a
         // reader which register rules the fact lives under.
         const label = s.filing_type ? `${s.name} · ${s.filing_type}` : s.name
-        // The reading grade, only when it is worth a hint (layout / prose /
-        // narrative) — the same silence on the normal case as the row badges keep.
-        const grade = readingGrade(s.read_from)
         return (
           <div key={`${s.id}-${s.url ?? ''}-${i}`} className="source-item">
             <div className="source-item__header">
@@ -1764,12 +1768,7 @@ function SourcesSection({ sources, image = null, imageKind = 'entity' }: {
                   </a>
                 : <span className="source-item__name">{label}</span>
               }
-              {grade && (
-                <span className={`reading-badge reading-badge--${grade}`}
-                      title={t(`trust.readFromHint.${grade}`)}>
-                  {t(`trust.readFrom.${grade}`)}
-                </span>
-              )}
+              <ReadingBadge rel={s} />
               <span className="source-type-badge">{s.type}</span>
             </div>
             <div className="credibility-bar" title={`${t('panel.credibility')}: ${s.credibility_score}/100`}>

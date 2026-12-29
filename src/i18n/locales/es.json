@@ -449,12 +449,14 @@
       "form": "casilla del formulario",
       "layout": "inferido",
       "prose": "del texto",
-      "narrative": "del texto corrido"
+      "narrative": "del texto corrido",
+      "model": "leído por IA"
     },
     "readFromHint": {
       "layout": "Leído del diseño de la página (una sangría, un encabezado, una tabla continuada), no de un campo etiquetado — comprueba la declaración.",
       "prose": "Leído de una lista escrita como líneas de texto, no de un campo etiquetado ni de una tabla — comprueba la declaración.",
-      "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; comprueba la declaración."
+      "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; comprueba la declaración.",
+      "model": "Un modelo de lenguaje encontró estos datos en la tabla de propiedad de la empresa. Nuestro propio programa los había leído de otra forma o no los había leído. Las cifras son las de la tabla — comprueba la declaración."
     },
     "countedInRead": {
       "table": "un modelo de lenguaje, de las notas de la tabla de propiedad de la empresa",

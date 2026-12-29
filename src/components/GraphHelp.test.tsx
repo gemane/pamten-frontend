@@ -60,7 +60,7 @@ describe('GraphHelp: what the marks mean', () => {
   it('shows all the grades of a reading and of a merged person', () => {
     const page = help()
     const words = (sel: string) => [...page.querySelectorAll(sel)].map(e => e.textContent)
-    expect(words('.reading-badge')).toEqual(['inferred', 'from text', 'from narrative'])
+    expect(words('.reading-badge')).toEqual(['inferred', 'from text', 'from narrative', 'read by AI'])
     expect(words('.identity__tier')).toEqual(['Certain', 'Checked by an editor', 'Well supported', 'Likely'])
   })
 

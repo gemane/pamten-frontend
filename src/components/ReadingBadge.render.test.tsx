@@ -8,6 +8,8 @@
  * own label and their own hint, and they must not be swapped: "inferred" is
  * a weaker warning than "from text", which is weaker than "from narrative",
  * and the hint has to explain the one the reader is looking at.
+ *
+ * Beside the grades stands who read it: a row a language model found says so.
  */
 import { describe, it, expect } from 'vitest'
 import { render, screen } from '@testing-library/react'
@@ -79,5 +81,19 @@ describe('what it renders', () => {
     expect(badge.className).not.toContain('reading-badge--prose')
     expect(badge.getAttribute('title')).toMatch(/running text/i)
     expect(badge.getAttribute('title')).toMatch(/least certain/i)
+  })
+
+  it('says of a table cell a language model found that it did', () => {
+    const { container } = render(<ReadingBadge rel={{ read_from: 'table', read_by_model: 'claude-opus-5-6' }} />)
+    const badge = screen.getByText('read by AI')
+    expect(badge.className).toContain('reading-badge--model')
+    expect(badge.getAttribute('title')).toMatch(/language model found.*figures are the table's own/i)
+    expect(container.querySelectorAll('.reading-badge')).toHaveLength(1)
+    expect(container.textContent).not.toMatch(/opus/)          // which model is no matter of the reader's
+  })
+
+  it('and nothing of one our own reader read', () => {
+    const { container } = render(<ReadingBadge rel={{ read_from: 'table', read_by_model: null }} />)
+    expect(container.firstChild).toBeNull()
   })
 })

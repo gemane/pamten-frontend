@@ -494,8 +494,9 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 /* How surely WE read the value (not who said it). Only the three grades worth
    a hint are ever rendered, warmer the weaker: "inferred" (layout) in the
    muted grey, "from text" (prose) amber, "from narrative" a red-brown so the
-   weakest reading is the one the eye lands on. Dotted, to differ from the
-   dashed community marker beside it. */
+   weakest reading is the one the eye lands on. "read by AI" keeps the grey:
+   it says who read the value, not that the reading is weak. Dotted, to differ
+   from the dashed community marker beside it. */
 .reading-badge {
   font-size: var(--font-size-2xs);
   font-weight: var(--font-weight-bold);
