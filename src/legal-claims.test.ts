@@ -102,7 +102,7 @@ describe('what the notice says about the address somebody comes from', () => {
   /** The page promises that no IP address is logged against an account. The server keeps a hash of
    *  one all the same, in two places: with a failed sign-in or a requested email, so that nobody
    *  guesses passwords or floods an inbox, and with a report, so that the same one is not filed
-   *  twice. Deleting an account takes both away. */
+   *  twice, until the report is closed. Deleting an account takes both away. */
   const deletion = read('public/legal/delete-account.html')
 
   it('is a question the deletion page answers', () => {
@@ -117,19 +117,22 @@ describe('what the notice says about the address somebody comes from', () => {
     ['English', privacyEn, {
       attempts: /^Failed sign-ins and requested emails/, hash: /hash \(made with a secret key\) in place of the email address and the IP address/,
       days: /about two days/, reports: /^Reports you submit/, withReport: /hash of your IP address/,
-      promise: /We do not log your IP address[^]*In two places a hash of the address is kept: with a failed sign-in[^.]*with a report you send/ }],
+      kept: /^Reports[^]*hash of your IP address goes earlier: as soon as we have dealt with the report/,
+      promise: /We do not log your IP address[^]*In two places a hash of the address is kept: with a failed sign-in[^.]*with a report you send, until we have dealt with it/ }],
     ['German', privacyDe, {
       attempts: /^Fehlgeschlagene Anmeldungen und angeforderte E-Mails/, hash: /Hash \(mit einem geheimen Schlüssel gebildet\) anstelle der E-Mail-Adresse und der IP-Adresse/,
       days: /etwa zwei Tage/, reports: /^Von Ihnen gemeldete Datenfehler/, withReport: /Hash Ihrer IP-Adresse/,
-      promise: /Wir protokollieren Ihre IP-Adresse[^]*An zwei Stellen bewahren wir einen Hash der Adresse auf: bei fehlgeschlagenen Anmeldungen[^.]*bei einer Meldung/ }],
+      kept: /^Meldungen[^]*Hash Ihrer IP-Adresse löschen wir früher: sobald wir die Meldung bearbeitet haben/,
+      promise: /Wir protokollieren Ihre IP-Adresse[^]*An zwei Stellen bewahren wir einen Hash der Adresse auf: bei fehlgeschlagenen Anmeldungen[^.]*bei einer Meldung, die Sie uns schicken, bis wir sie bearbeitet haben/ }],
   ] as const) {
     it(`lists what is kept of a failed sign-in, and for how long, in ${lang}`, () => {
       expect(text(page, '#part1 ~ table td').find(cell => says.attempts.test(cell))).toMatch(says.hash)
       expect(text(page, 'li').find(item => says.attempts.test(item))).toMatch(says.days)
     })
 
-    it(`lists what is kept with a report, in ${lang}`, () => {
+    it(`lists what is kept with a report, and for how long, in ${lang}`, () => {
       expect(text(page, '#part1 ~ table td').find(cell => says.reports.test(cell))).toMatch(says.withReport)
+      expect(text(page, 'li').filter(item => says.kept.test(item))).toHaveLength(1)
     })
 
     it(`names both places beside the promise, in ${lang}`, () => {
