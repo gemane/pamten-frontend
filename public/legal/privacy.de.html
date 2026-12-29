@@ -11,7 +11,7 @@
   <span class="lang"><a href="/legal/privacy.html">English</a></span>
   <a class="home" href="/">Owlgraph</a>
   <h1>Datenschutzerklärung</h1>
-  <p class="updated">Zuletzt aktualisiert: 12. Dezember 2026</p>
+  <p class="updated">Zuletzt aktualisiert: 29. Dezember 2026</p>
 </header>
 <main>
 <p>Owlgraph macht sichtbar, wem Unternehmen gehören und wer sie kontrolliert — auf Basis
@@ -190,11 +190,24 @@ kein Scoring, keine Werbung und keine automatisierten Entscheidungen; und die Ko
 Unternehmen betrifft eine öffentliche Rolle, nicht das Privatleben.</p>
 <p>Sie können die Abwägung bei uns anfordern; wir stellen sie zur Verfügung.</p>
 
-<h3>Wer die Daten sonst sieht</h3>
+<h3 id="recipients">Wer die Daten sonst sieht</h3>
 <p>Das Beteiligungsnetz ist <strong>öffentlich zugänglich</strong> — das ist der Zweck des Dienstes.
-Gehen Sie davon aus, dass alles darin von jeder Person gelesen werden kann. Darüber hinaus geben wir
-Personendaten an niemanden weiter. Wir verkaufen sie nicht und übermitteln sie weder an Werbetreibende
-noch an Datenhändler.</p>
+Gehen Sie davon aus, dass alles darin von jeder Person gelesen werden kann. Darüber hinaus gelangen
+Personendaten nur zu Anbietern, die für uns arbeiten; sie stehen alle <a href="#services">in der Liste
+unten</a>. Wir verkaufen Personendaten nicht und übermitteln sie weder an Werbetreibende noch an
+Datenhändler.</p>
+
+<p class="note"><strong>Ein Sprachmodell liest für uns einige Meldungen, außerhalb der EU.</strong>
+Manche Stellen im US-Register SEC EDGAR sind für ein Programm schwer zu lesen: die Tabelle mit den
+Eigentümern eines Unternehmens samt Fußnoten und die Angaben, die Großaktionäre, Organmitglieder und
+Führungskräfte zu ihren Aktien machen. Solche Auszüge lassen wir von Claude lesen, einem
+Sprachmodell des Unternehmens Anthropic, und darin können Sie genannt sein. Das Modell sagt zum
+Beispiel, welche Zeilen einer Tabelle dieselben Aktien nennen. Unser eigenes Programm prüft danach
+jedes Zitat und jede Zahl der Antwort an der Meldung und verwirft, was dort nicht steht. Gefragt
+wird das Modell, wenn wir die Daten aufbereiten, nie während jemand die App benutzt, und nur zu
+Text, den die US-Börsenaufsicht SEC bereits veröffentlicht hat. Anthropic löscht diesen Text
+innerhalb von 30 Tagen, später nur zur Prüfung eines Missbrauchs oder wenn ein Gesetz es verlangt,
+und darf seine Modelle nicht damit trainieren.</p>
 
 <h3>Speicherdauer</h3>
 <p>Solange das Quellregister die Angabe veröffentlicht und sie dafür relevant bleibt, wer ein
@@ -229,7 +242,7 @@ Widerspruch sperren wir den Eintrag daher, sodass ein erneuter Import ihn nicht 
 kann. Ist der zugrunde liegende Registereintrag selbst falsch, lohnt sich zusätzlich eine Korrektur
 beim Register — sonst behalten alle anderen Nutzer dieses Registers den Fehler.</p>
 
-<h2>Für alle: eingesetzte Dienste</h2>
+<h2 id="services">Für alle: eingesetzte Dienste</h2>
 <p>Diese Liste halten wir bewusst kurz.</p>
 <table tabindex="0">
   <tr><th>Anbieter</th><th>Wofür</th><th>Wo</th></tr>
@@ -241,6 +254,14 @@ beim Register — sonst behalten alle anderen Nutzer dieses Registers den Fehler
   <tr><td>Scaleway</td><td>Versand von Konto-E-Mails (Bestätigung, Passwort-Zurücksetzung)</td>
       <td><strong>Frankreich</strong> (EU) — keine Übermittlung außerhalb der EU. Betroffen sind
       nur Ihre E-Mail-Adresse und der Nachrichtentext</td></tr>
+  <tr><td>Anthropic Ireland, Limited</td>
+      <td>Lesen von Auszügen aus Meldungen bei der US-Börsenaufsicht SEC durch ein Sprachmodell,
+          wie <a href="#recipients">oben</a> beschrieben</td>
+      <td>Gespeichert in den <strong>USA</strong>. Das Modell kann auch in anderen Ländern laufen,
+          weil Anthropic keine auf die EU beschränkte Verarbeitung anbietet. Unser
+          <a href="https://www.anthropic.com/legal/data-processing-addendum">Vertrag mit
+          Anthropic</a> enthält die EU-Standardvertragsklauseln. Nur veröffentlichte Meldungen —
+          nie Ihre Kontodaten oder Ihre Suchanfragen</td></tr>
   <tr><td>OpenStreetMap Nominatim</td>
       <td>Umwandlung der Firmenadresse — Sitz laut Register und Geschäftsanschrift — in
           Kartenkoordinaten, damit sie auf der Karte angezeigt werden kann</td>

@@ -110,3 +110,47 @@ describe('what the notice says about a birth date', () => {
     expect(privacyDe).toMatch(/Tag und Monat[^]*?bleiben unveröffentlicht/)
   })
 })
+
+describe('what the notice says about who else gets to see the data', () => {
+  /** The panel shows what a language model read off a filing (`counted_in_*`). Such a filing names
+   *  people, so the company that runs the model gets their names, outside the EU: the page has to
+   *  name it, and cannot promise that nobody gets person data. */
+  const readByAModel = /counted_in_model\?/.test(read('src/types.ts'))
+
+  /** The rows of "services we rely on", each as [provider, what for, where]. */
+  const services = (page: string) => {
+    const table = new DOMParser().parseFromString(page, 'text/html').querySelector('#services ~ table')
+    expect(table, 'the table of services moved or vanished').not.toBeNull()
+    return [...table!.querySelectorAll('tr')].slice(1).map(row => [...row.cells].map(c => c.textContent!.replace(/\s+/g, ' ')))
+  }
+
+  it('is a question the code answers', () => {
+    // No reading by a model any more? Then the row and the sentence come off the page.
+    expect(readByAModel).toBe(true)
+  })
+
+  for (const [lang, page, abroad] of [['English', privacyEn, /United States[^]*Standard Contractual Clauses/],
+                                      ['German', privacyDe, /USA[^]*Standardvertragsklauseln/]] as const) {
+    it(`names the model's provider, where the text goes and on what terms, in ${lang}`, () => {
+      const row = services(page).find(([provider]) => provider.startsWith('Anthropic'))
+      expect(row, 'no row for Anthropic').toBeDefined()
+      expect(row![2]).toMatch(abroad)
+    })
+
+    it(`does not promise, in ${lang}, that nobody gets person data`, () => {
+      expect(page.replace(/\s+/g, ' ')).not.toMatch(/do not share person data with anyone|geben wir Personendaten an niemanden weiter/)
+    })
+
+    it(`says it where the people in the data look for it, in ${lang}`, () => {
+      // Part 2 is theirs; the list of services stands far below it, after the part on their rights.
+      const part2 = page.slice(page.indexOf('id="part2"'), page.indexOf('id="services"'))
+      expect(part2).toMatch(/Anthropic/)
+      expect(part2).toMatch(/href="#services"/)
+    })
+  }
+
+  it('lists the same services in both languages', () => {
+    const names = (page: string) => services(page).map(([provider]) => provider.split(/[ (,]/)[0])
+    expect(names(privacyDe)).toEqual(names(privacyEn))
+  })
+})
