@@ -656,6 +656,12 @@
     "users": "Users",
     "deleteUser": "Delete user",
     "roleOf": "Role of {{email}}",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "contributor": "Contributor",
+      "viewer": "Viewer"
+    },
     "usersLoadError": "Could not load users.",
     "roleUpdateError": "Could not update role.",
     "deleteUserError": "Could not delete user.",
@@ -728,7 +734,7 @@
     "geocodingOn": "Geocoding on",
     "geocodingOff": "Geocoding off",
     "description": "Import corporate ownership data from external sources into the graph.",
-    "adminRequired": "Only contributors and admins can run the scraper. Your role is {{role}}.",
+    "adminRequired": "Only contributors and admins can run the scraper. Your role is “{{role}}”.",
     "enableRequired": "Set SCRAPER_ENABLED=true in Render to activate.",
     "sourceDisabledEnv": "{{source}} is disabled. Set {{envVar}}=true in Render to enable it.",
     "sourceDisabledToggle": "{{source}} is turned off. Enable it under Source toggles below.",

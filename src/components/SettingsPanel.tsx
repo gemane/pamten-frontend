@@ -26,7 +26,8 @@ const THEME_MODES: { mode: ThemeMode; labelKey: string }[] = [
   { mode: 'dark',   labelKey: 'settings.dark' },
 ]
 
-const ROLES = ['admin', 'contributor', 'viewer'] as const
+/** Every role the server knows, in its order (`PATCH /auth/users/{id}/role`). */
+const ROLES: AuthUser['role'][] = ['admin', 'moderator', 'contributor', 'viewer']
 
 interface SettingsPanelProps {
   themeMode: ThemeMode
@@ -53,7 +54,7 @@ function UserRow({ u, currentId, onRoleChange, onDelete }: {
             value={u.role}
             onChange={e => onRoleChange(u.id, e.target.value)}
           >
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+            {ROLES.map(r => <option key={r} value={r}>{t(`settings.roles.${r}`)}</option>)}
           </select>
           <FiChevronDown className="user-row__select-icon" />
         </div>
@@ -178,7 +179,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
             <div className="settings-account__info">
               <FiUser />
               <span className="settings-account__email">{user.email}</span>
-              <span className={`user-badge__role user-badge__role--${user.role}`}>{user.role}</span>
+              <span className={`user-badge__role user-badge__role--${user.role}`}>{t(`settings.roles.${user.role}`)}</span>
             </div>
             <button className="settings-logout-btn" onClick={onLogout}>
               <FiLogOut /> {t('nav.logout')}

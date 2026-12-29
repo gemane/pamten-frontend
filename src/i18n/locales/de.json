@@ -656,6 +656,12 @@
     "users": "Benutzer",
     "deleteUser": "Benutzer löschen",
     "roleOf": "Rolle von {{email}}",
+    "roles": {
+      "admin": "Administration",
+      "moderator": "Moderation",
+      "contributor": "Mitarbeit",
+      "viewer": "Nur lesen"
+    },
     "usersLoadError": "Benutzer konnten nicht geladen werden.",
     "roleUpdateError": "Rolle konnte nicht aktualisiert werden.",
     "deleteUserError": "Benutzer konnte nicht gelöscht werden.",
@@ -728,7 +734,7 @@
     "geocodingOn": "Geocoding an",
     "geocodingOff": "Geocoding aus",
     "description": "Unternehmensdaten aus externen Quellen in den Graph importieren.",
-    "adminRequired": "Nur Contributors und Admins können den Scraper nutzen. Ihre Rolle ist {{role}}.",
+    "adminRequired": "Den Scraper können nur Personen mit der Rolle „Mitarbeit“ oder „Administration“ nutzen. Ihre Rolle ist „{{role}}“.",
     "enableRequired": "Setzen Sie SCRAPER_ENABLED=true in Render, um den Scraper zu aktivieren.",
     "sourceDisabledEnv": "{{source}} ist deaktiviert. Setzen Sie {{envVar}}=true in Render, um es zu aktivieren.",
     "sourceDisabledToggle": "{{source}} ist ausgeschaltet. Aktivieren Sie es unten unter „Quellen-Schalter“.",

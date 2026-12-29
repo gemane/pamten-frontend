@@ -309,7 +309,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       {showDuplicates && <DuplicatesModal onClose={() => setShowDuplicates(false)} />}
 
       {user && !canManage && (
-        <div className="scraper-disabled-msg"><FiAlertCircle /> {t('scraper.adminRequired', { role: user.role })}</div>
+        <div className="scraper-disabled-msg"><FiAlertCircle /> {t('scraper.adminRequired', { role: t(`settings.roles.${user.role}`) })}</div>
       )}
       {/* ── Recent scrape activity (live) ─────────────────────────────────────
           Public: what the platform ingests is the sort of thing an ownership

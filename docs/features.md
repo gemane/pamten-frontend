@@ -200,7 +200,7 @@ Inside the Scraper tab, and shown only to admins — sync ownership data with **
 - Logging out calls `POST /auth/logout` so the cookie is revoked server-side. Clearing the token locally alone would not end the session: the next reload would trade the cookie for a new one.
 - Because the cookie is `SameSite=Lax`, the frontend and API must share a registrable domain (`dev.owlgraph.org` + `api-dev.owlgraph.org`). Running `npm run dev` on `localhost` against the deployed API is *not* same-site, so no cookie is sent and the session ends after 15 minutes — run the backend locally to avoid that.
 - First registered account becomes **admin**; subsequent accounts start as **viewer**
-- Roles: `admin` (full access), `contributor` (scraping, dedup, federation), `viewer` (read-only)
+- Roles: `admin` (full access), `moderator` (the report queue), `contributor` (scraping, dedup, federation), `viewer` (read-only); an admin gives them out in the user list in **Settings**
 - Login / register modal accessible from the header
 - **Settings → Password** changes your own password (current password required). This is the route that works when email delivery doesn't — the reset-by-email flow needs SMTP, which Render blocks. Other sessions are signed out; yours is re-issued, so you stay logged in where you are.
 - **Settings → Two-factor authentication** enrols a TOTP authenticator app

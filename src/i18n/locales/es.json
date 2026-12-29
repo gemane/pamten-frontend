@@ -656,6 +656,12 @@
     "users": "Usuarios",
     "deleteUser": "Eliminar usuario",
     "roleOf": "Rol de {{email}}",
+    "roles": {
+      "admin": "Administración",
+      "moderator": "Moderación",
+      "contributor": "Colaboración",
+      "viewer": "Solo lectura"
+    },
     "usersLoadError": "No se pudieron cargar los usuarios.",
     "roleUpdateError": "No se pudo actualizar el rol.",
     "deleteUserError": "No se pudo eliminar el usuario.",
@@ -728,7 +734,7 @@
     "geocodingOn": "Geocodificación activada",
     "geocodingOff": "Geocodificación desactivada",
     "description": "Importar datos de propiedad corporativa de fuentes externas al grafo.",
-    "adminRequired": "Solo los colaboradores y administradores pueden usar el scraper. Tu rol es {{role}}.",
+    "adminRequired": "Solo quienes tienen el rol «Colaboración» o «Administración» pueden usar el scraper. Tu rol es «{{role}}».",
     "enableRequired": "Establece SCRAPER_ENABLED=true en Render para activarlo.",
     "sourceDisabledEnv": "{{source}} está deshabilitado. Establece {{envVar}}=true en Render para habilitarlo.",
     "sourceDisabledToggle": "{{source}} está desactivado. Actívalo abajo en «Interruptores de fuentes».",
