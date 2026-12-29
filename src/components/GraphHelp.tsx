@@ -102,6 +102,7 @@ export default function GraphHelp() {
         <HelpItem wide sample={(['layout', 'prose', 'narrative'] as const).map(grade => (
           <ReadingBadge key={grade} rel={{ read_from: grade }} />
         ))}>{t('coverage.help.readFrom')}</HelpItem>
+        <HelpItem sample={<ReadingBadge rel={{ read_by_model: 'any' }} />}>{t('trust.readFromHint.model')}</HelpItem>
         <HelpItem sample={<span className="voting-badge voting-badge--marker">⚡</span>}>{t('ownershipType.specialVotingHint')}</HelpItem>
         <HelpItem sample={<span className="nominee-badge">{t('panel.nominee')}</span>}>{t('panel.nomineeHint')}</HelpItem>
         <HelpItem sample={<OwnershipBadge type="minority" percent={5} upperBound />}>{t('coverage.help.ceiling')}</HelpItem>

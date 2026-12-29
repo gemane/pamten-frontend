@@ -127,6 +127,9 @@ export interface Source {
   filing_type?: string      // which KIND of record: "13F", "13G/A", "RR", "PSC"…
   /** How surely the record's values were read (see ReadFrom). */
   read_from?: ReadFrom | null
+  /** The language model that found some of the record's values, where one did
+   *  (see `OwnsRelationship.read_by_model`). */
+  read_by_model?: string | null
 }
 
 // Relationship types
@@ -265,6 +268,10 @@ export interface OwnsRelationship {
   /** How surely the parser read this relationship off its filing (see
    *  ReadFrom): field/table are the normal case, layout/prose get a hint. */
   read_from?: ReadFrom | null
+  /** The language model that found this row in the issuer's ownership table,
+   *  where our own reader had it differently or not at all. It only points at
+   *  cells: the figures are the table's, taken from it and checked by code. */
+  read_by_model?: string | null
   /** The pair has stake history: a source changed its number for a holding at
    *  or above 5 % at least once. The row offers the series
    *  (`getStakeHistory`); absent means the edge's number is the only one. */

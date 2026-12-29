@@ -23,28 +23,31 @@ import type { ReadFrom } from '../types'
  * undefined — manual entries, data from before the grade) renders nothing
  * too: we do not know, and a chip would claim we do. Every value, the silent
  * ones included, is still listed in the row's menu.
+ *
+ * A row a language model found has a chip of its own (`read_by_model`). It is
+ * a table cell, so its grade is silent, and the figure is the filing's. What the
+ * chip says is that a model pointed at it and no rule of ours did.
  */
 
 /** The grades worth a mark, weakest last. */
 type MarkedGrade = 'layout' | 'prose' | 'narrative'
 
-/** Exported so the sources list can apply the same test to its rows without
- *  rendering through this component. */
 export function readingGrade(readFrom?: ReadFrom | null): MarkedGrade | null {
   if (readFrom === 'layout' || readFrom === 'prose' || readFrom === 'narrative') return readFrom
   return null
 }
 
+/** `rel`: a relationship, or a record of the sources list. */
 export default function ReadingBadge({ rel }: {
-  rel?: { read_from?: ReadFrom | null } | null
+  rel?: { read_from?: ReadFrom | null; read_by_model?: string | null } | null
 }) {
   const { t } = useTranslation()
-  const grade = readingGrade(rel?.read_from)
-  if (!grade) return null
+  const mark = rel?.read_by_model ? 'model' : readingGrade(rel?.read_from)
+  if (!mark) return null
   return (
-    <span className={`reading-badge reading-badge--${grade}`}
-          title={t(`trust.readFromHint.${grade}`)}>
-      {t(`trust.readFrom.${grade}`)}
+    <span className={`reading-badge reading-badge--${mark}`}
+          title={t(`trust.readFromHint.${mark}`)}>
+      {t(`trust.readFrom.${mark}`)}
     </span>
   )
 }

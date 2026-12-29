@@ -1727,6 +1727,15 @@ describe('how surely a row was read', () => {
     expect(within(details).getByText('table cell')).toBeInTheDocument()
   })
 
+  it('says in the row and in its menu that a language model found it', async () => {
+    await withOwner({ read_from: 'table', read_by_model: 'claude-opus-5-6' })
+    const row = screen.getByText('Sergey Brin').closest('.rel-row') as HTMLElement
+    expect(within(row).getByText('read by AI')).toHaveClass('reading-badge--model')
+    fireEvent.contextMenu(row)
+    const details = document.querySelector('.action-menu__details') as HTMLElement
+    expect(within(details).getByText('table cell · read by AI')).toBeInTheDocument()
+  })
+
   it('leaves the menu alone when there is no grade', async () => {
     await withOwner({})
     const row = screen.getByText('Sergey Brin').closest('.rel-row') as HTMLElement
@@ -1742,24 +1751,28 @@ describe('how surely a row was read', () => {
     expect(screen.queryByText('from text')).toBeNull()
   })
 
-  it('a source row carries the chip for a prose reading and none for a field', async () => {
+  it('a source row carries the chip for a prose reading and a model\'s, and none for a field', async () => {
     const p = profile('e1', 'Filed Co')
     mockProfile.mockResolvedValue({ data: p } as never)
     mockSources.mockResolvedValue({ data: [
       { id: 's1', name: 'SEC EDGAR', type: 'register', credibility_score: 98,
         url: 'https://example.test/f', filing_type: 'EX-8.1', read_from: 'prose' },
+      { id: 's1', name: 'SEC EDGAR', type: 'register', credibility_score: 98,
+        url: 'https://example.test/p', filing_type: 'DEF 14A', read_from: 'table', read_by_model: 'claude-opus-5-6' },
       { id: 's2', name: 'GLEIF', type: 'register', credibility_score: 92, read_from: 'field' },
     ] } as never)
     const { container } = render(<NodePanel node={entityNode('e1', 'Filed Co')} refreshKey={0} />)
     await userEvent.click(await screen.findByRole('button', { name: /Sources/i }))
 
     const rows = [...container.querySelectorAll('.source-item')] as HTMLElement[]
-    const sec = rows.find(r => r.textContent?.includes('SEC EDGAR'))!
+    const sec = rows.find(r => r.textContent?.includes('EX-8.1'))!
+    const proxy = rows.find(r => r.textContent?.includes('DEF 14A'))!
     const gleif = rows.find(r => r.textContent?.includes('GLEIF'))!
     const chip = sec.querySelector('.reading-badge') as HTMLElement
     expect(chip.textContent).toBe('from text')
     expect(chip.className).toContain('reading-badge--prose')
     expect(chip.getAttribute('title')).toMatch(/lines of text/i)
+    expect(proxy.querySelector('.reading-badge')?.textContent).toBe('read by AI')
     expect(gleif.querySelector('.reading-badge')).toBeNull()
   })
 })
