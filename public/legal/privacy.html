@@ -11,7 +11,7 @@
   <span class="lang"><a href="/legal/privacy.de.html">Deutsch</a></span>
   <a class="home" href="/">Owlgraph</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 12 December 2026</p>
+  <p class="updated">Last updated: 29 December 2026</p>
 </header>
 <main>
 <p>Owlgraph maps who owns and controls companies, using public registers. This policy
@@ -188,11 +188,22 @@ score, advertise to or make automated decisions about anyone; and control of a c
 information about a public role, not about private life.</p>
 <p>You can ask us for the reasoning behind this assessment, and we will provide it.</p>
 
-<h3>Who else sees it</h3>
+<h3 id="recipients">Who else sees it</h3>
 <p>The ownership graph is <strong>publicly accessible</strong> — that is the point of the service,
-and you should assume anything in it can be read by anyone. Beyond publication on this site, we do
-not share person data with anyone. We do not sell it, and we do not send it to advertisers or data
-brokers.</p>
+and you should assume anything in it can be read by anyone. Beyond publication on this site, person
+data goes only to providers who work for us, all of them <a href="#services">listed below</a>. We do
+not sell it, and we do not send it to advertisers or data brokers.</p>
+
+<p class="note"><strong>A language model reads some filings for us, outside the EU.</strong> Some
+passages in the US register, SEC EDGAR, are hard for a program to read: the table of a company's
+owners with its footnotes, and what large shareholders, directors and officers state about their
+shares. We have such passages read by Claude, a language model of the company Anthropic, and they
+can name you. The model says, for example, which lines of a table report the same shares. Our own
+program then checks every quotation and every figure of the answer against the filing, and throws
+away what does not stand there. The model is asked while we prepare the data, never while somebody
+uses the app, and only about text the SEC has already published. Anthropic deletes that text within
+30 days, later only to look into misuse or where a law requires it, and may not train its models on
+it.</p>
 
 <h3>How long we keep it</h3>
 <p>For as long as the source register publishes it and the record remains relevant to understanding
@@ -225,7 +236,7 @@ suppress the record so re-import cannot resurrect it. If the underlying entry is
 is worth correcting it at the register too — otherwise every other user of that register keeps the
 error.</p>
 
-<h2>Everyone: services we rely on</h2>
+<h2 id="services">Everyone: services we rely on</h2>
 <p>We keep this list short on purpose.</p>
 <table tabindex="0">
   <tr><th>Provider</th><th>What for</th><th>Where</th></tr>
@@ -237,6 +248,14 @@ error.</p>
   <tr><td>Scaleway</td><td>Sending account emails (verification, password reset)</td>
       <td><strong>France</strong> (EU) — no transfer outside the EU. Only your email address and
       the message are involved</td></tr>
+  <tr><td>Anthropic Ireland, Limited</td>
+      <td>Reading passages of filings with the US SEC by a language model, as described
+          <a href="#recipients">above</a></td>
+      <td>Stored in the <strong>United States</strong>. The model may also run in other countries,
+          because Anthropic offers no processing limited to the EU. Our
+          <a href="https://www.anthropic.com/legal/data-processing-addendum">contract with
+          Anthropic</a> contains the EU's Standard Contractual Clauses. Published filings only —
+          never your account data or your searches</td></tr>
   <tr><td>OpenStreetMap Nominatim</td>
       <td>Turning a company's address — its registered office and its business address — into map
           coordinates, so it can be shown on the map</td>
