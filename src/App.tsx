@@ -228,6 +228,23 @@ function AppInner() {
   }, [])
   const isCurrentGraph = useCallback((gen: number) => gen === graphGenRef.current, [])
 
+  // The day, the levels and the reading the graph on show was read with. A switch whose
+  // answer does not come goes back to them: the old numbers would stand under the new
+  // choice, and pressing it once more would ask for nothing (backend findings item 448).
+  const shownWith = useRef({ day: asOf, levels: allLevels, view: stakeView })
+  useEffect(() => {
+    shownWith.current = { day: asOfRef.current, levels: allLevelsRef.current, view: currentStakeView() }
+  }, [elements])
+  const backToShown = useCallback(() => {
+    const { day, levels, view } = shownWith.current
+    asOfRef.current = day
+    setAsOf(day)
+    allLevelsRef.current = levels
+    setAllLevels(levels)
+    if (view !== currentStakeView()) setStakeView(view)
+    setStakeViewState(view)
+  }, [])
+
   const loadEntity = useCallback(async (entityId: string, ids: Set<string>): Promise<GraphElement[]> => {
     const { data: profile } = await getFullProfile(entityId, asOfRef.current)
     const els = buildElements(profile, ids)
@@ -958,11 +975,12 @@ function AppInner() {
     } catch {
       if (!isCurrentGraph(gen)) return
       restoreTargetRef.current = null  // give up so normal URL syncing resumes
+      backToShown()                    // the link brought a day and levels of its own
       showToast(t('toast.entityLoadError'), 'error')
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph])
+  }, [loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph, backToShown])
 
   // Rebuild the graph around the current centre for the day in asOfRef and the
   // mode in allLevelsRef — the loaded set belongs to one day and one mode, so
@@ -978,11 +996,13 @@ function AppInner() {
       loadedIds.current = ids
       setElements(els)
     } catch {
-      if (isCurrentGraph(gen)) showToast(t('toast.entityLoadError'), 'error')
+      if (!isCurrentGraph(gen)) return
+      backToShown()
+      showToast(t('toast.entityLoadError'), 'error')
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [centerType, loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph])
+  }, [centerType, loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph, backToShown])
   reloadCentreRef.current = reloadCentre
 
   // Time travel: a year clicked in the timeline (null = back to the present).

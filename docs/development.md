@@ -99,6 +99,9 @@ item 414 (2026-12-27):
   said so, and a failed request sets no such state: not `[]`, not `false`. What a page shows
   without being asked (its numbers, the list of countries) is asked for again in the
   background (`utils/untilAnswered.ts`).
+- **A choice goes back when its answer does not come.** The switch said "Voting power" over
+  a graph that showed ownership, and pressing it once more did nothing. The day, the levels
+  and the reading go back to those of the graph on show (`backToShown` in `App.tsx`).
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).
