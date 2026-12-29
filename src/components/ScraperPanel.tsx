@@ -51,6 +51,7 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
   const { t } = useTranslation()
   const [busy, setBusy] = useState<boolean>(false)
   const claimsOnly = source.data_mode === 'claims_only'
+  const name = SOURCE_LABEL[source.name] || source.label || source.name
 
   const handle = async () => {
     if (disabled || busy) return
@@ -69,8 +70,9 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
   return (
     <div className="source-row">
       <div className="source-row__info">
-        <span className="source-row__name">{SOURCE_LABEL[source.name] || source.name}</span>
-        <span className="source-row__desc">{source.description}</span>
+        <span className="source-row__name">{name}</span>
+        {/* the Data tab's sentence, in the reader's language; the server's own for a source without one */}
+        <span className="source-row__desc">{t(`coverage.what.${source.name}`, { defaultValue: source.description })}</span>
       </div>
       {/* Mode: full draws edges, claims-only asserts without drawing. Labelled
           and styled as a pill button so it reads as clickable. */}
@@ -84,7 +86,7 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
       </button>
       <button
         className={`source-toggle ${source.enabled ? 'source-toggle--on' : 'source-toggle--off'}`}
-        role="switch" aria-checked={source.enabled} aria-label={SOURCE_LABEL[source.name] || source.name}
+        role="switch" aria-checked={source.enabled} aria-label={name}
         onClick={handle}
         disabled={disabled || busy}
         title={source.enabled ? t('scraper.masterOn') : t('scraper.masterOff')}

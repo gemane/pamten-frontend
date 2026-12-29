@@ -189,6 +189,23 @@ describe('ScraperPanel intro and sources', () => {
   })
 })
 
+describe('what an admin reads about a source', () => {
+  // It was the server's English line, cut after some thirty characters, and its
+  // first half repeated the name above it (backend findings item 443).
+  it('is the Data tab\'s sentence, and the server\'s own for a source without one', async () => {
+    vi.mocked(getScraperSources).mockResolvedValue({ data: [
+      { ...source('ch_officers'), label: 'Companies House officers', description: 'Companies House — who runs …' },
+      { ...source('a_new_one'), label: 'A new register', description: 'A register added later' },
+    ] } as never)
+    render(<ScraperPanel user={admin} onLoadIntoGraph={vi.fn()} />)
+    expect(await screen.findByText('Companies House officers')).toBeInTheDocument()
+    expect(screen.getByText(/^Who runs a UK company — its serving directors/)).toBeInTheDocument()
+    expect(screen.queryByText(/who runs …/)).toBeNull()
+    expect(screen.getByText('A register added later')).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'A new register' })).toBeInTheDocument()
+  })
+})
+
 describe('per-source data mode (admin)', () => {
   beforeEach(() => {
     vi.mocked(setScraperSourceMode).mockResolvedValue(
