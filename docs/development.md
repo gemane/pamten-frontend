@@ -10,6 +10,10 @@ runs the same four, and nothing is merged before it is green. While you write,
 change. There is no formatter, the code is laid out by hand: if your editor formats when it
 saves, switch that off for this repository.
 
+A setup line needs its braces: `beforeEach(() => { mock.mockReset() })`. Without them it gives
+the mock back, vitest takes a function it gets back for the cleanup and calls it after the
+test, and a mock that rejects fails a test in which nothing is wrong.
+
 A text on the page has its key in all three files of `src/i18n/locales`, and
 `i18n.test.ts` fails when one of them lacks it. Whoever does not speak a language says so in the
 pull request, and somebody else looks at that text.

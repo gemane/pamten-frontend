@@ -9,7 +9,7 @@ vi.mock('../services/api', () => ({ authChangePassword: vi.fn() }))
 
 const mockChange = vi.mocked(authChangePassword)
 
-beforeEach(() => mockChange.mockReset())
+beforeEach(() => { mockChange.mockReset() })
 afterEach(() => i18n.changeLanguage('en'))
 
 async function openForm() {

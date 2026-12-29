@@ -9,7 +9,7 @@ const mockHistory = vi.mocked(getHistory)
 
 const ev = (o: Record<string, unknown>) => ({ active: true, stake_percent: null, ownership_type: 'controlling', ...o })
 
-beforeEach(() => mockHistory.mockReset())
+beforeEach(() => { mockHistory.mockReset() })
 
 describe('a real acquisition, and a running holding', () => {
   it('the acquisition reader\'s closing date reads "Acquired", with the price and the filing', async () => {

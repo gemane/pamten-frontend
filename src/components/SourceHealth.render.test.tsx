@@ -23,7 +23,7 @@ const health = (o: Partial<ScraperHealth> = {}): ScraperHealth => ({
 const resolve = (h: ScraperHealth) =>
   mockHealth.mockResolvedValue({ data: h } as never)
 
-beforeEach(() => mockHealth.mockReset())
+beforeEach(() => { mockHealth.mockReset() })
 
 describe('SourceHealth', () => {
   it('a healthy source shows label, recency and item count', async () => {

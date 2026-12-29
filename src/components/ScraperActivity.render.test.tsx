@@ -15,7 +15,7 @@ const run = (o: Partial<ScrapeRun>): ScrapeRun => ({
 const resolveRuns = (runs: ScrapeRun[]) =>
   mockRuns.mockResolvedValue({ data: { runs } } as never)
 
-beforeEach(() => mockRuns.mockReset())
+beforeEach(() => { mockRuns.mockReset() })
 
 describe('ScraperActivity (render)', () => {
   it('lists recent runs with a friendly source label', async () => {

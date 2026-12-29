@@ -7,7 +7,7 @@ vi.mock('../services/api', () => ({ createFlag: vi.fn() }))
 import { createFlag } from '../services/api'
 const mockCreate = vi.mocked(createFlag)
 
-beforeEach(() => mockCreate.mockReset())
+beforeEach(() => { mockCreate.mockReset() })
 
 describe('ReportModal (render)', () => {
   it('offers node-appropriate categories and submits a flag, then thanks the user', async () => {
