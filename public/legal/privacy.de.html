@@ -65,16 +65,25 @@ zwei Teile, weil zwei sehr unterschiedliche Personengruppen betroffen sind:</p>
     <td>Art. 6 Abs. 1 lit. f — berechtigtes Interesse an Kontosicherheit</td>
   </tr>
   <tr>
-    <td>Von Ihnen gemeldete Datenfehler</td>
-    <td>Prüfung und Korrektur der Datenbank</td>
+    <td>Fehlgeschlagene Anmeldungen und angeforderte E-Mails: wann sie waren, mit einem Hash (mit
+        einem geheimen Schlüssel gebildet) anstelle der E-Mail-Adresse und der IP-Adresse</td>
+    <td>Verhindern, dass jemand ein Passwort errät oder ein Postfach überflutet</td>
+    <td>Art. 6 Abs. 1 lit. f — berechtigtes Interesse an Kontosicherheit</td>
+  </tr>
+  <tr>
+    <td>Von Ihnen gemeldete Datenfehler, mit einem Hash Ihrer IP-Adresse und, wenn Sie angemeldet
+        sind, Ihrem Konto</td>
+    <td>Prüfung und Korrektur der Datenbank; doppelt gesendete Meldungen erkennen</td>
     <td>Art. 6 Abs. 1 lit. f — berechtigtes Interesse an Datenqualität</td>
   </tr>
 </table>
 
 <p class="note"><strong>Was wir bewusst nicht erheben.</strong> Keine Tracking-Pixel, keine
 Werbung, kein Profiling, keine Skripte Dritter. Wir protokollieren Ihre IP-Adresse und Ihren
-Browser nicht zu Ihrem Konto oder Ihren Sitzungen. Wir verkaufen oder vermieten keine Daten — und
-werden das auch nie tun.</p>
+Browser nicht zu Ihrem Konto oder Ihren Sitzungen. An zwei Stellen bewahren wir einen Hash der
+Adresse auf: bei fehlgeschlagenen Anmeldungen und angeforderten E-Mails für etwa zwei Tage, und bei
+einer Meldung, die Sie uns schicken, bis wir sie bearbeitet haben. Wir verkaufen oder vermieten
+keine Daten — und werden das auch nie tun.</p>
 
 <p class="note"><strong>Bilder kommen von uns, nicht von Dritten.</strong> Das Logo eines
 Unternehmens und das Porträt einer Person sind Dateien auf Wikimedia Commons. Unser eigener
@@ -114,6 +123,9 @@ sich nicht anzumelden. Es läuft nach 30 Tagen ab; die Abmeldung widerruft es so
   <li><strong>Kontodaten</strong> — bis Sie Ihr Konto löschen.</li>
   <li><strong>Sitzungen</strong> — höchstens 30 Tage, bei Abmeldung sofort.</li>
   <li><strong>Anmelde-Token</strong> — 15 Minuten.</li>
+  <li><strong>Fehlgeschlagene Anmeldungen und angeforderte E-Mails</strong> — höchstens etwa zwei Tage.</li>
+  <li><strong>Meldungen</strong> — bleiben erhalten, aber ohne Bezug zu Ihnen, sobald Sie Ihr Konto löschen.
+      Den Hash Ihrer IP-Adresse löschen wir früher: sobald wir die Meldung bearbeitet haben.</li>
   <li><strong>Nutzungssummen</strong> — gelöscht, sobald sie 12 Monate unberührt sind.</li>
 </ul>
 
