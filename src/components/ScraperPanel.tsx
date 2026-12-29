@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiPlay, FiAlertCircle, FiCheckCircle, FiLoader, FiUsers } from 'react-icons/fi'
 import {
@@ -11,7 +11,7 @@ import FederationPanel from './FederationPanel'
 import ScraperActivity from './ScraperActivity'
 import SourceHealth from './SourceHealth'
 import WeeklySummary from './WeeklySummary'
-import { ErrorNote } from './Notes'
+import { ErrorNote, NotLoaded } from './Notes'
 import { canManageScrapes, canAdministerScrapes } from '../utils/scrapeAccess'
 import { colorFor } from '../utils/entityColors'
 
@@ -176,8 +176,8 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
   const canManage     = canManageScrapes(user)
   const canAdminister = canAdministerScrapes(user)
 
-  const [masterStatus,   setMasterStatus]   = useState<ScraperStatus | null>(null)
-  const [connected,      setConnected]      = useState<boolean>(false)
+  const [masterStatus,   setMasterStatus]   = useState<ScraperStatus | null>(null)   // null = not known (yet)
+  const [failed,         setFailed]         = useState<boolean>(false)
   const [sources,        setSources]        = useState<ScraperSource[]>([])
   const [query,          setQuery]          = useState<string>('')
   const [depth,          setDepth]          = useState<number>(2)
@@ -187,11 +187,13 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
   const [error,          setError]          = useState<string | null>(null)
   const [showDuplicates, setShowDuplicates] = useState<boolean>(false)
 
-  useEffect(() => {
-    getScraperStatus().then(({ data }) => { setMasterStatus(data); setConnected(true) })
-      .catch(() => { setMasterStatus({ enabled: false, sec_edgar_enabled: false, open_corporates_enabled: false }); setConnected(false) })
-    getScraperSources().then(({ data }) => setSources(data)).catch(() => setSources([]))
+  const load = useCallback(() => {
+    const missed = () => setFailed(true)
+    setFailed(false)
+    getScraperStatus().then(({ data }) => setMasterStatus(data)).catch(missed)
+    getScraperSources().then(({ data }) => setSources(data)).catch(missed)
   }, [])
+  useEffect(load, [load])
 
   const handleSetMode = async (name: string, mode: 'full' | 'claims_only') => {
     const { data } = await setScraperSourceMode(name, mode)
@@ -291,6 +293,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
           </div>
         )}
       </div>
+      {failed && <NotLoaded onRetry={load} />}
 
       {/* Two different intros for two different readers. The signed-in one
           describes an action ("import data into the graph") that only these
@@ -432,7 +435,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       )}
 
       {/* ── Bulk ownership datasets (imported server-side, not from the UI) ──── */}
-      {canAdminister && connected && (
+      {canAdminister && masterStatus && (
         <div className="scraper-bods">
           <div className="scraper-bods__divider" />
 
@@ -447,7 +450,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
 
       {/* ── Trusted-peer federation: only with a live backend; a failed status
           load must not surface a panel whose every action would 500. ──────── */}
-      {canAdminister && connected && (
+      {canAdminister && masterStatus && (
         <div className="scraper-bods">
           <div className="scraper-bods__divider" />
           <FederationPanel />

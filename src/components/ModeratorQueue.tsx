@@ -10,6 +10,7 @@ import type { Flag, FlagGroup, Suppression, Pin, MergedPersonQuestion } from '..
 import Modal from './Modal'
 import PinModal from './PinModal'
 import MergeQuestionModal from './MergeQuestionModal'
+import { NotLoaded } from './Notes'
 
 // Human-readable target for a flag/suppression row. Exported for unit testing.
 export function describeTarget(t: { target_kind: string; from_id: string; to_id: string; role: string; node_id?: string }): string {
@@ -62,6 +63,7 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
   const [sups,      setSups]      = useState<Suppression[]>([])
   const [pins,      setPins]      = useState<Pin[]>([])
   const [loading,   setLoading]   = useState<boolean>(true)
+  const [failed,    setFailed]    = useState<boolean>(false)
   const [busy,      setBusy]      = useState<string | null>(null)
   const [pinTarget, setPinTarget] = useState<FlagGroup | null>(null)
   const [asked,     setAsked]     = useState<{ group: FlagGroup; question: MergedPersonQuestion } | null>(null)
@@ -75,16 +77,17 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
   const load = useCallback(() => {
     const mine = { tab }
     front.current = mine
-    const take = <A,>(asked: Promise<A>, show: (answer: A) => void, nothing: () => void) => {
+    const take = <A,>(asked: Promise<A>, show: (answer: A) => void) => {
       const inFront = (then: () => void) => { if (front.current === mine) then() }
-      asked.then(answer => inFront(() => show(answer))).catch(() => inFront(nothing))
+      asked.then(answer => inFront(() => show(answer))).catch(() => inFront(() => setFailed(true)))
         .finally(() => inFront(() => setLoading(false)))
     }
     setLoading(true)
-    if (tab === SUPPRESSIONS)      take(getSuppressions(), ({ data }) => setSups(data), () => setSups([]))
-    else if (tab === PINS)         take(getPins(), ({ data }) => setPins(data), () => setPins([]))
+    setFailed(false)
+    if (tab === SUPPRESSIONS)      take(getSuppressions(), ({ data }) => setSups(data))
+    else if (tab === PINS)         take(getPins(), ({ data }) => setPins(data))
     else if (relatedTo)            take(getFlagGroups({ status: tab, related_to: relatedTo }),
-                                        ({ data }) => setGroups(data), () => setGroups([]))
+                                        ({ data }) => setGroups(data))
     else                           take(getFlags({ status: tab, skip: page * PAGE_SIZE, limit: PAGE_SIZE }),
                                         ({ data, headers }) => {
                                           setGroups(data.map(asGroup))
@@ -92,7 +95,7 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
                                           // hides the pager rather than inventing a page that is not there.
                                           const n = Number(headers?.['x-total-count'])
                                           setTotal(Number.isFinite(n) && headers?.['x-total-count'] != null ? n : data.length)
-                                        }, () => { setGroups([]); setTotal(0) })
+                                        })
   }, [tab, page, relatedTo])
 
   useEffect(() => { load() }, [load])
@@ -135,12 +138,14 @@ export default function ModeratorQueue({ onClose, relatedTo }: { onClose: () => 
         <div className="modal__tabs">
           {TABS.map(tb => (
             <button key={tb} id={`queue-${tb}`} className={`modal__tab ${tab === tb ? 'modal__tab--active' : ''}`} aria-pressed={tab === tb}
-                    onClick={() => { setTab(tb); setPage(0) }}>{tabLabel(tb)}</button>
+                    onClick={() => { setTab(tb); setPage(0); setTotal(null) }}>{tabLabel(tb)}</button>
           ))}
         </div>
 
         {loading ? (
           <div className="report-done"><FiLoader className="spin" /></div>
+        ) : failed ? (
+          <NotLoaded onRetry={load} />
         ) : empty ? (
           <div className="report-done"><FiInbox /><p>{t(emptyKey)}</p></div>
         ) : tab === SUPPRESSIONS ? (

@@ -86,17 +86,19 @@ item 414 (2026-12-27):
   2. a flag in the effect that its cleanup takes back
      (`let live = true … return () => { live = false }`);
   3. the answers kept by question, and what is on screen looked up there
-     (`hooks/useMapData.ts`).
+     (`hooks/useMapData.ts`; for a panel about one company or person, `hooks/useAnswer.ts`).
 - **An answer may also come too early.** The companies of a country opened by its link came
   before the numbers and were dropped, and the panel then loaded for ever. Nothing may
   depend on which of two requests ends first (`src/MapData.render.test.tsx`).
 - **An answer may not come at all.** The country's panel then said "loading" for ever, the
-  map that there were no companies yet, and the search "No match" or nothing. What the
-  reader asked for and could not be fetched is said where it would stand, with a way to ask
-  once more (`failed` and `retry` in `hooks/useMapData.ts`, `failed` in `SearchBar`), and
-  nothing says "there is none" before an answer said so. What a page shows without being
-  asked (its numbers, the list of countries) is asked for again in the background
-  (`utils/untilAnswered.ts`).
+  map that there were no companies yet, the search "No match" or nothing, a company's panel
+  stayed blank, the moderators' queue said "Nothing here." and the settings that two-factor
+  was off (items 421 and 448). What the reader asked for and could not be fetched is said
+  where it would stand, with a way to ask once more: `<NotLoaded onRetry={…} />`
+  (`components/Notes.tsx`). Nothing says "there is none" or "it is off" before an answer
+  said so, and a failed request sets no such state: not `[]`, not `false`. What a page shows
+  without being asked (its numbers, the list of countries) is asked for again in the
+  background (`utils/untilAnswered.ts`).
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).
@@ -269,7 +271,7 @@ them into one stylesheet in that order.
 | File | Holds |
 |---|---|
 | `tokens.css` | the design tokens (below) |
-| `base.css` | reset, app shell, loading bar, toast, update gate, theme and language switches |
+| `base.css` | reset, app shell, loading bar, the notice for what could not be loaded, toast, update gate, theme and language switches |
 | `layout.css` | the two panels, tabs, bottom navigation, breadcrumb, welcome overlay |
 | `search.css` | the search field and its results |
 | `panel.css` | the node panel: details, sections, industry tree, sources, action menus |

@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { FiShield, FiCheckCircle, FiLoader, FiCopy } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { authMfaStatus, authMfaSetup, authMfaEnable, authMfaDisable } from '../services/api'
-import { ErrorNote } from './Notes'
+import { ErrorNote, NotLoaded } from './Notes'
 
 type Step = 'idle' | 'setup' | 'recovery' | 'disable'
 
@@ -14,7 +14,8 @@ function errText(err: unknown, fallback: string): string {
 
 export default function MfaSection() {
   const { t } = useTranslation()
-  const [enabled, setEnabled] = useState<boolean | null>(null)   // null = loading
+  const [enabled, setEnabled] = useState<boolean | null>(null)   // null = not known (yet)
+  const [failed,  setFailed]  = useState<boolean>(false)
   const [step,    setStep]    = useState<Step>('idle')
   const [setup,   setSetup]   = useState<{ secret: string; otpauth_uri: string } | null>(null)
   const [code,    setCode]    = useState<string>('')
@@ -22,9 +23,11 @@ export default function MfaSection() {
   const [error,   setError]   = useState<string | null>(null)
   const [busy,    setBusy]    = useState<boolean>(false)
 
-  useEffect(() => {
-    authMfaStatus().then(({ data }) => setEnabled(data.mfa_enabled)).catch(() => setEnabled(false))
+  const load = useCallback(() => {
+    setFailed(false)
+    authMfaStatus().then(({ data }) => setEnabled(data.mfa_enabled)).catch(() => setFailed(true))
   }, [])
+  useEffect(load, [load])
 
   const reset = () => { setStep('idle'); setSetup(null); setCode(''); setError(null) }
 
@@ -55,7 +58,7 @@ export default function MfaSection() {
     finally { setBusy(false) }
   }
 
-  if (enabled === null) return null   // don't flash while loading status
+  if (enabled === null && !failed) return null   // don't flash while loading status
 
   return (
     <div className="settings-section">
@@ -64,10 +67,13 @@ export default function MfaSection() {
         {t('settings.mfa.title')}
       </h3>
 
+      {failed && <NotLoaded onRetry={load} />}
+
       {/* ── Not enrolled ─────────────────────────────────────────────── */}
-      {!enabled && step === 'idle' && (
+      {enabled === false && step === 'idle' && (
         <div className="mfa-box">
           <p className="mfa-box__desc">{t('settings.mfa.desc')}</p>
+          {error && <ErrorNote>{error}</ErrorNote>}
           <button className="mfa-btn" onClick={beginSetup} disabled={busy}>
             {busy ? <FiLoader className="spin" /> : <FiShield />} {t('settings.mfa.enable')}
           </button>

@@ -658,3 +658,14 @@ describe("the company's own beginning", () => {
     expect(onYearSelect).toHaveBeenCalledWith('1976-12-31')
   })
 })
+
+it('says that it could not be loaded, and asks once more when told to', async () => {
+  mockHistory.mockRejectedValueOnce(new Error('down')).mockResolvedValue({ data: [
+    ev({ kind: 'ownership_out', since: '2019-01-01', party: { id: 'k', name: 'Listed Ltd' } }),
+  ] } as never)
+  render(<TimelinePanel entityId="x" />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('Could not load timeline.')
+  await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  expect(await screen.findByText('Listed Ltd')).toBeInTheDocument()
+  expect(screen.queryByRole('alert')).toBeNull()
+})

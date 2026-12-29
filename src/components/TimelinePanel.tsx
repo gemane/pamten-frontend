@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart, FiFlag, FiFileText } from 'react-icons/fi'
 import { getHistory } from '../services/api'
+import { useAnswer } from '../hooks/useAnswer'
 import OwnershipBadge from './OwnershipBadge'
+import { NotLoaded } from './Notes'
 import { announcedEnd, asOfFromYear, asOfYear, today } from '../utils/asOf'
 
 interface TimelineEvent {
@@ -600,22 +601,11 @@ interface TimelinePanelProps {
 
 export default function TimelinePanel({ entityId, asOf = null, onYearSelect }: TimelinePanelProps) {
   const { t } = useTranslation()
-  const [events,  setEvents]  = useState<TimelineEvent[] | null>(null)
-  const [loading, setLoading] = useState<boolean>(false)
-  const [error,   setError]   = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!entityId) return
-    setLoading(true)
-    setError(null)
-    getHistory(entityId)
-      .then(({ data }) => setEvents(data as unknown as TimelineEvent[]))
-      .catch(() => setError(t('timeline.error')))
-      .finally(() => setLoading(false))
-  }, [entityId, t])
+  const { answer: events, loading, failed, retry } = useAnswer(
+    entityId || null, '', '', () => getHistory(entityId).then(r => r.data as unknown as TimelineEvent[]))
 
   if (loading) return <div className="tl-placeholder">{t('timeline.loading')}</div>
-  if (error)   return <div className="tl-placeholder tl-placeholder--error">{error}</div>
+  if (failed)  return <div className="tl-placeholder"><NotLoaded onRetry={retry}>{t('timeline.error')}</NotLoaded></div>
   if (!events) return null
 
   if (events.length === 0) {

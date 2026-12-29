@@ -537,6 +537,111 @@ describe('a person whose sources were refreshed', () => {
   })
 })
 
+it('the next company starts on its overview, whatever was open on the one before', async () => {
+  mockProfile.mockImplementation((id: string) => Promise.resolve({ data: profile(id, id === 'a' ? 'Acme Corp' : 'Beta Ltd') }) as never)
+  const { rerender } = render(<NodePanel node={entityNode('a', 'Acme Corp')} refreshKey={0} />)
+  await screen.findByText('Acme Corp')
+  await userEvent.click(screen.getByRole('button', { name: /timeline/i }))
+  rerender(<NodePanel node={entityNode('b', 'Beta Ltd')} refreshKey={0} />)
+  await screen.findByText('Beta Ltd')
+  expect(screen.getByRole('button', { name: /overview/i }).className).toContain('panel-tab--active')
+})
+
+describe('an answer that does not come', () => {
+  // A company's panel stayed blank, a person's showed the name alone, and nothing said why
+  // (backend findings item 448).
+  const SAID = 'This could not be loaded.'
+  const down = () => Promise.reject(new Error('down')) as never
+  const owned = (id: string, pct: number) => ({ data: { ...profile(id, 'Acme Corp'), subsidiaries: [
+    { entity: { id: 'sub', name: 'Sub One', type: 'company' } as Entity, relationship: { stake_percent: pct } }] } }) as never
+  const person = { id: 'p1', label: 'A B', nodeType: 'person' as const, raw: { id: 'p1', full_name: 'A B' } as never }
+  const held = (pct: number) => ({ data: { person: { id: 'p1', full_name: 'A B' }, positions: [], holdings: [
+    { entity: { id: 'co', name: 'Acme Corp', type: 'company' }, relationship: { stake_percent: pct } }] } }) as never
+  const tryAgain = () => userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+
+  it('is said under the company\u2019s name, and asked for once more when told to', async () => {
+    mockProfile.mockImplementationOnce(down).mockResolvedValue(owned('co', 60))
+    render(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAID)
+    expect(screen.getByRole('heading', { level: 1, name: 'Acme Corp' })).not.toHaveClass('visually-hidden')
+    await tryAgain()
+    expect(await screen.findByText('Sub One')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('does not leave the graph\u2019s boxes dead: a picked one opens its own panel', async () => {
+    mockProfile.mockImplementation(down)
+    const onPickMiss = vi.fn()
+    const { rerender } = render(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} onPickMiss={onPickMiss} />)
+    await screen.findByRole('alert')
+    rerender(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} onPickMiss={onPickMiss} graphPickId="other" />)
+    expect(onPickMiss).toHaveBeenCalledWith('other')
+  })
+
+  it('leaves no numbers of another day or reading under the one chosen', async () => {
+    mockProfile.mockResolvedValueOnce(owned('co', 60)).mockImplementation(down)
+    const { rerender } = render(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} />)
+    await screen.findByText('Sub One')
+    rerender(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} stakeView="voting" />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAID)
+    expect(screen.queryByText('Sub One')).toBeNull()
+
+    mockProfile.mockResolvedValueOnce(owned('co', 60))
+    await tryAgain()
+    await screen.findByText('Sub One')
+    rerender(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} stakeView="voting" asOf="2019-12-31" />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAID)
+    expect(screen.queryByText('Sub One')).toBeNull()
+  })
+
+  it('leaves the timeline standing when the year chosen in it gets no answer', async () => {
+    mockProfile.mockResolvedValueOnce(owned('co', 60)).mockImplementation(down)
+    const { rerender } = render(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} />)
+    await screen.findByText('Sub One')
+    await userEvent.click(screen.getByRole('button', { name: /timeline/i }))
+    rerender(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} asOf="2019-12-31" />)
+    await waitFor(() => expect(mockProfile).toHaveBeenCalledTimes(2))
+    await act(async () => {})
+    expect(screen.getByRole('button', { name: /timeline/i }).className).toContain('panel-tab--active')
+    expect(screen.getByRole('heading', { level: 1, name: 'Acme Corp' })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: /overview/i }))
+    expect(screen.getByRole('alert')).toHaveTextContent(SAID)
+  })
+
+  it('changes nothing when only a second look at the same numbers was meant', async () => {
+    mockProfile.mockResolvedValueOnce(owned('co', 60)).mockImplementation(down)
+    const { rerender } = render(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={0} />)
+    await screen.findByText('Sub One')
+    rerender(<NodePanel node={entityNode('co', 'Acme Corp')} refreshKey={1} />)
+    await waitFor(() => expect(mockProfile).toHaveBeenCalledTimes(2))
+    await act(async () => {})
+    expect(screen.getByText('Sub One')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('is said for a person too, beside what the graph knows of them', async () => {
+    vi.mocked(getPersonSources).mockReset().mockResolvedValue({ data: [] } as never)
+    vi.mocked(getPersonProfile).mockReset().mockImplementationOnce(down).mockResolvedValue(held(12))
+    render(<NodePanel node={person} refreshKey={0} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAID)
+    expect(screen.getByRole('heading', { level: 1, name: 'A B' })).toBeInTheDocument()
+    await tryAgain()
+    expect(await screen.findByText('Acme Corp')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('leaves no ownership of a person under "voting power"', async () => {
+    vi.mocked(getPersonSources).mockReset().mockResolvedValue({ data: [] } as never)
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValueOnce(held(12)).mockImplementation(down)
+    const { rerender } = render(<NodePanel node={person} refreshKey={0} />)
+    await screen.findByText('Acme Corp')
+    rerender(<NodePanel node={person} refreshKey={0} stakeView="voting" />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(SAID)
+    expect(screen.queryByText('Acme Corp')).toBeNull()
+  })
+})
+
 describe('a person: age while living, dates once dead', () => {
   const person = (extra: Record<string, unknown>) => ({
     id: 'p1', first_name: 'A', last_name: 'B', full_name: 'A B', ...extra,
@@ -2971,9 +3076,20 @@ describe('the subsidiary list in "all levels" mode', () => {
       subsidiaries: [{ entity: ent('prosus', 'Prosus N.V.'), relationship: { stake_percent: 60 } }],
       counts: { subsidiaries: 1 },
     } } as never)
-    render(<NodePanel node={entityNode('e1', 'Naspers')} refreshKey={0} allLevels={allLevels} />)
+    const { rerender } = render(<NodePanel node={entityNode('e1', 'Naspers')} refreshKey={0} allLevels={allLevels} />)
     await screen.findByText('Naspers')
+    return rerender
   }
+
+  it('comes and goes in the open panel with the switch', async () => {
+    const rerender = await show(false)
+    expect(screen.queryByText('Dante International SA')).toBeNull()
+    rerender(<NodePanel node={entityNode('e1', 'Naspers')} refreshKey={0} allLevels />)
+    expect(await screen.findByText('Dante International SA')).toBeInTheDocument()
+    rerender(<NodePanel node={entityNode('e1', 'Naspers')} refreshKey={0} allLevels={false} />)
+    await waitFor(() => expect(screen.queryByText('Dante International SA')).toBeNull())
+    expect(screen.getByText('Prosus N.V.')).toBeInTheDocument()
+  })
 
   it('lists the whole tree depth-first, each company indented under its parent', async () => {
     await show(true)

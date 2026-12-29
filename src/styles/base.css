@@ -101,6 +101,18 @@ body {
   .app { height: 100dvh; }
 }
 
+/* ── Not loaded ────────────────────────────────────────── */
+/* in place of what could not be fetched, with the way to ask once more (Notes.tsx) */
+.not-loaded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 0;
+  font-size: var(--font-size-md);
+  color: var(--text-danger);
+}
+
 /* ── Loading bar ───────────────────────────────────────── */
 .loading-bar {
   position: absolute;

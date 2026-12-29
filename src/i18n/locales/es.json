@@ -1,6 +1,7 @@
 {
   "common": {
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "notLoaded": "No se pudo cargar."
   },
   "nav": {
     "main": "Principal",

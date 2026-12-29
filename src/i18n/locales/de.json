@@ -1,6 +1,7 @@
 {
   "common": {
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "notLoaded": "Das konnte nicht geladen werden."
   },
   "nav": {
     "main": "Hauptmenü",

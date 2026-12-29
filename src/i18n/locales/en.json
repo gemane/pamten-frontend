@@ -1,6 +1,7 @@
 {
   "common": {
-    "retry": "Try again"
+    "retry": "Try again",
+    "notLoaded": "This could not be loaded."
   },
   "nav": {
     "main": "Main",

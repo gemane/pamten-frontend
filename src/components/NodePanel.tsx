@@ -21,7 +21,9 @@ import PersonIdentitySection from './PersonIdentity'
 import ActionMenu, { type MenuDetail } from './ActionMenu'
 import ReportModal    from './ReportModal'
 import ViewTitle      from './ViewTitle'
+import { NotLoaded }   from './Notes'
 import { SITE } from '../utils/pageTitle'
+import { useAnswer } from '../hooks/useAnswer'
 import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
 import { byStakeDesc } from '../utils/ordering'
@@ -33,7 +35,7 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { CoFiler, NodeData, FullProfile, PersonProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
+import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
 import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
@@ -844,14 +846,14 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
   // graph — fetch them so the panel shows what they hold, not just their bio.
   // Asked again when their sources were refreshed (refreshKey); what is shown
   // stays until the answer is there. The next person has a view of their own.
-  const [profile, setProfile] = useState<PersonProfile | null>(null)
+  const { answer: profile, failed, retry } = useAnswer(node.id, stakeView, String(refreshKey),
+                                                       () => getPersonProfile(node.id).then(r => r.data))
   const [sources, setSources] = useState<Source[]>([])
   useEffect(() => {
     let active = true
-    getPersonProfile(node.id).then(({ data }) => { if (active) setProfile(data) }).catch(() => {})
     getPersonSources(node.id).then(({ data }) => { if (active) setSources(data) }).catch(() => {})
     return () => { active = false }
-  }, [node.id, stakeView, refreshKey])
+  }, [node.id, refreshKey])
   // the record the graph was drawn with, until the person's own is there
   const raw = profile?.person ?? node.raw as Person
   const { age, born, died, nationalities, birthPlace, aka } = personDisplayDetails(raw, i18n.language)
@@ -945,6 +947,8 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
                  value={googleSearchHref(raw.full_name, { quote: true }) ? 'Google' : null}
                  href={googleSearchHref(raw.full_name, { quote: true }) ?? undefined} />
       </div>
+
+      {failed && <NotLoaded onRetry={retry} />}
 
       <VotesInSection groups={votingGroups} onNavigate={onNavigate} />
 
@@ -2433,14 +2437,25 @@ function PanelTabs({ active, onChange }: { active: string; onChange: (tab: strin
   )
 }
 
+const NO_ANSWER: { profile: FullProfile | null; sources: Source[]; tree: SubsidiaryTree | null } = { profile: null, sources: [], tree: null }
+
 export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onViewOnMap, onShare, onNavigate, onReScrape, canReScrape = true, refreshingId, refreshKey, stakeFilter = ANY_STAKE, allLevels = false, stakeView = 'ownership', asOf = null, onYearSelect, onGraphFocus, graphFocusMode = 'hover', graphHoverId = null, graphFocusId = null, graphPickId = null, onPickMiss }: NodePanelProps) {
   const { t } = useTranslation()
-  const [profile,    setProfile]    = useState<FullProfile | null>(null)
-  const [sources,    setSources]    = useState<Source[]>([])
-  const [tree,       setTree]       = useState<SubsidiaryTree | null>(null)
-  const [loading,    setLoading]    = useState<boolean>(false)
+  // A refreshKey bump for the SAME node is a silent in-place refetch (keeps the current
+  // data visible, no spinner flash); a different node starts anew, on its overview.
+  const companyId = node?.nodeType === 'entity' ? node.id : null
+  const { answer, loading, failed, retry } = useAnswer(companyId, `${asOf}|${stakeView}`, `${refreshKey}|${allLevels}`, async () => {
+    const [{ data: profile }, { data: sources }, tree] = await Promise.all([
+      getFullProfile(companyId!, asOf),
+      getEntitySources(companyId!).catch(() => ({ data: [] as Source[] })),
+      // The tree only in "all levels" mode; its failure leaves the flat list.
+      allLevels ? getSubsidiaryTree(companyId!, asOf).then(r => r.data).catch(() => null) : Promise.resolve(null),
+    ])
+    return { profile, sources, tree }
+  })
+  const { profile, sources, tree } = answer ?? NO_ANSWER
   const [activeView, setActiveView] = useState<string>('overview')
-  const prevIdRef = useRef<string | null>(null)
+  useEffect(() => { setActiveView('overview') }, [companyId])
   const focusScopeRef = useRef<HTMLDivElement>(null)
   // Bumped when rows appear or vanish inside the overview (a collapsed group
   // opening for a pick): the markers below re-run over the new rows.
@@ -2470,44 +2485,9 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
   useEffect(() => {
     if (!graphPickId || !onPickMiss) return
     if (node && node.nodeType !== 'entity') { onPickMiss(graphPickId); return }   // a person's or an address's panel: no rows to pick here
-    if (loading || !profile) return
-    if (!listedIds.has(graphPickId)) onPickMiss(graphPickId)
+    if (loading) return
+    if (!listedIds.has(graphPickId)) onPickMiss(graphPickId)   // a panel without an answer lists nobody
   }, [graphPickId, loading, profile, listedIds, node?.nodeType]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!node || node.nodeType !== 'entity') {
-      prevIdRef.current = null
-      setProfile(null)
-      setSources([])
-      return
-    }
-    // Selecting a different node clears + shows the spinner; a refreshKey bump for the SAME
-    // node is a silent in-place refetch (keeps the current data visible, no spinner flash).
-    const idChanged = prevIdRef.current !== node.id
-    prevIdRef.current = node.id
-    if (idChanged) {
-      setActiveView('overview')
-      setLoading(true)
-      setProfile(null)
-      setSources([])
-    }
-    let active = true
-    Promise.all([
-      getFullProfile(node.id, asOf),
-      getEntitySources(node.id).catch(() => ({ data: [] as Source[] })),
-      // The tree only in "all levels" mode; its failure leaves the flat list.
-      allLevels ? getSubsidiaryTree(node.id, asOf).then(r => r.data).catch(() => null) : Promise.resolve(null),
-    ])
-      .then(([{ data: prof }, { data: srcs }, subTree]) => {
-        if (!active) return
-        setProfile(prof)
-        setSources(srcs)
-        setTree(subTree)
-      })
-      .catch(() => { if (active && idChanged) setProfile(null) })
-      .finally(() => { if (active) setLoading(false) })
-    return () => { active = false }
-  }, [node?.id, refreshKey, allLevels, asOf, stakeView]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!node) {
     return (
@@ -2536,8 +2516,6 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
     )
   }
 
-  if (!profile) return <ViewTitle>{node.label}</ViewTitle>
-
   // The tab bar above a body that scrolls on its own, so the bar is never
   // part of what scrolls: the scrollbar starts under it, and a row never
   // slides up into it. Same shape in PersonView.
@@ -2545,13 +2523,19 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
     <div className="node-panel">
       <PanelTabs active={activeView} onChange={setActiveView} />
       <div className="node-panel__scroll" {...(activeView === 'timeline' && TIMELINE_BOX)}>
+      {activeView === 'overview' && failed && (
+        <div className="panel-body">
+          <h1 className="panel-name">{node.label}</h1>
+          <NotLoaded onRetry={retry} />
+        </div>
+      )}
       {activeView === 'overview'
-        ? <div ref={focusScopeRef}>
+        ? profile && <div ref={focusScopeRef}>
             <EntityOverview refreshingId={refreshingId} profile={profile} sources={sources} node={node} onReScrape={onReScrape} canReScrape={canReScrape} graphPickId={graphPickId} onRowsChange={bumpRows} onExportPng={onExportPng} onExportSpreadsheet={onExportSpreadsheet} onViewOnMap={onViewOnMap} onShare={onShare} onNavigate={onNavigate} stakeFilter={stakeFilter} tree={tree} asOf={asOf} />
           </div>
         : <>
-            <ViewTitle>{displayName(profile.entity).primary}</ViewTitle>
-            <TimelinePanel entityId={profile.entity.id} asOf={asOf} onYearSelect={onYearSelect} />
+            <ViewTitle>{profile ? displayName(profile.entity).primary : node.label}</ViewTitle>
+            <TimelinePanel entityId={profile?.entity.id ?? node.id} asOf={asOf} onYearSelect={onYearSelect} />
           </>}
       </div>
     </div>

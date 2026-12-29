@@ -1,10 +1,23 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { FiAlertCircle } from 'react-icons/fi'
 
 /** What went wrong, where it went wrong. A screen reader reads it out as it appears:
  *  without the role, who cannot see it presses the button again and hears nothing. */
 export function ErrorNote({ className = 'modal__error', children }: { className?: string; children: ReactNode }) {
   return <div className={className} role="alert"><FiAlertCircle aria-hidden="true" /> {children}</div>
+}
+
+/** What was asked for and did not come, where it would stand, with the way to ask once more:
+ *  never nothing, and never "there is none" (backend findings item 448). */
+export function NotLoaded({ onRetry, children }: { onRetry: () => void; children?: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <div className="not-loaded" role="alert">
+      <FiAlertCircle aria-hidden="true" /> {children ?? t('common.notLoaded')}
+      <button type="button" className="modal__linkbtn" onClick={onRetry}>{t('common.retry')}</button>
+    </div>
+  )
 }
 
 /** What was done, in place of the form that did it. The focus was in that form and went

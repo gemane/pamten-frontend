@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import ScraperPanel from './ScraperPanel'
 import type { AuthUser, ScraperStatus, ScraperSource } from '../types'
 
@@ -236,5 +237,26 @@ describe('connection gating', () => {
     render(<ScraperPanel user={admin} onLoadIntoGraph={vi.fn()} />)
     await screen.findByTestId('activity')   // the public feed still renders
     expect(federation()).toBeNull()          // …but the admin corner does not
+  })
+
+  it('does not call the scraper off when nobody said so', async () => {
+    // Every visitor read "disabled", an admin what to set in .env (backend findings item 448).
+    vi.mocked(getScraperStatus).mockRejectedValueOnce(new Error('offline'))
+    render(<ScraperPanel user={admin} onLoadIntoGraph={vi.fn()} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('This could not be loaded.')
+    expect(document.querySelector('.scraper-status')).toBeNull()
+    expect(screen.queryByText(/SCRAPER_ENABLED/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByTestId('federation')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('asks for the list of sources once more as well', async () => {
+    vi.mocked(getScraperSources).mockRejectedValueOnce(new Error('offline'))
+    render(<ScraperPanel user={admin} onLoadIntoGraph={vi.fn()} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('This could not be loaded.')
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText(/Mode: edges/)).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })

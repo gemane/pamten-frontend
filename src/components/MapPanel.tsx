@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FiAlertCircle, FiArrowLeft, FiMapPin, FiLoader, FiChevronRight, FiChevronDown, FiMoreVertical, FiShare2, FiFlag } from 'react-icons/fi'
+import { FiArrowLeft, FiMapPin, FiLoader, FiChevronRight, FiChevronDown, FiMoreVertical, FiShare2, FiFlag } from 'react-icons/fi'
 import { countryName } from '../utils/isoCountries'
 import { sortCountries, type CountrySort } from '../utils/sortCountries'
 import { subdivisionName, subdivisionCountry, isSubdivision } from '../utils/isoSubdivisions'
@@ -8,6 +8,7 @@ import { NO_COUNTRY, basisCountry, basisAddress, sortSubsidiaries, pinFill, type
 import type { CountryEntityGroup, Entity, NodeData } from '../types'
 import { colorFor } from '../utils/entityColors'
 import ActionMenu from './ActionMenu'
+import { NotLoaded } from './Notes'
 import ReportModal from './ReportModal'
 import ViewTitle from './ViewTitle'
 import { useAddressPages } from '../hooks/useAddressPages'
@@ -163,7 +164,7 @@ interface MapPanelProps {
 }
 
 export default function MapPanel({
-  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading, failed = false, onRetry,
+  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading, failed = false, onRetry = () => {},
   basis = 'jurisdiction', contextNode, contextSubsidiaries = [], onSelectSubsidiary, onShare, onOpenPin,
   focusMode = 'hover', onFocus, focusedId = null, pinHoverIds = null,
 }: MapPanelProps) {
@@ -203,12 +204,7 @@ export default function MapPanel({
     )
   }
 
-  const notLoaded = (
-    <div className="map-panel__not-loaded" role="alert">
-      <FiAlertCircle aria-hidden="true" /> {t('map.notLoaded')}
-      <button type="button" className="modal__linkbtn" onClick={onRetry}>{t('common.retry')}</button>
-    </div>
-  )
+  const notLoaded = <NotLoaded onRetry={onRetry}>{t('map.notLoaded')}</NotLoaded>
 
   // Context mode: a graph node is selected — show that company + its subsidiaries
   if (contextNode) {

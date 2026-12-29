@@ -105,7 +105,6 @@
   text-align: center;
 }
 
-.tl-placeholder--error { color: var(--text-danger); }
 
 .tl-empty {
   display: flex;
