@@ -48,6 +48,9 @@ export interface SearchBarHandle {
   clearAndFocus: () => void
 }
 
+/** The longest text the search takes; no company's name is as long. */
+const LONGEST_QUERY = 500
+
 const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar(
   { onSelect, selectedLabel, country = '', onCountryChange, onScrapeQuery, canScrape, onRequestLogin }: SearchBarProps,
   ref,
@@ -343,6 +346,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
           ref={inputRef}
           className="search-input"
           type="text"
+          maxLength={LONGEST_QUERY}
           placeholder={t('search.placeholder')} aria-label={t('search.placeholder')}
           value={query}
           onChange={e => setQuery(e.target.value)}

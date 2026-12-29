@@ -693,7 +693,7 @@ export interface AuthUser {
 // Result of POST /scraper/ensure (on-demand enrichment).
 export interface EnsureResult {
   scraped: boolean
-  reason: string          // absent | never_on_demand | stale | deepen | forced | fresh | disabled | in_progress | cooldown | recently_missed
+  reason: string          // absent | never_on_demand | stale | deepen | forced | fresh | disabled | in_progress | busy | cooldown | recently_missed
   /** What was found. A name can be a company or a person, and searching a
    *  person's name used to produce a company node for them. */
   kind?: 'entity' | 'person'

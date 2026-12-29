@@ -597,6 +597,8 @@
     "scrapeNoResultsIn": "Nothing found for \"{{query}}\" in {{country}}.",
     "scrapeAlreadyMissed": "Already searched the sources for \"{{query}}\" — nothing there. Try again later.",
     "scrapeAlreadyMissedIn": "Already searched {{country}} sources for \"{{query}}\" — nothing there. Try again later.",
+    "scrapeBusy": "Too many look-ups at the moment. The sources were not asked for \"{{query}}\", try again later.",
+    "scrapeInProgress": "The sources are already being asked for \"{{query}}\". Try again in a minute.",
     "refreshDone": "Refresh of {{company}} finished — {{summary}}",
     "refreshDoneNothing": "Refresh of {{company}} finished — nothing new from the sources",
     "refreshPart13f": "13F: {{count}} holders",
@@ -612,6 +614,7 @@
     "refreshPartStillRunning": "the server is still running a source; reopen the company in a few minutes",
     "refreshPartRecovered": "read back from the server’s run log after the connection dropped",
     "refreshPartInProgress": "another refresh of this company is still running",
+    "refreshPartBusy": "too many look-ups at the moment, the sources were not asked; try again later",
     "treeTruncated": "The tree is large: showing the first {{count}} companies",
     "treeTruncatedOf": "The tree is large: showing the first {{count}} of {{total}} companies"
   },
