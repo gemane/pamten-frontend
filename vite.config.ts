@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import { createHash } from 'node:crypto'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 // @ts-expect-error — a plain .mjs script, shared with the Android build (no types)
@@ -7,17 +8,22 @@ import { resolveAppVersion } from './scripts/app-version.mjs'
 /** The API behind dev.owlgraph.org: test data, open to everybody for reading. */
 export const PUBLIC_DEV_API = 'https://api-dev.owlgraph.org'
 
+/** The scripts that stand in a page itself, as a policy lets them through: by the hash of
+ *  their text. Computed, because one was kept by hand here: a second script, which coloured
+ *  a phone's top bar, was blocked from its first day (backend findings item 432). */
+export const inlineScriptHashes = (html: string): string[] =>
+  [...html.matchAll(/<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(([, text]) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`)
+
 // Inject a strict Content-Security-Policy meta tag into the production build.
 // Kept out of the dev server so Vite's HMR (eval + websocket) keeps working.
-// The sha256 hash pins the inline theme script in index.html — regenerate it
-// (openssl or the build's dist/index.html) if that script ever changes.
-function cspPlugin(apiUrl: string): Plugin {
+export function cspPlugin(apiUrl: string): Plugin {
   let apiOrigin = ''
   try { apiOrigin = new URL(apiUrl).origin } catch { /* leave empty on bad URL */ }
 
-  const csp = [
+  const csp = (html: string) => [
     "default-src 'self'",
-    "script-src 'self' 'sha256-1o6eNdK+q27XKvFZMKWcidtwJHWnJ/s0krkPzTlmgnM='",
+    ["script-src 'self'", ...inlineScriptHashes(html)].join(' '),
     "style-src 'self' 'unsafe-inline'",
     // logos and portraits come from our own API (GET /media/…/file), which in
     // production is another origin than the site; no Wikimedia host any more —
@@ -38,11 +44,12 @@ function cspPlugin(apiUrl: string): Plugin {
   return {
     name: 'inject-csp',
     apply: 'build',
-    transformIndexHtml(html) {
-      return html.replace(
+    transformIndexHtml: {
+      order: 'post',              // the scripts as they end up in the page
+      handler: html => html.replace(
         '</title>',
-        `</title>\n    <meta http-equiv="Content-Security-Policy" content="${csp}">`,
-      )
+        `</title>\n    <meta http-equiv="Content-Security-Policy" content="${csp(html)}">`,
+      ),
     },
   }
 }

@@ -106,6 +106,7 @@ export interface ExportContext {
   fillStyle: string | CanvasGradient | CanvasPattern
   strokeStyle: string | CanvasGradient | CanvasPattern
   lineWidth: number
+  globalAlpha: number
   font: string
   textBaseline: CanvasTextBaseline
   textAlign: CanvasTextAlign
@@ -129,7 +130,7 @@ export interface ExportContext {
  *  draws it. */
 export type LegendItem =
   | { kind: 'node'; label: string; fill: string; border: string; shape?: 'circle' | 'diamond' }
-  | { kind: 'line'; label: string; color: string; dashed?: boolean; dotted?: boolean }
+  | { kind: 'line'; label: string; color: string; dashed?: boolean; dotted?: boolean; opacity?: number }
 
 export interface ExportText {
   /** The company at the centre. */
@@ -251,10 +252,12 @@ export function drawExport(
       ctx.strokeStyle = item.color
       ctx.lineWidth = 2.5 * scale
       ctx.setLineDash(item.dotted ? [1.5 * scale, 3 * scale] : item.dashed ? [5 * scale, 4 * scale] : [])
+      ctx.globalAlpha = item.opacity ?? 1
       ctx.beginPath()
       ctx.moveTo(x, row)
       ctx.lineTo(x + line, row)
       ctx.stroke()
+      ctx.globalAlpha = 1
       ctx.setLineDash([])
     }
     ctx.fillStyle = EXPORT_TEXT[text.theme]
@@ -276,9 +279,12 @@ export function loadImage(src: string): Promise<HTMLImageElement | null> {
 
 /** The legend for THESE elements: the node types and line kinds the picture
  *  actually draws, in the ⓘ panel's order and colours — nine node types and
- *  seven line kinds would be a key to a different picture. `t` names them. */
+ *  seven line kinds would be a key to a different picture. `t` names them.
+ *  `faint` says what is drawn faint in it and how much: a picture has no help
+ *  beside it that would tell. */
 export function legendItems(
   elements: GraphElement[], t: (key: string) => string, theme: 'dark' | 'light' = 'dark',
+  faint: { unconfirmed: boolean; undocumented: boolean; opacity: number } | null = null,
 ): LegendItem[] {
   const nodeTypes = new Set<string>()
   const groups = new Set<string>()          // what the diamonds in the picture are called
@@ -312,5 +318,8 @@ export function legendItems(
   }
   const lines: LegendItem[] = Object.keys(LINES).filter(k => lineKinds.has(k))
     .map(k => ({ kind: 'line', label: t(`legend.${k}`), ...LINES[k] }))
+  const color = token('text-muted', theme)
+  if (faint?.unconfirmed) lines.push({ kind: 'line', label: t('legend.unconfirmed'), color, opacity: faint.opacity })
+  if (faint?.undocumented) lines.push({ kind: 'line', label: t('legend.undocumented'), color, opacity: faint.opacity, dashed: true })
   return [...nodes, ...lines]
 }

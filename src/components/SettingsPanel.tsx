@@ -8,6 +8,7 @@ import ModeratorQueue from './ModeratorQueue'
 import ViewTitle from './ViewTitle'
 import type { ThemeMode } from '../hooks/useTheme'
 import type { AuthUser } from '../types'
+import { errText } from '../utils/apiError'
 import { systemLanguage } from '../utils/systemLanguage'
 import { getUsers, updateUserRole, deleteUser } from '../services/api'
 import type { UserRecord } from '../services/api'
@@ -26,7 +27,8 @@ const THEME_MODES: { mode: ThemeMode; labelKey: string }[] = [
   { mode: 'dark',   labelKey: 'settings.dark' },
 ]
 
-const ROLES = ['admin', 'contributor', 'viewer'] as const
+/** Every role the server knows, in its order (`PATCH /auth/users/{id}/role`). */
+const ROLES: AuthUser['role'][] = ['admin', 'moderator', 'contributor', 'viewer']
 
 interface SettingsPanelProps {
   themeMode: ThemeMode
@@ -53,7 +55,7 @@ function UserRow({ u, currentId, onRoleChange, onDelete }: {
             value={u.role}
             onChange={e => onRoleChange(u.id, e.target.value)}
           >
-            {ROLES.map(r => <option key={r} value={r}>{r}</option>)}
+            {ROLES.map(r => <option key={r} value={r}>{t(`settings.roles.${r}`)}</option>)}
           </select>
           <FiChevronDown className="user-row__select-icon" />
         </div>
@@ -111,8 +113,8 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
       await deleteUser(id)
       setUsers(prev => prev.filter(u => u.id !== id))
       setUsersErr(null)
-    } catch {
-      setUsersErr(t('settings.deleteUserError'))
+    } catch (err) {
+      setUsersErr(errText(err, t('settings.deleteUserError')))
     }
   }
 
@@ -178,7 +180,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
             <div className="settings-account__info">
               <FiUser />
               <span className="settings-account__email">{user.email}</span>
-              <span className={`user-badge__role user-badge__role--${user.role}`}>{user.role}</span>
+              <span className={`user-badge__role user-badge__role--${user.role}`}>{t(`settings.roles.${user.role}`)}</span>
             </div>
             <button className="settings-logout-btn" onClick={onLogout}>
               <FiLogOut /> {t('nav.logout')}
@@ -222,7 +224,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
           <h2 className="settings-group__label">{t('settings.groups.admin')}</h2>
         <div className="settings-section">
           <h3 className="settings-section__title">{t('settings.users')}</h3>
-          {usersErr && <p className="settings-error">{usersErr}</p>}
+          {usersErr && <p className="settings-error" role="alert">{usersErr}</p>}
           <div className="user-list">
             {users.map(u => (
               <UserRow

@@ -8,6 +8,7 @@ import { NO_COUNTRY, basisCountry, basisAddress, sortSubsidiaries, pinFill, type
 import type { CountryEntityGroup, Entity, NodeData } from '../types'
 import { colorFor } from '../utils/entityColors'
 import ActionMenu from './ActionMenu'
+import { NotLoaded } from './Notes'
 import ReportModal from './ReportModal'
 import ViewTitle from './ViewTitle'
 import { useAddressPages } from '../hooks/useAddressPages'
@@ -138,6 +139,9 @@ interface MapPanelProps {
   onSelectCountry: (country: string | null) => void
   onLoadEntity: (id: string) => void
   loading: boolean
+  /** The numbers, or the companies of the selected country, could not be fetched. */
+  failed?: boolean
+  onRetry?: () => void
   contextNode?: NodeData | null
   contextSubsidiaries?: NodeData[]
   onSelectSubsidiary?: (node: NodeData) => void
@@ -160,7 +164,7 @@ interface MapPanelProps {
 }
 
 export default function MapPanel({
-  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading,
+  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading, failed = false, onRetry = () => {},
   basis = 'jurisdiction', contextNode, contextSubsidiaries = [], onSelectSubsidiary, onShare, onOpenPin,
   focusMode = 'hover', onFocus, focusedId = null, pinHoverIds = null,
 }: MapPanelProps) {
@@ -199,6 +203,8 @@ export default function MapPanel({
       </div>
     )
   }
+
+  const notLoaded = <NotLoaded onRetry={onRetry}>{t('map.notLoaded')}</NotLoaded>
 
   // Context mode: a graph node is selected — show that company + its subsidiaries
   if (contextNode) {
@@ -298,7 +304,7 @@ export default function MapPanel({
             <div className="map-panel__country-count">{t('map.entityCount', { count: selected.count })}</div>
           </div>
         </div>
-        {!selected.entities ? (
+        {!selected.entities ? failed ? notLoaded : (
           <div className="map-panel__loading"><FiLoader className="spin" /> {t('map.loadingEntities')}</div>
         ) : (
           <>
@@ -317,6 +323,8 @@ export default function MapPanel({
       </div>
     )
   }
+
+  if (failed) return <div className="map-panel"><ViewTitle>{t('nav.map')}</ViewTitle>{notLoaded}</div>
 
   return (
     <div className="map-panel">

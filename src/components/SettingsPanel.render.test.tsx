@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import i18n from '../i18n'
 import SettingsPanel from './SettingsPanel'
@@ -10,6 +10,7 @@ vi.mock('../services/api', () => ({
   updateUserRole: vi.fn(),
   deleteUser: vi.fn(),
 }))
+import { deleteUser, getUsers, updateUserRole } from '../services/api'
 vi.mock('./MfaSection', () => ({ default: () => null }))
 vi.mock('./ModeratorQueue', () => ({
   default: ({ relatedTo }: { relatedTo?: string }) =>
@@ -166,5 +167,50 @@ describe('page organisation', () => {
     // Legal used to dangle after the delete button; now it is grouped above it.
     const legal = document.querySelector('.settings-legal')!
     expect(legal.compareDocumentPosition(del) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+})
+
+describe('the user list', () => {
+  // By the type, so a role added there does not compile until it is offered here.
+  const NAMES: Record<AuthUser['role'], string> = {
+    admin: 'Admin', moderator: 'Moderator', contributor: 'Contributor', viewer: 'Viewer',
+  }
+
+  it('offers every role there is, and shows a moderator as one', async () => {
+    // It knew three of the four: nobody could be made a moderator, and who was
+    // one stood there as "admin" (backend findings item 450).
+    vi.mocked(getUsers).mockResolvedValueOnce({ data: [{ id: 'u2', email: 'mod@example.com', role: 'moderator' }] } as never)
+    vi.mocked(updateUserRole).mockResolvedValue({ data: { message: 'ok' } } as never)
+    renderPanel({ user: as('admin') })
+    const select = await screen.findByRole('combobox', { name: 'Role of mod@example.com' })
+    const offered = within(select).getAllByRole('option') as HTMLOptionElement[]
+    expect(Object.fromEntries(offered.map(o => [o.value, o.textContent]))).toEqual(NAMES)
+    expect(select).toHaveDisplayValue('Moderator')
+    await userEvent.selectOptions(select, 'Contributor')
+    expect(updateUserRole).toHaveBeenCalledWith('u2', 'contributor')
+  })
+
+  it('says why an account cannot be deleted, and keeps it in the list', async () => {
+    // The bootstrap account is refused: the server creates it again when it starts.
+    vi.mocked(getUsers).mockResolvedValueOnce({ data: [{ id: 'u2', email: 'boss@example.com', role: 'admin' }] } as never)
+    vi.mocked(deleteUser).mockRejectedValueOnce({ response: { status: 400, data: { detail: 'Unset ADMIN_EMAIL first, then delete it.' } } })
+      .mockRejectedValueOnce(new Error('down'))
+    renderPanel({ user: as('admin') })
+    const button = await screen.findByRole('button', { name: 'Delete user' })
+    await userEvent.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unset ADMIN_EMAIL first')
+    await userEvent.click(button)
+    expect(await screen.findByText('Could not delete user.')).toBeInTheDocument()      // no answer: the app's own words
+    expect(screen.getByText('boss@example.com')).toBeInTheDocument()
+  })
+
+  it('names them in the reader\'s language', async () => {
+    vi.mocked(getUsers).mockResolvedValue({ data: [{ id: 'u2', email: 'mod@example.com', role: 'viewer' }] } as never)
+    await i18n.changeLanguage('de')
+    renderPanel({ user: as('moderator') })
+    expect(document.querySelector('.user-badge__role')).toHaveTextContent('Moderation')
+    cleanup()
+    renderPanel({ user: as('admin') })
+    expect(await screen.findByRole('option', { name: 'Nur lesen' })).toBeInTheDocument()
   })
 })

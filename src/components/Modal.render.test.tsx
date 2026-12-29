@@ -100,6 +100,20 @@ describe('a dialog', () => {
     expect(onPageClick).not.toHaveBeenCalled()        // React would tell the component it was opened from
   })
 
+  it('stays open when a press that began inside it ends beside it', async () => {
+    // Marking the words of a note with the mouse and going too far: the browser reports the
+    // click on what holds both, the veil, and the note was gone (backend findings item 435).
+    start()
+    await press('open')
+    const veil = dialog('The first').parentElement!
+    fireEvent.mouseDown(screen.getByRole('heading', { name: 'The first' }))
+    fireEvent.mouseUp(veil)
+    fireEvent.click(veil)
+    expect(dialog('The first')).toBeInTheDocument()
+    await userEvent.click(veil)                       // … and the next press beside it closes it as before
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
   it('leaves nothing behind that listens to the keys', async () => {
     const add = vi.spyOn(document, 'addEventListener'), remove = vi.spyOn(document, 'removeEventListener')
     const keys = (spy: typeof add | typeof remove) => spy.mock.calls.filter(([type]) => type === 'keydown').map(([, f]) => f)

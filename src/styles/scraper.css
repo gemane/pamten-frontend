@@ -195,9 +195,6 @@
 .source-row__desc {
   font-size: var(--font-size-xs);
   color: var(--text-faint);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .source-toggle {

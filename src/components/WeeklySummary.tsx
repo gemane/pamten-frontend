@@ -71,7 +71,7 @@ export default function WeeklySummary() {
       </div>
 
       {loading && <div className="weekly__loading"><FiLoader className="spin" /> {t('weekly.loading')}</div>}
-      {error && !loading && <div className="weekly__error">{t('weekly.error')}</div>}
+      {error && !loading && <div className="weekly__error" role="alert">{t('weekly.error')}</div>}
 
       {report && !loading && (
         <div className="weekly__grid">

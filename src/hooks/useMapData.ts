@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { getCountryEntities, getEntitiesByCountry, getEntitiesBySubdivision, getEntitiesWithoutCountry,
          getSubdivisionEntities } from '../services/api'
 import type { CountryEntityGroup, Entity } from '../types'
@@ -20,20 +20,30 @@ const NONE: CountryEntityGroup[] = []
  *  early it comes: the numbers by headquarters under "Registered" after two
  *  quick clicks, or the companies of a linked country, which came before the
  *  numbers and were lost — its panel then loaded for ever (backend findings
- *  item 414). */
+ *  item 414).
+ *
+ *  A question that got no answer is remembered too: `failed` says that the one
+ *  on screen has none, `retry` asks it once more. Before, the panel went on
+ *  "loading", and the map said there were no companies yet (item 421). */
 export function useMapData(open: boolean, basis: MapBasis, selected: string | null) {
   const [counts, setCounts] = useState<Partial<Record<Reading, CountryEntityGroup[]>>>({})
   const [lists,  setLists]  = useState<Record<string, Entity[]>>({})
+  const [unanswered, setUnanswered] = useState<Record<string, boolean>>({})
+  const [attempt, setAttempt] = useState(0)
+  const retry = useCallback(() => setAttempt(a => a + 1), [])
 
-  // Asked once a visit; an empty answer (the server was not there) is asked
-  // for again when the tab is opened the next time.
+  const ask = useCallback(<T,>(question: string, request: Promise<{ data: T }>, keep: (data: T) => void) => {
+    setUnanswered(u => ({ ...u, [question]: false }))
+    request.then(({ data }) => keep(data)).catch(() => setUnanswered(u => ({ ...u, [question]: true })))
+  }, [])
+
+  // Asked once a visit; an empty answer, or none, is asked for again when the
+  // tab is opened the next time.
   const counted = !!counts[basis]?.length
   useEffect(() => {
     if (!open || counted) return
-    getEntitiesByCountry(basis)
-      .then(({ data }) => setCounts(c => ({ ...c, [basis]: data })))
-      .catch(() => setCounts(c => ({ ...c, [basis]: c[basis] ?? [] })))
-  }, [open, basis, counted])
+    ask(basis, getEntitiesByCountry(basis), data => setCounts(c => ({ ...c, [basis]: data })))
+  }, [open, basis, counted, attempt, ask])
 
   // Only under the registration basis: a subdivision is where a company is
   // registered, so it says nothing about where it is run. Failure is silent —
@@ -44,7 +54,7 @@ export function useMapData(open: boolean, basis: MapBasis, selected: string | nu
     getEntitiesBySubdivision()
       .then(({ data }) => setCounts(c => ({ ...c, subdivision: data.filter(d => d.country) })))
       .catch(() => {})
-  }, [open, basis, subdivided])
+  }, [open, basis, subdivided, attempt])
 
   // The unplaced companies' group has no country; it is selected by a sentinel,
   // because null already means "nothing selected".
@@ -53,11 +63,10 @@ export function useMapData(open: boolean, basis: MapBasis, selected: string | nu
   const listed = !wanted || wanted in lists
   useEffect(() => {
     if (!selected || !wanted || listed) return
-    const asked = reading === 'subdivision' ? getSubdivisionEntities(selected)
+    ask(wanted, reading === 'subdivision' ? getSubdivisionEntities(selected)
       : selected === NO_COUNTRY ? getEntitiesWithoutCountry(reading)
-        : getCountryEntities(selected, reading)
-    asked.then(({ data }) => setLists(l => ({ ...l, [wanted]: data }))).catch(() => {})
-  }, [selected, reading, wanted, listed])
+        : getCountryEntities(selected, reading), data => setLists(l => ({ ...l, [wanted]: data })))
+  }, [selected, reading, wanted, listed, attempt, ask])
 
   const [countryData, subdivisionData] = useMemo(() => {
     const withLists = (r: Reading) => (counts[r] ?? NONE).map(d => {
@@ -67,5 +76,6 @@ export function useMapData(open: boolean, basis: MapBasis, selected: string | nu
     return [withLists(basis), basis === 'jurisdiction' ? withLists('subdivision') : NONE]
   }, [counts, lists, basis])
 
-  return { countryData, subdivisionData, loading: open && !counts[basis] }
+  const failed = !!unanswered[basis] || !!(wanted && unanswered[wanted])
+  return { countryData, subdivisionData, loading: open && !counts[basis] && !unanswered[basis], failed, retry }
 }

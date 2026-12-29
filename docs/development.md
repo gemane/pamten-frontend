@@ -10,6 +10,10 @@ runs the same four, and nothing is merged before it is green. While you write,
 change. There is no formatter, the code is laid out by hand: if your editor formats when it
 saves, switch that off for this repository.
 
+A setup line needs its braces: `beforeEach(() => { mock.mockReset() })`. Without them it gives
+the mock back, vitest takes a function it gets back for the cleanup and calls it after the
+test, and a mock that rejects fails a test in which nothing is wrong.
+
 A text on the page has its key in all three files of `src/i18n/locales`, and
 `i18n.test.ts` fails when one of them lacks it. Whoever does not speak a language says so in the
 pull request, and somebody else looks at that text.
@@ -82,10 +86,22 @@ item 414 (2026-12-27):
   2. a flag in the effect that its cleanup takes back
      (`let live = true … return () => { live = false }`);
   3. the answers kept by question, and what is on screen looked up there
-     (`hooks/useMapData.ts`).
+     (`hooks/useMapData.ts`; for a panel about one company or person, `hooks/useAnswer.ts`).
 - **An answer may also come too early.** The companies of a country opened by its link came
   before the numbers and were dropped, and the panel then loaded for ever. Nothing may
   depend on which of two requests ends first (`src/MapData.render.test.tsx`).
+- **An answer may not come at all.** The country's panel then said "loading" for ever, the
+  map that there were no companies yet, the search "No match" or nothing, a company's panel
+  stayed blank, the moderators' queue said "Nothing here." and the settings that two-factor
+  was off (items 421 and 448). What the reader asked for and could not be fetched is said
+  where it would stand, with a way to ask once more: `<NotLoaded onRetry={…} />`
+  (`components/Notes.tsx`). Nothing says "there is none" or "it is off" before an answer
+  said so, and a failed request sets no such state: not `[]`, not `false`. What a page shows
+  without being asked (its numbers, the list of countries) is asked for again in the
+  background (`utils/untilAnswered.ts`).
+- **A choice goes back when its answer does not come.** The switch said "Voting power" over
+  a graph that showed ownership, and pressing it once more did nothing. The day, the levels
+  and the reading go back to those of the graph on show (`backToShown` in `App.tsx`).
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).
@@ -124,7 +140,12 @@ item 434 (2026-12-27):
 
 - **Everything to press or to fill in has a name:** `aria-label` on a button that shows
   only an icon and on a list to choose from, `<label htmlFor>` where the words stand above
-  a field. A placeholder is no name, it goes with the first letter typed.
+  a field. A placeholder is no name, it goes with the first letter typed; axe takes it for
+  one, so a test reads the code for a field that has nothing else.
+- **A message is read out as it appears.** What went wrong is an `ErrorNote`
+  (`components/Notes.tsx`, `role="alert"`): without the role, who does not see it presses the
+  button again and hears nothing. What was done, in place of the form that did it, is a
+  `DoneNote`: it takes the focus, which was in the form and went with it.
 - **The chosen one of several says so,** not only by its `--active` class: the open tab
   with `aria-current="page"`, a button of a group with `aria-pressed`.
 - **A number after a title has a space before it** (`Count` in `NodePanel.tsx`), or
@@ -143,7 +164,8 @@ item 434 (2026-12-27):
 **A dialog is made with `components/Modal.tsx`,** whatever is in it. It says that it is
 one and what it is called (`label`, the title it shows), its X has a name, and it takes
 the focus: the field with `autoFocus`, else the dialog itself. When it closes, the focus
-is back where it came from.
+is back where it came from. A press beside it closes it, if it began there: whoever marked
+the words of a note with the mouse and let go beside the dialog lost the note.
 
 - **Only the topmost layer can be used.** `hooks/useLayer.ts` sets `inert` on `#root` and
   on every layer beneath the topmost, so neither the mouse nor the Tab key nor a screen
@@ -252,7 +274,7 @@ them into one stylesheet in that order.
 | File | Holds |
 |---|---|
 | `tokens.css` | the design tokens (below) |
-| `base.css` | reset, app shell, loading bar, toast, update gate, theme and language switches |
+| `base.css` | reset, app shell, loading bar, the notice for what could not be loaded, toast, update gate, theme and language switches |
 | `layout.css` | the two panels, tabs, bottom navigation, breadcrumb, welcome overlay |
 | `search.css` | the search field and its results |
 | `panel.css` | the node panel: details, sections, industry tree, sources, action menus |
@@ -280,7 +302,10 @@ all the files in list order through `src/styles/readStyles.ts`.
 
 The colours used three times or more are custom properties in `src/styles/tokens.css`:
 
-- `:root` holds the dark theme, which is the default.
+- `:root` holds the dark theme, which is the default. Which theme a visitor gets is decided
+  twice, by the same rule: by the script in `index.html` before the first paint, and by
+  `useTheme` once the app runs. The build lets that script through the page's security
+  policy by the hash of its text (`vite.config.ts`).
 - `[data-theme="light"]`, right below it, overrides the names whose light value differs.
   A name without a light value is the same colour in both themes (`--accent`, `--danger`).
 - A rule uses `var(--text-muted)` and needs no light-theme rule of its own.

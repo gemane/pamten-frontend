@@ -9,7 +9,7 @@ vi.mock('../services/api', () => ({ authDeleteAccount: vi.fn() }))
 
 const mockDelete = vi.mocked(authDeleteAccount)
 
-beforeEach(() => mockDelete.mockReset())
+beforeEach(() => { mockDelete.mockReset() })
 afterEach(() => i18n.changeLanguage('en'))
 
 function renderSection() {

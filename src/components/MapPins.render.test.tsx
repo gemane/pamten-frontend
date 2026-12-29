@@ -152,6 +152,11 @@ describe('the empty state', () => {
     render(<MapView countryData={[]} contextCountries={[]} onCountryClick={vi.fn()} />)
     expect(screen.getByText(/no geographic data/i)).toBeInTheDocument()
   })
+
+  it('does not say so while nobody knows: on the way, or not loaded', () => {
+    render(<MapView countryData={[]} counted={false} contextCountries={[]} onCountryClick={vi.fn()} />)
+    expect(screen.queryByText(/no geographic data/i)).toBeNull()
+  })
 })
 
 describe('pin size follows the zoom', () => {

@@ -1,4 +1,8 @@
 {
+  "common": {
+    "retry": "Erneut versuchen",
+    "notLoaded": "Das konnte nicht geladen werden."
+  },
   "nav": {
     "main": "Hauptmenü",
     "breadcrumb": "Navigationspfad",
@@ -52,6 +56,7 @@
     "placeholder": "Unternehmen, Marken, Personen suchen…",
     "allCountries": "Alle Länder",
     "filterCountries": "Länder filtern…",
+    "failed": "Die Suche hat nicht geantwortet.",
     "noResultsScrape": "Kein Treffer — Quellen nach \"{{query}}\" durchsuchen?",
     "alsoScrape": "Nicht dabei? Quellen nach \"{{query}}\" durchsuchen",
     "scrapeSignIn": "Melde dich an und bestätige deine E-Mail, um die Quellen zu durchsuchen.",
@@ -121,6 +126,8 @@
     "votingPower": "Stimmrecht",
     "role": "Rolle",
     "indirect": "Indirekte Beteiligung (gestrichelt, in jeder Farbe)",
+    "unconfirmed": "Blass: nicht mehr bestätigt",
+    "undocumented": "Gestrichelt und blass: für dieses Jahr nicht belegt",
     "member": "Mitglied einer Gruppe",
     "voting_group": "Stimmrechtsgruppe",
     "joint_filing": "Gemeinsame Meldung"
@@ -615,6 +622,7 @@
     "empty2": "Quellen nach Unternehmen durchsuchen, um die Karte zu füllen.",
     "loadingData": "Kartendaten werden geladen…",
     "loadingEntities": "Einträge werden geladen…",
+    "notLoaded": "Die Unternehmen konnten nicht geladen werden.",
     "noSubsidiaries": "Keine Tochtergesellschaften im Graph.",
     "allCountries": "Alle Länder",
     "sortByCount": "Meiste Unternehmen",
@@ -651,6 +659,12 @@
     "users": "Benutzer",
     "deleteUser": "Benutzer löschen",
     "roleOf": "Rolle von {{email}}",
+    "roles": {
+      "admin": "Administration",
+      "moderator": "Moderation",
+      "contributor": "Mitarbeit",
+      "viewer": "Nur lesen"
+    },
     "usersLoadError": "Benutzer konnten nicht geladen werden.",
     "roleUpdateError": "Rolle konnte nicht aktualisiert werden.",
     "deleteUserError": "Benutzer konnte nicht gelöscht werden.",
@@ -723,7 +737,7 @@
     "geocodingOn": "Geocoding an",
     "geocodingOff": "Geocoding aus",
     "description": "Unternehmensdaten aus externen Quellen in den Graph importieren.",
-    "adminRequired": "Nur Contributors und Admins können den Scraper nutzen. Ihre Rolle ist {{role}}.",
+    "adminRequired": "Den Scraper können nur Personen mit der Rolle „Mitarbeit“ oder „Administration“ nutzen. Ihre Rolle ist „{{role}}“.",
     "enableRequired": "Setzen Sie SCRAPER_ENABLED=true in Render, um den Scraper zu aktivieren.",
     "sourceDisabledEnv": "{{source}} ist deaktiviert. Setzen Sie {{envVar}}=true in Render, um es zu aktivieren.",
     "sourceDisabledToggle": "{{source}} ist ausgeschaltet. Aktivieren Sie es unten unter „Quellen-Schalter“.",

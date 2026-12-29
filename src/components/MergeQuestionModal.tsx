@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { FiGitMerge, FiRotateCcw, FiEyeOff, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
+import { FiGitMerge, FiRotateCcw, FiEyeOff, FiLoader, FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../utils/dates'
 import { undoPersonMerge } from '../services/api'
 import Modal from './Modal'
+import { ErrorNote } from './Notes'
 import type { MergedPersonQuestion, MergeUndoReport } from '../types'
 
 interface MergeQuestionModalProps {
@@ -101,7 +102,7 @@ export default function MergeQuestionModal({ question, targetLabel, onClose, onC
             ))}
           </div>
 
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           <button className="modal__submit" disabled={busy !== null} onClick={confirm}>
             {busy === 'confirm' ? <FiLoader className="spin" /> : <FiEyeOff />} {t('mergeQuestion.confirm')}

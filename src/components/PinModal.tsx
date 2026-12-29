@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiEdit3, FiAlertCircle, FiLoader } from 'react-icons/fi'
+import { FiEdit3, FiLoader } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { pinFlag } from '../services/api'
 import Modal from './Modal'
+import { ErrorNote } from './Notes'
 
 const OWNERSHIP_TYPES = ['majority', 'minority', 'controlling', 'full']
 
@@ -61,7 +62,7 @@ export default function PinModal({ flagId, targetLabel, onClose, onPinned }: Pin
           ))}
         </select>
 
-        {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+        {error && <ErrorNote>{error}</ErrorNote>}
 
         <button className="modal__submit" type="submit" disabled={loading || !canSubmit}>
           {loading ? <><FiLoader className="spin" /> {t('pin.saving')}</> : t('pin.submit')}

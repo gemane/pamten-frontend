@@ -1,4 +1,8 @@
 {
+  "common": {
+    "retry": "Try again",
+    "notLoaded": "This could not be loaded."
+  },
   "nav": {
     "main": "Main",
     "breadcrumb": "Breadcrumb",
@@ -52,6 +56,7 @@
     "placeholder": "Search companies, brands, people…",
     "allCountries": "All countries",
     "filterCountries": "Filter countries…",
+    "failed": "The search did not answer.",
     "noResultsScrape": "No match — search sources for \"{{query}}\"?",
     "alsoScrape": "Not the one? Search sources for \"{{query}}\"",
     "scrapeSignIn": "Sign in and verify your email to search external sources.",
@@ -121,6 +126,8 @@
     "votingPower": "Voting power",
     "role": "Role",
     "indirect": "Indirect holding (dashed, in any colour)",
+    "unconfirmed": "Faded: not confirmed any more",
+    "undocumented": "Dashed and faded: not documented for that year",
     "member": "Member of a group",
     "voting_group": "Voting group",
     "joint_filing": "Joint filing"
@@ -615,6 +622,7 @@
     "empty2": "Search sources for companies to populate the map.",
     "loadingData": "Loading map data…",
     "loadingEntities": "Loading entities…",
+    "notLoaded": "The companies could not be loaded.",
     "noSubsidiaries": "No subsidiaries in graph.",
     "allCountries": "All countries",
     "sortByCount": "Most companies",
@@ -651,6 +659,12 @@
     "users": "Users",
     "deleteUser": "Delete user",
     "roleOf": "Role of {{email}}",
+    "roles": {
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "contributor": "Contributor",
+      "viewer": "Viewer"
+    },
     "usersLoadError": "Could not load users.",
     "roleUpdateError": "Could not update role.",
     "deleteUserError": "Could not delete user.",
@@ -723,7 +737,7 @@
     "geocodingOn": "Geocoding on",
     "geocodingOff": "Geocoding off",
     "description": "Import corporate ownership data from external sources into the graph.",
-    "adminRequired": "Only contributors and admins can run the scraper. Your role is {{role}}.",
+    "adminRequired": "Only contributors and admins can run the scraper. Your role is “{{role}}”.",
     "enableRequired": "Set SCRAPER_ENABLED=true in Render to activate.",
     "sourceDisabledEnv": "{{source}} is disabled. Set {{envVar}}=true in Render to enable it.",
     "sourceDisabledToggle": "{{source}} is turned off. Enable it under Source toggles below.",

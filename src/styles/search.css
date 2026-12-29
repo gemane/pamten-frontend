@@ -87,6 +87,17 @@
   z-index: var(--z-dropdown);
 }
 
+/* in the list's place when the search got no answer */
+.search-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-size: var(--font-size-md);
+  color: var(--text-danger);
+}
+
 .search-item {
   display: flex;
   align-items: center;

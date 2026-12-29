@@ -9,7 +9,7 @@ vi.mock('../services/api', () => ({ authChangePassword: vi.fn() }))
 
 const mockChange = vi.mocked(authChangePassword)
 
-beforeEach(() => mockChange.mockReset())
+beforeEach(() => { mockChange.mockReset() })
 afterEach(() => i18n.changeLanguage('en'))
 
 async function openForm() {
@@ -32,7 +32,7 @@ describe('ChangePasswordSection (render)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Update password/ }))
 
     expect(mockChange).toHaveBeenCalledWith('oldpassword', 'Zt9mQ2vLp4rK')
-    expect(await screen.findByText('Password updated.')).toBeInTheDocument()
+    expect(await screen.findByText('Password updated.')).toHaveFocus()     // the form is gone, and the focus was in it
     // Form closed — the fields are gone, so the typed secrets aren't left on screen.
     expect(screen.queryByLabelText('Current password')).not.toBeInTheDocument()
   })
@@ -47,16 +47,14 @@ describe('ChangePasswordSection (render)', () => {
     expect(screen.getByText("The new passwords don't match.")).toBeInTheDocument()
   })
 
-  it('keeps the form open after a failed attempt so it can be corrected', async () => {
-    // Driven through the mismatch path on purpose: a mock that rejects leaves a
-    // floating rejection which vitest 4's mock result-tracking reports as an
-    // unhandled error, failing the test even though the component handles it.
-    // The server-error branch is covered by the errText unit tests below.
+  it('says why the server refused, and keeps the form open so it can be corrected', async () => {
+    mockChange.mockRejectedValue({ response: { status: 400, data: { detail: 'Current password is incorrect' } } })
     await openForm()
-    await fill('oldpassword', 'Zt9mQ2vLp4rK', 'typo-on-the-repeat')
+    await fill('wrongpassword', 'Zt9mQ2vLp4rK', 'Zt9mQ2vLp4rK')
     await userEvent.click(screen.getByRole('button', { name: /Update password/ }))
 
-    expect(screen.getByLabelText('Current password')).toHaveValue('oldpassword')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Current password is incorrect')
+    expect(screen.getByLabelText('Current password')).toHaveValue('wrongpassword')
     expect(screen.getByLabelText('New password')).toHaveValue('Zt9mQ2vLp4rK')
   })
 

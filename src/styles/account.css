@@ -331,6 +331,7 @@
 }
 
 .user-badge__role--admin       { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--text-accent); }
+.user-badge__role--moderator   { background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--text-warning); }
 .user-badge__role--contributor { background: var(--success-15); color: var(--text-success); }
 .user-badge__role--viewer      { background: color-mix(in srgb, var(--tint) 6%, transparent); color: var(--slate); }
 

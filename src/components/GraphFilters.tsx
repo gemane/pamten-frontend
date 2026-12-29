@@ -249,7 +249,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
                 <div className="graph-filters__countries">
                   <input
                     className="graph-filters__search" type="text" autoFocus
-                    placeholder={t('search.filterCountries')}
+                    placeholder={t('search.filterCountries')} aria-label={t('search.filterCountries')}
                     value={countryQuery} onChange={e => setCountryQuery(e.target.value)}
                   />
                   <ul className="graph-filters__list">

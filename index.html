@@ -26,29 +26,20 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f0f4f8" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a2e" />
     <script>
-      // The browser/PWA samples theme-color at LOAD — before React applies the
-      // saved theme — so a dark-mode user got a white bar until (and on some
-      // platforms regardless of) the late runtime update. Decide synchronously
-      // from the same key useTheme persists, before first paint.
+      // Before the first paint: the visitor's theme, else the system's, as useTheme
+      // decides it. The app itself comes too late: until it runs, a light page would
+      // show dark, and a browser or an installed app takes the top bar's colour from
+      // theme-color as the page LOADS.
       (function () {
-        try {
-          var mode = localStorage.getItem('owlgraph-theme')
-          var light = mode === 'light' || (mode !== 'dark' &&
-            window.matchMedia('(prefers-color-scheme: light)').matches)
-          var colour = light ? '#f0f4f8' : '#1a1a2e'
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-            m.setAttribute('content', colour)
-          })
-          if (!light) document.documentElement.setAttribute('data-theme', 'dark')
-        } catch (e) { /* default stays light */ }
+        var mode = null, light = false
+        try { mode = localStorage.getItem('owlgraph-theme') } catch (e) { /* no storage: the system's */ }
+        try { light = window.matchMedia('(prefers-color-scheme: light)').matches } catch (e) { /* dark */ }
+        if (mode === 'light' || mode === 'dark') light = mode === 'light'
+        document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark')
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+          m.setAttribute('content', light ? '#f0f4f8' : '#1a1a2e')
+        })
       })()
-    </script>
-    <script>
-      (function(){
-        var t = localStorage.getItem('owlgraph-theme');
-        if (!t) { try { t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'; } catch(e) { t = 'dark'; } }
-        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
-      })();
     </script>
   </head>
   <body>

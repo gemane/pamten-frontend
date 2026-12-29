@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FiPlay, FiAlertCircle, FiCheckCircle, FiLoader, FiUsers } from 'react-icons/fi'
 import {
@@ -11,6 +11,7 @@ import FederationPanel from './FederationPanel'
 import ScraperActivity from './ScraperActivity'
 import SourceHealth from './SourceHealth'
 import WeeklySummary from './WeeklySummary'
+import { ErrorNote, NotLoaded } from './Notes'
 import { canManageScrapes, canAdministerScrapes } from '../utils/scrapeAccess'
 import { colorFor } from '../utils/entityColors'
 
@@ -51,6 +52,7 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
   const { t } = useTranslation()
   const [busy, setBusy] = useState<boolean>(false)
   const claimsOnly = source.data_mode === 'claims_only'
+  const name = SOURCE_LABEL[source.name] || source.label || source.name
 
   const handle = async () => {
     if (disabled || busy) return
@@ -69,8 +71,9 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
   return (
     <div className="source-row">
       <div className="source-row__info">
-        <span className="source-row__name">{SOURCE_LABEL[source.name] || source.name}</span>
-        <span className="source-row__desc">{source.description}</span>
+        <span className="source-row__name">{name}</span>
+        {/* the Data tab's sentence, in the reader's language; the server's own for a source without one */}
+        <span className="source-row__desc">{t(`coverage.what.${source.name}`, { defaultValue: source.description })}</span>
       </div>
       {/* Mode: full draws edges, claims-only asserts without drawing. Labelled
           and styled as a pill button so it reads as clickable. */}
@@ -84,7 +87,7 @@ function SourceToggle({ source, onToggle, onSetMode, disabled }: SourceTogglePro
       </button>
       <button
         className={`source-toggle ${source.enabled ? 'source-toggle--on' : 'source-toggle--off'}`}
-        role="switch" aria-checked={source.enabled} aria-label={SOURCE_LABEL[source.name] || source.name}
+        role="switch" aria-checked={source.enabled} aria-label={name}
         onClick={handle}
         disabled={disabled || busy}
         title={source.enabled ? t('scraper.masterOn') : t('scraper.masterOff')}
@@ -173,8 +176,8 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
   const canManage     = canManageScrapes(user)
   const canAdminister = canAdministerScrapes(user)
 
-  const [masterStatus,   setMasterStatus]   = useState<ScraperStatus | null>(null)
-  const [connected,      setConnected]      = useState<boolean>(false)
+  const [masterStatus,   setMasterStatus]   = useState<ScraperStatus | null>(null)   // null = not known (yet)
+  const [failed,         setFailed]         = useState<boolean>(false)
   const [sources,        setSources]        = useState<ScraperSource[]>([])
   const [query,          setQuery]          = useState<string>('')
   const [depth,          setDepth]          = useState<number>(2)
@@ -184,11 +187,13 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
   const [error,          setError]          = useState<string | null>(null)
   const [showDuplicates, setShowDuplicates] = useState<boolean>(false)
 
-  useEffect(() => {
-    getScraperStatus().then(({ data }) => { setMasterStatus(data); setConnected(true) })
-      .catch(() => { setMasterStatus({ enabled: false, sec_edgar_enabled: false, open_corporates_enabled: false }); setConnected(false) })
-    getScraperSources().then(({ data }) => setSources(data)).catch(() => setSources([]))
+  const load = useCallback(() => {
+    const missed = () => setFailed(true)
+    setFailed(false)
+    getScraperStatus().then(({ data }) => setMasterStatus(data)).catch(missed)
+    getScraperSources().then(({ data }) => setSources(data)).catch(missed)
   }, [])
+  useEffect(load, [load])
 
   const handleSetMode = async (name: string, mode: 'full' | 'claims_only') => {
     const { data } = await setScraperSourceMode(name, mode)
@@ -288,6 +293,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
           </div>
         )}
       </div>
+      {failed && <NotLoaded onRetry={load} />}
 
       {/* Two different intros for two different readers. The signed-in one
           describes an action ("import data into the graph") that only these
@@ -309,7 +315,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       {showDuplicates && <DuplicatesModal onClose={() => setShowDuplicates(false)} />}
 
       {user && !canManage && (
-        <div className="scraper-disabled-msg"><FiAlertCircle /> {t('scraper.adminRequired', { role: user.role })}</div>
+        <div className="scraper-disabled-msg"><FiAlertCircle /> {t('scraper.adminRequired', { role: t(`settings.roles.${user.role}`) })}</div>
       )}
       {/* ── Recent scrape activity (live) ─────────────────────────────────────
           Public: what the platform ingests is the sort of thing an ownership
@@ -385,7 +391,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
         <input
           className="scraper-input"
           type="text"
-          placeholder={t('scraper.placeholder')}
+          placeholder={t('scraper.placeholder')} aria-label={t('scraper.placeholder')}
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleRun()}
@@ -415,7 +421,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       </div>
       )}
 
-      {error && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
+      {error && <ErrorNote className="scraper-error">{error}</ErrorNote>}
 
       {result && (
         <>
@@ -429,7 +435,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       )}
 
       {/* ── Bulk ownership datasets (imported server-side, not from the UI) ──── */}
-      {canAdminister && connected && (
+      {canAdminister && masterStatus && (
         <div className="scraper-bods">
           <div className="scraper-bods__divider" />
 
@@ -444,7 +450,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
 
       {/* ── Trusted-peer federation: only with a live backend; a failed status
           load must not surface a panel whose every action would 500. ──────── */}
-      {canAdminister && connected && (
+      {canAdminister && masterStatus && (
         <div className="scraper-bods">
           <div className="scraper-bods__divider" />
           <FederationPanel />

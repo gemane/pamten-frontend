@@ -6,14 +6,14 @@ import { BRAND_COLOR, BRAND_FONT, BRAND_GAP, BRAND_MARK, BRAND_NAME, BRAND_SUBTI
 import { ENTITY_COLORS } from './entityColors'
 import type { GraphElement } from '../types'
 
-type Call = { op: string; args: unknown[]; fillStyle: string; strokeStyle: string; font: string; baseline: string; align: string; dash: number[] }
+type Call = { op: string; args: unknown[]; fillStyle: string; strokeStyle: string; font: string; baseline: string; align: string; dash: number[]; alpha: number }
 
 /** A context that records what is drawn, in order; text measures 0.6 em a character. */
 function recorder() {
   const calls: Call[] = []
-  const state = { fillStyle: '', strokeStyle: '', lineWidth: 0, font: '', textBaseline: 'alphabetic', textAlign: 'start', dash: [] as number[] }
+  const state = { fillStyle: '', strokeStyle: '', lineWidth: 0, globalAlpha: 1, font: '', textBaseline: 'alphabetic', textAlign: 'start', dash: [] as number[] }
   const rec = (op: string) => (...args: unknown[]) => calls.push({ op, args, fillStyle: state.fillStyle, strokeStyle: state.strokeStyle,
-    font: state.font, baseline: state.textBaseline, align: state.textAlign, dash: state.dash })
+    font: state.font, baseline: state.textBaseline, align: state.textAlign, dash: state.dash, alpha: state.globalAlpha })
   const ctx = Object.assign(state, {
     fillRect: rec('fillRect'), fillText: rec('fillText'), drawImage: rec('drawImage'),
     beginPath: rec('beginPath'), arc: rec('arc'), arcTo: rec('arcTo'), closePath: rec('closePath'), moveTo: rec('moveTo'), lineTo: rec('lineTo'), fill: rec('fill'), stroke: rec('stroke'),
@@ -246,6 +246,19 @@ describe('the export is set in the app\'s type', () => {
   })
 })
 
+describe('a faint sample', () => {
+  it('is drawn as faint as the graph draws it, its words and what follows are not', () => {
+    const { ctx, calls } = recorder()
+    const l = exportLayout(graph)
+    drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, { ...text, legend: [
+      { kind: 'line', label: 'Faint', color: '#111111', opacity: 0.35 }, { kind: 'line', label: 'Full', color: '#222222' }] })
+    const alpha = (colour: string) => calls.find(c => c.op === 'stroke' && c.strokeStyle === colour)!.alpha
+    expect(alpha('#111111')).toBe(0.35)
+    expect(alpha('#222222')).toBe(1)
+    expect(calls.filter(c => c.op === 'fillText').every(c => c.alpha === 1)).toBe(true)
+  })
+})
+
 describe('legendItems — only what the picture draws', () => {
   const n = (id: string, extra: Record<string, unknown> = {}) => ({ data: { id, label: id, nodeType: 'entity', raw: {}, ...extra } }) as unknown as GraphElement
   const e = (s: string, t: string, extra: Record<string, unknown> = {}) =>
@@ -294,6 +307,19 @@ describe('legendItems — only what the picture draws', () => {
       .toEqual(['legend.company', 'legend.voting_group / legend.joint_filing', 'legend.person', 'legend.member'])
     expect(legendItems([g('j', 'joint_filing')], t)).toMatchObject([{ shape: 'diamond' }])
     expect(legendItems([e('p', 'j', { edgeType: 'member' })], t)).toEqual([{ kind: 'line', label: 'legend.member', color: token('entity-group'), dotted: true }])
+  })
+
+  it('says what is faint in the picture, and only when something is', () => {
+    const els = [n('a'), n('b'), e('a', 'b', { ownershipType: 'full' })]
+    const faint = (unconfirmed: boolean, undocumented: boolean) =>
+      legendItems(els, t, 'light', { unconfirmed, undocumented, opacity: 0.35 }).slice(2)
+    const color = token('text-muted', 'light')
+    const stale = { kind: 'line', label: 'legend.unconfirmed', color, opacity: 0.35 }
+    const unknown = { kind: 'line', label: 'legend.undocumented', color, opacity: 0.35, dashed: true }
+    expect(faint(true, false)).toEqual([stale])
+    expect(faint(false, true)).toEqual([unknown])
+    expect(faint(true, true)).toEqual([stale, unknown])
+    expect(faint(false, false)).toEqual([])
   })
 
   it('leaves out what is not there: a controlling-only graph has no minority line', () => {

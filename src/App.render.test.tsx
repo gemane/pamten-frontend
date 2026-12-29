@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
@@ -9,7 +9,12 @@ import type { FullProfile, Entity, SearchResult } from './types'
 // search → select → enrich flow without cytoscape, leaflet, or real network.
 vi.mock('./components/Graph', () => ({
   // Exposes the one prop the graph-focus wiring is about.
-  default: ({ focusedId, onNodeHover, onNodeClick, onExampleClick, onExpand, selectedNode, elements }: { focusedId?: string | null
+  default: ({ focusedId, onNodeHover, onNodeClick, onExampleClick, onExpand, selectedNode, elements,
+              stakeView, onStakeViewChange, allLevels, onAllLevelsChange }: { focusedId?: string | null
+                                          stakeView?: string
+                                          onStakeViewChange?: (view: string) => void
+                                          allLevels?: boolean
+                                          onAllLevelsChange?: (on: boolean) => void
                                           onExampleClick?: (e: { label: string; id: string }) => void
                                           onExpand?: (id: string) => void
                                           elements?: { data: { id: string; source?: string; target?: string } }[]
@@ -26,7 +31,9 @@ vi.mock('./components/Graph', () => ({
            return [...els.filter(e => e.data.source && (!nodes.has(e.data.source) || !nodes.has(e.data.target!))).map(e => e.data.id),
                    ...ids.filter((id, i) => ids.indexOf(id) !== i)].join(',')
          })()}
-         data-action-node={selectedNode?.id ?? ''}>
+         data-action-node={selectedNode?.id ?? ''} data-reading={stakeView} data-levels={allLevels ? 'all' : 'direct'}>
+      {onStakeViewChange && <button onClick={() => onStakeViewChange('voting')}>read-voting</button>}
+      {onAllLevelsChange && <button onClick={() => onAllLevelsChange(true)}>all-levels</button>}
       {onNodeHover && <button onClick={() => onNodeHover('own1')}>hover-own1</button>}
       {onNodeHover && <button onClick={() => onNodeHover(null)}>hover-none</button>}
       {/* A tap on a box the open panel lists (sub1), and on one it does not (far). */}
@@ -45,7 +52,9 @@ vi.mock('./components/SettingsPanel', () => ({ default: () => null }))
 vi.mock('./components/AuthModal', () => ({ default: () => <div data-testid="auth-modal" /> }))
 vi.mock('./components/ModeratorQueue', () => ({ default: () => null }))
 vi.mock('./components/NodePanel', () => ({
-  default: ({ node, onReScrape, refreshingId, onGraphFocus, graphFocusMode, graphHoverId, graphFocusId, graphPickId, onPickMiss, onExportSpreadsheet, onNavigate }: {
+  default: ({ node, onReScrape, refreshingId, onGraphFocus, graphFocusMode, graphHoverId, graphFocusId, graphPickId, onPickMiss, onExportSpreadsheet, onNavigate, asOf, onYearSelect }: {
+                asOf?: string | null
+                onYearSelect?: (asOf: string | null) => void
                 node?: { id: string; label: string } | null
                 onReScrape?: (n: unknown) => void
                 onExportSpreadsheet?: (id: string) => void
@@ -57,7 +66,8 @@ vi.mock('./components/NodePanel', () => ({
                 onGraphFocus?: (id: string | null) => void
                 graphFocusMode?: string
                 graphHoverId?: string | null }) => (
-    <div data-testid="node-panel" data-node={node?.id ?? ''} data-focus-mode={graphFocusMode ?? ''} data-graph-hover={graphHoverId ?? ''} data-graph-focus={graphFocusId ?? ''} data-graph-pick={graphPickId ?? ''}>
+    <div data-testid="node-panel" data-node={node?.id ?? ''} data-focus-mode={graphFocusMode ?? ''} data-graph-hover={graphHoverId ?? ''} data-graph-focus={graphFocusId ?? ''} data-graph-pick={graphPickId ?? ''} data-as-of={asOf ?? ''}>
+      {onYearSelect && ['2015-12-31', '2019-12-31'].map(d => <button key={d} onClick={() => onYearSelect(d)}>{`year-${d.slice(0, 4)}`}</button>)}
       {/* The real panel lists the hub's owners and subsidiaries and reports a
           pick it cannot find; this stand-in lists exactly one box, sub1. */}
       {graphPickId && graphPickId !== 'sub1' && onPickMiss && (() => { setTimeout(() => onPickMiss(graphPickId), 0); return null })()}
@@ -119,6 +129,7 @@ vi.mock('./services/api', () => ({
 }))
 
 import App from './App'
+import { currentStakeView, setStakeView } from './utils/stakeView'
 import { search, ensureScrape, getFullProfile, getCountries, runSec13f, runSecEx21, runSecAcquisitions, getScraperRuns, exportSpreadsheet, reportEvent } from './services/api'
 
 const mockSearch = vi.mocked(search)
@@ -808,6 +819,93 @@ describe('tapping a box in the graph', () => {
   })
 })
 
+
+describe('a choice whose answer does not come', () => {
+  // The switch said "Voting power" over a graph that showed ownership, and pressing it once
+  // more, as the message asks, did nothing (backend findings item 448).
+  const open = async () => {
+    mockSearch.mockResolvedValue({ data: [result('e1', 'Acme GmbH', 'DE')] } as never)
+    render(<App />)
+    await userEvent.type(screen.getByPlaceholderText(/Search companies/i), 'acme', { delay: null })
+    await userEvent.click(await screen.findByText('Acme GmbH'))
+    await waitFor(() => expect(screen.getByTestId('node-panel').getAttribute('data-node')).toBe('e1'))
+    await waitFor(() => expect(mockEnsure).toHaveBeenCalled())
+    mockProfile.mockClear()
+  }
+  const press = (name: string) => userEvent.click(screen.getByRole('button', { name }))
+  const graph = (what: 'reading' | 'levels') => screen.getByTestId('graph').getAttribute(`data-${what}`)
+  const day = () => screen.getByTestId('node-panel').getAttribute('data-as-of')
+  const said = () => screen.findByText('Could not load entity. Please try again.')
+  // the day and the levels stay in the address, the reading in the browser: none may reach the next test
+  const fresh = () => { window.history.replaceState(null, '', '/'); setStakeView('ownership') }
+  beforeEach(fresh)
+  afterEach(fresh)
+
+  it('the reading goes back to the one on show, and can be chosen again', async () => {
+    await open()
+    mockProfile.mockRejectedValueOnce(new Error('down'))
+    await press('read-voting')
+    await said()
+    expect(graph('reading')).toBe('ownership')
+
+    await press('read-voting')
+    expect(mockProfile).toHaveBeenCalledTimes(2)
+    await waitFor(() => expect(graph('reading')).toBe('voting'))
+    expect(currentStakeView()).toBe('voting')       // what the next answer is read in
+  })
+
+  it('so does the day, past one that was never on show', async () => {
+    await open()
+    mockProfile.mockReturnValueOnce(new Promise(() => {}) as never).mockRejectedValueOnce(new Error('down'))
+    await press('year-2015')
+    await press('year-2019')
+    await said()
+    expect(day()).toBe('')
+
+    await press('year-2019')
+    expect(mockProfile).toHaveBeenLastCalledWith('e1', '2019-12-31')
+    await waitFor(() => expect(day()).toBe('2019-12-31'))
+    // from here on that day is the one on show
+    mockProfile.mockRejectedValueOnce(new Error('down'))
+    await press('year-2015')
+    await waitFor(() => expect(mockProfile).toHaveBeenLastCalledWith('e1', '2015-12-31'))
+    await waitFor(() => expect(day()).toBe('2019-12-31'))
+  })
+
+  it('an older one that fails late takes nothing back', async () => {
+    await open()
+    let fails!: () => void, comes!: () => void
+    mockProfile.mockReturnValueOnce(new Promise((_, no) => { fails = () => no(new Error('down')) }) as never)
+      .mockReturnValueOnce(new Promise(yes => { comes = () => yes({ data: fullProfile('e1', 'Acme GmbH') }) }) as never)
+    await press('year-2015')
+    await press('year-2019')
+    await act(async () => fails())
+    expect(day()).toBe('2019-12-31')
+    await act(async () => comes())
+    expect(day()).toBe('2019-12-31')
+    expect(screen.queryByText('Could not load entity. Please try again.')).toBeNull()
+  })
+
+  it('and the levels', async () => {
+    await open()
+    mockProfile.mockRejectedValueOnce(new Error('down'))
+    await press('all-levels')
+    await said()
+    expect(graph('levels')).toBe('direct')
+    await press('all-levels')
+    await waitFor(() => expect(graph('levels')).toBe('all'))
+  })
+
+  it('a way back that does not load leaves the day of the graph on show', async () => {
+    await open()
+    mockProfile.mockRejectedValueOnce(new Error('down'))
+    window.history.replaceState(null, '', '#graph/e/e2/asof/2019-12-31')
+    act(() => { window.dispatchEvent(new PopStateEvent('popstate')) })
+    await said()
+    expect(mockProfile).toHaveBeenLastCalledWith('e2', '2019-12-31')
+    expect(day()).toBe('')
+  })
+})
 
 describe('a start-page suggestion', () => {
   it('opens the group parent by its id, not the first search hit', async () => {

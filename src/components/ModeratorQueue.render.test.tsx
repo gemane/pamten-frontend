@@ -70,6 +70,17 @@ describe('scoped to one company', () => {
     expect(screen.getByText(/isn't a real entity/i)).toBeInTheDocument()
   })
 
+  it('does not say "Nothing here." when nobody answered', async () => {
+    // (backend findings item 448)
+    vi.mocked(getFlagGroups).mockRejectedValueOnce(new Error('down'))
+    scoped()
+    expect(await screen.findByRole('alert')).toHaveTextContent('This could not be loaded.')
+    expect(screen.queryByText('Nothing here.')).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Acme Corp')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('shows the reports of the tab in front, whichever answer comes last', async () => {
     const answers: Record<string, (data: unknown) => void> = {}
     vi.mocked(getFlagGroups).mockImplementation(({ status }: { status?: string }) =>
@@ -155,6 +166,27 @@ describe('the full queue', () => {
     await waitFor(() => expect(getFlags).toHaveBeenCalledTimes(2))
     expect(screen.getByRole('button', { name: /Next/i })).toBeDisabled()
     expect(screen.getByText(`${PAGE_SIZE + 1}–30 of 30`)).toBeInTheDocument()
+  })
+
+  it('keeps the way back when a further page does not come', async () => {
+    pageOf(PAGE_SIZE, 60)
+    all()
+    await screen.findByText('Co 0')
+    vi.mocked(getFlags).mockRejectedValueOnce(new Error('down'))
+    await userEvent.click(screen.getByRole('button', { name: /Next/i }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('This could not be loaded.')
+    await userEvent.click(screen.getByRole('button', { name: /Previous/i }))
+    expect(await screen.findByText('Co 0')).toBeInTheDocument()
+  })
+
+  it('does not count one tab under another', async () => {
+    // "1–25 of 60" of the open reports stood under the empty list of the suppressed ones.
+    pageOf(PAGE_SIZE, 60)
+    all()
+    expect(await screen.findByText(`1–${PAGE_SIZE} of 60`)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Suppressed' }))
+    expect(await screen.findByText('No suppressions.')).toBeInTheDocument()
+    expect(screen.queryByText(/ of 60/)).toBeNull()
   })
 
   it('hides the pager when everything fits on one page', async () => {

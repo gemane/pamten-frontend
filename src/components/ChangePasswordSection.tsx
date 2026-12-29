@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiKey, FiCheckCircle, FiAlertCircle, FiLoader } from 'react-icons/fi'
+import { FiKey, FiCheckCircle, FiLoader } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { authChangePassword } from '../services/api'
 import { errText } from '../utils/apiError'
+import { DoneNote, ErrorNote } from './Notes'
 
 export default function ChangePasswordSection() {
   const { t } = useTranslation()
@@ -45,7 +46,7 @@ export default function ChangePasswordSection() {
         <div className="mfa-box">
           <p className="mfa-box__desc">{t('settings.password.desc')}</p>
           {done && (
-            <p className="mfa-box__status"><FiCheckCircle /> {t('settings.password.changed')}</p>
+            <DoneNote className="mfa-box__status"><FiCheckCircle /> {t('settings.password.changed')}</DoneNote>
           )}
           <button className="mfa-btn" onClick={() => { setOpen(true); setDone(false) }}>
             <FiKey /> {t('settings.password.change')}
@@ -74,7 +75,7 @@ export default function ChangePasswordSection() {
           />
 
           <p className="mfa-box__desc">{t('settings.password.hint')}</p>
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           <div className="mfa-actions">
             <button

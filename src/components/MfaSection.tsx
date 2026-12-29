@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
-import { FiShield, FiCheckCircle, FiAlertCircle, FiLoader, FiCopy } from 'react-icons/fi'
+import { FiShield, FiCheckCircle, FiLoader, FiCopy } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { authMfaStatus, authMfaSetup, authMfaEnable, authMfaDisable } from '../services/api'
+import { ErrorNote, NotLoaded } from './Notes'
 
 type Step = 'idle' | 'setup' | 'recovery' | 'disable'
 
@@ -13,7 +14,8 @@ function errText(err: unknown, fallback: string): string {
 
 export default function MfaSection() {
   const { t } = useTranslation()
-  const [enabled, setEnabled] = useState<boolean | null>(null)   // null = loading
+  const [enabled, setEnabled] = useState<boolean | null>(null)   // null = not known (yet)
+  const [failed,  setFailed]  = useState<boolean>(false)
   const [step,    setStep]    = useState<Step>('idle')
   const [setup,   setSetup]   = useState<{ secret: string; otpauth_uri: string } | null>(null)
   const [code,    setCode]    = useState<string>('')
@@ -21,9 +23,11 @@ export default function MfaSection() {
   const [error,   setError]   = useState<string | null>(null)
   const [busy,    setBusy]    = useState<boolean>(false)
 
-  useEffect(() => {
-    authMfaStatus().then(({ data }) => setEnabled(data.mfa_enabled)).catch(() => setEnabled(false))
+  const load = useCallback(() => {
+    setFailed(false)
+    authMfaStatus().then(({ data }) => setEnabled(data.mfa_enabled)).catch(() => setFailed(true))
   }, [])
+  useEffect(load, [load])
 
   const reset = () => { setStep('idle'); setSetup(null); setCode(''); setError(null) }
 
@@ -54,7 +58,7 @@ export default function MfaSection() {
     finally { setBusy(false) }
   }
 
-  if (enabled === null) return null   // don't flash while loading status
+  if (enabled === null && !failed) return null   // don't flash while loading status
 
   return (
     <div className="settings-section">
@@ -63,10 +67,13 @@ export default function MfaSection() {
         {t('settings.mfa.title')}
       </h3>
 
+      {failed && <NotLoaded onRetry={load} />}
+
       {/* ── Not enrolled ─────────────────────────────────────────────── */}
-      {!enabled && step === 'idle' && (
+      {enabled === false && step === 'idle' && (
         <div className="mfa-box">
           <p className="mfa-box__desc">{t('settings.mfa.desc')}</p>
+          {error && <ErrorNote>{error}</ErrorNote>}
           <button className="mfa-btn" onClick={beginSetup} disabled={busy}>
             {busy ? <FiLoader className="spin" /> : <FiShield />} {t('settings.mfa.enable')}
           </button>
@@ -85,7 +92,7 @@ export default function MfaSection() {
             className="modal__input" type="text" inputMode="numeric" autoComplete="one-time-code"
             placeholder="123456" value={code} onChange={e => setCode(e.target.value)} autoFocus
           />
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
           <div className="mfa-actions">
             <button className="mfa-btn" onClick={confirmEnable} disabled={busy || !code.trim()}>
               {busy ? <FiLoader className="spin" /> : <FiCheckCircle />} {t('settings.mfa.confirm')}
@@ -126,9 +133,9 @@ export default function MfaSection() {
           <p className="mfa-box__desc">{t('settings.mfa.disablePrompt')}</p>
           <input
             className="modal__input" type="text" inputMode="numeric" autoComplete="one-time-code"
-            placeholder={t('auth.mfaCodePlaceholder')} value={code} onChange={e => setCode(e.target.value)} autoFocus
+            aria-label={t('auth.mfaCode')} placeholder={t('auth.mfaCodePlaceholder')} value={code} onChange={e => setCode(e.target.value)} autoFocus
           />
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
           <div className="mfa-actions">
             <button className="mfa-btn mfa-btn--danger" onClick={confirmDisable} disabled={busy || !code.trim()}>
               {busy ? <FiLoader className="spin" /> : null} {t('settings.mfa.disable')}

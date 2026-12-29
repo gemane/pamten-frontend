@@ -9,6 +9,7 @@ import {
   deleteFederationPeer, pullFederationPeer,
 } from '../services/api'
 import type { FederationStatus, FederationPeer, FederationPublicKey, PeerPullResult } from '../types'
+import { ErrorNote } from './Notes'
 
 export default function FederationPanel() {
   const { t } = useTranslation()
@@ -114,7 +115,7 @@ export default function FederationPanel() {
       </div>
       <p className="fed-panel__desc">{t('federation.desc')}</p>
 
-      {error && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
+      {error && <ErrorNote className="scraper-error">{error}</ErrorNote>}
       {loading && <div className="fed-empty"><FiLoader className="spin" /> {t('federation.loading')}</div>}
 
       {!loading && status && !status.enabled && (
@@ -187,13 +188,13 @@ export default function FederationPanel() {
           {/* add peer */}
           <div className="fed-add">
             <h3 className="fed-add__title">{t('federation.addTitle')}</h3>
-            <input className="scraper-input" type="text" placeholder={t('federation.namePlaceholder')}
+            <input className="scraper-input" type="text" placeholder={t('federation.namePlaceholder')} aria-label={t('federation.namePlaceholder')}
               value={name} onChange={e => setName(e.target.value)} disabled={adding} />
-            <input className="scraper-input" type="url" placeholder={t('federation.urlPlaceholder')}
+            <input className="scraper-input" type="url" placeholder={t('federation.urlPlaceholder')} aria-label={t('federation.urlPlaceholder')}
               value={url} onChange={e => setUrl(e.target.value)} disabled={adding} />
-            <input className="scraper-input" type="password" placeholder={t('federation.tokenPlaceholder')}
+            <input className="scraper-input" type="password" placeholder={t('federation.tokenPlaceholder')} aria-label={t('federation.tokenPlaceholder')}
               value={token} onChange={e => setToken(e.target.value)} disabled={adding} />
-            <input className="scraper-input" type="text" placeholder={t('federation.pubkeyPlaceholder')}
+            <input className="scraper-input" type="text" placeholder={t('federation.pubkeyPlaceholder')} aria-label={t('federation.pubkeyPlaceholder')}
               value={pubIn} onChange={e => setPubIn(e.target.value)} disabled={adding} />
             <button className="fed-add-btn" onClick={handleAdd} disabled={adding || !name.trim() || !url.trim()}>
               {adding

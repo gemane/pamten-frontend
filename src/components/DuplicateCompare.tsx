@@ -100,7 +100,7 @@ export default function DuplicateCompare({ members }: { members: Member[] }) {
                 </a>
                 {!profiles[i] && <FiLoader className="spin" aria-label={t('duplicates.loading')} />}
                 {profiles[i] === 'error' && (
-                  <span className="dup-compare__error"><FiAlertCircle /> {t('duplicates.compare.loadError')}</span>
+                  <span className="dup-compare__error" role="alert"><FiAlertCircle /> {t('duplicates.compare.loadError')}</span>
                 )}
               </th>
             ))}

@@ -57,6 +57,7 @@ import { buildContextCountries } from './utils/contextCountries'
 import { anchorOf, fitView } from './utils/mapFit'
 import { canScrape, canManageScrapes } from './utils/scrapeAccess'
 import { scheduleIdle } from './utils/idle'
+import { untilAnswered } from './utils/untilAnswered'
 import { isPersonResult } from './types'
 import type {
   GraphElement,
@@ -171,7 +172,7 @@ function AppInner() {
   const [mapBasis,        setMapBasis]        = useState<MapBasis>(readMapBasis)
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
   // the companies per country and per subdivision, and those of the selected one
-  const { countryData, subdivisionData, loading: countryLoading } = useMapData(activeTab === 'map', mapBasis, selectedCountry)
+  const { countryData, subdivisionData, loading: countryLoading, failed: mapFailed, retry: retryMap } = useMapData(activeTab === 'map', mapBasis, selectedCountry)
   // Country list for the search filter — fetched once here (not in SearchBar) so it's
   // available whichever tab the app opens on, not only after the graph SearchBar mounts.
   const [searchCountries, setSearchCountries] = useState<{ country: string; count: number }[]>([])
@@ -204,7 +205,7 @@ function AppInner() {
 
   // Country list for the search filter — fetched once on load, independent of tab.
   useEffect(() => {
-    getCountries().then(r => setSearchCountries(r.data)).catch(() => {})
+    return untilAnswered(getCountries, setSearchCountries)
   }, [])
 
   const showToast = useCallback((message: string, type = 'info', opts?: { sticky?: boolean }) => {
@@ -226,6 +227,23 @@ function AppInner() {
     return { gen: graphGenRef.current, ids: new Set<string>() }
   }, [])
   const isCurrentGraph = useCallback((gen: number) => gen === graphGenRef.current, [])
+
+  // The day, the levels and the reading the graph on show was read with. A switch whose
+  // answer does not come goes back to them: the old numbers would stand under the new
+  // choice, and pressing it once more would ask for nothing (backend findings item 448).
+  const shownWith = useRef({ day: asOf, levels: allLevels, view: stakeView })
+  useEffect(() => {
+    shownWith.current = { day: asOfRef.current, levels: allLevelsRef.current, view: currentStakeView() }
+  }, [elements])
+  const backToShown = useCallback(() => {
+    const { day, levels, view } = shownWith.current
+    asOfRef.current = day
+    setAsOf(day)
+    allLevelsRef.current = levels
+    setAllLevels(levels)
+    if (view !== currentStakeView()) setStakeView(view)
+    setStakeViewState(view)
+  }, [])
 
   const loadEntity = useCallback(async (entityId: string, ids: Set<string>): Promise<GraphElement[]> => {
     const { data: profile } = await getFullProfile(entityId, asOfRef.current)
@@ -957,11 +975,12 @@ function AppInner() {
     } catch {
       if (!isCurrentGraph(gen)) return
       restoreTargetRef.current = null  // give up so normal URL syncing resumes
+      backToShown()                    // the link brought a day and levels of its own
       showToast(t('toast.entityLoadError'), 'error')
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph])
+  }, [loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph, backToShown])
 
   // Rebuild the graph around the current centre for the day in asOfRef and the
   // mode in allLevelsRef — the loaded set belongs to one day and one mode, so
@@ -977,11 +996,13 @@ function AppInner() {
       loadedIds.current = ids
       setElements(els)
     } catch {
-      if (isCurrentGraph(gen)) showToast(t('toast.entityLoadError'), 'error')
+      if (!isCurrentGraph(gen)) return
+      backToShown()
+      showToast(t('toast.entityLoadError'), 'error')
     } finally {
       if (isCurrentGraph(gen)) setLoading(false)
     }
-  }, [centerType, loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph])
+  }, [centerType, loadEntity, loadPerson, showToast, t, beginGraph, isCurrentGraph, backToShown])
   reloadCentreRef.current = reloadCentre
 
   // Time travel: a year clicked in the timeline (null = back to the present).
@@ -1168,18 +1189,19 @@ function AppInner() {
         <div className="left-panel">
           <header className="left-panel__header">
             <div className="left-panel__header-row">
-              <div
+              <button
+                type="button"
                 className="logo-group logo-group--clickable"
                 onClick={handleClearGraph}
                 title={t('nav.home')}
               >
                 <img className="logo-mark" src="/icons/logo.svg" alt="" aria-hidden="true"
                      width={48} height={48} />
-                <div className="logo-text">
+                <span className="logo-text">
                   <span className="logo">Owlgraph</span>
                   <span className="logo-sub">Ownership Graph</span>
-                </div>
-              </div>
+                </span>
+              </button>
               {navigation('tab-toggle', 'tab-btn')}
             </div>
           </header>
@@ -1225,6 +1247,8 @@ function AppInner() {
                 onShare={handleShare}
                 basis={mapBasis}
                 loading={countryLoading}
+                failed={mapFailed}
+                onRetry={retryMap}
                 contextNode={selectedNode}
                 contextSubsidiaries={contextSubsidiaries}
                 onSelectSubsidiary={setSelectedNode}
@@ -1330,6 +1354,7 @@ function AppInner() {
                 <section className="mobile-canvas" aria-label={pictureName}>
                   <MapView
                     countryData={countryData}
+                    counted={!countryLoading && !mapFailed}
                     subdivisionData={subdivisionData}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}
@@ -1352,6 +1377,8 @@ function AppInner() {
                     onShare={handleShare}
                     basis={mapBasis}
                     loading={countryLoading}
+                    failed={mapFailed}
+                    onRetry={retryMap}
                     contextNode={selectedNode}
                     contextSubsidiaries={contextSubsidiaries}
                     onSelectSubsidiary={setSelectedNode}
@@ -1397,6 +1424,7 @@ function AppInner() {
               {activeTab === 'map'
                 ? <MapView
                     countryData={countryData}
+                    counted={!countryLoading && !mapFailed}
                     subdivisionData={subdivisionData}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}

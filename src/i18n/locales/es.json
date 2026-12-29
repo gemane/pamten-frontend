@@ -1,4 +1,8 @@
 {
+  "common": {
+    "retry": "Reintentar",
+    "notLoaded": "No se pudo cargar."
+  },
   "nav": {
     "main": "Principal",
     "breadcrumb": "Ruta de navegación",
@@ -52,6 +56,7 @@
     "placeholder": "Buscar empresas, marcas, personas…",
     "allCountries": "Todos los países",
     "filterCountries": "Filtrar países…",
+    "failed": "La búsqueda no ha respondido.",
     "noResultsScrape": "Sin coincidencias — ¿buscar \"{{query}}\" en las fuentes?",
     "alsoScrape": "¿No está? Buscar \"{{query}}\" en las fuentes",
     "scrapeSignIn": "Inicia sesión y verifica tu correo para buscar en fuentes externas.",
@@ -121,6 +126,8 @@
     "votingPower": "Poder de voto",
     "role": "Rol",
     "indirect": "Participación indirecta (discontinua, en cualquier color)",
+    "unconfirmed": "Atenuado: ya no confirmado",
+    "undocumented": "Discontinuo y atenuado: sin documentar para ese año",
     "member": "Miembro de un grupo",
     "voting_group": "Grupo de voto",
     "joint_filing": "Declaración conjunta"
@@ -615,6 +622,7 @@
     "empty2": "Busca empresas en las fuentes para llenar el mapa.",
     "loadingData": "Cargando datos del mapa…",
     "loadingEntities": "Cargando entidades…",
+    "notLoaded": "No se pudieron cargar las empresas.",
     "noSubsidiaries": "No hay filiales en el grafo.",
     "allCountries": "Todos los países",
     "sortByCount": "Más empresas",
@@ -651,6 +659,12 @@
     "users": "Usuarios",
     "deleteUser": "Eliminar usuario",
     "roleOf": "Rol de {{email}}",
+    "roles": {
+      "admin": "Administración",
+      "moderator": "Moderación",
+      "contributor": "Colaboración",
+      "viewer": "Solo lectura"
+    },
     "usersLoadError": "No se pudieron cargar los usuarios.",
     "roleUpdateError": "No se pudo actualizar el rol.",
     "deleteUserError": "No se pudo eliminar el usuario.",
@@ -723,7 +737,7 @@
     "geocodingOn": "Geocodificación activada",
     "geocodingOff": "Geocodificación desactivada",
     "description": "Importar datos de propiedad corporativa de fuentes externas al grafo.",
-    "adminRequired": "Solo los colaboradores y administradores pueden usar el scraper. Tu rol es {{role}}.",
+    "adminRequired": "Solo quienes tienen el rol «Colaboración» o «Administración» pueden usar el scraper. Tu rol es «{{role}}».",
     "enableRequired": "Establece SCRAPER_ENABLED=true en Render para activarlo.",
     "sourceDisabledEnv": "{{source}} está deshabilitado. Establece {{envVar}}=true en Render para habilitarlo.",
     "sourceDisabledToggle": "{{source}} está desactivado. Actívalo abajo en «Interruptores de fuentes».",
