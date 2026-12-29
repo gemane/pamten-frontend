@@ -98,6 +98,46 @@ describe('what the app stores declare', () => {
   })
 })
 
+describe('what the notice says about the address somebody comes from', () => {
+  /** The page promises that no IP address is logged against an account. The server keeps a hash of
+   *  one all the same, in two places: with a failed sign-in or a requested email, so that nobody
+   *  guesses passwords or floods an inbox, and with a report, so that the same one is not filed
+   *  twice. Deleting an account takes both away. */
+  const deletion = read('public/legal/delete-account.html')
+
+  it('is a question the deletion page answers', () => {
+    expect(deletion).toMatch(/rate-limit counters/)
+    expect(deletion).toMatch(/Reports you filed[^]*?no longer be connected to you/)
+  })
+
+  const text = (page: string, selector: string) =>
+    [...new DOMParser().parseFromString(page, 'text/html').querySelectorAll(selector)].map(e => e.textContent!.replace(/\s+/g, ' '))
+
+  for (const [lang, page, says] of [
+    ['English', privacyEn, {
+      attempts: /^Failed sign-ins and requested emails/, hash: /hash \(made with a secret key\) in place of the email address and the IP address/,
+      days: /about two days/, reports: /^Reports you submit/, withReport: /hash of your IP address/,
+      promise: /We do not log your IP address[^]*In two places a hash of the address is kept: with a failed sign-in[^.]*with a report you send/ }],
+    ['German', privacyDe, {
+      attempts: /^Fehlgeschlagene Anmeldungen und angeforderte E-Mails/, hash: /Hash \(mit einem geheimen Schlüssel gebildet\) anstelle der E-Mail-Adresse und der IP-Adresse/,
+      days: /etwa zwei Tage/, reports: /^Von Ihnen gemeldete Datenfehler/, withReport: /Hash Ihrer IP-Adresse/,
+      promise: /Wir protokollieren Ihre IP-Adresse[^]*An zwei Stellen bewahren wir einen Hash der Adresse auf: bei fehlgeschlagenen Anmeldungen[^.]*bei einer Meldung/ }],
+  ] as const) {
+    it(`lists what is kept of a failed sign-in, and for how long, in ${lang}`, () => {
+      expect(text(page, '#part1 ~ table td').find(cell => says.attempts.test(cell))).toMatch(says.hash)
+      expect(text(page, 'li').find(item => says.attempts.test(item))).toMatch(says.days)
+    })
+
+    it(`lists what is kept with a report, in ${lang}`, () => {
+      expect(text(page, '#part1 ~ table td').find(cell => says.reports.test(cell))).toMatch(says.withReport)
+    })
+
+    it(`names both places beside the promise, in ${lang}`, () => {
+      expect(text(page, 'p.note').join('\n')).toMatch(says.promise)
+    })
+  }
+})
+
 describe('what the notice says about a birth date', () => {
   it('does not claim the date is never shown', () => {
     // It was true until the timeline started marking the year of birth.
