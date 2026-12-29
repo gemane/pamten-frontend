@@ -11,6 +11,7 @@ import FederationPanel from './FederationPanel'
 import ScraperActivity from './ScraperActivity'
 import SourceHealth from './SourceHealth'
 import WeeklySummary from './WeeklySummary'
+import { ErrorNote } from './Notes'
 import { canManageScrapes, canAdministerScrapes } from '../utils/scrapeAccess'
 import { colorFor } from '../utils/entityColors'
 
@@ -387,7 +388,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
         <input
           className="scraper-input"
           type="text"
-          placeholder={t('scraper.placeholder')}
+          placeholder={t('scraper.placeholder')} aria-label={t('scraper.placeholder')}
           value={query}
           onChange={e => setQuery(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleRun()}
@@ -417,7 +418,7 @@ export default function ScraperPanel({ onLoadIntoGraph, user }: ScraperPanelProp
       </div>
       )}
 
-      {error && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
+      {error && <ErrorNote className="scraper-error">{error}</ErrorNote>}
 
       {result && (
         <>

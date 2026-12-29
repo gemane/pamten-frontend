@@ -1169,18 +1169,19 @@ function AppInner() {
         <div className="left-panel">
           <header className="left-panel__header">
             <div className="left-panel__header-row">
-              <div
+              <button
+                type="button"
                 className="logo-group logo-group--clickable"
                 onClick={handleClearGraph}
                 title={t('nav.home')}
               >
                 <img className="logo-mark" src="/icons/logo.svg" alt="" aria-hidden="true"
                      width={48} height={48} />
-                <div className="logo-text">
+                <span className="logo-text">
                   <span className="logo">Owlgraph</span>
                   <span className="logo-sub">Ownership Graph</span>
-                </div>
-              </div>
+                </span>
+              </button>
               {navigation('tab-toggle', 'tab-btn')}
             </div>
           </header>

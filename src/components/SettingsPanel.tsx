@@ -223,7 +223,7 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
           <h2 className="settings-group__label">{t('settings.groups.admin')}</h2>
         <div className="settings-section">
           <h3 className="settings-section__title">{t('settings.users')}</h3>
-          {usersErr && <p className="settings-error">{usersErr}</p>}
+          {usersErr && <p className="settings-error" role="alert">{usersErr}</p>}
           <div className="user-list">
             {users.map(u => (
               <UserRow

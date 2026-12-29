@@ -51,7 +51,8 @@ describe('AuthModal (render)', () => {
     await userEvent.type(password(), 'longenoughpw')
     await userEvent.click(submit())
 
-    expect(await screen.findByText(/verification link to new@example.com/i)).toBeInTheDocument()
+    const note = await screen.findByText(/verification link to new@example.com/i)
+    expect(note.parentElement).toHaveFocus()          // the form went, and the focus with it
     expect(register).toHaveBeenCalledWith('new@example.com', 'longenoughpw')
   })
 })

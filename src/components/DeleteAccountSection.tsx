@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiAlertTriangle, FiAlertCircle, FiLoader, FiTrash2 } from 'react-icons/fi'
+import { FiAlertTriangle, FiLoader, FiTrash2 } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { authDeleteAccount } from '../services/api'
 import { errText } from '../utils/apiError'
+import { ErrorNote } from './Notes'
 
 interface DeleteAccountSectionProps {
   /** Called after the account is gone — clears the stored token and signed-in user. */
@@ -64,7 +65,7 @@ export default function DeleteAccountSection({ onDeleted }: DeleteAccountSection
             onChange={e => setPassword(e.target.value)} autoFocus
           />
 
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           <div className="mfa-actions">
             <button

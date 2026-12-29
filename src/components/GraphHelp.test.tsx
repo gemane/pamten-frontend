@@ -93,7 +93,6 @@ const HINTS_WITHOUT_ENTRY: Record<string, string> = {
   'sector-stated__codes': "the industry's name in the source's words",
   'dup-compare__company--shared': 'a tool of the moderators',
   'mod-flag__target': 'a tool of the moderators',
-  'logo-group': 'the way home, a control',
 }
 
 /** Every element with a `title` that is no control and no component: where it is, and its classes. */

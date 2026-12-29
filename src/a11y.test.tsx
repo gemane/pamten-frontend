@@ -7,6 +7,7 @@
  */
 import { readFileSync, readdirSync } from 'fs'
 import { join } from 'path'
+import ts from 'typescript'
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -202,6 +203,14 @@ describe('what is one press away', () => {
     expect(await accessibilityGaps()).toEqual([])
   })
 
+  it('the start, by the logo, which a key reaches too', async () => {
+    await open('#graph/e/e1', 'Example Corp')
+    screen.getByRole('button', { name: /^Owlgraph/ }).focus()
+    await userEvent.keyboard('{Enter}')
+    await titleIs('Owlgraph')
+    expect(await accessibilityGaps()).toEqual([])
+  })
+
   it('an admin\'s scraper page, and what a run brought', async () => {
     await open('#scraper', 'Scraper Status', { as: 'admin' })
     await screen.findByRole('heading', { level: 3, name: 'Add a trusted peer' })
@@ -262,6 +271,37 @@ describe('when an answer does not come, or is none', () => {
 
 // What a reader who jumps from heading to heading hears: the level and the words (a
 // section's count stands in its title). A section inside another one is a level deeper.
+describe('the fields', () => {
+  // axe takes a placeholder for a name. It goes with the first letter typed, and not every
+  // screen reader says it (backend findings item 435). Read from the code, so that a new
+  // field is seen wherever it stands.
+  it('each has a name besides its placeholder', () => {
+    const dir = join(__dirname, 'components')
+    let fields = 0
+    const nameless = readdirSync(dir).filter(f => f.endsWith('.tsx') && !f.includes('.test.')).flatMap(file => {
+      const source = ts.createSourceFile(file, readFileSync(join(dir, file), 'utf-8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
+      const tag = (n: ts.JsxOpeningLikeElement) => n.tagName.getText(source)
+      const found: string[] = []
+      const walk = (node: ts.Node) => {
+        if (ts.isJsxOpeningLikeElement(node) && /^(input|select|textarea)$/.test(tag(node))) {
+          fields++
+          const has = new Map(node.attributes.properties.filter(ts.isJsxAttribute).map(a => [a.name.getText(source), a.initializer?.getText(source)]))
+          const inLabel = ts.findAncestor(node, n => ts.isJsxElement(n) && tag(n.openingElement) === 'label')
+          const labelled = has.has('id') && source.text.includes(`htmlFor=${has.get('id')}`)
+          if (!inLabel && !labelled && !has.has('aria-label') && !has.has('aria-labelledby')) {
+            found.push(`${file}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`)
+          }
+        }
+        ts.forEachChild(node, walk)
+      }
+      walk(source)
+      return found
+    })
+    expect(fields).toBeGreaterThan(20)                // the reading of the code still finds them
+    expect(nameless).toEqual([])
+  })
+})
+
 describe('the headings of a page', () => {
   it.each([
     ['a company', '#graph/e/e1', '1 Example Corp', [

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiLogIn, FiUserPlus, FiAlertCircle, FiLoader, FiCheckCircle, FiMail, FiShield } from 'react-icons/fi'
+import { FiLogIn, FiUserPlus, FiLoader, FiCheckCircle, FiMail, FiShield } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import Modal from './Modal'
+import { DoneNote, ErrorNote } from './Notes'
 import { authResendVerification, authForgotPassword, authResetPassword } from '../services/api'
 
 type Mode = 'login' | 'register' | 'forgot' | 'reset' | 'mfa'
@@ -117,13 +118,13 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
       )}
 
       {info ? (
-        <div className="modal__success">
+        <DoneNote className="modal__success">
           <FiCheckCircle className="modal__success-icon" />
           <p>{info}</p>
           <button className="modal__linkbtn" onClick={() => switchMode('login')}>
             {t('auth.backToLogin')}
           </button>
-        </div>
+        </DoneNote>
       ) : (
         <form className="modal__form" onSubmit={handleSubmit}>
           {needsEmail && (
@@ -180,11 +181,7 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
             </>
           )}
 
-          {error && (
-            <div className="modal__error">
-              <FiAlertCircle /> {error}
-            </div>
-          )}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           {unverified && (
             <button type="button" className="modal__linkbtn" onClick={handleResend} disabled={loading}>

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { FiFlag, FiAlertCircle, FiLoader, FiCheck } from 'react-icons/fi'
+import { FiFlag, FiLoader, FiCheck } from 'react-icons/fi'
 import { useTranslation } from 'react-i18next'
 import { createFlag } from '../services/api'
 import Modal from './Modal'
+import { DoneNote, ErrorNote } from './Notes'
 import type { FlagCategory, FlagTargetKind, FlagCreatePayload } from '../types'
 
 // Which report categories make sense for each target kind. Node targets can't be
@@ -64,11 +65,11 @@ export default function ReportModal(props: ReportModalProps) {
       <p className="modal__note">{t('report.subtitle', { name: targetLabel })}</p>
 
       {done ? (
-        <div className="report-done">
+        <DoneNote className="report-done">
           <FiCheck />
           <p>{done === 'duplicate' ? t('report.alreadyReported') : t('report.thanks')}</p>
           <button className="modal__submit" onClick={onClose}>{t('report.close')}</button>
-        </div>
+        </DoneNote>
       ) : (
         <form className="modal__form" onSubmit={submit}>
           <label className="modal__label" htmlFor="report-reason">{t('report.reason')}</label>
@@ -84,7 +85,7 @@ export default function ReportModal(props: ReportModalProps) {
                     placeholder={t('report.notePlaceholder')}
                     value={note} onChange={e => setNote(e.target.value)} />
 
-          {error && <div className="modal__error"><FiAlertCircle /> {error}</div>}
+          {error && <ErrorNote>{error}</ErrorNote>}
 
           <button className="modal__submit" type="submit" disabled={loading}>
             {loading ? <><FiLoader className="spin" /> {t('report.sending')}</> : t('report.submit')}

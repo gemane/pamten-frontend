@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  FiLoader, FiAlertCircle, FiCheckCircle, FiGitMerge, FiZap, FiStar,
+  FiLoader, FiCheckCircle, FiGitMerge, FiZap, FiStar,
   FiAlertTriangle, FiUserX, FiRotateCcw, FiChevronLeft, FiChevronRight, FiColumns,
 } from 'react-icons/fi'
 import {
@@ -10,6 +10,7 @@ import {
 } from '../services/api'
 import DuplicateCompare from './DuplicateCompare'
 import Modal from './Modal'
+import { ErrorNote } from './Notes'
 import type { DuplicateGroup, KeptSeparatePair, MergeLogEntry } from '../types'
 
 interface DuplicatesModalProps {
@@ -163,7 +164,7 @@ export default function DuplicatesModal({ onClose, onAfterMerge }: DuplicatesMod
       )}
 
       {notice && <div className="dup-notice"><FiCheckCircle /> {notice}</div>}
-      {error  && <div className="scraper-error"><FiAlertCircle /> {error}</div>}
+      {error  && <ErrorNote className="scraper-error">{error}</ErrorNote>}
 
       <div className="dup-list" ref={list} tabIndex={0} role="group" aria-labelledby={`dup-${tab}`}>
         {loading && <div className="dup-empty"><FiLoader className="spin" /> {t('duplicates.loading')}</div>}

@@ -343,7 +343,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
           ref={inputRef}
           className="search-input"
           type="text"
-          placeholder={t('search.placeholder')}
+          placeholder={t('search.placeholder')} aria-label={t('search.placeholder')}
           value={query}
           onChange={e => setQuery(e.target.value)}
           onFocus={() => (results.length > 0 || failed) && setOpen(true)}

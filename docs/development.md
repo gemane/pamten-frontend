@@ -135,7 +135,12 @@ item 434 (2026-12-27):
 
 - **Everything to press or to fill in has a name:** `aria-label` on a button that shows
   only an icon and on a list to choose from, `<label htmlFor>` where the words stand above
-  a field. A placeholder is no name, it goes with the first letter typed.
+  a field. A placeholder is no name, it goes with the first letter typed; axe takes it for
+  one, so a test reads the code for a field that has nothing else.
+- **A message is read out as it appears.** What went wrong is an `ErrorNote`
+  (`components/Notes.tsx`, `role="alert"`): without the role, who does not see it presses the
+  button again and hears nothing. What was done, in place of the form that did it, is a
+  `DoneNote`: it takes the focus, which was in the form and went with it.
 - **The chosen one of several says so,** not only by its `--active` class: the open tab
   with `aria-current="page"`, a button of a group with `aria-pressed`.
 - **A number after a title has a space before it** (`Count` in `NodePanel.tsx`), or
@@ -154,7 +159,8 @@ item 434 (2026-12-27):
 **A dialog is made with `components/Modal.tsx`,** whatever is in it. It says that it is
 one and what it is called (`label`, the title it shows), its X has a name, and it takes
 the focus: the field with `autoFocus`, else the dialog itself. When it closes, the focus
-is back where it came from.
+is back where it came from. A press beside it closes it, if it began there: whoever marked
+the words of a note with the mouse and let go beside the dialog lost the note.
 
 - **Only the topmost layer can be used.** `hooks/useLayer.ts` sets `inert` on `#root` and
   on every layer beneath the topmost, so neither the mouse nor the Tab key nor a screen

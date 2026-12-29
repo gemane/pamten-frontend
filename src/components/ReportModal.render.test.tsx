@@ -24,8 +24,19 @@ describe('ReportModal (render)', () => {
     expect(mockCreate).toHaveBeenCalledWith(
       expect.objectContaining({ target_kind: 'entity', node_id: 'e1', category: 'not-real' }),
     )
-    expect(await screen.findByText(/a moderator will review it/i)).toBeInTheDocument()
+    const thanks = await screen.findByText(/a moderator will review it/i)
     expect(onReported).toHaveBeenCalled()
+    // the form is gone, and the focus was in it: it goes to the words, so they are read out
+    expect(thanks.parentElement).toHaveFocus()
+    await userEvent.tab()
+    expect(document.activeElement).toHaveTextContent('Close')
+  })
+
+  it('says aloud that a report could not be sent', async () => {
+    mockCreate.mockRejectedValue(new Error('down'))
+    render(<ReportModal targetKind="entity" targetLabel="Acme" nodeId="e1" onClose={vi.fn()} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Send report' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't send the report. Please try again.")
   })
 
   it('offers edge-appropriate categories for an owns edge', () => {
