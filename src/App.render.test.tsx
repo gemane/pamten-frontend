@@ -368,6 +368,15 @@ describe('a search that was already tried', () => {
     expect(screen.queryByText(/^Nothing found in the sources/i)).toBeNull()
   })
 
+  it.each([
+    ['busy', /The sources were not asked for "alphabet"/],
+    ['in_progress', /The sources are already being asked for "alphabet"/],      // by somebody else
+  ])('does not say "nothing found" of a search the server did not make: %s', async (reason, says) => {
+    await scrapeFor('alphabet', reason)
+    expect(await screen.findByText(says)).toBeInTheDocument()
+    expect(screen.queryByText(/Nothing found/i)).toBeNull()
+  })
+
   it('still says "nothing found" when the sources really were asked', async () => {
     await scrapeFor('alphabet', 'absent')
     expect(await screen.findByText(/Nothing found/i)).toBeInTheDocument()
@@ -627,6 +636,15 @@ describe('the refresh announces its progress and its end', () => {
     const toast = await screen.findByText(/Refresh of Acme GmbH finished/)
     expect(toast.textContent).toContain('13F: 89 holders · Exhibit 21: 12 subsidiaries · Acquisitions: 3 companies bought · 1 holding now dated and priced')
     expect(mockNotify).toHaveBeenCalledWith(expect.stringMatching(/refresh finished/), toast.textContent)
+  })
+
+  it('says when the sources were not asked, because too many look-ups ran', async () => {
+    await open(result('e1', 'Acme GmbH', 'DE'))
+    mockEnsure.mockResolvedValue({ data: { scraped: false, reason: 'busy', kind: 'entity',
+      entity_id: 'e1', depth_reached: 1, sources_run: [], profile: null } } as never)
+    await click()
+    const toast = await screen.findByText(/Refresh of Acme GmbH finished/)
+    expect(toast.textContent).toContain('too many look-ups at the moment')
   })
 
   it('reports what the instant sources wrote — the case that used to read "nothing new"', async () => {

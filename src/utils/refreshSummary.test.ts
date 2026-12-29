@@ -31,6 +31,11 @@ describe('summarizeRefresh', () => {
       .toBe('toast.refreshDone(company=Acme,summary=toast.refreshPartInProgress)')
   })
 
+  it('says when the sources were not asked at all', () => {
+    expect(summarizeRefresh(t, 'Acme', { instant: 'busy', sec13f: null, secEx21: null, secAcq: null }))
+      .toBe('toast.refreshDone(company=Acme,summary=toast.refreshPartBusy)')
+  })
+
   it('reports a 13F that was already current this quarter', () => {
     expect(summarizeRefresh(t, 'Acme', { instant: 'scraped', sec13f: { status: 'fresh', total: 0 }, secEx21: null, secAcq: null }))
       .toBe('toast.refreshDone(company=Acme,summary=toast.refreshPart13fFresh)')
