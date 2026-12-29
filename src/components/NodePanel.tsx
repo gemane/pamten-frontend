@@ -822,7 +822,7 @@ function ReScrapeButton({ node, onReScrape, refreshing, allowed }: {
   )
 }
 
-function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true, refreshingId, stakeFilter = ANY_STAKE, asOf = null, stakeView = 'ownership' }: {
+function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true, refreshingId, refreshKey, stakeFilter = ANY_STAKE, asOf = null, stakeView = 'ownership' }: {
   /** Ownership or voting power: the profile is read in it (services/api), so a change fetches again. */
   stakeView?: StakeView
   node: NodeData
@@ -833,30 +833,28 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
    *  either way; without it the button is muted and says to sign in. */
   canReScrape?: boolean
   refreshingId?: string | null
+  refreshKey?: number
   stakeFilter?: StakeFilter
   asOf?: string | null
 }) {
-  const raw = node.raw as Person
   const { t, i18n } = useTranslation()
   const image = useMediaImage('person', node.id)
-  const { age, born, died, nationalities, birthPlace, aka } = personDisplayDetails(raw, i18n.language)
 
   // A person's positions (HAS_ROLE) and ownerships (OWNS) already exist in the
   // graph — fetch them so the panel shows what they hold, not just their bio.
+  // Asked again when their sources were refreshed (refreshKey); what is shown
+  // stays until the answer is there. The next person has a view of their own.
   const [profile, setProfile] = useState<PersonProfile | null>(null)
   const [sources, setSources] = useState<Source[]>([])
   useEffect(() => {
     let active = true
-    setProfile(null)
-    setSources([])
-    getPersonProfile(node.id)
-      .then(({ data }) => { if (active) setProfile(data) })
-      .catch(() => { if (active) setProfile(null) })
-    getPersonSources(node.id)
-      .then(({ data }) => { if (active) setSources(data) })
-      .catch(() => { if (active) setSources([]) })
+    getPersonProfile(node.id).then(({ data }) => { if (active) setProfile(data) }).catch(() => {})
+    getPersonSources(node.id).then(({ data }) => { if (active) setSources(data) }).catch(() => {})
     return () => { active = false }
-  }, [node.id, stakeView])
+  }, [node.id, stakeView, refreshKey])
+  // the record the graph was drawn with, until the person's own is there
+  const raw = profile?.person ?? node.raw as Person
+  const { age, born, died, nationalities, birthPlace, aka } = personDisplayDetails(raw, i18n.language)
   // The profile carries a person's whole history now, ended roles included, so
   // the timeline can draw a career. The overview splits it: what they do *now*,
   // then what they used to do, each ended role carrying its years.
@@ -2526,7 +2524,7 @@ export default function NodePanel({ node, onExportPng, onExportSpreadsheet, onVi
     // the key: the next person starts with a page of their own, not on the
     // timeline and under the "Disputed" badge of the one before
     return <PersonView key={node.id} refreshingId={refreshingId} node={node} onNavigate={onNavigate} onShare={onShare} asOf={asOf} stakeView={stakeView}
-                       onReScrape={onReScrape} canReScrape={canReScrape} stakeFilter={stakeFilter} />
+                       onReScrape={onReScrape} canReScrape={canReScrape} refreshKey={refreshKey} stakeFilter={stakeFilter} />
   }
 
   if (loading) {

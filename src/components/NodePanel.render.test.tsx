@@ -500,6 +500,43 @@ describe('where a company is registered', () => {
   })
 })
 
+describe('a person whose sources were refreshed', () => {
+  // The app counts refreshKey up for a person too; their panel was not told, and showed the answer
+  // from before until it was opened anew (backend findings item 420).
+  const answer = (role: string, extra: Record<string, unknown> = {}) => ({ data: {
+    person: { id: 'p1', full_name: 'A B', ...extra }, holdings: [],
+    positions: [{ role: { role }, entity: { id: 'co', name: 'Acme Corp', type: 'company' } }] } }) as never
+  const node = { id: 'p1', label: 'A B', nodeType: 'person' as const, raw: { id: 'p1', full_name: 'A B' } as never }
+
+  it('is asked for again, and what is shown stays until the answer is there', async () => {
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValue(answer('Director'))
+    vi.mocked(getPersonSources).mockReset().mockResolvedValue({ data: [] } as never)
+    const { rerender } = render(<NodePanel node={node} refreshKey={0} />)
+    expect(await screen.findByText('Director')).toBeInTheDocument()
+
+    let arrive!: () => void
+    vi.mocked(getPersonProfile).mockReturnValue(new Promise(r => { arrive = () => r(answer('Chairman', { description: 'Chairs Acme' })) }) as never)
+    rerender(<NodePanel node={node} refreshKey={1} />)
+    expect(screen.getByText('Director')).toBeInTheDocument()
+    await act(async () => arrive())
+    expect(screen.getByText('Chairman')).toBeInTheDocument()
+    expect(screen.getByText('Chairs Acme')).toBeInTheDocument()        // the record itself, too
+    expect(screen.queryByText('Director')).toBeNull()
+    expect(getPersonSources).toHaveBeenCalledTimes(2)
+  })
+
+  it('keeps what it has when the second answer does not come', async () => {
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValueOnce(answer('Director')).mockRejectedValueOnce(new Error('down'))
+    vi.mocked(getPersonSources).mockReset().mockResolvedValue({ data: [] } as never)
+    const { rerender } = render(<NodePanel node={node} refreshKey={0} />)
+    await screen.findByText('Director')
+    rerender(<NodePanel node={node} refreshKey={1} />)
+    await waitFor(() => expect(getPersonProfile).toHaveBeenCalledTimes(2))
+    await act(async () => {})
+    expect(screen.getByText('Director')).toBeInTheDocument()
+  })
+})
+
 describe('a person: age while living, dates once dead', () => {
   const person = (extra: Record<string, unknown>) => ({
     id: 'p1', first_name: 'A', last_name: 'B', full_name: 'A B', ...extra,
