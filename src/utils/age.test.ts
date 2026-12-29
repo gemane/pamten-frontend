@@ -49,6 +49,13 @@ describe('a year alone', () => {
   it('takes the lower bound all year', () => {
     expect(ageFrom('1951', on('2026-08-15'))).toBe(74)
   })
+
+  it('reads the zeros Wikidata\'s dates are written with as not stated', () => {
+    // backend findings item 372: "1959-00-00" had no age at all
+    expect(ageFrom('1959-00-00', on('2026-08-15'))).toBe(66)
+    expect(ageFrom('1957-07-00', on('2026-08-15'))).toBe(69)
+    expect(ageFrom('1957-08-00', on('2026-08-15'))).toBe(68)     // the birth month: the lower number
+  })
 })
 
 describe('nothing dependable to say', () => {
