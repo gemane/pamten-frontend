@@ -6,6 +6,7 @@
  *   1951-08       UK PSC — Companies House publishes month and year only,
  *                 deliberately, so a day is not available to us either
  *   1898-12-24    Wikidata — a full date for a public figure
+ *   1959-00-00    Wikidata again, where it states the year alone (a month: 1957-08-00)
  *
  * With no day, the age is one of two numbers for the whole birth month. This
  * returns the **lower** one: without a day we cannot know the birthday has
@@ -17,13 +18,13 @@
  * that changes every year cannot.
  */
 
-/** Parsed to (year, month, day) — month and day 1-based, null when absent. */
+/** Parsed to (year, month, day) — month and day 1-based, null when absent or "00". */
 function parts(value: string | null | undefined): { y: number; m: number | null; d: number | null } | null {
   const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/.exec((value ?? '').trim())
   if (!m) return null
   const y = Number(m[1])
-  const mo = m[2] ? Number(m[2]) : null
-  const da = m[3] ? Number(m[3]) : null
+  const mo = m[2] && m[2] !== '00' ? Number(m[2]) : null
+  const da = m[3] && m[3] !== '00' ? Number(m[3]) : null
   if (mo !== null && (mo < 1 || mo > 12)) return null
   if (da !== null && (da < 1 || da > 31)) return null
   return { y, m: mo, d: da }
