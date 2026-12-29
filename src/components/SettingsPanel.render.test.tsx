@@ -10,7 +10,7 @@ vi.mock('../services/api', () => ({
   updateUserRole: vi.fn(),
   deleteUser: vi.fn(),
 }))
-import { getUsers, updateUserRole } from '../services/api'
+import { deleteUser, getUsers, updateUserRole } from '../services/api'
 vi.mock('./MfaSection', () => ({ default: () => null }))
 vi.mock('./ModeratorQueue', () => ({
   default: ({ relatedTo }: { relatedTo?: string }) =>
@@ -188,6 +188,20 @@ describe('the user list', () => {
     expect(select).toHaveDisplayValue('Moderator')
     await userEvent.selectOptions(select, 'Contributor')
     expect(updateUserRole).toHaveBeenCalledWith('u2', 'contributor')
+  })
+
+  it('says why an account cannot be deleted, and keeps it in the list', async () => {
+    // The bootstrap account is refused: the server creates it again when it starts.
+    vi.mocked(getUsers).mockResolvedValueOnce({ data: [{ id: 'u2', email: 'boss@example.com', role: 'admin' }] } as never)
+    vi.mocked(deleteUser).mockRejectedValueOnce({ response: { status: 400, data: { detail: 'Unset ADMIN_EMAIL first, then delete it.' } } })
+      .mockRejectedValueOnce(new Error('down'))
+    renderPanel({ user: as('admin') })
+    const button = await screen.findByRole('button', { name: 'Delete user' })
+    await userEvent.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Unset ADMIN_EMAIL first')
+    await userEvent.click(button)
+    expect(await screen.findByText('Could not delete user.')).toBeInTheDocument()      // no answer: the app's own words
+    expect(screen.getByText('boss@example.com')).toBeInTheDocument()
   })
 
   it('names them in the reader\'s language', async () => {

@@ -8,6 +8,7 @@ import ModeratorQueue from './ModeratorQueue'
 import ViewTitle from './ViewTitle'
 import type { ThemeMode } from '../hooks/useTheme'
 import type { AuthUser } from '../types'
+import { errText } from '../utils/apiError'
 import { systemLanguage } from '../utils/systemLanguage'
 import { getUsers, updateUserRole, deleteUser } from '../services/api'
 import type { UserRecord } from '../services/api'
@@ -112,8 +113,8 @@ export default function SettingsPanel({ themeMode, onSetThemeMode, user, onLogin
       await deleteUser(id)
       setUsers(prev => prev.filter(u => u.id !== id))
       setUsersErr(null)
-    } catch {
-      setUsersErr(t('settings.deleteUserError'))
+    } catch (err) {
+      setUsersErr(errText(err, t('settings.deleteUserError')))
     }
   }
 
