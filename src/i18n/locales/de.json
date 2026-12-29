@@ -125,6 +125,8 @@
     "votingPower": "Stimmrecht",
     "role": "Rolle",
     "indirect": "Indirekte Beteiligung (gestrichelt, in jeder Farbe)",
+    "unconfirmed": "Blass: nicht mehr bestätigt",
+    "undocumented": "Gestrichelt und blass: für dieses Jahr nicht belegt",
     "member": "Mitglied einer Gruppe",
     "voting_group": "Stimmrechtsgruppe",
     "joint_filing": "Gemeinsame Meldung"

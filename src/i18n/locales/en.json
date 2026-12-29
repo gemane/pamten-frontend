@@ -125,6 +125,8 @@
     "votingPower": "Voting power",
     "role": "Role",
     "indirect": "Indirect holding (dashed, in any colour)",
+    "unconfirmed": "Faded: not confirmed any more",
+    "undocumented": "Dashed and faded: not documented for that year",
     "member": "Member of a group",
     "voting_group": "Voting group",
     "joint_filing": "Joint filing"

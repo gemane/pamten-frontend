@@ -125,6 +125,8 @@
     "votingPower": "Poder de voto",
     "role": "Rol",
     "indirect": "Participación indirecta (discontinua, en cualquier color)",
+    "unconfirmed": "Atenuado: ya no confirmado",
+    "undocumented": "Discontinuo y atenuado: sin documentar para ese año",
     "member": "Miembro de un grupo",
     "voting_group": "Grupo de voto",
     "joint_filing": "Declaración conjunta"

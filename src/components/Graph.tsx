@@ -1254,11 +1254,12 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
           const today = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date())
           const date = asOf ? `${t('asOf.chip', { year: asOfYear(asOf) })} · ${today}` : today
           // the legend for what is drawn: the stake filter's and the day's survivors
-          const { visible } = classifyElements(elements, stakeFilter, centerId ?? null, asOf)
+          const { visible, staleEdges, unknownEdges } = classifyElements(elements, stakeFilter, centerId ?? null, asOf)
+          const faint = { unconfirmed: staleEdges.size > 0, undocumented: unknownEdges.size > 0, opacity: DIM_EDGE }
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
           drawExport(ctx, layout, { graph, logo }, {
-            title: centerLabel, date, legend: legendItems(visible, t, theme), filters, link: window.location.href,
+            title: centerLabel, date, legend: legendItems(visible, t, theme, faint), filters, link: window.location.href,
             fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif', theme,
           })
           href = canvas.toDataURL('image/png')
