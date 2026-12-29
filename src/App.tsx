@@ -421,7 +421,8 @@ function AppInner() {
         if (first) {
           outcome.instant = first.scraped ? 'scraped'
                           : first.reason === 'cooldown' ? 'cooldown'
-                          : first.reason === 'in_progress' ? 'in_progress' : 'nothing'
+                          : first.reason === 'in_progress' ? 'in_progress'
+                          : first.reason === 'busy' ? 'busy' : 'nothing'
           outcome.sourceTotals = first.source_totals
         }
         // The explicit company refresh brings the SEC enrichments along for
@@ -527,6 +528,10 @@ function AppInner() {
         showToast(country
           ? t('toast.scrapeAlreadyMissedIn', { query, country: countryName(country, i18n.language) })
           : t('toast.scrapeAlreadyMissed', { query }), 'info')
+      } else if (data.reason === 'busy' || data.reason === 'in_progress') {
+        // The sources were not asked: too many look-ups are running, or this very one
+        // is. "Nothing found" would be said of a search that was not made.
+        showToast(t(data.reason === 'busy' ? 'toast.scrapeBusy' : 'toast.scrapeInProgress', { query }), 'info')
       } else {
         // Named, because the search was restricted: "nothing in Germany" is a
         // different fact from "nothing anywhere", and only one of them is true.

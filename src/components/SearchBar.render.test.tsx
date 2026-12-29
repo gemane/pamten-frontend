@@ -44,6 +44,15 @@ describe('SearchBar (render)', () => {
     expect(onSelect.mock.calls[0][0].node.id).toBe('e1')
   })
 
+  it('takes no longer text than the server does', async () => {
+    resolveSearch([])
+    render(<SearchBar onSelect={vi.fn()} />)
+    const input = screen.getByRole('combobox')
+    await userEvent.click(input)
+    await userEvent.paste('x'.repeat(600))
+    expect(input).toHaveValue('x'.repeat(500))
+  })
+
   it('offers "search sources for X" alongside results and calls onScrapeQuery', async () => {
     resolveSearch([entityResult('e1', 'Micro Focus')])
     const onScrapeQuery = vi.fn()
