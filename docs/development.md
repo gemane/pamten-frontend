@@ -280,7 +280,10 @@ all the files in list order through `src/styles/readStyles.ts`.
 
 The colours used three times or more are custom properties in `src/styles/tokens.css`:
 
-- `:root` holds the dark theme, which is the default.
+- `:root` holds the dark theme, which is the default. Which theme a visitor gets is decided
+  twice, by the same rule: by the script in `index.html` before the first paint, and by
+  `useTheme` once the app runs. The build lets that script through the page's security
+  policy by the hash of its text (`vite.config.ts`).
 - `[data-theme="light"]`, right below it, overrides the names whose light value differs.
   A name without a light value is the same colour in both themes (`--accent`, `--danger`).
 - A rule uses `var(--text-muted)` and needs no light-theme rule of its own.
