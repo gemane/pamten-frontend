@@ -57,6 +57,8 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
   const [results, setResults]       = useState<SearchResult[]>([])
   const [open, setOpen]             = useState<boolean>(false)
   const [loading, setLoading]       = useState<boolean>(false)
+  /** The last search got no answer: neither hits nor "no match". */
+  const [failed, setFailed]         = useState<boolean>(false)
   /** The row the keyboard is on: an index into the dropdown's rows (the
    *  results, then the "search the sources" row), -1 when none. Arrow keys
    *  move it, Enter takes it, the mouse sets it as it passes. Reset whenever
@@ -104,7 +106,33 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     if (timer.current) clearTimeout(timer.current)
     reqSeq.current++
     setLoading(false)
+    setFailed(false)
   }, [])
+
+  const ask = useCallback(async (q: string) => {
+    // Guard against a slow earlier request (e.g. "mi") resolving AFTER a newer
+    // one ("microsoft") and overwriting its results with the stale query's.
+    const mySeq = ++reqSeq.current
+    setLoading(true)
+    setFailed(false)
+    try {
+      const { data } = await search(q, country || undefined)
+      if (mySeq !== reqSeq.current) return
+      setResults(data)
+      setActive(-1)
+      setOpen(true)
+      // Noted, not reported: it becomes a data point only once it settles.
+      pending.current = { query: q, country, hits: data.length }
+    } catch {
+      if (mySeq !== reqSeq.current) return
+      setResults([])
+      setActive(-1)
+      setFailed(true)
+      setOpen(true)
+    } finally {
+      if (mySeq === reqSeq.current) setLoading(false)
+    }
+  }, [country])
 
   useEffect(() => {
     const close = (e: MouseEvent) => {
@@ -150,29 +178,11 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
       return
     }
     if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(async () => {
-      // Guard against a slow earlier request (e.g. "mi") resolving AFTER a newer
-      // one ("microsoft") and overwriting its results with the stale query's.
-      const mySeq = ++reqSeq.current
-      setLoading(true)
-      try {
-        const { data } = await search(q, country || undefined)
-        if (mySeq !== reqSeq.current) return
-        setResults(data)
-        setActive(-1)
-        setOpen(true)
-        // Noted, not reported: it becomes a data point only once it settles.
-        pending.current = { query: q, country, hits: data.length }
-      } catch {
-        if (mySeq === reqSeq.current) setResults([])
-      } finally {
-        if (mySeq === reqSeq.current) setLoading(false)
-      }
-    }, 300)
+    timer.current = setTimeout(() => ask(q), 300)
     return () => {
       if (timer.current) clearTimeout(timer.current)
     }
-  }, [query, country, dropSearch])
+  }, [query, ask, dropSearch])
 
   useEffect(() => {
     if (active < 0) return
@@ -305,7 +315,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
 
   // How many rows the keyboard can reach: the results, plus the sources row
   // when it can be taken.
-  const rowCount = open ? results.length + (query.trim().length >= 2 && scrapeAction() ? 1 : 0) : 0
+  const rowCount = open && !failed ? results.length + (query.trim().length >= 2 && scrapeAction() ? 1 : 0) : 0
 
   /** Arrow keys walk the dropdown, Enter takes the row the keyboard is on.
    *  Nothing highlighted, Enter does nothing: picking the first hit unasked
@@ -336,7 +346,7 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
           placeholder={t('search.placeholder')}
           value={query}
           onChange={e => setQuery(e.target.value)}
-          onFocus={() => results.length > 0 && setOpen(true)}
+          onFocus={() => (results.length > 0 || failed) && setOpen(true)}
           onKeyDown={onInputKeyDown}
           role="combobox" aria-autocomplete="list" aria-expanded={open && rowCount > 0}
           aria-controls="search-listbox"
@@ -390,8 +400,17 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
         </ul>
       )}
 
+      {/* Nobody answered: that is not "no match", so it is no row of the list. */}
+      {open && failed && (
+        <div className="search-dropdown search-failed" role="alert">
+          {t('search.failed')}
+          <button type="button" className="modal__linkbtn"
+                  onClick={() => { inputRef.current?.focus(); ask(query.trim()) }}>{t('common.retry')}</button>
+        </div>
+      )}
+
       {/* Nothing in the DB → offer to search the sources for what was typed. */}
-      {open && !loading && results.length === 0 && query.trim().length >= 2 && (
+      {open && !loading && !failed && results.length === 0 && query.trim().length >= 2 && (
         <ul className="search-dropdown" role="listbox" id="search-listbox" ref={listRef}>
           {scrapeRow('search.noResultsScrape')}
         </ul>

@@ -55,6 +55,7 @@
     "placeholder": "Unternehmen, Marken, Personen suchen…",
     "allCountries": "Alle Länder",
     "filterCountries": "Länder filtern…",
+    "failed": "Die Suche hat nicht geantwortet.",
     "noResultsScrape": "Kein Treffer — Quellen nach \"{{query}}\" durchsuchen?",
     "alsoScrape": "Nicht dabei? Quellen nach \"{{query}}\" durchsuchen",
     "scrapeSignIn": "Melde dich an und bestätige deine E-Mail, um die Quellen zu durchsuchen.",

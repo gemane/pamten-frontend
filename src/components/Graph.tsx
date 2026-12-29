@@ -20,6 +20,7 @@ import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, endedBy, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
 import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
+import { untilAnswered } from '../utils/untilAnswered'
 
 export interface GraphHandle {
   exportPng: () => Promise<void>
@@ -978,11 +979,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   }, [])
 
   // Data-scale counts for the welcome screen (best-effort — hidden if unavailable).
-  useEffect(() => {
-    let alive = true
-    getStats().then(r => { if (alive) setStats(r.data) }).catch(() => {})
-    return () => { alive = false }
-  }, [])
+  useEffect(() => untilAnswered(getStats, setStats), [])
 
   useEffect(() => {
     const id = setInterval(() => setTaglineIdx(i => 1 - i), 30_000)

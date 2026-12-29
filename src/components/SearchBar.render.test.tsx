@@ -405,3 +405,76 @@ describe('an answer to a text that is no longer in the field (backend findings i
     expect(box()).not.toHaveClass('search-box--loading')
   })
 })
+
+describe('a search that gets no answer (backend findings item 448)', () => {
+  const down = () => Promise.reject(new Error('down'))
+  const message = 'The search did not answer.'
+
+  it('says so, and asks the same again when told to', async () => {
+    mockSearch.mockImplementationOnce(down).mockResolvedValue({ data: [entityResult('e1', 'Microsoft Corporation')] } as never)
+    render(<SearchBar onSelect={vi.fn()} country="US" canScrape onScrapeQuery={vi.fn()} />)
+    await type('microsoft')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    // nobody has looked, so nothing may say that there is no such company
+    expect(screen.queryByText(/no match/i)).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Microsoft Corporation')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(mockSearch.mock.calls).toEqual([['microsoft', 'US'], ['microsoft', 'US']])
+    expect(screen.getByRole('combobox')).toHaveFocus()
+  })
+
+  it('does not call it "no match" either when a list was open before', async () => {
+    mockSearch.mockResolvedValueOnce({ data: [entityResult('e1', 'Micro Focus')] } as never).mockImplementation(down)
+    const onScrapeQuery = vi.fn()
+    render(<SearchBar onSelect={vi.fn()} canScrape onScrapeQuery={onScrapeQuery} />)
+    await type('micro')
+    await screen.findByText('Micro Focus')
+    await userEvent.keyboard('{ArrowDown}')                   // the first row is marked
+    await type('s')
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    expect(screen.queryByText('Micro Focus')).toBeNull()
+    expect(screen.queryByText(/no match/i)).toBeNull()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
+    expect(onScrapeQuery).not.toHaveBeenCalled()
+  })
+
+  it('takes the message back when the field is emptied', async () => {
+    mockSearch.mockImplementation(down)
+    render(<><SearchBar onSelect={vi.fn()} /><button>elsewhere</button></>)
+    await type('microsoft')
+    await screen.findByRole('alert')
+    await userEvent.clear(screen.getByRole('combobox'))
+    expect(screen.queryByRole('alert')).toBeNull()
+    await userEvent.click(screen.getByText('elsewhere'))      // … nor when the reader comes back to it
+    await userEvent.click(screen.getByRole('combobox'))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('shows it again to who comes back to the field', async () => {
+    mockSearch.mockImplementation(down)
+    render(<><SearchBar onSelect={vi.fn()} /><button>elsewhere</button></>)
+    await type('microsoft')
+    await screen.findByRole('alert')
+    await userEvent.click(screen.getByText('elsewhere'))
+    expect(screen.queryByRole('alert')).toBeNull()
+    await userEvent.click(screen.getByRole('combobox'))
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+  })
+
+  it('says nothing about an older text once a newer one has its answer', async () => {
+    let failOld!: () => void
+    mockSearch.mockImplementationOnce(() => new Promise((_, reject) => { failOld = () => reject(new Error('down')) }))
+      .mockResolvedValue({ data: [entityResult('e1', 'Microsoft Corporation')] } as never)
+    render(<SearchBar onSelect={vi.fn()} />)
+    await type('micro')
+    await waitFor(() => expect(mockSearch).toHaveBeenCalledTimes(1))
+    await type('soft')
+    await screen.findByText('Microsoft Corporation')
+    await act(async () => failOld())
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByText('Microsoft Corporation')).toBeInTheDocument()
+  })
+})

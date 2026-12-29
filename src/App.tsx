@@ -57,6 +57,7 @@ import { buildContextCountries } from './utils/contextCountries'
 import { anchorOf, fitView } from './utils/mapFit'
 import { canScrape, canManageScrapes } from './utils/scrapeAccess'
 import { scheduleIdle } from './utils/idle'
+import { untilAnswered } from './utils/untilAnswered'
 import { isPersonResult } from './types'
 import type {
   GraphElement,
@@ -204,7 +205,7 @@ function AppInner() {
 
   // Country list for the search filter — fetched once on load, independent of tab.
   useEffect(() => {
-    getCountries().then(r => setSearchCountries(r.data)).catch(() => {})
+    return untilAnswered(getCountries, setSearchCountries)
   }, [])
 
   const showToast = useCallback((message: string, type = 'info', opts?: { sticky?: boolean }) => {

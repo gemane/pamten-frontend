@@ -4,6 +4,7 @@ import { FiExternalLink } from 'react-icons/fi'
 import { getScraperSources, getScraperHealth, getStats } from '../services/api'
 import { ago } from '../utils/relativeTime'
 import { formatDate } from '../utils/dates'
+import { untilAnswered } from '../utils/untilAnswered'
 import GraphHelp, { HelpItem } from './GraphHelp'
 import type { ScraperSource, ScraperHealth } from '../types'
 
@@ -56,9 +57,9 @@ export default function CoveragePage() {
   const [stats, setStats] = useState<Stats | null>(null)
 
   useEffect(() => {
-    getScraperSources().then(({ data }) => setSources(data)).catch(() => {})
-    getScraperHealth().then(({ data }) => setHealth(data)).catch(() => {})
-    getStats().then(({ data }) => setStats(data as Stats)).catch(() => {})
+    const stops = [untilAnswered(getScraperSources, setSources), untilAnswered(getScraperHealth, setHealth),
+                   untilAnswered(getStats, setStats)]
+    return () => stops.forEach(stop => stop())
   }, [])
 
   const ordered = [...sources].sort((a, b) => (b.credibility ?? 0) - (a.credibility ?? 0))
