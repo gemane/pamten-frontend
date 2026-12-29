@@ -1,4 +1,7 @@
 {
+  "common": {
+    "retry": "Erneut versuchen"
+  },
   "nav": {
     "main": "Hauptmenü",
     "breadcrumb": "Navigationspfad",
@@ -615,6 +618,7 @@
     "empty2": "Quellen nach Unternehmen durchsuchen, um die Karte zu füllen.",
     "loadingData": "Kartendaten werden geladen…",
     "loadingEntities": "Einträge werden geladen…",
+    "notLoaded": "Die Unternehmen konnten nicht geladen werden.",
     "noSubsidiaries": "Keine Tochtergesellschaften im Graph.",
     "allCountries": "Alle Länder",
     "sortByCount": "Meiste Unternehmen",

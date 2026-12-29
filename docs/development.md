@@ -86,6 +86,10 @@ item 414 (2026-12-27):
 - **An answer may also come too early.** The companies of a country opened by its link came
   before the numbers and were dropped, and the panel then loaded for ever. Nothing may
   depend on which of two requests ends first (`src/MapData.render.test.tsx`).
+- **An answer may not come at all.** The country's panel then said "loading" for ever, and
+  the map that there were no companies yet. What could not be fetched is said where it
+  would stand, with a way to ask once more (`failed` and `retry` in `hooks/useMapData.ts`),
+  and nothing says "there is none" before an answer said so.
 
 A test for this holds the answers back and gives them in the wrong order (`held` in that
 file).

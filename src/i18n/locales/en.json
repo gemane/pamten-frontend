@@ -1,4 +1,7 @@
 {
+  "common": {
+    "retry": "Try again"
+  },
   "nav": {
     "main": "Main",
     "breadcrumb": "Breadcrumb",
@@ -615,6 +618,7 @@
     "empty2": "Search sources for companies to populate the map.",
     "loadingData": "Loading map data…",
     "loadingEntities": "Loading entities…",
+    "notLoaded": "The companies could not be loaded.",
     "noSubsidiaries": "No subsidiaries in graph.",
     "allCountries": "All countries",
     "sortByCount": "Most companies",

@@ -29,6 +29,9 @@ interface FlyTo {
 
 interface MapViewProps {
   countryData?: CountryEntityGroup[]
+  /** False while the numbers are on their way, or could not be fetched: an empty
+   *  map then does not mean that there are no companies. */
+  counted?: boolean
   /** Counts per ISO 3166-2 code, for the state-level view. Empty means no country
    *  can be drilled into — which is also the case under the headquarters basis. */
   subdivisionData?: CountryEntityGroup[]
@@ -207,6 +210,7 @@ export function countryFill(
 
 export default function MapView({
   countryData = [],
+  counted = true,
   subdivisionData = [],
   onCountryClick,
   contextCountries = [],
@@ -531,7 +535,7 @@ export default function MapView({
         </Suspense>
       )}
 
-      {countryData.length === 0 && contextCountries.length === 0 && (
+      {counted && countryData.length === 0 && contextCountries.length === 0 && (
         <div className="map-empty">
           <p>{t('map.empty1')}<br />{t('map.empty2')}</p>
         </div>

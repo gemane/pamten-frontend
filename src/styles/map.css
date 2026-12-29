@@ -211,6 +211,17 @@
   color: var(--text-faint);
 }
 
+/* in place of what could not be fetched, with the way to ask once more */
+.map-panel__not-loaded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 0;
+  font-size: var(--font-size-md);
+  color: var(--text-danger);
+}
+
 .map-panel__hint {
   font-size: var(--font-size-sm);
   color: var(--text-faint);

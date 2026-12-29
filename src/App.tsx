@@ -171,7 +171,7 @@ function AppInner() {
   const [mapBasis,        setMapBasis]        = useState<MapBasis>(readMapBasis)
   const [selectedCountry, setSelectedCountry] = useState<string | null>(null)
   // the companies per country and per subdivision, and those of the selected one
-  const { countryData, subdivisionData, loading: countryLoading } = useMapData(activeTab === 'map', mapBasis, selectedCountry)
+  const { countryData, subdivisionData, loading: countryLoading, failed: mapFailed, retry: retryMap } = useMapData(activeTab === 'map', mapBasis, selectedCountry)
   // Country list for the search filter — fetched once here (not in SearchBar) so it's
   // available whichever tab the app opens on, not only after the graph SearchBar mounts.
   const [searchCountries, setSearchCountries] = useState<{ country: string; count: number }[]>([])
@@ -1225,6 +1225,8 @@ function AppInner() {
                 onShare={handleShare}
                 basis={mapBasis}
                 loading={countryLoading}
+                failed={mapFailed}
+                onRetry={retryMap}
                 contextNode={selectedNode}
                 contextSubsidiaries={contextSubsidiaries}
                 onSelectSubsidiary={setSelectedNode}
@@ -1330,6 +1332,7 @@ function AppInner() {
                 <section className="mobile-canvas" aria-label={pictureName}>
                   <MapView
                     countryData={countryData}
+                    counted={!countryLoading && !mapFailed}
                     subdivisionData={subdivisionData}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}
@@ -1352,6 +1355,8 @@ function AppInner() {
                     onShare={handleShare}
                     basis={mapBasis}
                     loading={countryLoading}
+                    failed={mapFailed}
+                    onRetry={retryMap}
                     contextNode={selectedNode}
                     contextSubsidiaries={contextSubsidiaries}
                     onSelectSubsidiary={setSelectedNode}
@@ -1397,6 +1402,7 @@ function AppInner() {
               {activeTab === 'map'
                 ? <MapView
                     countryData={countryData}
+                    counted={!countryLoading && !mapFailed}
                     subdivisionData={subdivisionData}
                     onCountryClick={setSelectedCountry}
                     basis={mapBasis}

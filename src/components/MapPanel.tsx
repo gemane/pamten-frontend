@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FiArrowLeft, FiMapPin, FiLoader, FiChevronRight, FiChevronDown, FiMoreVertical, FiShare2, FiFlag } from 'react-icons/fi'
+import { FiAlertCircle, FiArrowLeft, FiMapPin, FiLoader, FiChevronRight, FiChevronDown, FiMoreVertical, FiShare2, FiFlag } from 'react-icons/fi'
 import { countryName } from '../utils/isoCountries'
 import { sortCountries, type CountrySort } from '../utils/sortCountries'
 import { subdivisionName, subdivisionCountry, isSubdivision } from '../utils/isoSubdivisions'
@@ -138,6 +138,9 @@ interface MapPanelProps {
   onSelectCountry: (country: string | null) => void
   onLoadEntity: (id: string) => void
   loading: boolean
+  /** The numbers, or the companies of the selected country, could not be fetched. */
+  failed?: boolean
+  onRetry?: () => void
   contextNode?: NodeData | null
   contextSubsidiaries?: NodeData[]
   onSelectSubsidiary?: (node: NodeData) => void
@@ -160,7 +163,7 @@ interface MapPanelProps {
 }
 
 export default function MapPanel({
-  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading,
+  countryData, subdivisionData = [], selectedCountry, onSelectCountry, onLoadEntity, loading, failed = false, onRetry,
   basis = 'jurisdiction', contextNode, contextSubsidiaries = [], onSelectSubsidiary, onShare, onOpenPin,
   focusMode = 'hover', onFocus, focusedId = null, pinHoverIds = null,
 }: MapPanelProps) {
@@ -199,6 +202,13 @@ export default function MapPanel({
       </div>
     )
   }
+
+  const notLoaded = (
+    <div className="map-panel__not-loaded" role="alert">
+      <FiAlertCircle aria-hidden="true" /> {t('map.notLoaded')}
+      <button type="button" className="modal__linkbtn" onClick={onRetry}>{t('common.retry')}</button>
+    </div>
+  )
 
   // Context mode: a graph node is selected — show that company + its subsidiaries
   if (contextNode) {
@@ -298,7 +308,7 @@ export default function MapPanel({
             <div className="map-panel__country-count">{t('map.entityCount', { count: selected.count })}</div>
           </div>
         </div>
-        {!selected.entities ? (
+        {!selected.entities ? failed ? notLoaded : (
           <div className="map-panel__loading"><FiLoader className="spin" /> {t('map.loadingEntities')}</div>
         ) : (
           <>
@@ -317,6 +327,8 @@ export default function MapPanel({
       </div>
     )
   }
+
+  if (failed) return <div className="map-panel"><ViewTitle>{t('nav.map')}</ViewTitle>{notLoaded}</div>
 
   return (
     <div className="map-panel">
