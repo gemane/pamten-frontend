@@ -280,15 +280,17 @@ describe('an end is a transition too', () => {
     expect(screen.getByText(thisYear).closest('button')).not.toBeNull()
   })
 
-  it("a holding its parent's newer report took over says so, not that the holder sold", async () => {
-    // findings item 34: BlackRock Finance's 13G/A of 2024 under BlackRock, Inc.'s of 2025
+  it("a holding that stands under the parent since says so, not that the holder sold", async () => {
+    // findings items 34 and 469: BlackRock Finance's 13G/A of 2024 under BlackRock, Inc.'s of 2025, or under
+    // the row the company's proxy of 2026 gives BlackRock, Inc.
     mockHistory.mockResolvedValue({ data: [
       ev({ kind: 'ownership_in', since: '2023-12-31', until: '2025-03-31', active: false, filing_type: '13G/A',
            until_reason: 'reported_by_parent', party: { id: 'bf', name: 'BlackRock Finance, Inc.' } }),
     ] } as never)
     render(<TimelinePanel entityId="x" />)
     const end = await screen.findByTestId('tl-ended')
-    expect(end).toHaveTextContent("reported by the filer's parent company")
+    expect(end).toHaveTextContent("reported under the filer's parent company")
+    expect(end).toHaveTextContent("or in the company's proxy statement")
     expect(end).toHaveTextContent('2025-03-31')
     expect(end).not.toHaveTextContent('no longer holds a reportable stake')
   })

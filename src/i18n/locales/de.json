@@ -501,7 +501,7 @@
       "dissolution": "Beendet durch die Auflösung des Unternehmens am {{date}}; keine Quelle nennt einen Verkauf.",
       "merged": "Beendet durch die Fusion des Unternehmens in seinen Nachfolger am {{date}}; keine Quelle nennt einen Verkauf.",
       "split": "Beendet durch die Aufspaltung des Unternehmens am {{date}}; keine Quelle nennt einen Verkauf.",
-      "reported_by_parent": "Ab {{date}} meldet die Muttergesellschaft des Melders die Beteiligung in ihrer eigenen, neueren Beteiligungsmeldung.",
+      "reported_by_parent": "Ab {{date}} steht die Beteiligung unter der Muttergesellschaft des Melders: in deren eigener, neuerer Beteiligungsmeldung oder in der Hauptversammlungsunterlage des Unternehmens.",
       "class_ended": "Am {{date}} hörten die Aktien, auf die sich diese Beteiligungsmeldung bezieht, auf zu bestehen — übernommen bei einer Fusion oder Übernahme, von der Börse genommen oder abgemeldet; die gemeldete Beteiligung endet damit.",
       "passed_to_estate": "Diese Person ist verstorben; ab dem {{date}} meldet ihr Nachlass die Beteiligung.",
       "holder_is_subsidiary": "Spätestens am {{date}} war dieser Aktionär eine Tochtergesellschaft des Unternehmens selbst — dessen eigene Liste der Tochtergesellschaften nennt ihn; die Beteiligung als außenstehender Aktionär endete spätestens damit.",
