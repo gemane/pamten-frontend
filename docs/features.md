@@ -173,6 +173,8 @@ The same Data tab carries the **Help — what the marks mean**, above the source
 
 Beside the corroboration badge a row can carry a **reading chip** — *inferred*, *from text* or *from narrative*, warmer the weaker — when the value was read off a filing's layout, a list written as text lines or a sentence rather than a labelled field, a table cell or a numbered item of a regulator's form (`read_from`); the normal case stays silent, every grade is named in the row's menu (*Read from*), and a source row gets the same chip. Another chip, *read by AI*, says that a language model found the row in the company's ownership table, because the backend's own reader had it differently or not at all (`read_by_model`). The figure is the table's all the same: the model points at cells, code takes the figures out of them. The menu then reads *table cell · read by AI*, and which model it was is left to the export.
 
+The same chip beside the year in which a post ends speaks of the end alone: a model read it in the company's announcement who leaves (`until_read_by_model`), the post itself stands in a form. The menu says *End: read by AI*. Whoever read it, the menu opens the record that states the end as well, *Source of the end date*, where it is another than the one that states the post.
+
 The run form is hidden rather than disabled for those who can't use it, and no sign-in prompt is shown — for a visitor the tab is simply a read-only activity view, not a broken scraper. Federation reads are `require_contributor` server-side, but the panel exists to add, remove and pull peers — all admin-only — so it's admin-gated here.
 
 - Triggers scrapes across all enabled data sources simultaneously via `/scraper/run-all`

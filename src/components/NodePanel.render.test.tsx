@@ -91,6 +91,42 @@ describe('an officer whose departure is announced', () => {
     expect(row('Yamini Rangan').querySelector('.rel-item__year')).toBeNull()
     expect(row('Gone Meanwhile').querySelector('.rel-item__year')).toBeNull()
   })
+
+  const FORM_4 = 'https://www.sec.gov/form-4', THE_8K = 'https://www.sec.gov/an-8-k'
+  const menuOf = async (role: Record<string, unknown>) => {
+    mockProfile.mockResolvedValue({ data: {
+      ...profile('tost', 'Toast'),
+      executives: [{ person: { id: 'g', full_name: 'Jane Roe' },
+                     role: { role: 'CFO', until: '2099-12-31', source_url: FORM_4, read_from: 'field', ...role } }],
+    } } as never)
+    render(<NodePanel node={entityNode('tost', 'Toast')} refreshKey={0} />)
+    const row = (await screen.findByText('Jane Roe')).closest('.rel-item') as HTMLElement
+    fireEvent.contextMenu(row)
+    return row
+  }
+
+  it('its menu opens the record that states the end, and says that a model read it', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const row = await menuOf({ until_source_url: THE_8K, until_read_by_model: 'claude-opus-5-6' })
+    expect(within(row).getByText('read by AI')).toHaveClass('reading-badge--model')
+    const line = (label: string) => within(document.querySelector('.action-menu__details') as HTMLElement).getByText(label).parentElement!
+    expect(line('End')).toHaveTextContent('read by AI')
+    expect(line('Read from')).toHaveTextContent('structured field')       // the seat itself: a form's field
+    fireEvent.click(screen.getByText('Source of the end date'))
+    expect(open).toHaveBeenCalledExactlyOnceWith(THE_8K, '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
+
+  it.each([
+    ['nobody but us read it', { until_source_url: THE_8K }, true],
+    ['the seat and its end stand in one record', { until_source_url: FORM_4 }, false],
+    ['no record is named', {}, false],
+    ['the address is none of the web', { until_source_url: 'javascript:alert(1)' }, false],
+  ])('its menu when %s', async (_, role, link) => {
+    await menuOf(role)
+    expect(screen.queryAllByText('Source of the end date')).toHaveLength(link ? 1 : 0)
+    expect(document.querySelector('.action-menu__details')).not.toHaveTextContent('read by AI')
+  })
 })
 
 describe('a person who has died is marked on every list', () => {
@@ -1206,6 +1242,31 @@ describe('current positions versus the whole career', () => {
     const former = within(section(/former positions/i))
     expect(former.getByText('Akamai')).toBeInTheDocument()
     expect(former.queryByText('HubSpot')).toBeNull()
+  })
+
+  it('says of an end whether a language model read it, ahead or past, and of nothing else', async () => {
+    const seat = (company: string, role: Record<string, unknown>) => ({ entity: { id: company, name: company }, role: { read_from: 'field', ...role } })
+    vi.mocked(getPersonProfile).mockResolvedValue({ data: {
+      person: { id: 'p1', full_name: 'Jane Roe' },
+      positions: [
+        seat('Ahead Co', { role: 'CFO', until: '2099-02-11', until_read_by_model: 'claude-opus-5-6' }),
+        seat('Past Co', { role: 'CFO', since: '2010-01-01', until: '2012-05-01', until_read_by_model: 'claude-opus-5-6' }),
+        seat('Rules Co', { role: 'CEO', since: '2013-01-01', until: '2015-05-01', until_read_by_model: null }),
+      ],
+      holdings: [],
+    } } as never)
+    vi.mocked(getPersonSources).mockResolvedValue({ data: [] } as never)
+    const { rerender } = render(<NodePanel node={personNode} />)
+    const row = (name: string) => screen.getByText(name).closest('.rel-item') as HTMLElement
+    await screen.findByText('Ahead Co')
+    const last = (name: string) => row(name).lastElementChild as HTMLElement   // beside the end, not beside the name
+    expect(last('Ahead Co')).toHaveClass('reading-badge--model')
+    expect(last('Ahead Co').previousElementSibling).toHaveTextContent('until 2099')
+    expect(last('Past Co')).toHaveTextContent('read by AI')
+    expect(last('Past Co').title).toMatch(/the day on which somebody leaves a post/)
+    expect(row('Rules Co').querySelector('.reading-badge')).toBeNull()
+    rerender(<NodePanel node={personNode} asOf="2020-12-31" />)
+    expect(row('Ahead Co').querySelector('.reading-badge')).toBeNull()
   })
 
   it('a past view says nothing of an end that came after its day', async () => {

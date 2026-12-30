@@ -456,7 +456,7 @@
       "layout": "Leído del diseño de la página (una sangría, un encabezado, una tabla continuada), no de un campo etiquetado — comprueba la declaración.",
       "prose": "Leído de una lista escrita como líneas de texto, no de un campo etiquetado ni de una tabla — comprueba la declaración.",
       "narrative": "Extraído del texto corrido — un nombre, una fecha, una cifra en una frase — la lectura menos segura; comprueba la declaración.",
-      "model": "Un modelo de lenguaje encontró estos datos en la tabla de propiedad de la empresa. Nuestro propio programa los había leído de otra forma o no los había leído. Las cifras son las de la tabla — comprueba la declaración."
+      "model": "Un modelo de lenguaje encontró esto en la declaración de la empresa: una fila de su tabla de propiedad o el día en que alguien deja un cargo. Nuestro propio programa lo había leído de otra forma o no lo había leído. Las cifras y los días son los de la declaración — comprueba la declaración."
     },
     "countedInRead": {
       "table": "un modelo de lenguaje, de las notas de la tabla de propiedad de la empresa",
@@ -910,6 +910,8 @@
     "countedInQuote": "El documento dice",
     "countedInRead": "Leído por",
     "countedInSource": "Documento del que se leyó",
+    "end": "Fin",
+    "endSource": "Fuente de la fecha de fin",
     "dimmed": "Atenuada",
     "ownership": "Propiedad",
     "votingPower": "Poder de voto",

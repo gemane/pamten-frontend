@@ -456,7 +456,7 @@
       "layout": "Read from the page's layout (an indentation, a heading, a continued table), not from a labelled field — check the filing.",
       "prose": "Read from a list written as lines of text, not from a labelled field or a table — check the filing.",
       "narrative": "Picked out of running text — a name, a date, a figure in a sentence — the least certain reading; check the filing.",
-      "model": "A language model found these details in the company's ownership table. Our own reader had read them differently or not at all. The figures are the table's own — check the filing."
+      "model": "A language model found this in the company's filing: a row of its ownership table, or the day on which somebody leaves a post. Our own reader had read it differently or not at all. The figures and days are the filing's own — check the filing."
     },
     "countedInRead": {
       "table": "a language model, from the footnotes of the company's ownership table",
@@ -910,6 +910,8 @@
     "countedInQuote": "Filing says",
     "countedInRead": "Read by",
     "countedInSource": "Filing this was read from",
+    "end": "End",
+    "endSource": "Source of the end date",
     "dimmed": "Dimmed",
     "ownership": "Ownership",
     "votingPower": "Voting power",

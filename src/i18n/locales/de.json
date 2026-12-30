@@ -456,7 +456,7 @@
       "layout": "Aus dem Seitenlayout gelesen (eine Einrückung, eine Überschrift, eine fortgesetzte Tabelle), nicht aus einem beschrifteten Feld — Meldung prüfen.",
       "prose": "Aus einer als Textzeilen geschriebenen Liste gelesen, nicht aus einem beschrifteten Feld oder einer Tabelle — Meldung prüfen.",
       "narrative": "Aus Fließtext herausgelesen — ein Name, ein Datum, eine Zahl in einem Satz — die unsicherste Lesart; Meldung prüfen.",
-      "model": "Ein Sprachmodell hat diese Angaben in der Eigentümertabelle des Unternehmens gefunden. Unser eigenes Programm hatte sie anders oder gar nicht gelesen. Die Zahlen stehen so in der Tabelle — Meldung prüfen."
+      "model": "Ein Sprachmodell hat das in der Meldung des Unternehmens gefunden: eine Zeile der Eigentümertabelle oder den Tag, an dem jemand ein Amt abgibt. Unser eigenes Programm hatte es anders oder gar nicht gelesen. Zahlen und Tage stehen so in der Meldung — Meldung prüfen."
     },
     "countedInRead": {
       "table": "einem Sprachmodell, aus den Fußnoten der Eigentümertabelle des Unternehmens",
@@ -910,6 +910,8 @@
     "countedInQuote": "Wortlaut",
     "countedInRead": "Gelesen von",
     "countedInSource": "Meldung, aus der das gelesen wurde",
+    "end": "Ende",
+    "endSource": "Quelle für das Ende",
     "dimmed": "Abgeblendet",
     "ownership": "Eigentum",
     "votingPower": "Stimmrechte",

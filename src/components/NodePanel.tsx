@@ -64,12 +64,21 @@ export function tenure(role: { since?: string | null; until?: string | null } | 
 
 /** Beside a seat still held: the year its announced end falls in ("until 2027").
  *  Not in a past view, which says nothing about what came after its day. */
-function AnnouncedEnd({ role, asOf }: { role: Tenure | null | undefined; asOf: string | null }) {
+function AnnouncedEnd({ role, asOf }: { role: RoleRelationship | null | undefined; asOf: string | null }) {
   const { t } = useTranslation()
   const end = asOf ? null : announcedEnd(role)
-  return end && <span className="rel-item__year" title={t('timeline.announcedHint')}>
-    {t('timeline.until', { year: end.slice(0, 4) })}
-  </span>
+  return end && <>
+    <span className="rel-item__year" title={t('timeline.announcedHint')}>
+      {t('timeline.until', { year: end.slice(0, 4) })}
+    </span>
+    <EndReadBadge role={role} />
+  </>
+}
+
+/** Beside a seat's end: that a language model read it. The chip next to the
+ *  name (`ReadingBadge rel={role}`) speaks of the seat, which a form stated. */
+function EndReadBadge({ role }: { role: RoleRelationship | null | undefined }) {
+  return <ReadingBadge rel={{ read_by_model: role?.until_read_by_model }} />
 }
 
 /** Most recent first: a career reads backwards from what someone last did.
@@ -983,6 +992,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ReadingBadge rel={p.role} />
               <span className="role-badge role-badge--former">{p.role?.role}</span>
               <span className="rel-item__year">{tenure(p.role, t)}</span>
+              <EndReadBadge role={p.role} />
             </RelRow>
           ))}
         </Section>
@@ -1138,6 +1148,10 @@ interface RelTarget {
   /** A language model found the row in the issuer's ownership table (see
    *  OwnsRelationship.read_by_model). */
   readByModel?: boolean
+  /** The record that says when a seat ends, and whether a language model read
+   *  the day there (see RoleRelationship.until_read_by_model). */
+  endSourceUrl?: string | null
+  endReadByModel?: boolean
   /** These shares are counted in another owner's stake (see
    *  OwnsRelationship.counted_in): that owner's name, whether the total left
    *  this stake out for it (the backend's call), and what the mark rests on. */
@@ -1313,6 +1327,8 @@ function relFromRole(rel: RoleRelationship | undefined, ids: {
     stale: rel?.stale,
     filedDate: rel?.source_date,
     readFrom: rel?.read_from,
+    endSourceUrl: safeHref(rel?.until_source_url),
+    endReadByModel: !!rel?.until_read_by_model,
   }
 }
 
@@ -1547,6 +1563,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.readFrom'),
                    value: t(`trust.readFrom.${rel.readFrom}`) + (rel.readByModel ? ` · ${t('trust.readFrom.model')}` : '') })
   }
+  // … and the same of the seat's end, which another record states.
+  if (rel.endReadByModel) details.push({ label: t('menu.end'), value: t('trust.readFrom.model') })
   // Why the row is dimmed — in the menu too: a touch screen has no hover.
   if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy, wide: true })
   if (contradictWhy) details.push({ label: t('menu.dimmed'), value: contradictWhy, wide: true })
@@ -1580,6 +1598,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       label: linkHost(rel.sourceUrl) ?? t('menu.viewSource'),
       icon: <FiExternalLink size={12} />,
       onSelect: () => window.open(rel.sourceUrl as string, '_blank', 'noopener,noreferrer'),
+    }] : []),
+    // The record that says when a seat ends, where it is not the one that says
+    // who holds it: an 8-K beside a Form 4.
+    ...(rel.endSourceUrl && rel.endSourceUrl !== rel.sourceUrl ? [{
+      key: 'end-source',
+      label: t('menu.endSource'),
+      icon: <FiExternalLink size={12} />,
+      onSelect: () => window.open(rel.endSourceUrl as string, '_blank', 'noopener,noreferrer'),
     }] : []),
     // The filing the "counted in" mark was read from — the issuer's table or
     // the other holder's statement, which need not be this row's own source.

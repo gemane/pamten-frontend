@@ -373,6 +373,10 @@ export interface RoleRelationship {
   /** The record that stated the end, when it is not the one that drew the seat
    *  (an 8-K after a Form 4), or the person's Wikidata item for a death. */
   until_source_url?: string | null
+  /** The language model that read this end out of the company's announcement,
+   *  where our own reader had it differently or not at all. How the seat itself
+   *  was read is `read_from`. */
+  until_read_by_model?: string | null
   /** How many distinct sources assert this relationship (from the claims table),
    *  and their names. 0 + [] means "no claim rows" — edges older than claims —
    *  which is different from unknown, so the backend always sends both. */
