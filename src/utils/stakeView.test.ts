@@ -160,7 +160,7 @@ describe('an estimate across a share merger (findings item 309)', () => {
   const BLACKROCK: OwnsRelationship = {
     stake_percent: 9.5105, ownership_type: 'minority',
     views: { ownership: { pct: 15.0812, basis: 'merger', type: 'minority', merger: PARTS },
-             voting: { pct: 15.0812, basis: 'ownership', type: 'minority' } },
+             voting: { pct: 15.0812, basis: 'ownership', type: 'minority', merger: PARTS } },
   }
 
   it('ownership: the row shows the estimate, rounded, with its parts and the stored number', () => {
@@ -171,16 +171,17 @@ describe('an estimate across a share merger (findings item 309)', () => {
     expect(r.filed_percent).toBe(9.5105)
   })
 
-  it('voting: the number without the parts — the reading is of votes', () => {
+  it('voting: the same number stands for the votes, and is no less an estimate', () => {
     const r = relAsRead(BLACKROCK, 'voting')
-    expect(r.merger).toBeNull()
+    expect(r.stake_percent).toBe(15.08)
     expect(r.stake_basis).toBe('ownership')
+    expect(r.merger).toEqual(PARTS)
   })
 
-  it('a holding without one has none, and parts without the basis are not shown', () => {
+  it('a holding without one has none, nor one whose votes a source states', () => {
     expect(relAsRead(ONE_CLASS, 'ownership').merger).toBeNull()
-    const filed = { ...BLACKROCK, views: { ...BLACKROCK.views!, ownership: { pct: 9.5105, basis: 'filed', type: 'minority' as const, merger: PARTS } } }
-    expect(relAsRead(filed, 'ownership').merger).toBeNull()
+    const stated = { ...BLACKROCK, views: { ...BLACKROCK.views!, voting: { pct: 14.2, basis: 'stated', type: 'minority' as const } } }
+    expect(relAsRead(stated, 'voting').merger).toBeNull()
   })
 
   it('the parts are printed with two decimals', () => {
@@ -195,7 +196,7 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   const RENESAS: OwnsRelationship = {
     stake_percent: 39.9, ownership_type: 'controlling', shares: 18745855,
     views: { ownership: { pct: 39.9, basis: 'filed', type: 'controlling', held: { pct: 31.4516, shares: 16852372 } },
-             voting: { pct: 39.9, basis: 'ownership', type: 'controlling' } },
+             voting: { pct: 39.9, basis: 'ownership', type: 'controlling', held: { pct: 31.4516, shares: 16852372 } } },
   }
 
   it('ownership: the row keeps the filed percentage, the held shares ride along', () => {
@@ -204,8 +205,12 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
     expect(r.held).toEqual({ pct: 31.4516, shares: 16852372 })
   })
 
-  it('voting: nothing of them — the reading is of votes', () => {
-    expect(relAsRead(RENESAS, 'voting').held).toBeNull()
+  // findings item 398: a share nobody has issued casts no vote
+  it('voting: the same where the filed percentage stands for the votes', () => {
+    const r = relAsRead(RENESAS, 'voting')
+    expect([r.stake_percent, r.held]).toEqual([39.9, { pct: 31.4516, shares: 16852372 }])
+    const stated = { ...RENESAS, views: { ...RENESAS.views!, voting: { pct: 33, basis: 'stated', type: 'controlling' as const } } }
+    expect(relAsRead(stated, 'voting').held).toBeNull()
   })
 
   it('a holding without them has none', () => {
@@ -215,10 +220,10 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   it('the summary of the reading says how many holders it added so', () => {
     const profile = { entity: { id: 'w', name: 'Wolfspeed' }, owners: [{ owner: { id: 'r', name: 'Renesas' }, relationship: RENESAS }],
                       ownership: { disclosed_pct: 39.9,
-                                   views: { ownership: { disclosed_pct: 31.4516, held_owners: 1 }, voting: { disclosed_pct: 39.9 } } },
+                                   views: { ownership: { disclosed_pct: 31.4516, held_owners: 1 }, voting: { disclosed_pct: 33, held_owners: 0 } } },
                     } as unknown as FullProfile
     expect(profileAsRead(profile, 'ownership').ownership).toMatchObject({ disclosed_pct: 31.4516, held_owners: 1 })
-    expect(profileAsRead(profile, 'voting').ownership?.held_owners).toBeUndefined()
+    expect(profileAsRead(profile, 'voting').ownership).toMatchObject({ disclosed_pct: 33, held_owners: 0 })
   })
 
   it('is printed with two decimals, "0" for none and "<0.01" for next to nothing', () => {

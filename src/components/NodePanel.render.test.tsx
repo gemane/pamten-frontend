@@ -2203,13 +2203,13 @@ describe("shares counted in another owner's stake", () => {
 
 describe('a holder of both companies of a share merger is shown with an estimate (findings item 309)', () => {
   // MasterBrand after American Woodmark: BlackRock's statement from before the merger reads 9.51 %
-  const masterbrand = (view: 'ownership' | 'voting', mergerOwners?: number) => ({ data: {
+  const masterbrand = (view: 'ownership' | 'voting', mergerOwners?: number, estimated = true) => ({ data: {
     entity: { id: 'm', name: 'MasterBrand', type: 'company' } as Entity,
     subsidiaries: [], executives: [],
     owners: [
       { owner: { id: 'b', name: 'BlackRock, Inc.', type: 'company' },
         relationship: { stake_percent: 15.08, stake_view: view, stake_basis: view === 'ownership' ? 'merger' : 'ownership',
-                        merger: view === 'ownership'
+                        merger: estimated
                           ? { recalculated: 9.5105, target_pct: 15.0, target_name: 'AMERICAN WOODMARK CORP',
                               day: '2026-05-28', source_url: 'https://www.sec.gov/amwd-index.htm' }
                           : null } },
@@ -2219,8 +2219,8 @@ describe('a holder of both companies of a share merger is shown with an estimate
     ownership: { disclosed_pct: 21.57, stake_view: view, merger_owners: mergerOwners },
   } } as never)
 
-  it('marks the row as an estimate and says under the list that the total holds one', async () => {
-    mockProfile.mockResolvedValue(masterbrand('ownership', 1))
+  it.each(['ownership', 'voting'] as const)('marks the row as an estimate and says under the list that the total holds one: %s', async (view) => {
+    mockProfile.mockResolvedValue(masterbrand(view, 1))
     render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
     await screen.findByText('BlackRock, Inc.')
     const badges = screen.getAllByTestId('estimate-badge')
@@ -2245,8 +2245,8 @@ describe('a holder of both companies of a share merger is shown with an estimate
     expect(menu.textContent).toMatch(/9\.51% from its own statement, plus the shares it received for its 15% of AMERICAN WOODMARK CORP/)
   })
 
-  it('says nothing in the voting reading, nor without such a holder', async () => {
-    mockProfile.mockResolvedValue(masterbrand('voting', 1))
+  it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
+    mockProfile.mockResolvedValue(masterbrand(view, 0, false))
     render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
     await screen.findByText('BlackRock, Inc.')
     expect(screen.queryByTestId('estimate-badge')).toBeNull()
@@ -2256,24 +2256,24 @@ describe('a holder of both companies of a share merger is shown with an estimate
 
 describe('a holder shown as filed and added as held (findings item 253)', () => {
   // Wolfspeed: Renesas files 39.9 %, of which it holds 31.45 %; CSS files 5.91 %, nearly all of it notes
-  const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {
+  const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {     // none given: nobody split a count
     entity: { id: 'w', name: 'Wolfspeed', type: 'company' } as Entity,
     subsidiaries: [], executives: [],
     owners: [
       { owner: { id: 'r', name: 'Renesas Electronics America', type: 'company' },
         relationship: { stake_percent: 39.9, stake_view: view, stake_basis: 'filed', shares: 18745855,
-                        held: view === 'ownership' ? { pct: 31.4516, shares: 16852372 } : null } },
+                        held: heldOwners ? { pct: 31.4516, shares: 16852372 } : null } },
       { owner: { id: 'c', name: 'CSS LLC', type: 'company' },
         relationship: { stake_percent: 5.91, stake_view: view, stake_basis: 'filed',
-                        held: view === 'ownership' ? { pct: 0.0001, shares: 50 } : null } },
+                        held: heldOwners ? { pct: 0.0001, shares: 50 } : null } },
       { owner: { id: 't', name: 'T. Rowe Price', type: 'company' },
         relationship: { stake_percent: 11.38, stake_view: view, stake_basis: 'filed' } },
     ],
     ownership: { disclosed_pct: 42.83, stake_view: view, held_owners: heldOwners },
   } } as never)
 
-  it('says on the row what is held, and under the list why the total is lower', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+  it.each(['ownership', 'voting'] as const)('says on the row what is held, and under the list why the total is lower: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view, 2))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     await screen.findByText('Renesas Electronics America')
     const badges = screen.getAllByTestId('held-badge')
@@ -2282,8 +2282,8 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     expect(screen.getByTestId('held-note').textContent).toMatch(/^2 holders are added with the shares they hold/)
   })
 
-  it('puts the count behind it in the row menu', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+  it.each(['ownership', 'voting'] as const)('puts the count behind it in the row menu: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view, 2))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     const name = await screen.findByText('Renesas Electronics America')
     const row = name.closest('.rel-row') as HTMLElement
@@ -2293,8 +2293,8 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares/)
   })
 
-  it('says nothing in the voting reading, nor without such a holder', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('voting'))
+  it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     await screen.findByText('Renesas Electronics America')
     expect(screen.queryByTestId('held-badge')).toBeNull()

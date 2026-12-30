@@ -1479,7 +1479,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   }
   // Of the filed percentage, what the holder holds today: the rest are shares
   // it may still receive, which the filing counts and the total does not.
-  if (rel.held && rel.stakeView !== 'voting') {
+  if (rel.held) {
     details.push({ label: t('menu.held'), wide: true,
                    value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
   }
@@ -2181,13 +2181,13 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             </div>
           )}
           {/* Why the total is lower than the rows add up to. */}
-          {ownership?.stake_view !== 'voting' && (ownership?.held_owners ?? 0) > 0 && (
+          {(ownership?.held_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="held-note">
               {t('panel.heldNote', { count: ownership?.held_owners })}
             </div>
           )}
           {/* Why the total holds a number no filing states. */}
-          {ownership?.stake_view !== 'voting' && (ownership?.merger_owners ?? 0) > 0 && (
+          {(ownership?.merger_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="estimate-note">
               {t('panel.estimateNote', { count: ownership?.merger_owners })}
             </div>
