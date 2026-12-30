@@ -11,7 +11,7 @@
   <span class="lang"><a href="/legal/privacy.de.html">Deutsch</a></span>
   <a class="home" href="/">Owlgraph</a>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 29 December 2026</p>
+  <p class="updated">Last updated: 30 December 2026</p>
 </header>
 <main>
 <p>Owlgraph maps who owns and controls companies, using public registers. This policy
@@ -156,8 +156,9 @@ to tell you this proactively, which is what this part does.</p>
   <tr>
     <td><strong>US SEC EDGAR</strong></td>
     <td>Names of officers, directors and insiders disclosed in company filings — including the
-        officers and directors a private company names in its Regulation D notice, and the persons
-        a large shareholder's ownership statement (Schedule 13D/G) names as filing it together —
+        officers and directors a private company names in its Regulation D notice, the people who
+        report as large shareholders (Schedule 13D/G) and those the statement names as filing it
+        together, and the people who file as investment managers in their own name (Form 13F) —
         and their roles and disclosed holdings</td>
   </tr>
   <tr>
@@ -207,14 +208,16 @@ not sell it, and we do not send it to advertisers or data brokers.</p>
 
 <p class="note"><strong>A language model reads some filings for us, outside the EU.</strong> Some
 passages in the US register, SEC EDGAR, are hard for a program to read: the table of a company's
-owners with its footnotes, and what large shareholders, directors and officers state about their
-shares. We have such passages read by Claude, a language model of the company Anthropic, and they
-can name you. The model says, for example, which lines of a table report the same shares. Our own
-program then checks every quotation and every figure of the answer against the filing, and throws
-away what does not stand there. The model is asked while we prepare the data, never while somebody
-uses the app, and only about text the SEC has already published. Anthropic deletes that text within
-30 days, later only to look into misuse or where a law requires it, and may not train its models on
-it.</p>
+owners with its footnotes, what large shareholders, directors and officers state about their
+shares, and a company's announcement of who leaves which post. We have such passages read by
+Claude, a language model of the company Anthropic, and they can name you. The model says, for
+example, which lines of a table report the same shares, or on which day somebody leaves. Our own
+program then checks every quotation, figure and date of the answer against the filing, and throws
+away what does not stand there. An announcement can also say why somebody leaves. We do not take the
+reason over, and our program holds back a text in which it finds something about a person's health.
+The model is asked while we prepare the data, never while somebody uses the app, and only about text
+the SEC has already published. Anthropic deletes that text within 30 days, later only to look into
+misuse or where a law requires it, and may not train its models on it.</p>
 
 <h3>How long we keep it</h3>
 <p>For as long as the source register publishes it and the record remains relevant to understanding

@@ -192,6 +192,23 @@ describe('what the notice says about who else gets to see the data', () => {
     })
   }
 
+  it.each([
+    ['English', privacyEn, [/table of a company's owners with its footnotes/, /state about their shares/, /who leaves which post/]],
+    ['German', privacyDe, [/Tabelle mit den Eigentümern eines Unternehmens samt Fußnoten/, /zu ihren Aktien machen/, /wer welches Amt abgibt/]],
+  ] as const)('names every kind of passage the model gets, in %s', (_, page, passages) => {
+    const note = new DOMParser().parseFromString(page, 'text/html').querySelector('#recipients ~ p.note')!.textContent!.replace(/\s+/g, ' ')
+    for (const passage of passages) expect(note).toMatch(passage)
+  })
+
+  it.each([
+    ['English', privacyEn, [/officers, directors and insiders/, /Regulation D/, /report as large shareholders \(Schedule 13D\/G\)/, /investment managers in their own name \(Form 13F\)/]],
+    ['German', privacyDe, [/Führungskräften und Insidern/, /Regulation-D-Meldung/, /als Großaktionäre melden \(Schedule 13D\/G\)/, /Vermögensverwalter im eigenen Namen melden \(Form 13F\)/]],
+  ] as const)('names every kind of filing a person is taken from, in %s', (_, page, filings) => {
+    const rows = [...new DOMParser().parseFromString(page, 'text/html').querySelectorAll('tr')]
+    const taken = rows.find(row => row.querySelector('td')?.textContent === 'US SEC EDGAR')!.textContent!.replace(/\s+/g, ' ')
+    for (const filing of filings) expect(taken).toMatch(filing)
+  })
+
   it('lists the same services in both languages', () => {
     const names = (page: string) => services(page).map(([provider]) => provider.split(/[ (,]/)[0])
     expect(names(privacyDe)).toEqual(names(privacyEn))

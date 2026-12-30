@@ -11,7 +11,7 @@
   <span class="lang"><a href="/legal/privacy.html">English</a></span>
   <a class="home" href="/">Owlgraph</a>
   <h1>Datenschutzerklärung</h1>
-  <p class="updated">Zuletzt aktualisiert: 29. Dezember 2026</p>
+  <p class="updated">Zuletzt aktualisiert: 30. Dezember 2026</p>
 </header>
 <main>
 <p>Owlgraph macht sichtbar, wem Unternehmen gehören und wer sie kontrolliert — auf Basis
@@ -158,9 +158,10 @@ geschieht hier.</p>
     <td><strong>US SEC EDGAR</strong></td>
     <td>Namen von Organmitgliedern, Führungskräften und Insidern aus Unternehmensmeldungen —
         einschließlich der Organmitglieder, die ein nicht börsennotiertes Unternehmen in seiner
-        Regulation-D-Meldung nennt, und der Personen, die die Beteiligungsmeldung eines
-        Großaktionärs (Schedule 13D/G) als gemeinsam Meldende nennt — sowie deren Funktionen und
-        offengelegte Beteiligungen</td>
+        Regulation-D-Meldung nennt, der Personen, die sich als Großaktionäre melden
+        (Schedule 13D/G), und jener, die eine solche Meldung als gemeinsam Meldende nennt, sowie
+        der Personen, die als Vermögensverwalter im eigenen Namen melden (Form 13F) — sowie deren
+        Funktionen und offengelegte Beteiligungen</td>
   </tr>
   <tr>
     <td><strong>Wikidata</strong></td>
@@ -211,13 +212,16 @@ Datenhändler.</p>
 
 <p class="note"><strong>Ein Sprachmodell liest für uns einige Meldungen, außerhalb der EU.</strong>
 Manche Stellen im US-Register SEC EDGAR sind für ein Programm schwer zu lesen: die Tabelle mit den
-Eigentümern eines Unternehmens samt Fußnoten und die Angaben, die Großaktionäre, Organmitglieder und
-Führungskräfte zu ihren Aktien machen. Solche Auszüge lassen wir von Claude lesen, einem
-Sprachmodell des Unternehmens Anthropic, und darin können Sie genannt sein. Das Modell sagt zum
-Beispiel, welche Zeilen einer Tabelle dieselben Aktien nennen. Unser eigenes Programm prüft danach
-jedes Zitat und jede Zahl der Antwort an der Meldung und verwirft, was dort nicht steht. Gefragt
-wird das Modell, wenn wir die Daten aufbereiten, nie während jemand die App benutzt, und nur zu
-Text, den die US-Börsenaufsicht SEC bereits veröffentlicht hat. Anthropic löscht diesen Text
+Eigentümern eines Unternehmens samt Fußnoten, die Angaben, die Großaktionäre, Organmitglieder und
+Führungskräfte zu ihren Aktien machen, und die Mitteilung eines Unternehmens, wer welches Amt
+abgibt. Solche Auszüge lassen wir von Claude lesen, einem Sprachmodell des Unternehmens Anthropic,
+und darin können Sie genannt sein. Das Modell sagt zum Beispiel, welche Zeilen einer Tabelle
+dieselben Aktien nennen oder an welchem Tag jemand ausscheidet. Unser eigenes Programm prüft danach
+jedes Zitat, jede Zahl und jedes Datum der Antwort an der Meldung und verwirft, was dort nicht
+steht. Eine Mitteilung kann auch sagen, warum jemand ausscheidet. Den Grund übernehmen wir nicht,
+und einen Text, in dem unser Programm etwas über die Gesundheit einer Person findet, hält es zurück.
+Gefragt wird das Modell, wenn wir die Daten aufbereiten, nie während jemand die App benutzt, und nur
+zu Text, den die US-Börsenaufsicht SEC bereits veröffentlicht hat. Anthropic löscht diesen Text
 innerhalb von 30 Tagen, später nur zur Prüfung eines Missbrauchs oder wenn ein Gesetz es verlangt,
 und darf seine Modelle nicht damit trainieren.</p>
 
