@@ -192,6 +192,14 @@ describe('what the notice says about who else gets to see the data', () => {
     })
   }
 
+  it.each([
+    ['English', privacyEn, [/table of a company's owners with its footnotes/, /state about their shares/, /who leaves which post/]],
+    ['German', privacyDe, [/Tabelle mit den Eigentümern eines Unternehmens samt Fußnoten/, /zu ihren Aktien machen/, /wer welches Amt abgibt/]],
+  ] as const)('names every kind of passage the model gets, in %s', (_, page, passages) => {
+    const note = new DOMParser().parseFromString(page, 'text/html').querySelector('#recipients ~ p.note')!.textContent!.replace(/\s+/g, ' ')
+    for (const passage of passages) expect(note).toMatch(passage)
+  })
+
   it('lists the same services in both languages', () => {
     const names = (page: string) => services(page).map(([provider]) => provider.split(/[ (,]/)[0])
     expect(names(privacyDe)).toEqual(names(privacyEn))
