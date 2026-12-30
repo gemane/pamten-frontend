@@ -188,8 +188,8 @@ the words of a note with the mouse and let go beside the dialog lost the note.
   mouse and for a finger: the graph keeps a touch for itself, and no `mousedown` follows. The
   search's list, which knew the mouse only, stayed open over the graph on a phone.
 - **What must stay usable over a dialog stands beside `#root`** (a portal into the body):
-  `Toast` and `UpdateGate`. "Your address is verified" comes together with the sign-in
-  dialog. This is also why it is not the browser's own `<dialog>`: that one lies over
+  `Toast` and `UpdateGate`. What a refresh has brought is said when it ends, and a dialog may
+  be open by then. This is also why it is not the browser's own `<dialog>`: that one lies over
   everything, whatever its `z-index`, and switches everything else off.
 - **Open a dialog beside the row it is about, not in it.** React hands what happens in a
   dialog on to the components it was opened from. `Modal` keeps the click to itself, but a

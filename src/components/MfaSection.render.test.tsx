@@ -23,10 +23,43 @@ describe('whether two-factor is on', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('says so when setting it up fails, instead of nothing', async () => {
-    vi.mocked(authMfaSetup).mockReset().mockRejectedValue(new Error('down'))
+})
+
+describe('setting two-factor up', () => {
+  const start = async () => {
     render(<MfaSection />)
     await userEvent.click(await screen.findByRole('button', { name: /enable two-factor/i }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong. Try again.')
+    expect(authMfaSetup).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await userEvent.type(screen.getByLabelText('Confirm with your password'), 'longenoughpw')
+  }
+  beforeEach(() => {
+    vi.mocked(authMfaSetup).mockReset().mockResolvedValue({ data: { secret: 'JBSWY3DPEHPK3PXP', otpauth_uri: 'otpauth://totp/x' } } as never)
+  })
+
+  it('asks for the password before it shows the code to scan', async () => {
+    await start()
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('JBSWY3DPEHPK3PXP')).toBeInTheDocument()
+    expect(authMfaSetup).toHaveBeenCalledWith('longenoughpw')
+    expect(screen.queryByLabelText('Confirm with your password')).toBeNull()
+  })
+
+  it.each([
+    [{ response: { data: { detail: 'Password is incorrect' } } }, 'Password is incorrect'],
+    [new Error('down'), 'Something went wrong. Try again.'],
+  ])('says so when it fails, instead of nothing', async (failure, said) => {
+    vi.mocked(authMfaSetup).mockRejectedValue(failure)
+    await start()
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(said)
+    expect(screen.getByLabelText('Confirm with your password')).toHaveValue('longenoughpw')
+  })
+
+  it('forgets the password when it is broken off', async () => {
+    await start()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(await screen.findByRole('button', { name: /enable two-factor/i }))
+    expect(screen.getByLabelText('Confirm with your password')).toHaveValue('')
   })
 })

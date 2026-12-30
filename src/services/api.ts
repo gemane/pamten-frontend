@@ -462,8 +462,9 @@ export const authMfaVerify = (mfa_token: string, code: string): Promise<AxiosRes
 export const authMfaStatus = (): Promise<AxiosResponse<{ mfa_enabled: boolean }>> =>
   client.get('/auth/mfa/status')
 
-export const authMfaSetup = (): Promise<AxiosResponse<{ secret: string; otpauth_uri: string }>> =>
-  client.post('/auth/mfa/setup')
+// The password as well: an open session is not enough to choose who gets into the account.
+export const authMfaSetup = (password: string): Promise<AxiosResponse<{ secret: string; otpauth_uri: string }>> =>
+  client.post('/auth/mfa/setup', { password })
 
 export const authMfaEnable = (code: string): Promise<AxiosResponse<{ enabled: boolean; recovery_codes: string[] }>> =>
   client.post('/auth/mfa/enable', { code })
@@ -471,8 +472,9 @@ export const authMfaEnable = (code: string): Promise<AxiosResponse<{ enabled: bo
 export const authMfaDisable = (code: string): Promise<AxiosResponse<{ enabled: boolean }>> =>
   client.post('/auth/mfa/disable', { code })
 
-export const authVerifyEmail = (token: string): Promise<AxiosResponse<{ message: string; email?: string }>> =>
-  client.post('/auth/verify-email', { token })
+// The link shows who reads the mailbox, the password who registered: it takes both.
+export const authVerifyEmail = (token: string, password: string): Promise<AxiosResponse<{ message: string; email: string }>> =>
+  client.post('/auth/verify-email', { token, password })
 
 export const authResendVerification = (email: string): Promise<AxiosResponse<{ message: string }>> =>
   client.post('/auth/resend-verification', { email })

@@ -4,14 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import Modal from './Modal'
 import { DoneNote, ErrorNote } from './Notes'
-import { authResendVerification, authForgotPassword, authResetPassword } from '../services/api'
+import { authResendVerification, authForgotPassword, authResetPassword, authVerifyEmail } from '../services/api'
 
-type Mode = 'login' | 'register' | 'forgot' | 'reset' | 'mfa'
+type Mode = 'login' | 'register' | 'forgot' | 'reset' | 'verify' | 'mfa'
 
 interface AuthModalProps {
   onClose: () => void
   initialMode?: Mode
-  resetToken?: string
+  /** What the link of a mail carries, for the modes `verify` and `reset`. */
+  linkToken?: string
 }
 
 // `detail` is a string for most errors but an object ({code, message}) for the
@@ -26,7 +27,7 @@ export function extractError(err: unknown, fallback: string): { text: string; co
   return { text: fallback }
 }
 
-export default function AuthModal({ onClose, initialMode = 'login', resetToken }: AuthModalProps) {
+export default function AuthModal({ onClose, initialMode = 'login', linkToken = '' }: AuthModalProps) {
   const { t } = useTranslation()
   const { login, verifyMfa, register } = useAuth()
   const [mode,       setMode]       = useState<Mode>(initialMode)
@@ -54,14 +55,21 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
     } finally { setLoading(false) }
   }
 
+  const signIn = async (address: string) => {
+    const { mfaRequired, mfaToken: tok } = await login(address, password)
+    if (mfaRequired) { setMfaToken(tok || ''); setMode('mfa') }
+    else onClose()
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null); setInfo(null); setUnverified(false); setLoading(true)
     try {
       if (mode === 'login') {
-        const { mfaRequired, mfaToken: tok } = await login(email, password)
-        if (mfaRequired) { setMfaToken(tok || ''); setMode('mfa') }
-        else onClose()
+        await signIn(email)
+      } else if (mode === 'verify') {
+        const { data } = await authVerifyEmail(linkToken, password)
+        await signIn(data.email)
       } else if (mode === 'mfa') {
         await verifyMfa(mfaToken, code); onClose()
       } else if (mode === 'register') {
@@ -71,23 +79,27 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
       } else if (mode === 'forgot') {
         await authForgotPassword(email); setInfo(t('auth.resetSent'))
       } else if (mode === 'reset') {
-        await authResetPassword(resetToken || '', password); setInfo(t('auth.resetDone'))
+        await authResetPassword(linkToken, password); setInfo(t('auth.resetDone'))
       }
     } catch (err) {
       const { text, code } = extractError(err, t('auth.genericError'))
+      const status = (err as { response?: { status?: number } }).response?.status
       if (code === 'email_not_verified') { setUnverified(true); setError(t('auth.unverified')) }
+      else if (mode === 'verify' && status === 400) setError(t('auth.verifyFail'))
+      else if (mode === 'verify' && status === 401) setError(t('auth.wrongPassword'))
       else setError(text)
     } finally { setLoading(false) }
   }
 
   const showTabs   = mode === 'login' || mode === 'register'
   const needsEmail = mode === 'login' || mode === 'register' || mode === 'forgot'
-  const needsPw    = mode === 'login' || mode === 'register' || mode === 'reset'
+  const needsPw    = mode === 'login' || mode === 'register' || mode === 'reset' || mode === 'verify'
   const needsCode  = mode === 'mfa'
 
   const title =
     mode === 'forgot' ? t('auth.forgotTitle')
     : mode === 'reset' ? t('auth.resetTitle')
+    : mode === 'verify' ? t('auth.verifyTitle')
     : mode === 'mfa'   ? t('auth.mfaTitle')
     : mode === 'login' ? t('auth.signIn') : t('auth.createAccount')
 
@@ -146,6 +158,7 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
 
           {needsPw && (
             <>
+              {mode === 'verify' && <p className="modal__note">{t('auth.verifyPrompt')}</p>}
               <label className="modal__label" htmlFor="auth-password">
                 {mode === 'reset' ? t('auth.newPassword') : t('auth.password')}
               </label>
@@ -153,11 +166,11 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
                 id="auth-password"
                 className="modal__input"
                 type="password"
-                placeholder={mode === 'login' ? '••••••••' : t('auth.passwordPlaceholderRegister')}
+                placeholder={mode === 'login' || mode === 'verify' ? '••••••••' : t('auth.passwordPlaceholderRegister')}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 required
-                autoFocus={mode === 'reset'}
+                autoFocus={mode === 'reset' || mode === 'verify'}
               />
             </>
           )}
@@ -189,7 +202,7 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
             </button>
           )}
 
-          {mode === 'login' && (
+          {(mode === 'login' || mode === 'verify') && (
             <button type="button" className="modal__linkbtn modal__linkbtn--muted"
                     onClick={() => switchMode('forgot')}>
               {t('auth.forgotPassword')}
@@ -206,11 +219,12 @@ export default function AuthModal({ onClose, initialMode = 'login', resetToken }
               : mode === 'login'   ? t('auth.signIn')
               : mode === 'register'? t('auth.createAccount')
               : mode === 'forgot'  ? t('auth.forgotSubmit')
+              : mode === 'verify'  ? t('auth.verifySubmit')
               : mode === 'mfa'     ? t('auth.mfaSubmit')
               : t('auth.resetSubmit')}
           </button>
 
-          {(mode === 'forgot' || mode === 'reset' || mode === 'mfa') && (
+          {(mode === 'forgot' || mode === 'reset' || mode === 'verify' || mode === 'mfa') && (
             <button type="button" className="modal__linkbtn modal__linkbtn--muted"
                     onClick={() => switchMode('login')}>
               {t('auth.backToLogin')}
