@@ -397,24 +397,6 @@
     "saving": "Wird gespeichert…",
     "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   },
-  "csv": {
-    "name": "Name",
-    "type": "Typ",
-    "subtype": "Untertyp",
-    "country": "Land",
-    "founded": "Gegründet",
-    "revenue": "Umsatz (USD)",
-    "employees": "Mitarbeiter",
-    "from": "Von",
-    "to": "Nach",
-    "relationship": "Beziehung",
-    "ownershipType": "Eigentumsart",
-    "stakePct": "Anteil %",
-    "votingPct": "Stimmrecht %",
-    "relOwnership": "Eigentümerschaft",
-    "relVoting": "Stimmrecht",
-    "relRole": "Rolle"
-  },
   "ownershipType": {
     "full": "Vollständig",
     "majority": "Mehrheit",

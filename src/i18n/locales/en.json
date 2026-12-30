@@ -397,24 +397,6 @@
     "saving": "Saving…",
     "error": "Couldn't save. Please try again."
   },
-  "csv": {
-    "name": "Name",
-    "type": "Type",
-    "subtype": "Sub-type",
-    "country": "Country",
-    "founded": "Founded",
-    "revenue": "Revenue (USD)",
-    "employees": "Employees",
-    "from": "From",
-    "to": "To",
-    "relationship": "Relationship",
-    "ownershipType": "Ownership type",
-    "stakePct": "Stake %",
-    "votingPct": "Voting power %",
-    "relOwnership": "Ownership",
-    "relVoting": "Voting power",
-    "relRole": "Role"
-  },
   "ownershipType": {
     "full": "Full",
     "majority": "Majority",

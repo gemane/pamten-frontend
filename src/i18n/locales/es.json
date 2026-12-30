@@ -397,24 +397,6 @@
     "saving": "Guardando…",
     "error": "No se pudo guardar. Inténtalo de nuevo."
   },
-  "csv": {
-    "name": "Nombre",
-    "type": "Tipo",
-    "subtype": "Subtipo",
-    "country": "País",
-    "founded": "Fundada",
-    "revenue": "Ingresos (USD)",
-    "employees": "Empleados",
-    "from": "De",
-    "to": "A",
-    "relationship": "Relación",
-    "ownershipType": "Tipo de propiedad",
-    "stakePct": "Participación %",
-    "votingPct": "Poder de voto %",
-    "relOwnership": "Propiedad",
-    "relVoting": "Poder de voto",
-    "relRole": "Rol"
-  },
   "ownershipType": {
     "full": "Total",
     "majority": "Mayoría",

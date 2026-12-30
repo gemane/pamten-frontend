@@ -3,7 +3,7 @@ import { safeHref } from '../utils/safeHref'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiDollarSign, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
+import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiBarChart2, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getStakeHistory, type MediaImage } from '../services/api'
 import ImageCredit, { useMediaImage } from './ImageCredit'
 import ImageZoom from './ImageZoom'
@@ -28,6 +28,7 @@ import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
 import { byStakeDesc } from '../utils/ordering'
 import { formatDate } from '../utils/dates'
+import { employeesText, revenueText } from '../utils/figures'
 import { coFilersOf, coFilersText } from '../utils/coFilers'
 import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
@@ -1899,16 +1900,6 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   // controls — the sections hold the right things, only their titles would lie.
   const isGroup = entity.type === 'voting_group'
 
-  const fmt = (n: number) =>
-    n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(0)}M` : `$${n}`
-
-  // Employee count: grouped digits, with the as-of year when known
-  // (e.g. "228,000 (2024)").
-  const employeeText = entity.employees != null
-    ? entity.employees.toLocaleString(i18n.language) +
-      (entity.employees_as_of ? ` (${entity.employees_as_of})` : '')
-    : null
-
   // HQ location comes from the entity itself. It used to prefer a linked
   // Location node and fall back to these; the node is gone, so the fallback is
   // now the only path — one place the address lives, one place to keep right.
@@ -1975,8 +1966,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           <MetaRow icon={FiMapPin} label={t('panel.registeredIn')} value={subdivision} />
         )}
         <MetaRow icon={FiCalendar}   label={t('panel.founded')}  value={entity.founded} />
-        <MetaRow icon={FiDollarSign} label={t('panel.revenue')}  value={entity.revenue != null ? fmt(entity.revenue) : null} />
-        <MetaRow icon={FiUsers}      label={t('panel.employees')} value={employeeText} />
+        <MetaRow icon={FiBarChart2}  label={t('panel.revenue')}  value={revenueText(entity, i18n.language)} />
+        <MetaRow icon={FiUsers}      label={t('panel.employees')} value={employeesText(entity, i18n.language)} />
         {hqList.length > 0 && <MetaRow icon={FiMapPin} label={hqList.length > 1 ? t('panel.headquarters') : t('panel.hq')} value={hqList.join(' · ')} />}
         {address && address !== hqText && (
           <MetaRow icon={FiMapPin} label={t('panel.address')} value={address} />

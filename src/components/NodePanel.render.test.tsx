@@ -358,6 +358,25 @@ describe('NodePanel HQ from the entity itself', () => {
 // carries the distinction for anyone who cannot separate the person-green from
 // the government-red.
 
+describe('what a company takes in a year', () => {
+  const shown = async (facts: Record<string, unknown>) => {
+    const p = profile('co', 'Sample Works')
+    mockProfile.mockResolvedValue({ data: { ...p, entity: { ...p.entity, founded: 1969, ...facts } } } as never)
+    const { container } = render(<NodePanel node={entityNode('co', 'Sample Works')} refreshKey={0} />)
+    await screen.findByText('1969')
+    return [...container.querySelectorAll('.meta-row')].map(row => row.textContent).filter(line => /^(Rev|Emp)/.test(line!))
+  }
+
+  it('stands in its own currency, with its year (backend findings item 477)', async () => {
+    expect(await shown({ revenue: 333605900000000, revenue_currency: 'KRW', revenue_as_of: 2025, employees: 262647, employees_as_of: 2024 }))
+      .toEqual(['Revenue₩333.6T (2025)', 'Employees262,647 (2024)'])
+  })
+
+  it('is left out where the currency is not known', async () => {
+    expect(await shown({ revenue: 333605900000000, employees: 12 })).toEqual(['Employees12'])
+  })
+})
+
 describe('NodePanel type markers', () => {
   const withOwners = (owners: unknown[]): FullProfile => ({
     entity: { id: 'e1', name: 'Acme Corp', type: 'company' } as Entity,

@@ -31,7 +31,9 @@ export interface Entity {
   kind?: 'voting_pact' | 'joint_filing'
   country?: string
   founded?: number          // the year the business began — Wikidata's; a register never writes it
-  revenue?: number
+  revenue?: number          // the newest its Wikidata item states; what stands on the page is utils/figures
+  revenue_currency?: string  // ISO 4217
+  revenue_as_of?: number     // the year
   employees?: number
   employees_as_of?: number
   description?: string
