@@ -101,6 +101,16 @@ export const COUNTRY_NAMES: Record<string, string> = {
   ZA:'South Africa', ZM:'Zambia', ZW:'Zimbabwe',
 }
 
+// States of the past, by the code they had: where somebody was born, or whose
+// citizen a source says they were. `Intl` names the state that came after
+// ("Russia" for SU), which is another thing to say of a person. Not among
+// COUNTRY_NAMES: no company is registered there, and the map has none of them.
+const FORMER_STATES: Record<string, Record<string, string>> = {
+  DD: { en: 'East Germany', de: 'DDR', es: 'Alemania Oriental' },
+  SU: { en: 'Soviet Union', de: 'Sowjetunion', es: 'Unión Soviética' },
+  YU: { en: 'Yugoslavia', de: 'Jugoslawien', es: 'Yugoslavia' },
+}
+
 // Localized region names via the built-in Intl.DisplayNames, cached per
 // locale (constructing one per render would be wasteful in list loops).
 const displayNamesCache = new Map<string, Intl.DisplayNames | null>()
@@ -121,6 +131,8 @@ function displayNames(locale: string): Intl.DisplayNames | null {
 // like XI/XK that Intl doesn't name); non-code values pass through unchanged.
 export function countryName(country: string, locale?: string): string {
   const code = country.toUpperCase()
+  const former = FORMER_STATES[code]
+  if (former) return former[(locale ?? 'en').slice(0, 2)] ?? former.en
   if (code.length !== 2 || COUNTRY_NAMES[code] === undefined) {
     return COUNTRY_NAMES[country] || country
   }
