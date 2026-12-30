@@ -31,7 +31,9 @@ export interface Entity {
   kind?: 'voting_pact' | 'joint_filing'
   country?: string
   founded?: number          // the year the business began — Wikidata's; a register never writes it
-  revenue?: number
+  revenue?: number          // the newest its Wikidata item states; what stands on the page is utils/figures
+  revenue_currency?: string  // ISO 4217
+  revenue_as_of?: number     // the year
   employees?: number
   employees_as_of?: number
   description?: string
@@ -220,6 +222,10 @@ export interface OwnsRelationship {
    *  no stake, and no share of the votes where the company has several
    *  classes. See utils/stakeView.classPart. */
   bloc_percent?: number | null
+  /** What the 13D/G statement itself says, beside a `stake_percent` (a filing
+   *  group: a `bloc_percent`) that is its share count over a NEWER total of the
+   *  class, the one of `denominator_date`. See utils/stakeView.asStated. */
+  filed_stake_percent?: number | null
   ownership_type?: OwnershipType | null
   /** The holding as a share of the WHOLE company, where the company has
    *  several classes of shares — the holder's count over every ordinary share
@@ -237,11 +243,10 @@ export interface OwnsRelationship {
    *  `filed_*` keep what the source stated, `other_*` the other reading. */
   stake_view?: 'ownership' | 'voting'
   stake_basis?: string | null
-  /** The held shares of the ownership reading (`StakeReading.held`); never
-   *  set in the voting reading. */
+  /** The held shares of the reading (`StakeReading.held`). */
   held?: HeldShares | null
-  /** What an estimate across a share merger stands on (`StakeReading.merger`);
-   *  set in the ownership reading only, where `stake_percent` IS the estimate. */
+  /** What an estimate across a share merger stands on (`StakeReading.merger`),
+   *  where `stake_percent` IS the estimate. */
   merger?: MergerEstimate | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
@@ -373,6 +378,10 @@ export interface RoleRelationship {
   /** The record that stated the end, when it is not the one that drew the seat
    *  (an 8-K after a Form 4), or the person's Wikidata item for a death. */
   until_source_url?: string | null
+  /** The language model that read this end out of the company's announcement,
+   *  where our own reader had it differently or not at all. How the seat itself
+   *  was read is `read_from`. */
+  until_read_by_model?: string | null
   /** How many distinct sources assert this relationship (from the claims table),
    *  and their names. 0 + [] means "no claim rows" — edges older than claims —
    *  which is different from unknown, so the backend always sends both. */
@@ -397,14 +406,16 @@ interface StakeReading {
   pct: number | null
   basis: string | null
   type: OwnershipType | null
-  /** Ownership reading only: of a 13D/G's count, the shares the holder HOLDS —
-   *  without the warrants, options and notes its filed percentage counts as
-   *  well (findings item 253). `pct` above stays the filed figure; the sum of
-   *  the reading takes these. `pct` here is null for a part too small for one. */
+  /** Of a 13D/G's count, the shares the holder HOLDS — without the warrants,
+   *  options and notes its filed percentage counts as well (findings item 253).
+   *  `pct` above stays the filed figure; the sum of the reading takes these.
+   *  `pct` here is null for a part too small for one. In the voting reading
+   *  where that figure stands for the votes (`basis: 'ownership'`). */
   held?: HeldShares | null
-  /** Ownership reading only, with `basis: 'merger'`: `pct` above is an
-   *  ESTIMATE for a holder of both companies of a share merger whose statement
-   *  is from before the closing (findings item 309) — this is what it stands on. */
+  /** `pct` above is an ESTIMATE for a holder of both companies of a share
+   *  merger whose statement is from before the closing (findings item 309) —
+   *  this is what it stands on. `basis: 'merger'` in the ownership reading,
+   *  `'ownership'` in the voting one where the estimate stands for the votes. */
   merger?: MergerEstimate | null
 }
 
@@ -493,11 +504,11 @@ interface OwnershipSummary {
   disclosed_pct?: number | null   // sum of disclosed stakes
   free_float_pct?: number | null  // 100 − disclosed, when every owner's stake is known
   unknown_owners?: number         // owners with an unknown %
-  /** Ownership reading: the holders the sum counts with the shares they hold
-   *  rather than their filed percentage (`StakeReading.held`). */
+  /** The holders the reading's sum counts with the shares they hold rather
+   *  than their filed percentage (`StakeReading.held`). */
   held_owners?: number
-  /** Ownership reading: the holders the sum counts with an estimate across a
-   *  share merger (`StakeReading.merger`). */
+  /** The holders the reading's sum counts with an estimate across a share
+   *  merger (`StakeReading.merger`). */
   merger_owners?: number
   /** Holders of another security than the company's shares
    *  (`OwnsRelationship.security_kind`): listed, in no figure here. */

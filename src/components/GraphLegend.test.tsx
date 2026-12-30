@@ -55,4 +55,11 @@ describe('GraphLegend: the key on the canvas', () => {
     await userEvent.click(document.body)
     expect(page.querySelector('.graph-legend__panel')).toBeNull()
   })
+
+  it('closes on Escape as well, and its button has the focus (backend findings item 435)', async () => {
+    const page = await legend()
+    await userEvent.keyboard('{Escape}')
+    expect(page.querySelector('.graph-legend__panel')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Legend' })).toHaveFocus()
+  })
 })

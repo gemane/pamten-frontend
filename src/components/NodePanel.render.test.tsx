@@ -91,6 +91,42 @@ describe('an officer whose departure is announced', () => {
     expect(row('Yamini Rangan').querySelector('.rel-item__year')).toBeNull()
     expect(row('Gone Meanwhile').querySelector('.rel-item__year')).toBeNull()
   })
+
+  const FORM_4 = 'https://www.sec.gov/form-4', THE_8K = 'https://www.sec.gov/an-8-k'
+  const menuOf = async (role: Record<string, unknown>) => {
+    mockProfile.mockResolvedValue({ data: {
+      ...profile('tost', 'Toast'),
+      executives: [{ person: { id: 'g', full_name: 'Jane Roe' },
+                     role: { role: 'CFO', until: '2099-12-31', source_url: FORM_4, read_from: 'field', ...role } }],
+    } } as never)
+    render(<NodePanel node={entityNode('tost', 'Toast')} refreshKey={0} />)
+    const row = (await screen.findByText('Jane Roe')).closest('.rel-item') as HTMLElement
+    fireEvent.contextMenu(row)
+    return row
+  }
+
+  it('its menu opens the record that states the end, and says that a model read it', async () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    const row = await menuOf({ until_source_url: THE_8K, until_read_by_model: 'claude-opus-5-6' })
+    expect(within(row).getByText('read by AI')).toHaveClass('reading-badge--model')
+    const line = (label: string) => within(document.querySelector('.action-menu__details') as HTMLElement).getByText(label).parentElement!
+    expect(line('End')).toHaveTextContent('read by AI')
+    expect(line('Read from')).toHaveTextContent('structured field')       // the seat itself: a form's field
+    fireEvent.click(screen.getByText('Source of the end date'))
+    expect(open).toHaveBeenCalledExactlyOnceWith(THE_8K, '_blank', 'noopener,noreferrer')
+    open.mockRestore()
+  })
+
+  it.each([
+    ['nobody but us read it', { until_source_url: THE_8K }, true],
+    ['the seat and its end stand in one record', { until_source_url: FORM_4 }, false],
+    ['no record is named', {}, false],
+    ['the address is none of the web', { until_source_url: 'javascript:alert(1)' }, false],
+  ])('its menu when %s', async (_, role, link) => {
+    await menuOf(role)
+    expect(screen.queryAllByText('Source of the end date')).toHaveLength(link ? 1 : 0)
+    expect(document.querySelector('.action-menu__details')).not.toHaveTextContent('read by AI')
+  })
 })
 
 describe('a person who has died is marked on every list', () => {
@@ -321,6 +357,25 @@ describe('NodePanel HQ from the entity itself', () => {
 // against the shared palette, and its shape — round for a person — which is what
 // carries the distinction for anyone who cannot separate the person-green from
 // the government-red.
+
+describe('what a company takes in a year', () => {
+  const shown = async (facts: Record<string, unknown>) => {
+    const p = profile('co', 'Sample Works')
+    mockProfile.mockResolvedValue({ data: { ...p, entity: { ...p.entity, founded: 1969, ...facts } } } as never)
+    const { container } = render(<NodePanel node={entityNode('co', 'Sample Works')} refreshKey={0} />)
+    await screen.findByText('1969')
+    return [...container.querySelectorAll('.meta-row')].map(row => row.textContent).filter(line => /^(Rev|Emp)/.test(line!))
+  }
+
+  it('stands in its own currency, with its year (backend findings item 477)', async () => {
+    expect(await shown({ revenue: 333605900000000, revenue_currency: 'KRW', revenue_as_of: 2025, employees: 262647, employees_as_of: 2024 }))
+      .toEqual(['Revenue₩333.6T (2025)', 'Employees262,647 (2024)'])
+  })
+
+  it('is left out where the currency is not known', async () => {
+    expect(await shown({ revenue: 333605900000000, employees: 12 })).toEqual(['Employees12'])
+  })
+})
 
 describe('NodePanel type markers', () => {
   const withOwners = (owners: unknown[]): FullProfile => ({
@@ -1206,6 +1261,31 @@ describe('current positions versus the whole career', () => {
     const former = within(section(/former positions/i))
     expect(former.getByText('Akamai')).toBeInTheDocument()
     expect(former.queryByText('HubSpot')).toBeNull()
+  })
+
+  it('says of an end whether a language model read it, ahead or past, and of nothing else', async () => {
+    const seat = (company: string, role: Record<string, unknown>) => ({ entity: { id: company, name: company }, role: { read_from: 'field', ...role } })
+    vi.mocked(getPersonProfile).mockResolvedValue({ data: {
+      person: { id: 'p1', full_name: 'Jane Roe' },
+      positions: [
+        seat('Ahead Co', { role: 'CFO', until: '2099-02-11', until_read_by_model: 'claude-opus-5-6' }),
+        seat('Past Co', { role: 'CFO', since: '2010-01-01', until: '2012-05-01', until_read_by_model: 'claude-opus-5-6' }),
+        seat('Rules Co', { role: 'CEO', since: '2013-01-01', until: '2015-05-01', until_read_by_model: null }),
+      ],
+      holdings: [],
+    } } as never)
+    vi.mocked(getPersonSources).mockResolvedValue({ data: [] } as never)
+    const { rerender } = render(<NodePanel node={personNode} />)
+    const row = (name: string) => screen.getByText(name).closest('.rel-item') as HTMLElement
+    await screen.findByText('Ahead Co')
+    const last = (name: string) => row(name).lastElementChild as HTMLElement   // beside the end, not beside the name
+    expect(last('Ahead Co')).toHaveClass('reading-badge--model')
+    expect(last('Ahead Co').previousElementSibling).toHaveTextContent('until 2099')
+    expect(last('Past Co')).toHaveTextContent('read by AI')
+    expect(last('Past Co').title).toMatch(/the day on which somebody leaves a post/)
+    expect(row('Rules Co').querySelector('.reading-badge')).toBeNull()
+    rerender(<NodePanel node={personNode} asOf="2020-12-31" />)
+    expect(row('Ahead Co').querySelector('.reading-badge')).toBeNull()
   })
 
   it('a past view says nothing of an end that came after its day', async () => {
@@ -2142,13 +2222,13 @@ describe("shares counted in another owner's stake", () => {
 
 describe('a holder of both companies of a share merger is shown with an estimate (findings item 309)', () => {
   // MasterBrand after American Woodmark: BlackRock's statement from before the merger reads 9.51 %
-  const masterbrand = (view: 'ownership' | 'voting', mergerOwners?: number) => ({ data: {
+  const masterbrand = (view: 'ownership' | 'voting', mergerOwners?: number, estimated = true) => ({ data: {
     entity: { id: 'm', name: 'MasterBrand', type: 'company' } as Entity,
     subsidiaries: [], executives: [],
     owners: [
       { owner: { id: 'b', name: 'BlackRock, Inc.', type: 'company' },
         relationship: { stake_percent: 15.08, stake_view: view, stake_basis: view === 'ownership' ? 'merger' : 'ownership',
-                        merger: view === 'ownership'
+                        merger: estimated
                           ? { recalculated: 9.5105, target_pct: 15.0, target_name: 'AMERICAN WOODMARK CORP',
                               day: '2026-05-28', source_url: 'https://www.sec.gov/amwd-index.htm' }
                           : null } },
@@ -2158,8 +2238,8 @@ describe('a holder of both companies of a share merger is shown with an estimate
     ownership: { disclosed_pct: 21.57, stake_view: view, merger_owners: mergerOwners },
   } } as never)
 
-  it('marks the row as an estimate and says under the list that the total holds one', async () => {
-    mockProfile.mockResolvedValue(masterbrand('ownership', 1))
+  it.each(['ownership', 'voting'] as const)('marks the row as an estimate and says under the list that the total holds one: %s', async (view) => {
+    mockProfile.mockResolvedValue(masterbrand(view, 1))
     render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
     await screen.findByText('BlackRock, Inc.')
     const badges = screen.getAllByTestId('estimate-badge')
@@ -2184,8 +2264,8 @@ describe('a holder of both companies of a share merger is shown with an estimate
     expect(menu.textContent).toMatch(/9\.51% from its own statement, plus the shares it received for its 15% of AMERICAN WOODMARK CORP/)
   })
 
-  it('says nothing in the voting reading, nor without such a holder', async () => {
-    mockProfile.mockResolvedValue(masterbrand('voting', 1))
+  it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
+    mockProfile.mockResolvedValue(masterbrand(view, 0, false))
     render(<NodePanel node={entityNode('m', 'MasterBrand')} refreshKey={0} />)
     await screen.findByText('BlackRock, Inc.')
     expect(screen.queryByTestId('estimate-badge')).toBeNull()
@@ -2195,24 +2275,24 @@ describe('a holder of both companies of a share merger is shown with an estimate
 
 describe('a holder shown as filed and added as held (findings item 253)', () => {
   // Wolfspeed: Renesas files 39.9 %, of which it holds 31.45 %; CSS files 5.91 %, nearly all of it notes
-  const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {
+  const wolfspeed = (view: 'ownership' | 'voting', heldOwners?: number) => ({ data: {     // none given: nobody split a count
     entity: { id: 'w', name: 'Wolfspeed', type: 'company' } as Entity,
     subsidiaries: [], executives: [],
     owners: [
       { owner: { id: 'r', name: 'Renesas Electronics America', type: 'company' },
         relationship: { stake_percent: 39.9, stake_view: view, stake_basis: 'filed', shares: 18745855,
-                        held: view === 'ownership' ? { pct: 31.4516, shares: 16852372 } : null } },
+                        held: heldOwners ? { pct: 31.4516, shares: 16852372 } : null } },
       { owner: { id: 'c', name: 'CSS LLC', type: 'company' },
         relationship: { stake_percent: 5.91, stake_view: view, stake_basis: 'filed',
-                        held: view === 'ownership' ? { pct: 0.0001, shares: 50 } : null } },
+                        held: heldOwners ? { pct: 0.0001, shares: 50 } : null } },
       { owner: { id: 't', name: 'T. Rowe Price', type: 'company' },
         relationship: { stake_percent: 11.38, stake_view: view, stake_basis: 'filed' } },
     ],
     ownership: { disclosed_pct: 42.83, stake_view: view, held_owners: heldOwners },
   } } as never)
 
-  it('says on the row what is held, and under the list why the total is lower', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+  it.each(['ownership', 'voting'] as const)('says on the row what is held, and under the list why the total is lower: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view, 2))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     await screen.findByText('Renesas Electronics America')
     const badges = screen.getAllByTestId('held-badge')
@@ -2221,8 +2301,8 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     expect(screen.getByTestId('held-note').textContent).toMatch(/^2 holders are added with the shares they hold/)
   })
 
-  it('puts the count behind it in the row menu', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('ownership', 2))
+  it.each(['ownership', 'voting'] as const)('puts the count behind it in the row menu: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view, 2))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     const name = await screen.findByText('Renesas Electronics America')
     const row = name.closest('.rel-row') as HTMLElement
@@ -2232,8 +2312,8 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares/)
   })
 
-  it('says nothing in the voting reading, nor without such a holder', async () => {
-    mockProfile.mockResolvedValue(wolfspeed('voting'))
+  it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
+    mockProfile.mockResolvedValue(wolfspeed(view))
     render(<NodePanel node={entityNode('w', 'Wolfspeed')} refreshKey={0} />)
     await screen.findByText('Renesas Electronics America')
     expect(screen.queryByTestId('held-badge')).toBeNull()
@@ -2312,6 +2392,51 @@ describe('the reading a row is in — ownership or voting power (findings item 1
                                   views: { ...GROUP.views, voting: { pct: 54, basis: 'bloc', type: 'majority' } } })
     expect(within(row).queryByTestId('class-part-badge')).toBeNull()
     expect(menu(row)).not.toContain('Of the class')
+  })
+
+  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now
+  const RECALCULATED = { stake_percent: null, bloc_percent: 27.5838, filed_stake_percent: 35.9, voting_shares: 395600215,
+                         shares_outstanding: 1434178000, denominator_date: '2026-11-04', share_class: 'Common Stock', stake_view: 'ownership',
+                         voting_power_pct: 27.5838, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
+
+  it.each(['ownership', 'voting'] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async stake_view => {
+    const { row } = await panel({ ...RECALCULATED, stake_view, ...(stake_view === 'voting' ? { stake_percent: 27.5838, stake_basis: 'bloc' } : {}) })
+    const said = menu(row)
+    expect(said).toContain('As filed35.9%')
+    expect(said).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
+  })
+
+  it('… and as filed it says neither', async () => {
+    const { row } = await panel({ ...RECALCULATED, bloc_percent: 35.9, voting_power_pct: 35.9, filed_stake_percent: null, denominator_date: null,
+                                  shares_outstanding: 1101950460, views: { ...RECALCULATED.views, voting: { pct: 35.9, basis: 'bloc', type: 'controlling' } } })
+    const said = menu(row)
+    expect(said).not.toContain('As filed')
+    expect(said).toContain('Voted shares395,600,215 of 1,101,950,460')
+    expect(said).not.toContain('total as of')
+  })
+
+  it('a holder’s says it too, unless it is the filed number to its decimals', async () => {
+    const bevco = { stake_percent: 5.2157, filed_percent: 5.2157, filed_stake_percent: 5.9, stake_view: 'ownership', stake_basis: 'filed', other_percent: 5.2157 }
+    const { row, view } = await panel(bevco)
+    expect(menu(row)).toContain('As filed5.9%')
+    view.unmount()
+    const same = await panel({ ...bevco, stake_percent: 7.3012, filed_percent: 7.3012, filed_stake_percent: 7.3, other_percent: 7.3012 })
+    expect(menu(same.row)).not.toContain('As filed')
+  })
+
+  it('beside the share of the whole company stands what was filed, not our recalculation of it', async () => {
+    // Westwood at Infinity Natural Resources: the statement says 13.5 % of Class A
+    const { row } = await panel({ stake_percent: 3.23, stake_view: 'ownership', stake_basis: 'company', filed_percent: 10.171, filed_stake_percent: 13.5 })
+    const said = menu(row)
+    expect(said).toContain('As filed13.5%')
+    expect(said).not.toContain('10.171')
+  })
+
+  it('a party’s voted shares stay without the total that stands beside its own', async () => {
+    const { row } = await panel({ stake_percent: 8.1, bloc_percent: 52.3, shares: 159121937, shares_outstanding: 1972133054, voting_shares: 1031561286 })
+    const said = menu(row)
+    expect(said).toContain('159,121,937 of 1,972,133,054')
+    expect(said).not.toContain('1,031,561,286 of')
   })
 
   it('a filed percentage in the ownership reading is just the ownership', async () => {

@@ -148,6 +148,12 @@ item 434 (2026-12-27):
   `DoneNote`: it takes the focus, which was in the form and went with it.
 - **The chosen one of several says so,** not only by its `--active` class: the open tab
   with `aria-current="page"`, a button of a group with `aria-pressed`.
+- **A role is a promise about the keys.** Who hears "menu" or "radio button" uses the arrow
+  keys. `ActionMenu` keeps the promise: the focus goes to its first item, ↓ and ↑ walk the
+  items round, Home and End go to the ends, Tab closes it and goes on. The filters' choices
+  were radio buttons without the keys; a choice closes that panel, so the first arrow would
+  have closed it, and they are plain buttons with `aria-pressed` now (backend findings
+  item 435).
 - **A number after a title has a space before it** (`Count` in `NodePanel.tsx`), or
   "Subsidiaries 15" is heard as "Subsidiaries15".
 - **The Tab key gets to every box that scrolls.** Chrome and Firefox stop at one without
@@ -169,8 +175,18 @@ the words of a note with the mouse and let go beside the dialog lost the note.
 
 - **Only the topmost layer can be used.** `hooks/useLayer.ts` sets `inert` on `#root` and
   on every layer beneath the topmost, so neither the mouse nor the Tab key nor a screen
-  reader gets there. Escape closes the topmost and no other. The picture opened big and
-  "Update required" are such layers too, the second one without a way out.
+  reader gets there. The picture opened big and "Update required" are such layers too, the
+  second one without a way out.
+- **What can be opened is left in one way.** `utils/wayOut.ts` knows what is open, and
+  Escape leaves the one opened last and no other. So does Android's back gesture
+  (`hooks/useAndroidBackButton.ts`), which used to turn the page beneath an open dialog. A
+  dialog is known there through `useLayer`; a menu, the filters and the graph's key through
+  `hooks/usePopup.ts`, which also closes them on a press beside them and gives the focus
+  back; the search's list calls `enter` itself. Something new that opens uses one of the
+  three, and no `keydown` listener of its own.
+- **A press beside something is heard with `usePressBeside`** (in `hooks/usePopup.ts`), for the
+  mouse and for a finger: the graph keeps a touch for itself, and no `mousedown` follows. The
+  search's list, which knew the mouse only, stayed open over the graph on a phone.
 - **What must stay usable over a dialog stands beside `#root`** (a portal into the body):
   `Toast` and `UpdateGate`. "Your address is verified" comes together with the sign-in
   dialog. This is also why it is not the browser's own `<dialog>`: that one lies over
@@ -255,7 +271,7 @@ any line and with an arrow, since their rule stood too early (backend findings i
 
 ## Security updates
 
-**Security updates** (since 2026-10-24). The CI job `Dependency audit` runs `npm audit` on every push and PR: production dependencies at high or critical fail the job (that is what ships — the web bundle and the Android app), the dev tree (vite, vitest, the Capacitor CLI) only warns, since those advisories are frequent and reach no user. It is not a required check, so an advisory without a fixed release does not block unrelated work. Dependabot opens a PR against `develop` for a locked package with a known vulnerability (`.github/dependabot.yml`: security updates only, no version-bump PRs). To clear a finding by hand run `npm audit fix` — with a current npm (`npx -y npm@latest audit fix`) if the installed one crashes in its peer resolver, and never with `--legacy-peer-deps`, which drops peer packages such as `@testing-library/dom` from the lock. When the only fix `npm audit` offers is a breaking change to the package that pulls the vulnerable one in, pin the patched version under that package in `overrides` instead — e.g. `"xcode": { "uuid": "^11.1.1" }` (2026-10-27, GHSA-w5hq-g745-h8pq: the Capacitor CLI's `xcode@3` locks `uuid@7`, and the offered fix was a CLI downgrade; `xcode` only calls `uuid.v4()`, which 11 still exports for `require`). Also `"tar": "^8.1.0"` (2026-12-03, Dependabot alerts 8–10 and 14–27, fifteen of them high: path escapes through symlinks, PAX header forgery, extraction deadlocks; every fix is in tar 8.0.x). The Capacitor CLI asks for `tar@^7.5.3`, and its newest release (9.0.0) still does, so only an override reaches 8. The CLI makes one call, `tar.extract({ file, cwd })`, on its own bundled template archives (`util/template.js`, `util/spm.js`); all five of them unpack to the same files with the same modes under 7.5.22 and 8.1.0, and `npx cap sync android` runs through. tar 8 needs Node 22, which every workflow uses. Check this override again when the CLI moves to tar 8 itself.
+**Security updates** (since 2026-10-24). The CI job `Dependency audit` runs `npm audit` on every push and PR: production dependencies at high or critical fail the job (that is what ships — the web bundle and the Android app), the dev tree (vite, vitest, the Capacitor CLI) only warns, since those advisories are frequent and reach no user. It is not a required check, so an advisory without a fixed release does not block unrelated work. Dependabot opens a PR against `develop` for a locked package with a known vulnerability (`.github/dependabot.yml`: security updates only, no version-bump PRs). To clear a finding by hand run `npm audit fix` — with a current npm (`npx -y npm@latest audit fix`) if the installed one crashes in its peer resolver, and never with `--legacy-peer-deps`, which drops peer packages such as `@testing-library/dom` from the lock. When the only fix `npm audit` offers is a breaking change to the package that pulls the vulnerable one in, pin the patched version under that package in `overrides` instead — e.g. `"xcode": { "uuid": "^11.1.1" }` (2026-10-27, GHSA-w5hq-g745-h8pq: the Capacitor CLI's `xcode@3` locks `uuid@7`, and the offered fix was a CLI downgrade; `xcode` only calls `uuid.v4()`, which 11 still exports for `require`). Also `"tar": "^8.2.3"` (as `^8.1.0` on 2026-12-03, Dependabot alerts 8–10 and 14–27, fifteen of them high: path escapes through symlinks, PAX header forgery, extraction deadlocks; every fix is in tar 8.0.x. Raised on 2026-12-30 by a PR of Dependabot's, which changes an override too: eight advisories, two of them high, reach 8.1.0 and none 8.2.3). The Capacitor CLI asks for `tar@^7.5.3`, and its newest release (9.0.0) still does, so only an override reaches 8. The CLI makes one call, `tar.extract({ file, cwd })`, on its own bundled template archives (`util/template.js`, `util/spm.js`); all five of them unpack to the same files with the same modes under 7.5.22, 8.1.0 and 8.2.3, and `npx cap sync android` runs through. tar 8 needs Node 22, which every workflow uses. Check this override again when the CLI moves to tar 8 itself.
 
 **The dev server never listens on a public address** (2026-12-08). `npm run dev` stays on `localhost`; to look at a build from another machine, serve the static output of `npm run build` or forward the port through SSH (`ssh -L 5173:127.0.0.1:5173 <host>`). Never `--host 0.0.0.0`, never `server.allowedHosts: true`. A dev server executes code on the machine it runs on, so a flaw in it is a flaw in that machine: vite 8.3.5, started with `--host 0.0.0.0` for a preview, was taken over 36 seconds after it came up through GHSA-p4f5-76q4-ffq7 (critical: remote code execution through the `__vite-browser-external` virtual module, vite 8.3.0–8.3.6, fixed in 8.3.7), and everything the account could read had to be replaced. `package.json` asks for `vite ^8.3.8` since then, so no install can resolve the affected range.
 
@@ -395,7 +411,8 @@ The legal pages (`public/legal/`) are standalone: they must render without the a
 `legal.css` cannot read `tokens.css`. It repeats the values of six tokens (page, text,
 muted text, border, link, surface), light by default and dark under the system's
 colour scheme, and a test keeps them equal. Change a token, and the test names the
-line of `legal.css` to change with it.
+line of `legal.css` to change with it. On a phone a table of three columns has the first
+one above the other two; it is known by its third heading.
 
 The map reads the `--map-*` tokens the same way (`MapView.tsx`, `MapDetail.tsx`,
 `utils/mapBasis.ts`): the pins and the countries under them by basis (amber for

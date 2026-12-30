@@ -1,5 +1,6 @@
 import { forwardRef, Fragment, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { FiX, FiPlusCircle } from 'react-icons/fi'
 import cytoscape from 'cytoscape'
 import type { EdgeData, Entity, GraphElement, NodeData } from '../types'
@@ -14,6 +15,7 @@ import { DEFAULT_ASPECT, computeTreeLayout, nodeSize, routePoints, segmentStyle,
 import { arcSpacing, layoutArc, rowCentres } from '../utils/arcPack'
 import { byStakeDesc } from '../utils/ordering'
 import { displayName } from '../utils/displayName'
+import { employeesText, revenueText } from '../utils/figures'
 import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
 import { withLineLabels, withOtherReading } from '../utils/lineLabels'
@@ -944,6 +946,30 @@ export function readingOf(elements: GraphElement[]): 'ownership' | 'voting' | nu
   return null
 }
 
+/** The lines beside the pointer over a node: a company's facts in the words of
+ *  the panel, a person's description. */
+export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpand: boolean): string[] {
+  const lines: string[] = [d.label]
+  const company = d.nodeType === 'entity' ? d.raw as Entity | undefined : undefined
+  if (company) {
+    // its other name (legal or Latin), where it has one
+    const other = displayName(company).secondary
+    if (other && other !== d.label) lines.push(other)
+  }
+  if (d.entitySubtype)   lines.push(d.entitySubtype.charAt(0).toUpperCase() + d.entitySubtype.slice(1))
+  if (company) {
+    const facts: [string, string | number | null | undefined][] = [
+      ['panel.country', company.country], ['panel.founded', company.founded],
+      ['panel.revenue', revenueText(company, language)], ['panel.employees', employeesText(company, language)],
+    ]
+    for (const [key, fact] of facts) if (fact) lines.push(`${t(key)}: ${fact}`)
+  }
+  const description = d.raw?.description
+  if (description)       lines.push(description.slice(0, 80) + (description.length > 80 ? '…' : ''))
+  if (d.nodeType === 'entity' && canExpand) lines.push(t('graph.expandHint'))
+  return lines
+}
+
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
@@ -1023,22 +1049,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     })
 
     cy.on('mouseover', 'node', (evt) => {
-      const d   = evt.target.data()
       const me  = evt.originalEvent as MouseEvent
-      const lines: string[] = [d.label]
-      // the company's other name (legal or Latin), where it has one
-      if (d.nodeType === 'entity' && d.raw) {
-        const other = displayName(d.raw as Entity).secondary
-        if (other && other !== d.label) lines.push(other)
-      }
-      if (d.entitySubtype)    lines.push(d.entitySubtype.charAt(0).toUpperCase() + d.entitySubtype.slice(1))
-      if (d.raw?.country)     lines.push(`${t('panel.country')}: ${d.raw.country}`)
-      if (d.raw?.founded)     lines.push(`${t('panel.founded')}: ${d.raw.founded}`)
-      if (d.raw?.revenue)     lines.push(`${t('panel.revenue')}: $${(d.raw.revenue / 1e9).toFixed(1)}B`)
-      if (d.raw?.employees)   lines.push(`${t('panel.employees')}: ${Number(d.raw.employees).toLocaleString()}`)
-      if (d.raw?.description) lines.push(d.raw.description.slice(0, 80) + (d.raw.description.length > 80 ? '…' : ''))
-      if (d.nodeType === 'entity' && onExpand) lines.push(t('graph.expandHint'))
-      setTooltip({ x: me.clientX, y: me.clientY, lines })
+      setTooltip({ x: me.clientX, y: me.clientY, lines: nodeTooltip(evt.target.data(), t, i18n.language, !!onExpand) })
     })
 
     bindNodeHover(cy, id => onNodeHoverRef.current?.(id))

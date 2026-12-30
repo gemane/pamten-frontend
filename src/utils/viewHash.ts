@@ -59,6 +59,13 @@ export function buildHash(view: ViewState): string {
   return `#${TABS.has(view.tab) ? view.tab : 'graph'}`
 }
 
+/** A part of the address as text. A link cut short can end inside an escape
+ *  ("lei%3"), and decodeURIComponent throws at that: the part stands as it is
+ *  then, an id nobody has, and the app says what it says of any other. */
+function decoded(part: string): string {
+  try { return decodeURIComponent(part) } catch { return part }
+}
+
 export function parseHash(hash: string): ViewState {
   const parts = hash.replace(/^#/, '').split('/')
   const tab = TABS.has(parts[0]) ? parts[0] : 'graph'
@@ -66,7 +73,7 @@ export function parseHash(hash: string): ViewState {
   if (tab === 'graph' && (parts[1] === 'e' || parts[1] === 'p') && parts[2]) {
     return {
       tab,
-      entityId: decodeURIComponent(parts[2]),
+      entityId: decoded(parts[2]),
       entityType: parts[1] === 'p' ? 'person' : 'entity',
       ...(parts[3] === 'all' ? { allLevels: true } : {}),
       // the day follows the entity, or the /all that follows it
@@ -77,10 +84,10 @@ export function parseHash(hash: string): ViewState {
     }
   }
   if (tab === 'map' && parts[1] === 'c' && parts[2]) {
-    return { tab, country: decodeURIComponent(parts[2]) }
+    return { tab, country: decoded(parts[2]) }
   }
   if (tab === 'map' && parts[1] === 'n' && parts[2]) {
-    return { tab, nodeId: decodeURIComponent(parts[2]) }
+    return { tab, nodeId: decoded(parts[2]) }
   }
   return { tab }
 }

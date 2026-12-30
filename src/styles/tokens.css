@@ -161,6 +161,7 @@
   --ownership-minority: #f39c12;
   --ownership-controlling: #ee6a5c;
   --role: #99a4f0;
+  --voting: #f1c40f;   /* the bolt beside an owner whose votes outrun its stake */
   /* The map. A pin is amber under Headquarters and violet under Registered, lighter
      for the company the map is about than for its subsidiaries (-sub); the country a
      pin stands on is the same colour, darkened (-land). Read in TypeScript through
@@ -272,6 +273,7 @@
   --ownership-minority: #896500;
   --ownership-controlling: #d11a4a;
   --role: #4251cb;
+  --voting: #6b5100;
   --map-sea: #dde3ec;
   --map-land: #c8d4e8;
   --map-land-hover: #b4c4da;

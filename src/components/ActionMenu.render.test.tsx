@@ -110,6 +110,73 @@ describe('dismissal', () => {
     fireEvent.mouseDown(screen.getByText('Share'))
     expect(screen.getByText('Share')).toBeInTheDocument()
   })
+
+  it('closes in a browser that knows no TouchEvent, as Safari and Firefox on a computer', async () => {
+    // It asked every press whether it was one, and there the question itself fails.
+    await open()
+    vi.stubGlobal('TouchEvent', undefined)
+    try {
+      fireEvent.mouseDown(document.body)
+      expect(screen.queryByText('Share')).toBeNull()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe('with the keyboard: what role="menu" promises (backend findings item 435)', () => {
+  const key = (k: string) => userEvent.keyboard(`{${k}}`)
+  const open = async (over = {}) => {
+    anchored(over)
+    screen.getByRole('button', { name: 'Actions' }).focus()
+    await key('Enter')
+  }
+  const item = (name: string) => screen.getByRole('menuitem', { name })
+
+  it('has the focus on its first item, and the arrow keys walk the items round', async () => {
+    await open({ items: [...items(), { key: 'edit', label: 'Edit', onSelect: vi.fn() }] })
+    expect(item('Share')).toHaveFocus()
+    for (const [k, name] of [['ArrowDown', 'Report'], ['ArrowDown', 'Edit'], ['ArrowDown', 'Share'], ['ArrowUp', 'Edit'],
+      ['ArrowUp', 'Report'], ['ArrowUp', 'Share'], ['End', 'Edit'], ['End', 'Edit'], ['Home', 'Share'], ['Home', 'Share']]) {
+      await key(k)
+      expect(item(name), k).toHaveFocus()
+    }
+    await key('End')
+    await key('Enter')
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus()
+  })
+
+  it('keeps the arrow keys from the panel behind it, and no other key', async () => {
+    await open()
+    const taken = (k: string) => !fireEvent.keyDown(document.activeElement!, { key: k })
+    expect(['ArrowDown', 'ArrowUp', 'Home', 'End'].map(taken)).toEqual([true, true, true, true])
+    expect(['PageDown', 'a', 'Enter'].map(taken)).toEqual([false, false, false])
+  })
+
+  it('takes no key while it is closed', () => {
+    anchored()
+    expect(fireEvent.keyDown(screen.getByRole('button', { name: 'Actions' }), { key: 'ArrowDown' })).toBe(true)
+  })
+
+  it('Tab closes it, and the browser goes on from its button', async () => {
+    // user-event would go on from the item that is gone, so this is as far as it can be
+    // followed here; that Chromium goes to what stands after the button was seen there.
+    await open()
+    expect(fireEvent.keyDown(document.activeElement!, { key: 'Tab' })).toBe(true)
+    expect(screen.queryByRole('menu')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveFocus()
+  })
+
+  it('has what stands above the items read out with it', async () => {
+    await open({ header: 'SEC EDGAR', details: [{ label: 'Stake', value: '8.1%' }] })
+    expect(screen.getByRole('menu')).toHaveAccessibleDescription('SEC EDGAR Stake 8.1%')
+  })
+
+  it('has no description when there is nothing above them', async () => {
+    await open({ details: [] })
+    expect(screen.getByRole('menu')).not.toHaveAttribute('aria-describedby')
+  })
 })
 
 /**
@@ -172,6 +239,15 @@ describe('positioned at a point', () => {
     render(<ActionMenu items={items()} position={{ x: 1, y: 2 }} onClose={onClose} />)
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onClose).toHaveBeenCalled()
+  })
+
+  it('takes the focus, and gives it back to the row it was opened from', () => {
+    render(<button>the row</button>)
+    screen.getByText('the row').focus()
+    at({ x: 1, y: 2 })
+    expect(screen.getByRole('menuitem', { name: 'Share' })).toHaveFocus()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByText('the row')).toHaveFocus()
   })
 
   it('has no trigger button of its own', () => {

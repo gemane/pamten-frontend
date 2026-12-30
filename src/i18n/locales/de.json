@@ -397,24 +397,6 @@
     "saving": "Wird gespeichert…",
     "error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   },
-  "csv": {
-    "name": "Name",
-    "type": "Typ",
-    "subtype": "Untertyp",
-    "country": "Land",
-    "founded": "Gegründet",
-    "revenue": "Umsatz (USD)",
-    "employees": "Mitarbeiter",
-    "from": "Von",
-    "to": "Nach",
-    "relationship": "Beziehung",
-    "ownershipType": "Eigentumsart",
-    "stakePct": "Anteil %",
-    "votingPct": "Stimmrecht %",
-    "relOwnership": "Eigentümerschaft",
-    "relVoting": "Stimmrecht",
-    "relRole": "Rolle"
-  },
   "ownershipType": {
     "full": "Vollständig",
     "majority": "Mehrheit",
@@ -456,7 +438,7 @@
       "layout": "Aus dem Seitenlayout gelesen (eine Einrückung, eine Überschrift, eine fortgesetzte Tabelle), nicht aus einem beschrifteten Feld — Meldung prüfen.",
       "prose": "Aus einer als Textzeilen geschriebenen Liste gelesen, nicht aus einem beschrifteten Feld oder einer Tabelle — Meldung prüfen.",
       "narrative": "Aus Fließtext herausgelesen — ein Name, ein Datum, eine Zahl in einem Satz — die unsicherste Lesart; Meldung prüfen.",
-      "model": "Ein Sprachmodell hat diese Angaben in der Eigentümertabelle des Unternehmens gefunden. Unser eigenes Programm hatte sie anders oder gar nicht gelesen. Die Zahlen stehen so in der Tabelle — Meldung prüfen."
+      "model": "Ein Sprachmodell hat das in der Meldung des Unternehmens gefunden: eine Zeile der Eigentümertabelle oder den Tag, an dem jemand ein Amt abgibt. Unser eigenes Programm hatte es anders oder gar nicht gelesen. Zahlen und Tage stehen so in der Meldung — Meldung prüfen."
     },
     "countedInRead": {
       "table": "einem Sprachmodell, aus den Fußnoten der Eigentümertabelle des Unternehmens",
@@ -501,7 +483,7 @@
       "dissolution": "Beendet durch die Auflösung des Unternehmens am {{date}}; keine Quelle nennt einen Verkauf.",
       "merged": "Beendet durch die Fusion des Unternehmens in seinen Nachfolger am {{date}}; keine Quelle nennt einen Verkauf.",
       "split": "Beendet durch die Aufspaltung des Unternehmens am {{date}}; keine Quelle nennt einen Verkauf.",
-      "reported_by_parent": "Ab {{date}} meldet die Muttergesellschaft des Melders die Beteiligung in ihrer eigenen, neueren Beteiligungsmeldung.",
+      "reported_by_parent": "Ab {{date}} steht die Beteiligung unter der Muttergesellschaft des Melders: in deren eigener, neuerer Beteiligungsmeldung oder in der Hauptversammlungsunterlage des Unternehmens.",
       "class_ended": "Am {{date}} hörten die Aktien, auf die sich diese Beteiligungsmeldung bezieht, auf zu bestehen — übernommen bei einer Fusion oder Übernahme, von der Börse genommen oder abgemeldet; die gemeldete Beteiligung endet damit.",
       "passed_to_estate": "Diese Person ist verstorben; ab dem {{date}} meldet ihr Nachlass die Beteiligung.",
       "holder_is_subsidiary": "Spätestens am {{date}} war dieser Aktionär eine Tochtergesellschaft des Unternehmens selbst — dessen eigene Liste der Tochtergesellschaften nennt ihn; die Beteiligung als außenstehender Aktionär endete spätestens damit.",
@@ -910,6 +892,8 @@
     "countedInQuote": "Wortlaut",
     "countedInRead": "Gelesen von",
     "countedInSource": "Meldung, aus der das gelesen wurde",
+    "end": "Ende",
+    "endSource": "Quelle für das Ende",
     "dimmed": "Abgeblendet",
     "ownership": "Eigentum",
     "votingPower": "Stimmrechte",

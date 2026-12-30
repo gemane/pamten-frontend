@@ -1,4 +1,5 @@
-import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
+import { useState, useEffect, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { usePopup } from '../hooks/usePopup'
 
 /**
  * A small menu, in two shapes.
@@ -10,13 +11,13 @@ import { useState, useEffect, useLayoutEffect, useRef, type ReactNode } from 're
  * own. That is the context menu on a relationship row, which appears where the
  * pointer was.
  *
- * Dismissal follows `GraphLegend`: `mousedown` *and* `touchstart` on the
- * document, plus Escape. The touch listener is not optional — this replaces
- * controls that were reachable on a phone, and a menu that will not close by
- * tapping away is worse than no menu.
+ * A menu has the focus: it goes to the first item when it opens. ↓ and ↑ walk the items
+ * round, Home and End go to the first and the last, and Tab goes on from where it was opened.
+ * That is what role="menu" promises, and a screen reader hands the arrow keys to it.
  *
- * Closed by Escape or a choice, it gives the focus back to where it was: the item that
- * had it is gone, and a dialog it opens (Report) returns the focus to where it came from.
+ * Closed by Escape, by Android's back or a choice, it gives the focus back to where it was
+ * (hooks/usePopup): the item that had it is gone, and a dialog it opens (Report) returns the
+ * focus to where it came from.
  */
 
 /**
@@ -79,31 +80,24 @@ export default function ActionMenu({
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
-  const before = useRef<HTMLElement | null>(null)
+  const facts = useId()
   const [placed, setPlaced] = useState<{ left: number; top: number } | null>(null)
 
   const showing = anchored ? open : position !== null
-  const close = () => { setOpen(false); onClose?.() }
-  const leave = () => { close(); before.current?.focus({ preventScroll: true }) }
+  const leave = usePopup(ref, showing, () => { setOpen(false); onClose?.() })
 
-  useEffect(() => {
-    if (!showing) return
-    before.current = document.activeElement as HTMLElement | null
-    const outside = (e: MouseEvent | TouchEvent) => {
-      const target = e instanceof TouchEvent ? e.touches[0]?.target : (e as MouseEvent).target
-      if (ref.current && !ref.current.contains(target as Node)) close()
-    }
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') leave() }
-    document.addEventListener('mousedown', outside)
-    document.addEventListener('touchstart', outside)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('mousedown', outside)
-      document.removeEventListener('touchstart', outside)
-      document.removeEventListener('keydown', escape)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showing])
+  const itemButtons = () => [...(listRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+  useEffect(() => { if (showing) itemButtons()[0]?.focus({ preventScroll: true }) }, [showing])
+  const walk = (e: KeyboardEvent) => {
+    const all = itemButtons()
+    if (!all.length) return
+    if (e.key === 'Tab') { leave(); return }             // … and the browser moves on from there
+    const at = all.indexOf(document.activeElement as HTMLElement)
+    const to = { ArrowDown: at + 1, ArrowUp: Math.max(at, 0) - 1, Home: 0, End: -1 }[e.key]
+    if (to === undefined) return
+    e.preventDefault()                                   // the panel behind it stays where it is
+    all.at(to % all.length)?.focus()
+  }
 
   // Measured after the menu exists but before it is painted, so it never appears
   // at the pointer and then jumps.
@@ -123,6 +117,8 @@ export default function ActionMenu({
 
   const menu = showing && (
     <div className="action-menu__list" role="menu" ref={listRef}
+         // what stands above the items is read out with the menu: the focus goes past it
+         aria-describedby={[header && `${facts}h`, details?.length && `${facts}d`].filter(Boolean).join(' ') || undefined}
          // Free-positioned menus are fixed to the viewport: a row lives inside a
          // scrolling panel, and an absolutely-positioned menu would scroll away
          // from the pointer that opened it.
@@ -136,9 +132,9 @@ export default function ActionMenu({
            top: placed?.top ?? position!.y,
            left: placed?.left ?? position!.x,
          }}>
-      {header && <div className="action-menu__header">{header}</div>}
+      {header && <div className="action-menu__header" id={`${facts}h`}>{header}</div>}
       {details && details.length > 0 && (
-        <dl className="action-menu__details">
+        <dl className="action-menu__details" id={`${facts}d`}>
           {details.map(d => (
             <div className={d.wide ? 'action-menu__detail action-menu__detail--wide' : 'action-menu__detail'}
                  key={d.label}>
@@ -156,11 +152,11 @@ export default function ActionMenu({
   )
 
   if (!anchored) {
-    return showing ? <div className={`action-menu ${className}`} ref={ref}>{menu}</div> : null
+    return showing ? <div className={`action-menu ${className}`} ref={ref} onKeyDown={walk}>{menu}</div> : null
   }
 
   return (
-    <div className={`action-menu ${className}`} ref={ref}>
+    <div className={`action-menu ${className}`} ref={ref} onKeyDown={walk}>
       <button className="action-menu__btn" aria-label={triggerLabel} title={triggerLabel}
               aria-haspopup="menu" aria-expanded={open}
               onClick={() => setOpen(v => !v)}>

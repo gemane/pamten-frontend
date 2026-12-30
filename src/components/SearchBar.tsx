@@ -3,7 +3,9 @@ import { useState, useEffect, useRef, useCallback, forwardRef, useImperativeHand
 import { useTranslation } from 'react-i18next'
 import { FiSearch, FiX } from 'react-icons/fi'
 import { search, reportEvent } from '../services/api'
+import { usePressBeside } from '../hooks/usePopup'
 import { countryName } from '../utils/isoCountries'
+import { enter } from '../utils/wayOut'
 import type { SearchResult } from '../types'
 
 interface SearchBarProps {
@@ -137,28 +139,18 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
     }
   }, [country])
 
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false)
-        settleUnresolved()      // clicked away without taking anything
-      }
-    }
-    document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
-  }, [settleUnresolved])
+  usePressBeside(wrapRef, true, () => {
+    setOpen(false)
+    settleUnresolved()          // went away without taking anything
+  })
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        settleUnresolved()
-        inputRef.current?.blur()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+  /** Escape, and Android's back (utils/wayOut): the list closes and nothing is taken. */
+  const leaveList = useCallback(() => {
+    setOpen(false)
+    settleUnresolved()
+    inputRef.current?.blur()
   }, [settleUnresolved])
+  useEffect(() => open ? enter({ leave: leaveList }) : undefined, [open, leaveList])
 
   useEffect(() => {
     if (selectedLabel == null) return
@@ -322,8 +314,10 @@ const SearchBar = forwardRef<SearchBarHandle, SearchBarProps>(function SearchBar
 
   /** Arrow keys walk the dropdown, Enter takes the row the keyboard is on.
    *  Nothing highlighted, Enter does nothing: picking the first hit unasked
-   *  would open a namesake. Escape is handled document-wide above. */
+   *  would open a namesake. Escape closes the list (above), and with none open it
+   *  leaves the field. */
   const onInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Escape' && !open) leaveList()
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       if (!open && results.length > 0) { setOpen(true) }
       if (rowCount === 0) return

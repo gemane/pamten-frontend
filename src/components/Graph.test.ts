@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph } from './Graph'
+import type { TFunction } from 'i18next'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
-import type { GraphElement } from '../types'
+import type { Entity, GraphElement, NodeData, Person } from '../types'
 import { token } from '../styles/tokens'
 import { ENTITY_COLORS } from '../utils/entityColors'
 import { legendItems } from '../utils/exportPng'
@@ -823,5 +824,33 @@ describe('a holding no source confirms any more is dimmed in the graph too', () 
       expect(node).not.toHaveProperty('opacity')
       expect(node).not.toHaveProperty('text-opacity')
     }
+  })
+})
+
+describe('the lines beside the pointer', () => {
+  const t = ((key: string) => key) as unknown as TFunction
+  const company = (raw: Partial<Entity>): NodeData =>
+    ({ id: 's', label: 'Samsung', nodeType: 'entity', entitySubtype: 'company', raw: { id: 's', name: 'Samsung', type: 'company', ...raw } as Entity })
+
+  it('states a company’s figures as the panel does (backend findings item 477)', () => {
+    const lines = nodeTooltip(company({
+      country: 'KR', founded: 1969, revenue: 333605900000000, revenue_currency: 'KRW', revenue_as_of: 2025,
+      employees: 262647, employees_as_of: 2024, description: 'x'.repeat(81),
+    }), t, 'en', true)
+    expect(lines).toEqual([
+      'Samsung', 'Company', 'panel.country: KR', 'panel.founded: 1969', 'panel.revenue: ₩333.6T (2025)',
+      'panel.employees: 262,647 (2024)', `${'x'.repeat(80)}…`, 'graph.expandHint',
+    ])
+  })
+
+  it('says nothing of an amount without its currency, nor of a fact nobody states', () => {
+    expect(nodeTooltip(company({ revenue: 5e9 }), t, 'en', false)).toEqual(['Samsung', 'Company'])
+  })
+
+  it('names a company’s other name, and a person’s description', () => {
+    expect(nodeTooltip(company({ name: 'サンプル株式会社', other_names: ['Samsung'] }), t, 'en', false))
+      .toEqual(['Samsung', 'サンプル株式会社', 'Company'])
+    const person: NodeData = { id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', description: 'an executive' } as Person }
+    expect(nodeTooltip(person, t, 'en', true)).toEqual(['Jane Roe', 'an executive'])
   })
 })

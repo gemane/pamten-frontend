@@ -44,10 +44,12 @@ export function setStakeView(view: StakeView): void {
 }
 
 /** A derived percentage carries four decimals from the division; two say
- *  everything a row or a line can use. A filed number stays as filed. */
-function shown(pct: number | null | undefined, basis: string | null | undefined): number | null {
-  if (pct == null) return null
-  return (basis === 'company' || basis === 'merger') && pct >= 0.01 ? Math.round(pct * 100) / 100 : pct
+ *  everything a row or a line can use. A filed number stays as filed. An
+ *  estimate is one in the voting reading as well, where its basis is only
+ *  that it is what the holder owns. */
+function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null): number | null {
+  if (r?.pct == null) return null
+  return (r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
 }
 
 /**
@@ -69,17 +71,18 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
              other_percent: rel.stake_percent ?? null, other_basis: rel.stake_percent != null ? 'filed' : null }
   }
   const other = rel.views?.[view === 'ownership' ? 'voting' : 'ownership']
-  const pct = shown(v.pct, v.basis)
+  const pct = shown(v)
   return {
     ...rel, ...filed,
     stake_percent: pct,
     ownership_type: (v.type ?? rel.ownership_type) as T['ownership_type'],
     stake_basis: v.basis ?? null,
-    // what the holder holds of its filed count — the ownership reading's own
-    held: view === 'ownership' ? v.held ?? null : null,
-    // what an estimate across a share merger stands on — with the estimate itself
-    merger: v.basis === 'merger' ? v.merger ?? null : null,
-    other_percent: shown(other?.pct, other?.basis),
+    // what the holder holds of its filed count, and what an estimate across a
+    // share merger stands on: beside the percentage they belong to, in the
+    // voting reading too where that is the one shown as the votes
+    held: v.held ?? null,
+    merger: v.merger ?? null,
+    other_percent: shown(other),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
     // "votes more than it owns" beside it (the ⚡ marker, a second line). In the
@@ -99,6 +102,21 @@ export function classPart(rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_c
   if (rel?.bloc_percent == null || !rel.views || rel.views.voting.basis === 'bloc') return null
   const named = /\b(class|series)\s+([a-z]|\d{1,2})\b/i.exec(rel.share_class ?? '')
   return { pct: rel.bloc_percent, cls: named ? `${named[1][0].toUpperCase()}${named[1].slice(1).toLowerCase()} ${named[2].toUpperCase()}` : null }
+}
+
+/** What the statement behind a recalculated percentage says itself, and whether
+ *  that is another number than ours: "35.9 %" where the page shows 27.58, but
+ *  not "7.3 %" beside 7.3012, which is the same to the statement's own decimals.
+ *  Null where nothing was divided again — the percentage IS the filed one —
+ *  and on a past date, whose number is another statement's. A filing group
+ *  states no stake: its figure is `bloc_percent` (backend findings item 391). */
+export function asStated(rel?: Pick<OwnsRelationship, 'filed_stake_percent' | 'stake_percent' | 'bloc_percent' | 'filed_percent'
+  | 'stake_view' | 'stake_as_of'> | null): { pct: number; another: boolean } | null {
+  const pct = rel?.filed_stake_percent
+  if (rel == null || pct == null || rel.stake_as_of) return null
+  const ours = (rel.stake_view ? rel.filed_percent : rel.stake_percent) ?? rel.bloc_percent
+  const decimals = String(pct).split('.')[1]?.length ?? 0
+  return { pct, another: ours == null || Number(ours.toFixed(decimals)) !== pct }
 }
 
 /** The votes a holding casts, whatever reading the app is in: the server's

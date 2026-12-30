@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+import { STAKE_VIEW_KEY, asStated, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -160,7 +160,7 @@ describe('an estimate across a share merger (findings item 309)', () => {
   const BLACKROCK: OwnsRelationship = {
     stake_percent: 9.5105, ownership_type: 'minority',
     views: { ownership: { pct: 15.0812, basis: 'merger', type: 'minority', merger: PARTS },
-             voting: { pct: 15.0812, basis: 'ownership', type: 'minority' } },
+             voting: { pct: 15.0812, basis: 'ownership', type: 'minority', merger: PARTS } },
   }
 
   it('ownership: the row shows the estimate, rounded, with its parts and the stored number', () => {
@@ -171,16 +171,17 @@ describe('an estimate across a share merger (findings item 309)', () => {
     expect(r.filed_percent).toBe(9.5105)
   })
 
-  it('voting: the number without the parts — the reading is of votes', () => {
+  it('voting: the same number stands for the votes, and is no less an estimate', () => {
     const r = relAsRead(BLACKROCK, 'voting')
-    expect(r.merger).toBeNull()
+    expect(r.stake_percent).toBe(15.08)
     expect(r.stake_basis).toBe('ownership')
+    expect(r.merger).toEqual(PARTS)
   })
 
-  it('a holding without one has none, and parts without the basis are not shown', () => {
+  it('a holding without one has none, nor one whose votes a source states', () => {
     expect(relAsRead(ONE_CLASS, 'ownership').merger).toBeNull()
-    const filed = { ...BLACKROCK, views: { ...BLACKROCK.views!, ownership: { pct: 9.5105, basis: 'filed', type: 'minority' as const, merger: PARTS } } }
-    expect(relAsRead(filed, 'ownership').merger).toBeNull()
+    const stated = { ...BLACKROCK, views: { ...BLACKROCK.views!, voting: { pct: 14.2, basis: 'stated', type: 'minority' as const } } }
+    expect(relAsRead(stated, 'voting').merger).toBeNull()
   })
 
   it('the parts are printed with two decimals', () => {
@@ -195,7 +196,7 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   const RENESAS: OwnsRelationship = {
     stake_percent: 39.9, ownership_type: 'controlling', shares: 18745855,
     views: { ownership: { pct: 39.9, basis: 'filed', type: 'controlling', held: { pct: 31.4516, shares: 16852372 } },
-             voting: { pct: 39.9, basis: 'ownership', type: 'controlling' } },
+             voting: { pct: 39.9, basis: 'ownership', type: 'controlling', held: { pct: 31.4516, shares: 16852372 } } },
   }
 
   it('ownership: the row keeps the filed percentage, the held shares ride along', () => {
@@ -204,8 +205,12 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
     expect(r.held).toEqual({ pct: 31.4516, shares: 16852372 })
   })
 
-  it('voting: nothing of them — the reading is of votes', () => {
-    expect(relAsRead(RENESAS, 'voting').held).toBeNull()
+  // findings item 398: a share nobody has issued casts no vote
+  it('voting: the same where the filed percentage stands for the votes', () => {
+    const r = relAsRead(RENESAS, 'voting')
+    expect([r.stake_percent, r.held]).toEqual([39.9, { pct: 31.4516, shares: 16852372 }])
+    const stated = { ...RENESAS, views: { ...RENESAS.views!, voting: { pct: 33, basis: 'stated', type: 'controlling' as const } } }
+    expect(relAsRead(stated, 'voting').held).toBeNull()
   })
 
   it('a holding without them has none', () => {
@@ -215,10 +220,10 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   it('the summary of the reading says how many holders it added so', () => {
     const profile = { entity: { id: 'w', name: 'Wolfspeed' }, owners: [{ owner: { id: 'r', name: 'Renesas' }, relationship: RENESAS }],
                       ownership: { disclosed_pct: 39.9,
-                                   views: { ownership: { disclosed_pct: 31.4516, held_owners: 1 }, voting: { disclosed_pct: 39.9 } } },
+                                   views: { ownership: { disclosed_pct: 31.4516, held_owners: 1 }, voting: { disclosed_pct: 33, held_owners: 0 } } },
                     } as unknown as FullProfile
     expect(profileAsRead(profile, 'ownership').ownership).toMatchObject({ disclosed_pct: 31.4516, held_owners: 1 })
-    expect(profileAsRead(profile, 'voting').ownership?.held_owners).toBeUndefined()
+    expect(profileAsRead(profile, 'voting').ownership).toMatchObject({ disclosed_pct: 33, held_owners: 0 })
   })
 
   it('is printed with two decimals, "0" for none and "<0.01" for next to nothing', () => {
@@ -254,6 +259,38 @@ describe('a percentage the filing states as a ceiling', () => {
     expect(percentText(5, true)).toBe('< 5%')
     expect(percentText(5, false)).toBe('5%')
     expect(percentText(0.1)).toBe('0.1%')
+  })
+})
+
+describe('what a statement says beside a recalculated percentage (backend findings item 391)', () => {
+  const held = (stake: number | null, filed: number | null, more = {}) =>
+    ({ stake_percent: stake, filed_stake_percent: filed, ...more }) as unknown as OwnsRelationship
+
+  it('is another number where the shares there are now make another one', () => {
+    expect(asStated(held(5.2157, 5.9))).toEqual({ pct: 5.9, another: true })
+    expect(asStated(held(null, 35.9, { bloc_percent: 27.5838 }))).toEqual({ pct: 35.9, another: true })
+  })
+
+  it('is the same to the decimals the statement has', () => {
+    expect(asStated(held(7.3012, 7.3))).toEqual({ pct: 7.3, another: false })
+    expect(asStated(held(7.3512, 7.3))!.another).toBe(true)
+    expect(asStated(held(9.96, 10))!.another).toBe(false)
+    expect(asStated(held(4.584, 4.58))!.another).toBe(false)
+    expect(asStated(held(4.586, 4.58))!.another).toBe(true)
+  })
+
+  it('is compared with the holding’s own percentage, whatever reading is on show', () => {
+    const westwood = held(10.171, 13.5, { company_percent: 3.2337, voting_power_pct: 10.171,
+      views: { ownership: { pct: 3.2337, basis: 'company', type: 'minority' }, voting: { pct: 13.5, basis: 'stated', type: 'minority' } } })
+    for (const view of ['ownership', 'voting'] as const) expect(asStated(relAsRead(westwood, view))).toEqual({ pct: 13.5, another: true })
+    const group = held(null, 35.9, { bloc_percent: 35.88, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 51, basis: 'stated', type: null } } })
+    for (const view of ['ownership', 'voting'] as const) expect(asStated(relAsRead(group, view))!.another).toBe(false)
+  })
+
+  it('is nothing where nothing was divided again, and on a past date', () => {
+    expect(asStated(held(5.9, null))).toBeNull()
+    expect(asStated(held(6.4, 5.9, { stake_as_of: '2024-12-31' }))).toBeNull()
+    expect(asStated(null)).toBeNull()
   })
 })
 

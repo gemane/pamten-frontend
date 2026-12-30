@@ -87,7 +87,7 @@ describe('what it renders', () => {
     const { container } = render(<ReadingBadge rel={{ read_from: 'table', read_by_model: 'claude-opus-5-6' }} />)
     const badge = screen.getByText('read by AI')
     expect(badge.className).toContain('reading-badge--model')
-    expect(badge.getAttribute('title')).toMatch(/language model found.*figures are the table's own/i)
+    expect(badge.getAttribute('title')).toMatch(/language model found.*figures and days are the filing's own/i)
     expect(container.querySelectorAll('.reading-badge')).toHaveLength(1)
     expect(container.textContent).not.toMatch(/opus/)          // which model is no matter of the reader's
   })

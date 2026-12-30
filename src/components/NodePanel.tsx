@@ -3,7 +3,7 @@ import { safeHref } from '../utils/safeHref'
 import { staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
-import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiDollarSign, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
+import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiBarChart2, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getStakeHistory, type MediaImage } from '../services/api'
 import ImageCredit, { useMediaImage } from './ImageCredit'
 import ImageZoom from './ImageZoom'
@@ -28,6 +28,7 @@ import { useLongPress } from '../hooks/useLongPress'
 import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPickHighlight } from '../utils/graphFocus'
 import { byStakeDesc } from '../utils/ordering'
 import { formatDate } from '../utils/dates'
+import { employeesText, revenueText } from '../utils/figures'
 import { coFilersOf, coFilersText } from '../utils/coFilers'
 import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
@@ -38,7 +39,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
+import { asStated, classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
 import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -64,12 +65,21 @@ export function tenure(role: { since?: string | null; until?: string | null } | 
 
 /** Beside a seat still held: the year its announced end falls in ("until 2027").
  *  Not in a past view, which says nothing about what came after its day. */
-function AnnouncedEnd({ role, asOf }: { role: Tenure | null | undefined; asOf: string | null }) {
+function AnnouncedEnd({ role, asOf }: { role: RoleRelationship | null | undefined; asOf: string | null }) {
   const { t } = useTranslation()
   const end = asOf ? null : announcedEnd(role)
-  return end && <span className="rel-item__year" title={t('timeline.announcedHint')}>
-    {t('timeline.until', { year: end.slice(0, 4) })}
-  </span>
+  return end && <>
+    <span className="rel-item__year" title={t('timeline.announcedHint')}>
+      {t('timeline.until', { year: end.slice(0, 4) })}
+    </span>
+    <EndReadBadge role={role} />
+  </>
+}
+
+/** Beside a seat's end: that a language model read it. The chip next to the
+ *  name (`ReadingBadge rel={role}`) speaks of the seat, which a form stated. */
+function EndReadBadge({ role }: { role: RoleRelationship | null | undefined }) {
+  return <ReadingBadge rel={{ read_by_model: role?.until_read_by_model }} />
 }
 
 /** Most recent first: a career reads backwards from what someone last did.
@@ -983,6 +993,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ReadingBadge rel={p.role} />
               <span className="role-badge role-badge--former">{p.role?.role}</span>
               <span className="rel-item__year">{tenure(p.role, t)}</span>
+              <EndReadBadge role={p.role} />
             </RelRow>
           ))}
         </Section>
@@ -1121,6 +1132,8 @@ interface RelTarget {
   /** What an estimate across a share merger stands on (ownership reading). */
   merger?: MergerEstimate | null
   filedPct?: number | null
+  /** what the statement says, where our percentage is its count over a newer total */
+  stated?: { pct: number; another: boolean } | null
   otherPct?: number | null
   filedDate?: string | null
   shares?: number | null
@@ -1138,6 +1151,10 @@ interface RelTarget {
   /** A language model found the row in the issuer's ownership table (see
    *  OwnsRelationship.read_by_model). */
   readByModel?: boolean
+  /** The record that says when a seat ends, and whether a language model read
+   *  the day there (see RoleRelationship.until_read_by_model). */
+  endSourceUrl?: string | null
+  endReadByModel?: boolean
   /** These shares are counted in another owner's stake (see
    *  OwnsRelationship.counted_in): that owner's name, whether the total left
    *  this stake out for it (the backend's call), and what the mark rests on. */
@@ -1221,6 +1238,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     held: rel?.held,
     merger: rel?.merger,
     filedPct: rel?.filed_percent,
+    stated: asStated(rel),
     otherPct: rel?.other_percent,
     filedDate: rel?.source_date,
     shares: rel?.shares,
@@ -1313,6 +1331,8 @@ function relFromRole(rel: RoleRelationship | undefined, ids: {
     stale: rel?.stale,
     filedDate: rel?.source_date,
     readFrom: rel?.read_from,
+    endSourceUrl: safeHref(rel?.until_source_url),
+    endReadByModel: !!rel?.until_read_by_model,
   }
 }
 
@@ -1460,7 +1480,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   }
   // Of the filed percentage, what the holder holds today: the rest are shares
   // it may still receive, which the filing counts and the total does not.
-  if (rel.held && rel.stakeView !== 'voting') {
+  if (rel.held) {
     details.push({ label: t('menu.held'), wide: true,
                    value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
   }
@@ -1478,10 +1498,11 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.ownership'), value: `${rel.otherPct}%` })
   }
   // … and what the source filed, where neither line above is that number:
-  // "81.2 % of Class A" beside the 75.17 % of the company it comes to.
-  if (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
-      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct)) {
-    details.push({ label: t('menu.asFiled'), value: `${rel.filedPct}%` })
+  // "81.2 % of Class A" beside the 75.17 % of the company it comes to, "35.9 %"
+  // beside the 27.58 its count is of the shares there are now.
+  if (rel.stated?.another || (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
+      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct))) {
+    details.push({ label: t('menu.asFiled'), value: `${rel.stated?.pct ?? rel.filedPct}%` })
   }
   // Only when it differs from the stake: on a lone filer the two are the same
   // number and repeating it would imply a distinction that isn't there. When it
@@ -1504,25 +1525,20 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   }
   // The count, and the total it is a fraction of. Shown under the stake so the
   // percentage above can be checked rather than taken on trust.
-  if (rel.shares != null) {
-    const n = rel.shares.toLocaleString()
-    details.push({
-      label: t('menu.shares'),
-      // A total newer than the filing says so: the count is the filing's,
-      // the total (and with it the stake above) the issuer's latest.
-      value: rel.sharesOutstanding != null
-        ? t(rel.denominatorDate ? 'menu.sharesOfAsOf' : 'menu.sharesOf',
-            { shares: n, total: rel.sharesOutstanding.toLocaleString(),
-              date: formatDate(rel.denominatorDate, i18n.language) })
-        : n,
-    })
-  }
+  // A total newer than the filing says so: the count is the filing's,
+  // the total (and with it the stake above) the issuer's latest.
+  const ofTotal = (count: number) => rel.sharesOutstanding == null ? count.toLocaleString()
+    : t(rel.denominatorDate ? 'menu.sharesOfAsOf' : 'menu.sharesOf',
+        { shares: count.toLocaleString(), total: rel.sharesOutstanding.toLocaleString(),
+          date: formatDate(rel.denominatorDate, i18n.language) })
+  if (rel.shares != null) details.push({ label: t('menu.shares'), value: ofTotal(rel.shares) })
   // The bloc's own count, under the percentage it produces. Its own line
   // rather than folded into the Voting one, which already carries a
-  // comparison and would become unreadable.
+  // comparison and would become unreadable. The total is a filing group's,
+  // which has no shares of its own; a party's stands beside its own count.
   if (rel.votingShares != null) {
     details.push({ label: t('menu.votingShares'),
-                   value: rel.votingShares.toLocaleString() })
+                   value: rel.shares == null ? ofTotal(rel.votingShares) : rel.votingShares.toLocaleString() })
   }
   // Who else filed the statement — a fund family, a parent with its parts —
   // each with its own figure where it states another. Under the counts they
@@ -1547,6 +1563,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.readFrom'),
                    value: t(`trust.readFrom.${rel.readFrom}`) + (rel.readByModel ? ` · ${t('trust.readFrom.model')}` : '') })
   }
+  // … and the same of the seat's end, which another record states.
+  if (rel.endReadByModel) details.push({ label: t('menu.end'), value: t('trust.readFrom.model') })
   // Why the row is dimmed — in the menu too: a touch screen has no hover.
   if (staleWhy) details.push({ label: t('menu.dimmed'), value: staleWhy, wide: true })
   if (contradictWhy) details.push({ label: t('menu.dimmed'), value: contradictWhy, wide: true })
@@ -1580,6 +1598,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       label: linkHost(rel.sourceUrl) ?? t('menu.viewSource'),
       icon: <FiExternalLink size={12} />,
       onSelect: () => window.open(rel.sourceUrl as string, '_blank', 'noopener,noreferrer'),
+    }] : []),
+    // The record that says when a seat ends, where it is not the one that says
+    // who holds it: an 8-K beside a Form 4.
+    ...(rel.endSourceUrl && rel.endSourceUrl !== rel.sourceUrl ? [{
+      key: 'end-source',
+      label: t('menu.endSource'),
+      icon: <FiExternalLink size={12} />,
+      onSelect: () => window.open(rel.endSourceUrl as string, '_blank', 'noopener,noreferrer'),
     }] : []),
     // The filing the "counted in" mark was read from — the issuer's table or
     // the other holder's statement, which need not be this row's own source.
@@ -1874,16 +1900,6 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   // controls — the sections hold the right things, only their titles would lie.
   const isGroup = entity.type === 'voting_group'
 
-  const fmt = (n: number) =>
-    n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(0)}M` : `$${n}`
-
-  // Employee count: grouped digits, with the as-of year when known
-  // (e.g. "228,000 (2024)").
-  const employeeText = entity.employees != null
-    ? entity.employees.toLocaleString(i18n.language) +
-      (entity.employees_as_of ? ` (${entity.employees_as_of})` : '')
-    : null
-
   // HQ location comes from the entity itself. It used to prefer a linked
   // Location node and fall back to these; the node is gone, so the fallback is
   // now the only path — one place the address lives, one place to keep right.
@@ -1950,8 +1966,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           <MetaRow icon={FiMapPin} label={t('panel.registeredIn')} value={subdivision} />
         )}
         <MetaRow icon={FiCalendar}   label={t('panel.founded')}  value={entity.founded} />
-        <MetaRow icon={FiDollarSign} label={t('panel.revenue')}  value={entity.revenue != null ? fmt(entity.revenue) : null} />
-        <MetaRow icon={FiUsers}      label={t('panel.employees')} value={employeeText} />
+        <MetaRow icon={FiBarChart2}  label={t('panel.revenue')}  value={revenueText(entity, i18n.language)} />
+        <MetaRow icon={FiUsers}      label={t('panel.employees')} value={employeesText(entity, i18n.language)} />
         {hqList.length > 0 && <MetaRow icon={FiMapPin} label={hqList.length > 1 ? t('panel.headquarters') : t('panel.hq')} value={hqList.join(' · ')} />}
         {address && address !== hqText && (
           <MetaRow icon={FiMapPin} label={t('panel.address')} value={address} />
@@ -2156,13 +2172,13 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             </div>
           )}
           {/* Why the total is lower than the rows add up to. */}
-          {ownership?.stake_view !== 'voting' && (ownership?.held_owners ?? 0) > 0 && (
+          {(ownership?.held_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="held-note">
               {t('panel.heldNote', { count: ownership?.held_owners })}
             </div>
           )}
           {/* Why the total holds a number no filing states. */}
-          {ownership?.stake_view !== 'voting' && (ownership?.merger_owners ?? 0) > 0 && (
+          {(ownership?.merger_owners ?? 0) > 0 && (
             <div className="ownership-note" data-testid="estimate-note">
               {t('panel.estimateNote', { count: ownership?.merger_owners })}
             </div>

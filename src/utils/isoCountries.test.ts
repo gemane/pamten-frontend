@@ -35,6 +35,15 @@ describe('countryName localization', () => {
     expect(countryName('US', 'en')).toBe('United States')
   })
 
+  it('names a state of the past, and not the one that came after', () => {
+    expect(['en', 'de-AT', 'es', 'fr', undefined].map(l => countryName('SU', l)))
+      .toEqual(['Soviet Union', 'Sowjetunion', 'Unión Soviética', 'Soviet Union', 'Soviet Union'])
+    expect(countryName('DD', 'en')).toBe('East Germany')
+    expect(countryName('YU', 'de')).toBe('Jugoslawien')
+    expect(toAlpha2('SU')).toBeNull()                          // no place on the map
+    expect(toAlpha2('Soviet Union')).toBeNull()
+  })
+
   it('keeps English map behavior without a locale', () => {
     expect(countryName('BR')).toBe('Brazil')
   })

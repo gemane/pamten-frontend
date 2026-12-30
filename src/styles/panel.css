@@ -389,9 +389,9 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   font-weight: var(--font-weight-semibold);
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  color: var(--node-selected);
-  background: color-mix(in srgb, var(--node-selected) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--node-selected) 35%, transparent);
+  color: var(--voting);
+  background: color-mix(in srgb, var(--voting) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--voting) 35%, transparent);
   white-space: nowrap;
 }
 
@@ -563,7 +563,7 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
 /* Golden share / super-voting: voting control far above the economic stake */
 /* Just the bolt: an owner whose votes outrun its shareholding. Sized so it
    reads as a mark beside the stake rather than a second value. */
-.voting-badge--marker { padding: 1px 6px; font-size: var(--font-size-xs); letter-spacing: 0; }
+.voting-badge--marker { display: inline-flex; padding: 2px 6px; }
 
 /* Nominee / custodian marker — a holder of record, not a beneficial owner */
 .nominee-badge {

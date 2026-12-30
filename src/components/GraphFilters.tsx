@@ -4,6 +4,7 @@ import { FiSliders, FiX, FiChevronDown } from 'react-icons/fi'
 import { countryName } from '../utils/isoCountries'
 import { asOfFromYear, asOfYear } from '../utils/asOf'
 import { getHistory } from '../services/api'
+import { usePopup } from '../hooks/usePopup'
 import { DEFAULT_STAKE, STAKE_FILTERS, filterLabel, type StakeFilter } from './GraphStakeFilter'
 
 /**
@@ -82,24 +83,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
   // to the bottom navigation at most.
   const [sheet, setSheet] = useState<{ top: number } | null>(null)
 
-  // Dismissal as everywhere else: pointer outside, or Escape. `touchstart` as
-  // well as `mousedown`, because on touch the latter may never arrive.
-  useEffect(() => {
-    if (!open) return
-    const outside = (e: MouseEvent | TouchEvent) => {
-      const target = e instanceof TouchEvent ? e.touches[0]?.target : (e as MouseEvent).target
-      if (ref.current && !ref.current.contains(target as Node)) setOpen(false)
-    }
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('mousedown', outside)
-    document.addEventListener('touchstart', outside)
-    document.addEventListener('keydown', escape)
-    return () => {
-      document.removeEventListener('mousedown', outside)
-      document.removeEventListener('touchstart', outside)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [open])
+  const leave = usePopup(ref, open, () => setOpen(false))
   useEffect(() => { if (!open) { setCountryOpen(false); setCountryQuery('') } }, [open])
 
   // The year list, fetched when the panel is first opened for a centre: from
@@ -131,7 +115,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
   const listed = countries.filter(c =>
     countryName(c.country, i18n.language).toLowerCase().includes(countryQuery.toLowerCase()))
   // A choice made is the panel done with: it closes, and the graph is in view again.
-  const pick = (code: string) => { onCountryChange?.(code); setOpen(false) }
+  const pick = (code: string) => { onCountryChange?.(code); leave() }
 
   return (
     <div className="graph-filters" ref={ref}>
@@ -156,15 +140,15 @@ export default function GraphFilters(props: GraphFiltersProps) {
              role="dialog" aria-label={t('graph.filters')}
              style={sheet ? { top: sheet.top, maxHeight: `calc(100dvh - ${sheet.top + BOTTOM_NAV}px)` } : undefined}>
           {hasGraph && onAllLevelsChange && (
-            <div className="graph-filters__row" role="radiogroup" aria-label={t('graph.levelsLabel')}>
+            <div className="graph-filters__row" role="group" aria-label={t('graph.levelsLabel')}>
               <h2 className="graph-filters__label">{t('graph.levelsLabel')}</h2>
               <div className="graph-filters__segments">
                 {([[false, 'graph.levelsDirect', 'graph.levelsDirectHint'],
                    [true, 'graph.levelsAll', 'graph.levelsAllHint']] as const).map(([value, label, hint]) => (
                   <button
-                    key={label} type="button" role="radio" aria-checked={allLevels === value} title={t(hint)}
+                    key={label} type="button" aria-pressed={allLevels === value} title={t(hint)}
                     className={`graph-filters__segment ${allLevels === value ? 'graph-filters__segment--active' : ''}`}
-                    onClick={() => { if (allLevels !== value) onAllLevelsChange(value); setOpen(false) }}
+                    onClick={() => { if (allLevels !== value) onAllLevelsChange(value); leave() }}
                   >
                     {t(label)}
                   </button>
@@ -174,14 +158,14 @@ export default function GraphFilters(props: GraphFiltersProps) {
           )}
 
           {hasGraph && (
-            <div className="graph-filters__row" role="radiogroup" aria-label={t('graph.filterTitle')}>
+            <div className="graph-filters__row" role="group" aria-label={t('graph.filterTitle')}>
               <h2 className="graph-filters__label">{t('graph.filterTitle')}</h2>
               <div className="graph-filters__chips">
                 {STAKE_FILTERS.map(f => (
                   <button
-                    key={f.id} type="button" role="radio" aria-checked={f.id === stake.id}
+                    key={f.id} type="button" aria-pressed={f.id === stake.id}
                     className={`graph-filters__chip ${f.id === stake.id ? 'graph-filters__chip--active' : ''}`}
-                    onClick={() => { onStakeChange(f); setOpen(false) }}
+                    onClick={() => { onStakeChange(f); leave() }}
                   >
                     {filterLabel(f, anyLabel)}
                   </button>
@@ -202,7 +186,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
                   value={chosen ?? ''}
                   onChange={e => {
                     onAsOfChange(e.target.value ? asOfFromYear(e.target.value) : null)
-                    setOpen(false)
+                    leave()
                   }}
                 >
                   <option value="">{t('graph.filtersPresent')}</option>
@@ -212,7 +196,7 @@ export default function GraphFilters(props: GraphFiltersProps) {
                 </select>
                 {asOf && (
                   <button type="button" className="graph-filters__clear"
-                          onClick={() => { onAsOfChange(null); setOpen(false) }}
+                          onClick={() => { onAsOfChange(null); leave() }}
                           title={t('asOf.clear')} aria-label={t('asOf.clear')}>
                     <FiX />
                   </button>

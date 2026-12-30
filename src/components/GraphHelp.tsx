@@ -4,7 +4,7 @@ import { FiFlag, FiMousePointer, FiTrendingUp } from 'react-icons/fi'
 import { BOX_KINDS, ENTITY_COLORS, boxLabel } from '../utils/entityColors'
 import { pinFill, type MapBasis } from '../utils/mapBasis'
 import CorroborationBadge from './CorroborationBadge'
-import OwnershipBadge from './OwnershipBadge'
+import OwnershipBadge, { VotingMarker } from './OwnershipBadge'
 import ReadingBadge from './ReadingBadge'
 
 /** One mark as the app draws it, and what it means. `wide`: the sample above its text, for
@@ -103,7 +103,7 @@ export default function GraphHelp() {
           <ReadingBadge key={grade} rel={{ read_from: grade }} />
         ))}>{t('coverage.help.readFrom')}</HelpItem>
         <HelpItem sample={<ReadingBadge rel={{ read_by_model: 'any' }} />}>{t('trust.readFromHint.model')}</HelpItem>
-        <HelpItem sample={<span className="voting-badge voting-badge--marker">⚡</span>}>{t('ownershipType.specialVotingHint')}</HelpItem>
+        <HelpItem sample={<VotingMarker />}>{t('ownershipType.specialVotingHint')}</HelpItem>
         <HelpItem sample={<span className="nominee-badge">{t('panel.nominee')}</span>}>{t('panel.nomineeHint')}</HelpItem>
         <HelpItem sample={<OwnershipBadge type="minority" percent={5} upperBound />}>{t('coverage.help.ceiling')}</HelpItem>
         <HelpItem sample={<span className="counted-badge">{t('panel.notAdded')}</span>}>{t('coverage.help.notAdded')}</HelpItem>

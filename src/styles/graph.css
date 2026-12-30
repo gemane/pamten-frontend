@@ -277,7 +277,7 @@
   letter-spacing: var(--tracking-label);
   color: var(--grey);
   white-space: nowrap;
-  max-width: 240px;
+  max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
 }

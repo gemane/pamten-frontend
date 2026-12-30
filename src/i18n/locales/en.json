@@ -397,24 +397,6 @@
     "saving": "Saving…",
     "error": "Couldn't save. Please try again."
   },
-  "csv": {
-    "name": "Name",
-    "type": "Type",
-    "subtype": "Sub-type",
-    "country": "Country",
-    "founded": "Founded",
-    "revenue": "Revenue (USD)",
-    "employees": "Employees",
-    "from": "From",
-    "to": "To",
-    "relationship": "Relationship",
-    "ownershipType": "Ownership type",
-    "stakePct": "Stake %",
-    "votingPct": "Voting power %",
-    "relOwnership": "Ownership",
-    "relVoting": "Voting power",
-    "relRole": "Role"
-  },
   "ownershipType": {
     "full": "Full",
     "majority": "Majority",
@@ -456,7 +438,7 @@
       "layout": "Read from the page's layout (an indentation, a heading, a continued table), not from a labelled field — check the filing.",
       "prose": "Read from a list written as lines of text, not from a labelled field or a table — check the filing.",
       "narrative": "Picked out of running text — a name, a date, a figure in a sentence — the least certain reading; check the filing.",
-      "model": "A language model found these details in the company's ownership table. Our own reader had read them differently or not at all. The figures are the table's own — check the filing."
+      "model": "A language model found this in the company's filing: a row of its ownership table, or the day on which somebody leaves a post. Our own reader had read it differently or not at all. The figures and days are the filing's own — check the filing."
     },
     "countedInRead": {
       "table": "a language model, from the footnotes of the company's ownership table",
@@ -501,7 +483,7 @@
       "dissolution": "Ended by the company's dissolution on {{date}}; no source states a sale.",
       "merged": "Ended when the company merged into its successor on {{date}}; no source states a sale.",
       "split": "Ended when the company was split up on {{date}}; no source states a sale.",
-      "reported_by_parent": "From {{date}} the holding is reported by the filer's parent company in its own, newer ownership report.",
+      "reported_by_parent": "From {{date}} the holding is reported under the filer's parent company: in its own, newer ownership report or in the company's proxy statement.",
       "class_ended": "On {{date}} the shares this ownership report is about ceased to exist — taken over in a merger or acquisition, removed from the exchange or deregistered; the holding as reported ends then.",
       "passed_to_estate": "This person died; from {{date}} their estate reports the holding.",
       "holder_is_subsidiary": "By {{date}} this holder had become a subsidiary of the company itself — its own list of subsidiaries names it; the holding as an outside shareholder ended by then.",
@@ -910,6 +892,8 @@
     "countedInQuote": "Filing says",
     "countedInRead": "Read by",
     "countedInSource": "Filing this was read from",
+    "end": "End",
+    "endSource": "Source of the end date",
     "dimmed": "Dimmed",
     "ownership": "Ownership",
     "votingPower": "Voting power",

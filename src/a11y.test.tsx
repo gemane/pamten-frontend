@@ -376,7 +376,8 @@ describe('the dialogs', () => {
   it('the filters', async () => {
     await open('#graph/e/e1', 'Example Corp')
     await press(/^Filters/)
-    expect(screen.getAllByRole('radiogroup').length).toBeGreaterThan(1)
+    expect(screen.getByRole('group', { name: 'Subsidiaries' })).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Minimum stake' })).toBeInTheDocument()
     const countries = () => screen.getAllByRole('button', { pressed: true }).map(b => b.textContent)
     await press('All countries')                                       // the list opens
     expect(countries()).toContain('All countries')
@@ -441,8 +442,15 @@ describe('the legal pages', () => {
     document.body.replaceChildren(...page.body.children)
     onTestFinished(() => document.body.replaceChildren())
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    // legal.css lets a wide table scroll sideways: a phone does, so the Tab key has to get there
+    // legal.css lets a table that does not fit scroll sideways, so the Tab key has to get there
     expect([...document.querySelectorAll('table')].filter(table => table.tabIndex !== 0)).toEqual([])
+    // … and puts the first of three columns above the other two on a phone. It knows such a
+    // table by its third heading, and has no place for a fourth column.
+    for (const table of document.querySelectorAll('table')) {
+      const columns = Math.max(...[...table.rows].map(row => row.cells.length))
+      expect(columns).toBeLessThanOrEqual(3)
+      expect(table.matches(':has(th:nth-child(3))'), table.rows[0].textContent!).toBe(columns === 3)
+    }
     expect(await accessibilityGaps()).toEqual([])
   })
 })

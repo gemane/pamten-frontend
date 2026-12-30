@@ -40,9 +40,12 @@ describe('OwnershipBadge (render)', () => {
     // 0.01% owned, 51% voted. A mark, not a reading: enough to notice while
     // scanning, with the figures one press away.
     render(<OwnershipBadge type="minority" percent={0.01} votingPct={51} />)
-    const marker = screen.getByLabelText(/Special voting/i)
-    expect(marker.textContent).toBe('⚡')
+    const marker = screen.getByRole('img', { name: /Special voting/i })
     expect(marker.getAttribute('title')).toMatch(/voting agreement with other shareholders/i)
+    // Drawn in the theme's colour. The character ⚡ is a picture on most devices, yellow
+    // whatever the stylesheet says (backend findings item 435).
+    expect(marker.querySelector('svg')).toHaveAttribute('fill', 'currentColor')
+    expect(marker.textContent).toBe('')
   })
 
   it('leaves an aligned holder unmarked', () => {
@@ -81,10 +84,9 @@ describe('badge order', () => {
   it('puts the voting marker before the stake it qualifies', () => {
     // "⚡ 8.1%" reads as "votes more than this"; "8.1% ⚡" states the figure and
     // qualifies it as an afterthought.
-    const { container } = render(
-      <OwnershipBadge type="minority" percent={8.1} votingPct={51.9} />)
-    const text = (container.textContent ?? '')
-    expect(text.indexOf('⚡')).toBeLessThan(text.indexOf('8.1'))
+    render(<OwnershipBadge type="minority" percent={8.1} votingPct={51.9} />)
+    const marker = screen.getByRole('img', { name: /Special voting/i })
+    expect(marker.compareDocumentPosition(screen.getByText(/8\.1%/)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 })
 

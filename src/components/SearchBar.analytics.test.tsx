@@ -11,7 +11,7 @@
  * something the app no longer does.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SearchBar from './SearchBar'
 import type { SearchResult } from '../types'
@@ -139,6 +139,19 @@ describe('a search nobody took', () => {
     await userEvent.click(document.body)
 
     expect(searchEvents()).toHaveLength(1)
+  })
+
+  it('is reported once for a tap on the graph, which brings no click', async () => {
+    // … and the list closes: the graph keeps the touch for itself, and the list, which knew
+    // presses of a mouse only, stayed open over it (backend findings item 435).
+    resolves([hit('e1', 'Something Else')])
+    show()
+    await type('microsoft')
+    await screen.findByText('Something Else')
+    fireEvent.touchStart(document.body)
+    expect(screen.queryByRole('listbox')).toBeNull()
+    fireEvent.mouseDown(document.body)              // elsewhere the browser sends this one after it
+    expect(searchEvents()).toEqual([expect.objectContaining({ outcome: 'abandoned', query: 'microsoft' })])
   })
 })
 
