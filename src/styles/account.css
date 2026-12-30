@@ -112,6 +112,7 @@
   color: var(--text-danger);
   margin-top: 4px;
 }
+.modal__error svg { flex-shrink: 0; }
 
 .modal__note {
   font-size: var(--font-size-xs);

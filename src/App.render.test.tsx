@@ -48,8 +48,11 @@ vi.mock('./components/MapPanel', () => ({ default: () => null }))
 vi.mock('./components/GraphLegend', () => ({ default: () => null }))
 vi.mock('./components/ScraperPanel', () => ({ default: () => null }))
 vi.mock('./components/SettingsPanel', () => ({ default: () => null }))
-// Rendered as a marker, so a test can see that the sign-in was asked for.
-vi.mock('./components/AuthModal', () => ({ default: () => <div data-testid="auth-modal" /> }))
+// Rendered as a marker, so a test can see that the sign-in was asked for, and for what.
+vi.mock('./components/AuthModal', () => ({
+  default: ({ initialMode, linkToken, onClose }: { initialMode?: string; linkToken?: string; onClose: () => void }) =>
+    <div data-testid="auth-modal" data-mode={initialMode} data-link={linkToken}><button onClick={onClose}>close-auth</button></div>,
+}))
 vi.mock('./components/ModeratorQueue', () => ({ default: () => null }))
 vi.mock('./components/NodePanel', () => ({
   default: ({ node, onReScrape, refreshingId, onGraphFocus, graphFocusMode, graphHoverId, graphFocusId, graphPickId, onPickMiss, onExportSpreadsheet, onNavigate, asOf, onYearSelect }: {
@@ -124,7 +127,6 @@ vi.mock('./services/api', () => ({
   getCountryEntities: vi.fn(),
   getCountries: vi.fn(),
   setUnauthorizedHandler: vi.fn(),
-  authVerifyEmail: vi.fn(),
   exportSpreadsheet: vi.fn(),
 }))
 
@@ -185,6 +187,21 @@ describe('the browser tab names what is on screen', () => {
     await userEvent.type(screen.getByPlaceholderText(/Search companies/i), 'microsoft', { delay: null })
     await userEvent.click(await screen.findByText('Microsoft Corporation'))
     await waitFor(() => expect(document.title).toBe('Microsoft Corporation – Owlgraph'))
+  })
+})
+
+describe('the link of a mail', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it.each([['verify-email', 'verify'], ['reset-password', 'reset']])('%s opens the dialog that asks for the password', async (action, mode) => {
+    window.history.replaceState(null, '', `/?action=${action}&token=from-the-mail`)
+    render(<App />)
+    const dialog = await screen.findByTestId('auth-modal')
+    expect(dialog).toHaveAttribute('data-mode', mode)
+    expect(dialog).toHaveAttribute('data-link', 'from-the-mail')
+    expect(window.location.search).toBe('')             // a reload does not start it again
+    await userEvent.click(screen.getByText('close-auth'))
+    expect(screen.queryByTestId('auth-modal')).toBeNull()
   })
 })
 

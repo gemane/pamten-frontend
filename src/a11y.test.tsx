@@ -235,7 +235,19 @@ describe('what is one press away', () => {
   it('setting up the second factor', async () => {
     await open('#settings', 'Settings', { as: 'viewer' })
     await press('Enable two-factor')
+    expect(await screen.findByLabelText('Confirm with your password')).toHaveFocus()
+    expect(await accessibilityGaps()).toEqual([])
+    await userEvent.keyboard('longenoughpw')
+    await press('Continue')
     expect(await screen.findByLabelText('Code from the app')).toHaveFocus()
+    expect(await accessibilityGaps()).toEqual([])
+  })
+
+  it('confirming an address with the link of the mail', async () => {
+    window.history.replaceState(null, '', '/?action=verify-email&token=x#settings')
+    render(<App />)
+    expect(await screen.findByLabelText('Password')).toHaveFocus()
+    expect(screen.getByRole('dialog', { name: 'Confirm your email address' })).toBeInTheDocument()
     expect(await accessibilityGaps()).toEqual([])
   })
 })

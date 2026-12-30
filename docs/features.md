@@ -204,9 +204,9 @@ Inside the Scraper tab, and shown only to admins — sync ownership data with **
 - Because the cookie is `SameSite=Lax`, the frontend and API must share a registrable domain (`dev.owlgraph.org` + `api-dev.owlgraph.org`). Running `npm run dev` on `localhost` against the deployed API is *not* same-site, so no cookie is sent and the session ends after 15 minutes — run the backend locally to avoid that.
 - First registered account becomes **admin**; subsequent accounts start as **viewer**
 - Roles: `admin` (full access), `moderator` (the report queue), `contributor` (scraping, dedup, federation), `viewer` (read-only); an admin gives them out in the user list in **Settings**
-- Login / register modal accessible from the header
+- Login / register modal accessible from the header. The link of the verification mail opens it too: it asks for the password chosen at the registration, confirms the address and signs in
 - **Settings → Password** changes your own password (current password required). This is the route that works when email delivery doesn't — the reset-by-email flow needs SMTP, which Render blocks. Other sessions are signed out; yours is re-issued, so you stay logged in where you are.
-- **Settings → Two-factor authentication** enrols a TOTP authenticator app
+- **Settings → Two-factor authentication** enrols a TOTP authenticator app, after the password has been entered once more
 - **Scraper → Weekly report** (admins): the weekly activity digest — searches (per-week totals, top queries, how many found nothing), scrapes (companies scraped for the first time vs refreshed, records written, failures), imports, and graph totals with the change since the previous week; ‹ › walks back through stored weeks. The same numbers the Monday email carries (`GET /analytics/weekly`).
 - **Settings → Feedback & legal**: a feedback mailto (shown only when `VITE_FEEDBACK_EMAIL` is set at build time) and the links to the legal pages (privacy, imprint, terms, data sources)
 - **Settings → Delete account** permanently deletes your own account (password required, two-step confirm) and signs you out. Required by both app stores for any app with account creation, and the route for a GDPR erasure request. Reports you filed are kept but anonymised; the backend refuses for the `ADMIN_EMAIL` bootstrap account and for the last remaining admin, and shows its reason.

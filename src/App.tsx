@@ -42,7 +42,6 @@ import {
   search,
   getCountries,
   setUnauthorizedHandler,
-  authVerifyEmail,
   ensureScrape,
   runSec13f,
   runSecEx21,
@@ -109,8 +108,8 @@ function AppInner() {
   const { t } = useTranslation()
   const [theme, themeMode, setThemeMode] = useTheme()
   const [showAuth, setShowAuth] = useState<boolean>(false)
-  const [authMode, setAuthMode] = useState<'login' | 'reset'>('login')
-  const [resetToken, setResetToken] = useState<string | null>(null)
+  const [authMode, setAuthMode] = useState<'login' | 'verify' | 'reset'>('login')
+  const [linkToken, setLinkToken] = useState<string | null>(null)
   const userCanScrape = canScrape(user)
   const isMobile = useMobile()
   // The owner/subsidiary row in focus in the node panel; the graph grows its node.
@@ -1076,13 +1075,8 @@ function AppInner() {
 
   // Handle the emailed verification / password-reset links, once on load.
   useEmailActionLinks({
-    onVerifyEmail: (token) => {
-      authVerifyEmail(token)
-        .then(() => showToast(t('auth.verifyOk'), 'success'))
-        .catch(() => showToast(t('auth.verifyFail'), 'error'))
-        .finally(() => { setAuthMode('login'); setShowAuth(true) })
-    },
-    onResetPassword: (token) => { setResetToken(token); setAuthMode('reset'); setShowAuth(true) },
+    onVerifyEmail: (token) => { setLinkToken(token); setAuthMode('verify'); setShowAuth(true) },
+    onResetPassword: (token) => { setLinkToken(token); setAuthMode('reset'); setShowAuth(true) },
   })
 
   // Restore a deep link once on load (runs before the URL-sync effect below).
@@ -1182,9 +1176,9 @@ function AppInner() {
       {isMobile && scrapingCompany && <ScrapeOverlay company={scrapingCompany} fullscreen />}
       {showAuth && (
         <AuthModal
-          onClose={() => { setShowAuth(false); setResetToken(null); setAuthMode('login') }}
+          onClose={() => { setShowAuth(false); setLinkToken(null); setAuthMode('login') }}
           initialMode={authMode}
-          resetToken={resetToken ?? undefined}
+          linkToken={linkToken ?? undefined}
         />
       )}
       <Toast toast={toast} onClose={() => setToast(null)} />

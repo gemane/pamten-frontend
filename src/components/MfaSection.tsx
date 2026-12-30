@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { authMfaStatus, authMfaSetup, authMfaEnable, authMfaDisable } from '../services/api'
 import { ErrorNote, NotLoaded } from './Notes'
 
-type Step = 'idle' | 'setup' | 'recovery' | 'disable'
+type Step = 'idle' | 'password' | 'setup' | 'recovery' | 'disable'
 
 function errText(err: unknown, fallback: string): string {
   const d = (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail
@@ -17,6 +17,7 @@ export default function MfaSection() {
   const [enabled, setEnabled] = useState<boolean | null>(null)   // null = not known (yet)
   const [failed,  setFailed]  = useState<boolean>(false)
   const [step,    setStep]    = useState<Step>('idle')
+  const [password, setPassword] = useState<string>('')
   const [setup,   setSetup]   = useState<{ secret: string; otpauth_uri: string } | null>(null)
   const [code,    setCode]    = useState<string>('')
   const [recovery, setRecovery] = useState<string[]>([])
@@ -29,13 +30,13 @@ export default function MfaSection() {
   }, [])
   useEffect(load, [load])
 
-  const reset = () => { setStep('idle'); setSetup(null); setCode(''); setError(null) }
+  const reset = () => { setStep('idle'); setPassword(''); setSetup(null); setCode(''); setError(null) }
 
   const beginSetup = async () => {
     setBusy(true); setError(null)
     try {
-      const { data } = await authMfaSetup()
-      setSetup(data); setStep('setup')
+      const { data } = await authMfaSetup(password)
+      setSetup(data); setStep('setup'); setPassword('')
     } catch (err) { setError(errText(err, t('settings.mfa.error'))) }
     finally { setBusy(false) }
   }
@@ -73,10 +74,26 @@ export default function MfaSection() {
       {enabled === false && step === 'idle' && (
         <div className="mfa-box">
           <p className="mfa-box__desc">{t('settings.mfa.desc')}</p>
-          {error && <ErrorNote>{error}</ErrorNote>}
-          <button className="mfa-btn" onClick={beginSetup} disabled={busy}>
-            {busy ? <FiLoader className="spin" /> : <FiShield />} {t('settings.mfa.enable')}
+          <button className="mfa-btn" onClick={() => setStep('password')}>
+            <FiShield /> {t('settings.mfa.enable')}
           </button>
+        </div>
+      )}
+
+      {step === 'password' && (
+        <div className="mfa-box">
+          <label className="modal__label" htmlFor="mfa-password">{t('settings.mfa.password')}</label>
+          <input
+            className="modal__input" id="mfa-password" type="password" autoComplete="current-password"
+            value={password} onChange={e => setPassword(e.target.value)} autoFocus
+          />
+          {error && <ErrorNote>{error}</ErrorNote>}
+          <div className="mfa-actions">
+            <button className="mfa-btn" onClick={beginSetup} disabled={busy || !password}>
+              {busy ? <FiLoader className="spin" /> : <FiCheckCircle />} {t('settings.mfa.continue')}
+            </button>
+            <button className="modal__linkbtn modal__linkbtn--muted" onClick={reset}>{t('settings.mfa.cancel')}</button>
+          </div>
         </div>
       )}
 
