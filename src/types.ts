@@ -220,6 +220,10 @@ export interface OwnsRelationship {
    *  no stake, and no share of the votes where the company has several
    *  classes. See utils/stakeView.classPart. */
   bloc_percent?: number | null
+  /** What the 13D/G statement itself says, beside a `stake_percent` (a filing
+   *  group: a `bloc_percent`) that is its share count over a NEWER total of the
+   *  class, the one of `denominator_date`. See utils/stakeView.asStated. */
+  filed_stake_percent?: number | null
   ownership_type?: OwnershipType | null
   /** The holding as a share of the WHOLE company, where the company has
    *  several classes of shares — the holder's count over every ordinary share

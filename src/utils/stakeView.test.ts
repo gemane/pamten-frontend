@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+import { STAKE_VIEW_KEY, asStated, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -254,6 +254,38 @@ describe('a percentage the filing states as a ceiling', () => {
     expect(percentText(5, true)).toBe('< 5%')
     expect(percentText(5, false)).toBe('5%')
     expect(percentText(0.1)).toBe('0.1%')
+  })
+})
+
+describe('what a statement says beside a recalculated percentage (backend findings item 391)', () => {
+  const held = (stake: number | null, filed: number | null, more = {}) =>
+    ({ stake_percent: stake, filed_stake_percent: filed, ...more }) as unknown as OwnsRelationship
+
+  it('is another number where the shares there are now make another one', () => {
+    expect(asStated(held(5.2157, 5.9))).toEqual({ pct: 5.9, another: true })
+    expect(asStated(held(null, 35.9, { bloc_percent: 27.5838 }))).toEqual({ pct: 35.9, another: true })
+  })
+
+  it('is the same to the decimals the statement has', () => {
+    expect(asStated(held(7.3012, 7.3))).toEqual({ pct: 7.3, another: false })
+    expect(asStated(held(7.3512, 7.3))!.another).toBe(true)
+    expect(asStated(held(9.96, 10))!.another).toBe(false)
+    expect(asStated(held(4.584, 4.58))!.another).toBe(false)
+    expect(asStated(held(4.586, 4.58))!.another).toBe(true)
+  })
+
+  it('is compared with the holding’s own percentage, whatever reading is on show', () => {
+    const westwood = held(10.171, 13.5, { company_percent: 3.2337, voting_power_pct: 10.171,
+      views: { ownership: { pct: 3.2337, basis: 'company', type: 'minority' }, voting: { pct: 13.5, basis: 'stated', type: 'minority' } } })
+    for (const view of ['ownership', 'voting'] as const) expect(asStated(relAsRead(westwood, view))).toEqual({ pct: 13.5, another: true })
+    const group = held(null, 35.9, { bloc_percent: 35.88, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 51, basis: 'stated', type: null } } })
+    for (const view of ['ownership', 'voting'] as const) expect(asStated(relAsRead(group, view))!.another).toBe(false)
+  })
+
+  it('is nothing where nothing was divided again, and on a past date', () => {
+    expect(asStated(held(5.9, null))).toBeNull()
+    expect(asStated(held(6.4, 5.9, { stake_as_of: '2024-12-31' }))).toBeNull()
+    expect(asStated(null)).toBeNull()
   })
 })
 

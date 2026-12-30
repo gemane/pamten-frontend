@@ -2375,6 +2375,51 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(menu(row)).not.toContain('Of the class')
   })
 
+  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now
+  const RECALCULATED = { stake_percent: null, bloc_percent: 27.5838, filed_stake_percent: 35.9, voting_shares: 395600215,
+                         shares_outstanding: 1434178000, denominator_date: '2026-11-04', share_class: 'Common Stock', stake_view: 'ownership',
+                         voting_power_pct: 27.5838, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
+
+  it.each(['ownership', 'voting'] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async stake_view => {
+    const { row } = await panel({ ...RECALCULATED, stake_view, ...(stake_view === 'voting' ? { stake_percent: 27.5838, stake_basis: 'bloc' } : {}) })
+    const said = menu(row)
+    expect(said).toContain('As filed35.9%')
+    expect(said).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
+  })
+
+  it('… and as filed it says neither', async () => {
+    const { row } = await panel({ ...RECALCULATED, bloc_percent: 35.9, voting_power_pct: 35.9, filed_stake_percent: null, denominator_date: null,
+                                  shares_outstanding: 1101950460, views: { ...RECALCULATED.views, voting: { pct: 35.9, basis: 'bloc', type: 'controlling' } } })
+    const said = menu(row)
+    expect(said).not.toContain('As filed')
+    expect(said).toContain('Voted shares395,600,215 of 1,101,950,460')
+    expect(said).not.toContain('total as of')
+  })
+
+  it('a holder’s says it too, unless it is the filed number to its decimals', async () => {
+    const bevco = { stake_percent: 5.2157, filed_percent: 5.2157, filed_stake_percent: 5.9, stake_view: 'ownership', stake_basis: 'filed', other_percent: 5.2157 }
+    const { row, view } = await panel(bevco)
+    expect(menu(row)).toContain('As filed5.9%')
+    view.unmount()
+    const same = await panel({ ...bevco, stake_percent: 7.3012, filed_percent: 7.3012, filed_stake_percent: 7.3, other_percent: 7.3012 })
+    expect(menu(same.row)).not.toContain('As filed')
+  })
+
+  it('beside the share of the whole company stands what was filed, not our recalculation of it', async () => {
+    // Westwood at Infinity Natural Resources: the statement says 13.5 % of Class A
+    const { row } = await panel({ stake_percent: 3.23, stake_view: 'ownership', stake_basis: 'company', filed_percent: 10.171, filed_stake_percent: 13.5 })
+    const said = menu(row)
+    expect(said).toContain('As filed13.5%')
+    expect(said).not.toContain('10.171')
+  })
+
+  it('a party’s voted shares stay without the total that stands beside its own', async () => {
+    const { row } = await panel({ stake_percent: 8.1, bloc_percent: 52.3, shares: 159121937, shares_outstanding: 1972133054, voting_shares: 1031561286 })
+    const said = menu(row)
+    expect(said).toContain('159,121,937 of 1,972,133,054')
+    expect(said).not.toContain('1,031,561,286 of')
+  })
+
   it('a filed percentage in the ownership reading is just the ownership', async () => {
     const { row } = await panel({ stake_percent: 7.3, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 7.3, other_percent: 7.3 })
     const said = menu(row)

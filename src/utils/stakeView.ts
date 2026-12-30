@@ -101,6 +101,21 @@ export function classPart(rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_c
   return { pct: rel.bloc_percent, cls: named ? `${named[1][0].toUpperCase()}${named[1].slice(1).toLowerCase()} ${named[2].toUpperCase()}` : null }
 }
 
+/** What the statement behind a recalculated percentage says itself, and whether
+ *  that is another number than ours: "35.9 %" where the page shows 27.58, but
+ *  not "7.3 %" beside 7.3012, which is the same to the statement's own decimals.
+ *  Null where nothing was divided again — the percentage IS the filed one —
+ *  and on a past date, whose number is another statement's. A filing group
+ *  states no stake: its figure is `bloc_percent` (backend findings item 391). */
+export function asStated(rel?: Pick<OwnsRelationship, 'filed_stake_percent' | 'stake_percent' | 'bloc_percent' | 'filed_percent'
+  | 'stake_view' | 'stake_as_of'> | null): { pct: number; another: boolean } | null {
+  const pct = rel?.filed_stake_percent
+  if (rel == null || pct == null || rel.stake_as_of) return null
+  const ours = (rel.stake_view ? rel.filed_percent : rel.stake_percent) ?? rel.bloc_percent
+  const decimals = String(pct).split('.')[1]?.length ?? 0
+  return { pct, another: ours == null || Number(ours.toFixed(decimals)) !== pct }
+}
+
 /** The votes a holding casts, whatever reading the app is in: the server's
  *  voting reading, or the stated figure of a server without readings. */
 export const votesOf = (rel?: Pick<OwnsRelationship, 'voting_power_pct' | 'views'> | null): number | null =>

@@ -38,7 +38,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
+import { asStated, classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
 import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -1131,6 +1131,8 @@ interface RelTarget {
   /** What an estimate across a share merger stands on (ownership reading). */
   merger?: MergerEstimate | null
   filedPct?: number | null
+  /** what the statement says, where our percentage is its count over a newer total */
+  stated?: { pct: number; another: boolean } | null
   otherPct?: number | null
   filedDate?: string | null
   shares?: number | null
@@ -1235,6 +1237,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     held: rel?.held,
     merger: rel?.merger,
     filedPct: rel?.filed_percent,
+    stated: asStated(rel),
     otherPct: rel?.other_percent,
     filedDate: rel?.source_date,
     shares: rel?.shares,
@@ -1494,10 +1497,11 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.ownership'), value: `${rel.otherPct}%` })
   }
   // … and what the source filed, where neither line above is that number:
-  // "81.2 % of Class A" beside the 75.17 % of the company it comes to.
-  if (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
-      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct)) {
-    details.push({ label: t('menu.asFiled'), value: `${rel.filedPct}%` })
+  // "81.2 % of Class A" beside the 75.17 % of the company it comes to, "35.9 %"
+  // beside the 27.58 its count is of the shares there are now.
+  if (rel.stated?.another || (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
+      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct))) {
+    details.push({ label: t('menu.asFiled'), value: `${rel.stated?.pct ?? rel.filedPct}%` })
   }
   // Only when it differs from the stake: on a lone filer the two are the same
   // number and repeating it would imply a distinction that isn't there. When it
@@ -1520,25 +1524,20 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   }
   // The count, and the total it is a fraction of. Shown under the stake so the
   // percentage above can be checked rather than taken on trust.
-  if (rel.shares != null) {
-    const n = rel.shares.toLocaleString()
-    details.push({
-      label: t('menu.shares'),
-      // A total newer than the filing says so: the count is the filing's,
-      // the total (and with it the stake above) the issuer's latest.
-      value: rel.sharesOutstanding != null
-        ? t(rel.denominatorDate ? 'menu.sharesOfAsOf' : 'menu.sharesOf',
-            { shares: n, total: rel.sharesOutstanding.toLocaleString(),
-              date: formatDate(rel.denominatorDate, i18n.language) })
-        : n,
-    })
-  }
+  // A total newer than the filing says so: the count is the filing's,
+  // the total (and with it the stake above) the issuer's latest.
+  const ofTotal = (count: number) => rel.sharesOutstanding == null ? count.toLocaleString()
+    : t(rel.denominatorDate ? 'menu.sharesOfAsOf' : 'menu.sharesOf',
+        { shares: count.toLocaleString(), total: rel.sharesOutstanding.toLocaleString(),
+          date: formatDate(rel.denominatorDate, i18n.language) })
+  if (rel.shares != null) details.push({ label: t('menu.shares'), value: ofTotal(rel.shares) })
   // The bloc's own count, under the percentage it produces. Its own line
   // rather than folded into the Voting one, which already carries a
-  // comparison and would become unreadable.
+  // comparison and would become unreadable. The total is a filing group's,
+  // which has no shares of its own; a party's stands beside its own count.
   if (rel.votingShares != null) {
     details.push({ label: t('menu.votingShares'),
-                   value: rel.votingShares.toLocaleString() })
+                   value: rel.shares == null ? ofTotal(rel.votingShares) : rel.votingShares.toLocaleString() })
   }
   // Who else filed the statement — a fund family, a parent with its parts —
   // each with its own figure where it states another. Under the counts they
