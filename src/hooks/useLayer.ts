@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { enter, opened } from '../utils/wayOut'
 
 /**
  * What lies over the page: a dialog, a picture opened big, "update required".
@@ -6,26 +7,25 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
  * Only the topmost can be used. The page (`#root`) and the layers beneath it are `inert`,
  * so neither the mouse nor the Tab key nor a screen reader gets there, and the browser
  * keeps the focus where it belongs without a line of ours. The focus goes into the layer
- * when it opens and back to where it was when it closes; Escape leaves it.
+ * when it opens and back to where it was when it closes; Escape and Android's back leave it
+ * (utils/wayOut).
  *
  * Why not the browser's own <dialog>: it lies over everything, whatever its z-index, and
  * switches everything else off. "Your address is verified" comes together with the sign-in
  * dialog and has to be read over it (backend findings item 434). So whatever must stay
  * usable over a layer (Toast, UpdateGate) stands beside `#root` as well.
  */
-interface Layer { box: HTMLElement; final: boolean }
-
 /** The layers there are now, the topmost last. */
-const layers: Layer[] = []
+const layers = () => opened.flatMap(o => o.box ?? [])
 
 function settle(focus: HTMLElement | null) {
-  const all = [document.getElementById('root'), ...layers.map(l => l.box)]
+  const all = [document.getElementById('root'), ...layers()]
   all.forEach((e, i) => e?.toggleAttribute('inert', i < all.length - 1))
   focus?.focus({ preventScroll: true })
   // … and if that goes with the same change (the row a dialog removes as it closes), the
   // focus stays on top at least. Asked once React is through with the change.
   queueMicrotask(() => {
-    const top = layers.at(-1)?.box
+    const top = layers().at(-1)
     if (top && !top.contains(document.activeElement)) top.focus({ preventScroll: true })
   })
 }
@@ -44,19 +44,12 @@ export function useLayer<T extends HTMLElement>(onLeave?: () => void): RefObject
   const [opener] = useState(() => document.activeElement as HTMLElement | null)
 
   useLayoutEffect(() => {
-    const layer: Layer = { box: box.current!, final: !leave.current }
-    first.current ??= layer.box.contains(document.activeElement) ? document.activeElement as HTMLElement : layer.box
-    const final = layers.findIndex(l => l.final)
-    layers.splice(final < 0 ? layers.length : final, 0, layer)
+    const own = box.current!
+    first.current ??= own.contains(document.activeElement) ? document.activeElement as HTMLElement : own
+    const gone = enter({ box: own, leave: leave.current && (() => leave.current?.()) })
     settle(first.current)
-    // isComposing: this Escape belongs to the words being typed (Japanese, Chinese)
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !e.isComposing && layers.at(-1) === layer) leave.current?.()
-    }
-    document.addEventListener('keydown', onKey)
     return () => {
-      document.removeEventListener('keydown', onKey)
-      layers.splice(layers.indexOf(layer), 1)
+      gone()
       settle(opener)
     }
   }, [opener])

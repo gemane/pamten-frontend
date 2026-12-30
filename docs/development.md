@@ -148,6 +148,12 @@ item 434 (2026-12-27):
   `DoneNote`: it takes the focus, which was in the form and went with it.
 - **The chosen one of several says so,** not only by its `--active` class: the open tab
   with `aria-current="page"`, a button of a group with `aria-pressed`.
+- **A role is a promise about the keys.** Who hears "menu" or "radio button" uses the arrow
+  keys. `ActionMenu` keeps the promise: the focus goes to its first item, ↓ and ↑ walk the
+  items round, Home and End go to the ends, Tab closes it and goes on. The filters' choices
+  were radio buttons without the keys; a choice closes that panel, so the first arrow would
+  have closed it, and they are plain buttons with `aria-pressed` now (backend findings
+  item 435).
 - **A number after a title has a space before it** (`Count` in `NodePanel.tsx`), or
   "Subsidiaries 15" is heard as "Subsidiaries15".
 - **The Tab key gets to every box that scrolls.** Chrome and Firefox stop at one without
@@ -169,8 +175,18 @@ the words of a note with the mouse and let go beside the dialog lost the note.
 
 - **Only the topmost layer can be used.** `hooks/useLayer.ts` sets `inert` on `#root` and
   on every layer beneath the topmost, so neither the mouse nor the Tab key nor a screen
-  reader gets there. Escape closes the topmost and no other. The picture opened big and
-  "Update required" are such layers too, the second one without a way out.
+  reader gets there. The picture opened big and "Update required" are such layers too, the
+  second one without a way out.
+- **What can be opened is left in one way.** `utils/wayOut.ts` knows what is open, and
+  Escape leaves the one opened last and no other. So does Android's back gesture
+  (`hooks/useAndroidBackButton.ts`), which used to turn the page beneath an open dialog. A
+  dialog is known there through `useLayer`; a menu, the filters and the graph's key through
+  `hooks/usePopup.ts`, which also closes them on a press beside them and gives the focus
+  back; the search's list calls `enter` itself. Something new that opens uses one of the
+  three, and no `keydown` listener of its own.
+- **A press beside something is heard with `usePressBeside`** (in `hooks/usePopup.ts`), for the
+  mouse and for a finger: the graph keeps a touch for itself, and no `mousedown` follows. The
+  search's list, which knew the mouse only, stayed open over the graph on a phone.
 - **What must stay usable over a dialog stands beside `#root`** (a portal into the body):
   `Toast` and `UpdateGate`. "Your address is verified" comes together with the sign-in
   dialog. This is also why it is not the browser's own `<dialog>`: that one lies over
@@ -395,7 +411,8 @@ The legal pages (`public/legal/`) are standalone: they must render without the a
 `legal.css` cannot read `tokens.css`. It repeats the values of six tokens (page, text,
 muted text, border, link, surface), light by default and dark under the system's
 colour scheme, and a test keeps them equal. Change a token, and the test names the
-line of `legal.css` to change with it.
+line of `legal.css` to change with it. On a phone a table of three columns has the first
+one above the other two; it is known by its third heading.
 
 The map reads the `--map-*` tokens the same way (`MapView.tsx`, `MapDetail.tsx`,
 `utils/mapBasis.ts`): the pins and the countries under them by basis (amber for

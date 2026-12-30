@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import SearchBar from './SearchBar'
 import type { SearchResult } from '../types'
@@ -364,6 +364,36 @@ function heldSearches() {
   }))
   return answers
 }
+
+describe('Escape', () => {
+  const found = async () => {
+    resolveSearch([entityResult('e1', 'Microsoft Corporation')])
+    render(<SearchBar onSelect={vi.fn()} />)
+    await type('microsoft')
+    return screen.findByText('Microsoft Corporation')
+  }
+
+  it('closes the list and leaves the field', async () => {
+    await found()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('listbox')).toBeNull()
+    expect(screen.getByRole('combobox')).not.toHaveFocus()
+  })
+
+  it('leaves a field that has no list', async () => {
+    render(<SearchBar onSelect={vi.fn()} />)
+    screen.getByRole('combobox').focus()
+    expect(screen.queryByRole('listbox')).toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.getByRole('combobox')).not.toHaveFocus()
+  })
+
+  it('that belongs to the words being typed leaves the list open', async () => {
+    await found()
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape', isComposing: true })
+    expect(screen.getByRole('listbox')).toBeInTheDocument()
+  })
+})
 
 describe('an answer to a text that is no longer in the field (backend findings item 414)', () => {
   const box = () => document.querySelector('.search-box')

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FiZap } from 'react-icons/fi'
 import type { OwnershipType } from '../types'
 import { percentText } from '../utils/stakeView'
 
@@ -34,6 +35,19 @@ export function isSpecialVoting(percent?: number | null, votingPct?: number | nu
   return (percent == null && votingPct >= 25) || (percent != null && votingPct - percent >= 25)
 }
 
+/** The mark of such an owner. A drawn bolt and not the character ⚡, which phones and most
+ *  desktops show as a yellow picture of their own: no theme can darken that one, and on the
+ *  light page it could hardly be seen. */
+export function VotingMarker() {
+  const { t } = useTranslation()
+  return (
+    <span className="voting-badge voting-badge--marker" role="img"
+          title={t('ownershipType.specialVotingHint')} aria-label={t('ownershipType.specialVoting')}>
+      <FiZap size={12} fill="currentColor" aria-hidden="true" />
+    </span>
+  )
+}
+
 // Below this, a percentage stops informing: "0.0001%" says less than the
 // share count behind it. User's rule — the shares presentation starts under
 // 0.001%. A tiny percent with NO share count still shows the percent, because
@@ -61,11 +75,7 @@ export default function OwnershipBadge({ type, percent, votingPct, shares, upper
           and the caveat second gets the emphasis backwards. A marker, not a
           reading: the figures and the reason are one press away in the
           relationship's own menu, which already lists Stake and Voting. */}
-      {isSpecialVoting(percent, votingPct) && (
-        <span className="voting-badge voting-badge--marker"
-              title={t('ownershipType.specialVotingHint')}
-              aria-label={t('ownershipType.specialVoting')}>⚡</span>
-      )}
+      {isSpecialVoting(percent, votingPct) && <VotingMarker />}
       {/* The kind's colour goes in as a property, not as the colour itself: the stylesheet
           then decides, and an out-of-date row can take the colour away. */}
       <span className="ownership-badge" style={{ '--ownership': color } as CSSProperties}

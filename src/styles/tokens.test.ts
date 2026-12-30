@@ -296,10 +296,10 @@ describe('text contrast', () => {
   // Not only the tokens named text: whatever token a rule uses as `color` must read, in
   // both themes. (The first pass tested a list, and the admin page's role select, in a
   // token called --pale, was white on white in the light theme.) Left out: white, which
-  // stands on a filled button; a node type's own colour on its badge; and three marks
+  // stands on a filled button; a node type's own colour on its badge; and a few marks
   // that are drawn, not read.
   it('whatever token colours text reads on every surface', () => {
-    const NOT_READ = new Set(['white', 'on-letterbox', 'border', 'border-bold', 'letterbox-line', 'node-selected', 'purple'])
+    const NOT_READ = new Set(['white', 'on-letterbox', 'border', 'border-bold', 'letterbox-line', 'purple'])
     const rules = styleFiles().filter(f => !f.endsWith('tokens.css'))
       .map(f => readFileSync(join(__dirname, '..', f), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n')
     const used = new Set<string>()
@@ -323,15 +323,19 @@ describe('text contrast', () => {
   // A holding's badge and a role's: a quarter of the text's colour in the relationship's own.
   // The pure colour passes on the white panel and fails on the fill of a row (majority
   // 4.20 : 1), most of all on the picked one (majority 3.45, controlling 3.88, a role 3.85).
-  it('the badge of a holding and of a role reads on every row', () => {
+  // The bolt of an owner with more votes than shares stands in its own colour, on its tint:
+  // the yellow of the dark theme was 1.17 : 1 there on the light one's picked row.
+  it('the badge of a holding and of a role reads on every row, and the voting marker', () => {
     const panel = readFileSync(join(__dirname, 'panel.css'), 'utf-8')
+    expect(panel).toMatch(/\.voting-badge \{[^}]*color: var\(--voting\);\s*background: color-mix\(in srgb, var\(--voting\) 12%, transparent\);/)
     expect(panel).toMatch(/\.ownership-badge \{\s*color: color-mix\(in srgb, var\(--ownership, var\(--text-muted\)\) 75%, var\(--text\)\);/)
     expect(panel).toMatch(/\.role-badge \{[^}]*color: color-mix\(in srgb, var\(--role\) 75%, var\(--text\)\);\s*background: color-mix\(in srgb, var\(--role\) 15%, transparent\);/)
     const weak: [string, string, string, number][] = []
     for (const theme of ['dark', 'light'] as const) for (const on of ON)
-      for (const [name, tint] of [['ownership-majority', 0], ['ownership-minority', 0], ['ownership-controlling', 0], ['text-muted', 0], ['role', 0.15]] as const) {
+      for (const [name, tint, own] of [['ownership-majority', 0, 0.75], ['ownership-minority', 0, 0.75], ['ownership-controlling', 0, 0.75],
+        ['text-muted', 0, 0.75], ['role', 0.15, 0.75], ['voting', 0.12, 1]] as const) {
         const c = token(name, theme)
-        const r = ratio(mix(c, token('text', theme), 0.75), mix(c, token(on, theme), tint))
+        const r = ratio(mix(c, token('text', theme), own), mix(c, token(on, theme), tint))
         if (r < 4.5) weak.push([name, theme, on, Math.round(r * 100) / 100])
       }
     expect(weak).toEqual([])

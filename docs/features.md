@@ -213,7 +213,7 @@ Inside the Scraper tab, and shown only to admins — sync ownership data with **
 
 ## Keyboard and screen reader
 - **Without a mouse**: the Tab key goes through the tabs, the search, the panel and the dialogs. The graph and the map are pictures; what they show stands in the panel, in words.
-- **Dialogs**: Escape closes a dialog, the enlarged photo and a row's menu, and the focus is back where it was. While a dialog is open, the Tab key stays in it.
-- **A row's menu** opens with Shift+F10 or the menu key, as with a right click.
+- **Whatever opens**: Escape closes what was opened last (a dialog, the enlarged photo, a menu, the filters, the graph's legend, the list of the search), and the focus is back where it was. In the Android app the back gesture does the same before it goes back a page. While a dialog is open, the Tab key stays in it.
+- **A row's menu** opens with Shift+F10 or the menu key, as with a right click; ↓ and ↑ walk its entries.
 - **Long lists without buttons** (a timeline, the recent scrapes) are a stop of their own: the arrow keys move them.
 - **A screen reader** finds areas and headings on every page, hears which tab, language or filter is chosen, and reads the words in the language they are in. How this is built and checked: [`development.md`](development.md#names-states-and-dialogs).

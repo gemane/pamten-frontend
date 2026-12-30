@@ -63,18 +63,18 @@ describe('the button', () => {
 describe('the panel', () => {
   it('puts the subsidiaries first, then the minimum stake', async () => {
     show({ onAllLevelsChange: () => {} })
-    const groups = within(await open()).getAllByRole('radiogroup').map(g => g.getAttribute('aria-label'))
+    const groups = within(await open()).getAllByRole('group').map(g => g.getAttribute('aria-label'))
     expect(groups).toEqual(['Subsidiaries', 'Minimum stake'])
   })
 
   it('offers the six stake bands in order and reports the chosen one', async () => {
     const p = show()
     const panel = await open()
-    const stake = within(panel).getByRole('radiogroup', { name: 'Minimum stake' })
-    expect(within(stake).getAllByRole('radio').map(r => r.textContent))
+    const stake = within(panel).getByRole('group', { name: 'Minimum stake' })
+    expect(within(stake).getAllByRole('button').map(r => r.textContent))
       .toEqual(['Any', '≥1%', '≥5%', '≥25%', '>50%', '>75%'])
-    expect(within(stake).getByRole('radio', { name: '≥1%' })).toHaveAttribute('aria-checked', 'true')
-    await userEvent.click(within(stake).getByRole('radio', { name: '>50%' }))
+    expect(within(stake).getAllByRole('button', { pressed: true }).map(r => r.textContent)).toEqual(['≥1%'])
+    await userEvent.click(within(stake).getByRole('button', { name: '>50%' }))
     expect(p.onStakeChange).toHaveBeenCalledWith(STAKE_FILTERS[4])
   })
 
@@ -85,12 +85,14 @@ describe('the panel', () => {
 
   it('switches between direct subsidiaries and all levels', async () => {
     const p = show()
-    const levels = async () => within(await open()).getByRole('radiogroup', { name: 'Subsidiaries' })
-    const direct = within(await levels()).getByRole('radio', { name: 'Direct' })
-    expect(direct).toHaveAttribute('aria-checked', 'true')
+    const levels = async () => within(await open()).getByRole('group', { name: 'Subsidiaries' })
+    const direct = within(await levels()).getByRole('button', { name: 'Direct' })
+    expect(direct).toHaveAttribute('aria-pressed', 'true')
     await userEvent.click(direct)
     expect(p.onAllLevelsChange).not.toHaveBeenCalled()             // already on
-    await userEvent.click(within(await levels()).getByRole('radio', { name: 'All levels' }))
+    const all = within(await levels()).getByRole('button', { name: 'All levels' })
+    expect(all).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(all)
     expect(p.onAllLevelsChange).toHaveBeenCalledWith(true)
   })
 
@@ -173,7 +175,7 @@ describe('without a graph', () => {
   it('offers the country alone — it scopes the search, which starts on the empty canvas', async () => {
     show({ hasGraph: false })
     const panel = await open()
-    expect(within(panel).queryByRole('radiogroup')).toBeNull()
+    expect(within(panel).queryByRole('group')).toBeNull()
     expect(panel).not.toHaveTextContent('Year')
     expect(within(panel).getByRole('button', { name: 'All countries' })).toBeInTheDocument()
   })
@@ -202,12 +204,48 @@ describe('dismissal', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
+  it('gives the focus back to its button: what had it is gone (backend findings item 435)', async () => {
+    const by: [string, (panel: HTMLElement) => Promise<unknown>][] = [
+      ['Escape in the panel', async panel => { within(panel).getByRole('button', { name: '≥5%' }).focus(); await userEvent.keyboard('{Escape}') }],
+      ['Escape on the button', () => userEvent.keyboard('{Escape}')],
+      ['Escape with the focus nowhere, after a click on a heading', async panel => {
+        await userEvent.click(within(panel).getByRole('heading', { name: 'Minimum stake' }))
+        expect(document.body).toHaveFocus()
+        await userEvent.keyboard('{Escape}')
+      }],
+      ['a stake', panel => userEvent.click(within(panel).getByRole('button', { name: '≥5%' }))],
+      ['the levels', panel => userEvent.click(within(panel).getByRole('button', { name: 'All levels' }))],
+      ['a year', panel => userEvent.selectOptions(within(panel).getByRole('combobox', { name: 'Year' }), String(THIS_YEAR - 2))],
+      ['the present', panel => userEvent.click(within(panel).getByRole('button', { name: 'Show the present' }))],
+      ['a country', async panel => {
+        await userEvent.click(within(panel).getByRole('button', { name: 'Germany' }))
+        await userEvent.click(within(panel).getByRole('button', { name: /^United Kingdom/ }))
+      }],
+    ]
+    show({ asOf: '2019-12-31', country: 'DE' })
+    for (const [what, leave] of by) {
+      await leave(await open())
+      expect(screen.queryByRole('dialog'), what).toBeNull()
+      expect(button(), what).toHaveFocus()
+    }
+  })
+
+  it('leaves the focus where it went meanwhile', async () => {
+    render(<input aria-label="elsewhere" />)
+    show()
+    await open()
+    screen.getByLabelText('elsewhere').focus()
+    await userEvent.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByLabelText('elsewhere')).toHaveFocus()
+  })
+
   it('every choice closes the panel: the graph it changed is what one wants to see', async () => {
     const p = show({ asOf: '2019-12-31', country: 'DE' })
-    await userEvent.click(within(await open()).getByRole('radio', { name: '≥25%' }))
+    await userEvent.click(within(await open()).getByRole('button', { name: '≥25%' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
-    await userEvent.click(within(await open()).getByRole('radio', { name: 'All levels' }))
+    await userEvent.click(within(await open()).getByRole('button', { name: 'All levels' }))
     expect(screen.queryByRole('dialog')).toBeNull()
 
     await userEvent.click(within(await open()).getByRole('button', { name: 'Show the present' }))
