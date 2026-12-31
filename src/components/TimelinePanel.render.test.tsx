@@ -408,6 +408,19 @@ describe('why a holding went grey', () => {
     expect(entry).not.toHaveTextContent('No newer source confirms this')
   })
 
+  it('words a row of the last ownership table a company filed', async () => {
+    // a bankrupt company: nobody says that its shares ended, and it files no proxy any more
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2002-06-03', since_basis: 'first_reported', stake_percent: 9.1, filing_type: 'DEF 14A',
+           party: { id: 'x', name: 'Example Capital' }, stale: true, stale_since: '2002-08-05',
+           stale_reason: 'table_outdated', stale_source_url: null }),
+    ] } as never)
+    render(<TimelinePanel entityId="gone" />)
+    const entry = await screen.findByTestId('tl-dimmed')
+    expect(entry).toHaveTextContent('last ownership table that names the holder, filed 2002-08-05')
+    expect(entry).not.toHaveTextContent('No newer source confirms this')
+  })
+
   it("words a 13D/G that is the holder's last report and links it", async () => {
     // findings item 35: BlackRock, Inc.'s 13G/A on Tesla ticks Item 5 — 4.96 % as of 2026-09-30
     mockHistory.mockResolvedValue({ data: [

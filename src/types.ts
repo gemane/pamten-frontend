@@ -198,7 +198,9 @@ export interface OwnsRelationship {
    *  `stale_source_url`, no longer names it), `unconfirmed` (no source has
    *  confirmed it since `stale_since`), `lei_lapsed` (the GLEIF record lapsed;
    *  last updated `stale_since`), `not_restated` (the holder's last Schedule
-   *  13D/G, filed `stale_since`, is older than the form's restatement window).
+   *  13D/G, filed `stale_since`, is older than the form's restatement window),
+   *  `table_outdated` (the company's last ownership table that names the
+   *  holder, filed `stale_since`, is older than 18 months).
    *  Edges marked before these existed carry none. */
   stale_since?: string | null
   stale_reason?: string | null

@@ -1897,6 +1897,7 @@ describe('a stale community assertion', () => {
   it.each([
     ['13f_not_confirmed', /13F report for the quarter ending/],
     ['not_restated', /older than the window/],
+    ['table_outdated', /last ownership table that names the holder, filed .*2026, is more than a year and a half old/],
     ['lei_lapsed', /register record behind it lapsed/],
     ['a_reason_from_the_future', /No newer source confirms this/],
   ])('words the reason %s as the Timeline does', async (reason, text) => {
