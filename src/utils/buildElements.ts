@@ -168,6 +168,7 @@ function ownershipElements(
       edgeDir:        dir,
       ownershipType:  rel?.ownership_type || '',
       stakePct:       stake ?? null,
+      ofClass:        rel?.of_class ?? null,
       // Carried so the filter can compute an effective % for a below-floor
       // null stake (see effectiveStakePct); not displayed.
       shares:            rel?.shares ?? null,
@@ -204,6 +205,7 @@ function ownershipElements(
         edgeDir:        dir,
         votingPowerPct: vote,
         stakePct:       stake ?? null,
+        ofClass:        rel?.of_class ?? null,
         ...tenureData(rel),
       } })
     }

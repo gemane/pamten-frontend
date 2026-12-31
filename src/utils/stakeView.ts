@@ -82,6 +82,7 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     // voting reading too where that is the one shown as the votes
     held: v.held ?? null,
     merger: v.merger ?? null,
+    of_class: v.of_class ?? null,
     other_percent: shown(other),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing

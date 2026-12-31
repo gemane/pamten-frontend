@@ -588,7 +588,7 @@ describe('every builder emits the same edge, whichever way you stand', () => {
   // one builder fails here, before a person has to notice it on two screens.
   const REL: OwnsRelationship = {
     stake_percent: 8.05, voting_power_pct: 51.9, ownership_type: 'minority',
-    direct_or_indirect: 'direct',
+    direct_or_indirect: 'direct', of_class: { name: 'Class A' },
   } as OwnsRelationship
 
   const abi = entity('abi', 'AB InBev')
@@ -620,7 +620,7 @@ describe('every builder emits the same edge, whichever way you stand', () => {
       expect(Object.keys(owns).sort(), `${name}: key set differs`)
         .toEqual(Object.keys(reference).sort())
       for (const k of ['stakePct', 'votingPowerPct', 'ownershipType',
-                       'directOrIndirect', 'label'] as const) {
+                       'directOrIndirect', 'label', 'ofClass'] as const) {
         expect(owns[k], `${name}.${k}`).toEqual(reference[k])
       }
     }
@@ -631,6 +631,7 @@ describe('every builder emits the same edge, whichever way you stand', () => {
     expect(reference.ownershipType).toBe('minority')
     expect(reference.directOrIndirect).toBe('direct')
     expect(reference.label).toBe('8.05%')
+    expect(reference.ofClass).toEqual({ name: 'Class A' })
   })
 
   it('the votes edge exists everywhere the bloc differs from the stake', () => {
@@ -642,6 +643,7 @@ describe('every builder emits the same edge, whichever way you stand', () => {
       expect(votes!.votingPowerPct, `${name}`).toBe(51.9)
       expect(votes!.stakePct, `${name}: the person builder used to drop this`)
         .toBe(8.05)
+      expect(votes!.ofClass, `${name}`).toEqual({ name: 'Class A' })
     }
   })
 

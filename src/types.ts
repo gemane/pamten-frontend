@@ -250,6 +250,8 @@ export interface OwnsRelationship {
   /** What an estimate across a share merger stands on (`StakeReading.merger`),
    *  where `stake_percent` IS the estimate. */
   merger?: MergerEstimate | null
+  /** The share class `stake_percent` is of (`StakeReading.of_class`). */
+  of_class?: { name: string | null } | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
@@ -419,6 +421,10 @@ interface StakeReading {
    *  this is what it stands on. `basis: 'merger'` in the ownership reading,
    *  `'ownership'` in the voting one where the estimate stands for the votes. */
   merger?: MergerEstimate | null
+  /** `pct` is of one of the company's share classes and nobody can say of what
+   *  part of the company (findings item 330): which one — "Class B", "Series A"
+   *  — or null for "one of them". Only in the ownership reading. */
+  of_class?: { name: string | null } | null
 }
 
 /** The parts of an estimate across a share merger: the percentage recalculated
@@ -531,6 +537,10 @@ interface OwnershipSummary {
    *  different wholes and no single total is meaningful. `disclosed_pct` is
    *  null when this is set; `by_class` carries the per-security totals. */
   multi_class?: boolean
+  /** Every percentage is of the same one of the company's several share
+   *  classes (`StakeReading.of_class`): what is left is left of that class,
+   *  so there is no total and no free float. */
+  one_class?: boolean
   by_class?: ShareClassTotal[]
   /** The owners the sums leave out because their shares are counted in
    *  another listed owner's stake, each with that owner (ids). They are still
@@ -673,6 +683,8 @@ export interface EdgeData {
   stakeView?: 'ownership' | 'voting' | null
   otherPct?: number | null
   stakePct?: number | null
+  /** the share class `stakePct` is of (`StakeReading.of_class`), on the line's tooltip */
+  ofClass?: { name: string | null } | null
   /** Counts behind the stake, carried so the filter can compute an effective
    *  percentage for a below-floor null stake. Not displayed. */
   shares?: number | null

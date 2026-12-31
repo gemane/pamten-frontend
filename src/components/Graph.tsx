@@ -970,6 +970,21 @@ export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpa
   return lines
 }
 
+/** The lines beside the pointer over a line: a role, or what kind of holding
+ *  it is, its percentage in the reading shown and the votes. A percentage of
+ *  one share class says of which, as the panel's row does. */
+export function edgeTooltip(d: EdgeData, t: TFunction): string[] {
+  if (d.edgeType === 'role') return [`${t('tooltip.role')}: ${d.label}`]
+  const lines: string[] = []
+  if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
+  if (d.stakePct != null) {
+    const pct = d.ofClass ? t('panel.classPart', { pct: d.stakePct, cls: d.ofClass.name ?? t('panel.oneClass') }) : `${d.stakePct}%`
+    lines.push(`${t('tooltip.stake')}: ${pct}`)
+  }
+  if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
+  return lines
+}
+
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
@@ -1057,16 +1072,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     bindHoldToMove(cy)
 
     cy.on('mouseover', 'edge', (evt) => {
-      const d   = evt.target.data()
       const me  = evt.originalEvent as MouseEvent
-      const lines: string[] = []
-      if (d.edgeType === 'role') {
-        lines.push(`${t('tooltip.role')}: ${d.label}`)
-      } else {
-        if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
-        if (d.stakePct != null)  lines.push(`${t('tooltip.stake')}: ${d.stakePct}%`)
-        if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
-      }
+      const lines = edgeTooltip(evt.target.data(), t)
       if (lines.length > 0) setTooltip({ x: me.clientX, y: me.clientY, lines })
     })
 

@@ -215,6 +215,7 @@
     "parentNoneHintOwners": "GLEIF asks who consolidates this company's accounts — not who holds its shares. The shareholders listed on this panel are a separate question.",
     "parentReference": "View reference",
     "multiClassHint": "This company's filings report percentages of different securities, so they cannot be added together.",
+    "oneClassHint": "The filings cover one share class only, so the free float of the whole company can't be worked out.",
     "groupMembers": "Parties to the agreement",
     "groupControls": "Controls",
     "votesIn": "Votes in",
@@ -266,6 +267,8 @@
     "classPart": "{{pct}}% of {{cls}}",
     "oneClass": "one share class",
     "classPartHint": "What the filing reports: a percentage of one share class, not of the votes. The company has several classes.",
+    "ofClass": "of {{cls}}",
+    "ofClassHint": "The filing states a percentage of one share class. The company has several, and what part of the whole company this is cannot be worked out.",
     "votingReading": "Shown: voting power.",
     "votingReadingPartial_one": "Shown: voting power. Nobody states it for {{count}} holder, so there is no total.",
     "votingReadingPartial_other": "Shown: voting power. Nobody states it for {{count}} holders, so there is no total."

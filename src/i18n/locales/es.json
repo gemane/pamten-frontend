@@ -215,6 +215,7 @@
     "parentNoneHintOwners": "GLEIF pregunta quién consolida las cuentas de esta empresa, no quién posee sus acciones. Los accionistas indicados en este panel son una cuestión distinta.",
     "parentReference": "Ver referencia",
     "multiClassHint": "Las declaraciones de esta empresa informan porcentajes de valores distintos, por lo que no pueden sumarse.",
+    "oneClassHint": "Las declaraciones se refieren a una sola clase de acciones, por lo que no se puede calcular el free float de toda la empresa.",
     "groupMembers": "Partes del acuerdo",
     "groupControls": "Controla",
     "votesIn": "Vota en",
@@ -266,6 +267,8 @@
     "classPart": "{{pct}} % de {{cls}}",
     "oneClass": "una clase de acciones",
     "classPartHint": "Lo que indica la declaración: un porcentaje de una clase de acciones, no de los votos. La empresa tiene varias clases.",
+    "ofClass": "de {{cls}}",
+    "ofClassHint": "La declaración indica un porcentaje de una clase de acciones. La empresa tiene varias, y no se puede calcular qué parte de toda la empresa representa.",
     "votingReading": "Se muestra: poder de voto.",
     "votingReadingPartial_one": "Se muestra: poder de voto. Nadie lo declara para {{count}} titular, por lo que no hay total.",
     "votingReadingPartial_other": "Se muestra: poder de voto. Nadie lo declara para {{count}} titulares, por lo que no hay total."

@@ -50,6 +50,16 @@ describe('one holding, as a reading sees it', () => {
     expect(r.other_percent).toBe(2.66)
   })
 
+  // Backend findings item 330: Brandes' 24.3 % is of Grifols' Class B, and nobody can say of what part of the company
+  it('a percentage of one of several classes says which, in the reading that shows it', () => {
+    const brandes = (name: string | null): OwnsRelationship => ({ stake_percent: 24.3, share_class: 'Class B shares',
+      views: { ownership: { pct: 24.3, basis: 'filed', type: 'controlling', of_class: { name } }, voting: { pct: null, basis: null, type: 'controlling' } } })
+    expect(relAsRead(brandes('Class B'), 'ownership')).toMatchObject({ stake_percent: 24.3, stake_basis: 'filed', of_class: { name: 'Class B' } })
+    expect(relAsRead(brandes(null), 'ownership').of_class).toEqual({ name: null })
+    expect(relAsRead(brandes('Class B'), 'voting').of_class).toBeNull()
+    expect(relAsRead(BENNETT, 'ownership').of_class).toBeNull()
+  })
+
   it('one share class: the same number in both readings', () => {
     expect(relAsRead(ONE_CLASS, 'voting').stake_percent).toBe(7.3)
     expect(relAsRead(ONE_CLASS, 'voting').stake_basis).toBe('ownership')

@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import type { TFunction } from 'i18next'
-import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip } from './Graph'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
-import type { Entity, GraphElement, NodeData, Person } from '../types'
+import type { EdgeData, Entity, GraphElement, NodeData, Person } from '../types'
 import { token } from '../styles/tokens'
 import { ENTITY_COLORS } from '../utils/entityColors'
 import { legendItems } from '../utils/exportPng'
@@ -852,5 +852,17 @@ describe('the lines beside the pointer', () => {
       .toEqual(['Samsung', 'サンプル株式会社', 'Company'])
     const person: NodeData = { id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', description: 'an executive' } as Person }
     expect(nodeTooltip(person, t, 'en', true)).toEqual(['Jane Roe', 'an executive'])
+  })
+
+  it('says over a line which class its percentage is of (backend findings item 330)', () => {
+    const said = ((key: string, o?: object) => o ? `${key} ${JSON.stringify(o)}` : key) as unknown as TFunction
+    const line = (d: Partial<EdgeData>) =>
+      edgeTooltip({ id: 'l', source: 'a', target: 'b', label: '24.3%', edgeType: 'owns', stakePct: 24.3, ...d } as EdgeData, said)
+    expect(line({ ownershipType: 'controlling', votingPowerPct: 3 }))
+      .toEqual(['tooltip.type: controlling', 'tooltip.stake: 24.3%', 'tooltip.votingPower: 3%'])
+    expect(line({ ofClass: { name: 'Class B' } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"Class B"}'])
+    expect(line({ ofClass: { name: null } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"panel.oneClass"}'])
+    expect(line({ edgeType: 'role', label: 'CEO', stakePct: null })).toEqual(['tooltip.role: CEO'])
+    expect(line({ stakePct: null })).toEqual([])
   })
 })

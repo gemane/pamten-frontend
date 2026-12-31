@@ -1119,6 +1119,8 @@ interface RelTarget {
   votingPct?: number | null
   /** a filing group's part of its class, where that is not its votes */
   classPart?: number | null
+  /** the share class `stake` is of, where it is not of the company */
+  ofClass?: { name: string | null } | null
   /** The reading the row is in, what its number stands on, the percentage
    *  the source filed and the other reading's (utils/stakeView). */
   stakeView?: 'ownership' | 'voting'
@@ -1231,6 +1233,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stake: rel?.stake_percent,
     votingPct: rel?.voting_power_pct,
     classPart: classPart(rel)?.pct,
+    ofClass: rel?.of_class,
     stakeView: rel?.stake_view,
     stakeBasis: rel?.stake_basis,
     stakeUpperBound: isUpperBound(rel),
@@ -1402,15 +1405,18 @@ function SecurityKindBadge({ rel }: { rel?: OwnsRelationship | null }) {
 
 /** "54% of Class A": what a filing group reports, where that is no share of the
  *  votes (backend findings item 378) — beside the votes the company's own table
- *  states for it, or beside none. */
+ *  states for it, or beside none. And "of Class B" beside a holder's own
+ *  percentage, where the server cannot say what part of the company it is
+ *  (`of_class`, item 330). A group has no percentage of its own: never both. */
 function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
   const { t } = useTranslation()
   const part = classPart(rel)
-  if (!part) return null
+  if (!part && !rel?.of_class) return null
+  const cls = (part ? part.cls : rel?.of_class?.name) ?? t('panel.oneClass')
   return (
     <span className="security-kind-badge" data-testid="class-part-badge"
-          title={[t('panel.classPartHint'), rel?.share_class].filter(Boolean).join(' — ')}>
-      {t('panel.classPart', { pct: part.pct, cls: part.cls ?? t('panel.oneClass') })}
+          title={[t(part ? 'panel.classPartHint' : 'panel.ofClassHint'), rel?.share_class].filter(Boolean).join(' — ')}>
+      {part ? t('panel.classPart', { pct: part.pct, cls }) : t('panel.ofClass', { cls })}
     </span>
   )
 }
@@ -1476,7 +1482,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
           value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake })
             : rel.stakeBasis === 'merger' ? t('menu.estimated', { pct: rel.stake })
-            : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake }) : `${rel.stake}%` })
+            : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake })
+            : rel.ofClass ? t('panel.classPart', { pct: rel.stake, cls: rel.ofClass.name ?? t('panel.oneClass') }) : `${rel.stake}%` })
   }
   // Of the filed percentage, what the holder holds today: the rest are shares
   // it may still receive, which the filing counts and the total does not.
@@ -2160,6 +2167,11 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               given percentage measures is on that relationship's own menu. */}
           {ownership?.multi_class && (
             <div className="ownership-note">{t('panel.multiClassHint')}</div>
+          )}
+          {/* One class alone, of a company with several: what is left of it is
+              not what is left of the company. */}
+          {ownership?.one_class && (
+            <div className="ownership-note" data-testid="one-class-note">{t('panel.oneClassHint')}</div>
           )}
           {/* The voting-power reading: say that it is one, and how many of
               the holders nobody states a voting power for — they are listed

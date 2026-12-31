@@ -1996,6 +1996,15 @@ describe('a company whose filings measure different securities', () => {
     expect(screen.getByText(/Disclosed ownership sums to 143%/)).toBeInTheDocument()
   })
 
+  it('says that the filings cover one class, where that is all there is', async () => {
+    // Grifols: 24.3 % of its Class B, and the 75.7 % left of that class read as the free float
+    await withSummary({ disclosed_pct: null, free_float_pct: null, multi_class: false, one_class: true,
+                        unknown_owners: 0, exceeds_100: false })
+    expect(screen.getByTestId('one-class-note')).toHaveTextContent(/one share class only/)
+    expect(screen.queryByText(/different securities/i)).toBeNull()
+    expect(screen.queryByText(/Free float \/ undisclosed/)).toBeNull()
+  })
+
   it('stays silent for an ordinary single-class company', async () => {
     await withSummary({ disclosed_pct: 12, free_float_pct: 88, multi_class: false,
                         unknown_owners: 0, exceeds_100: false })
@@ -2393,6 +2402,31 @@ describe('the reading a row is in — ownership or voting power (findings item 1
                                   views: { ...GROUP.views, voting: { pct: 54, basis: 'bloc', type: 'majority' } } })
     expect(within(row).queryByTestId('class-part-badge')).toBeNull()
     expect(menu(row)).not.toContain('Of the class')
+  })
+
+  // Backend findings item 330: Brandes on Grifols, whose Class B share is a part of a Class A share
+  const OF_CLASS_B = { stake_percent: 24.3, filed_percent: 24.3, stake_view: 'ownership', stake_basis: 'filed', of_class: { name: 'Class B' },
+                       other_percent: null, share_class: 'Class B shares' }
+
+  it('a percentage that is of one share class and of no known part of the company says so', async () => {
+    const { row } = await panel(OF_CLASS_B)
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of Class B$/)
+    expect(within(row).getByTestId('class-part-badge')).toHaveAttribute('title', expect.stringMatching(/cannot be worked out.*Class B shares/))
+    expect(row.textContent).toContain('24.3%')
+    const said = menu(row)
+    expect(said).toContain('Ownership24.3% of Class B')
+    expect(said).not.toContain('As filed')
+  })
+
+  it('… or that it is of one of them, where the filing names none', async () => {
+    const { row } = await panel({ ...OF_CLASS_B, of_class: { name: null }, share_class: 'Common Stock' })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of one share class$/)
+    expect(menu(row)).toContain('Ownership24.3% of one share class')
+  })
+
+  it('… and nothing beside a share of the whole company', async () => {
+    const { row } = await panel({ ...OWNERSHIP, of_class: null })
+    expect(within(row).queryByTestId('class-part-badge')).toBeNull()
   })
 
   // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now

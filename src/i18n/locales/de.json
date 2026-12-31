@@ -215,6 +215,7 @@
     "parentNoneHintOwners": "GLEIF fragt, wer den Abschluss dieses Unternehmens konsolidiert — nicht, wem die Anteile gehören. Die auf dieser Seite genannten Anteilseigner sind eine andere Frage.",
     "parentReference": "Beleg ansehen",
     "multiClassHint": "Die Meldungen dieses Unternehmens beziehen sich auf verschiedene Wertpapiere; ihre Prozentsätze lassen sich nicht addieren.",
+    "oneClassHint": "Die Meldungen betreffen nur eine Aktiengattung; der Streubesitz des ganzen Unternehmens lässt sich daraus nicht berechnen.",
     "groupMembers": "Parteien der Vereinbarung",
     "groupControls": "Kontrolliert",
     "votesIn": "Stimmt ab in",
@@ -266,6 +267,8 @@
     "classPart": "{{pct}} % von {{cls}}",
     "oneClass": "einer Aktiengattung",
     "classPartHint": "Was die Meldung angibt: ein Prozentsatz einer Aktiengattung, nicht der Stimmen. Das Unternehmen hat mehrere Gattungen.",
+    "ofClass": "von {{cls}}",
+    "ofClassHint": "Die Meldung nennt einen Prozentsatz einer Aktiengattung. Das Unternehmen hat mehrere, und welcher Teil des ganzen Unternehmens das ist, lässt sich nicht berechnen.",
     "votingReading": "Angezeigt: Stimmrechte.",
     "votingReadingPartial_one": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe.",
     "votingReadingPartial_other": "Angezeigt: Stimmrechte. Für {{count}} Inhaber nennt sie niemand, daher gibt es keine Summe."
