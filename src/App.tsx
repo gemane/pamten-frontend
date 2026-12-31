@@ -17,6 +17,7 @@ import type { ToastState } from './components/Toast'
 import type { EnsureResult } from './types'
 import { requestNotifyPermission, notifyIfHidden } from './utils/notify'
 import { summarizeRefresh, secRunWrote, type RefreshOutcome } from './utils/refreshSummary'
+import { whyNotAsked } from './utils/notAsked'
 import { recoverFromRunLog, RUN_LOG_WINDOW } from './utils/refreshRecovery'
 import ScraperPanel  from './components/ScraperPanel'
 import CoveragePage from './components/CoveragePage'
@@ -492,6 +493,7 @@ function AppInner() {
       reportEvent({ kind: 'usage', event: 'scrape.requested' })
       const { data } = await ensureScrape(query, 1, true, country)
       if (!isCurrentGraph(gen)) return
+      const notAsked = whyNotAsked(t, data, query, country, i18n.language)
       if (isPersonResult(data)) {
         // A person, not a company. The graph is built around them — their roles
         // and holdings as connected companies — the same shape as clicking a
@@ -507,7 +509,9 @@ function AppInner() {
         setElements(els)
         setSelectedNode(node)
         setNavHistory([node])
-      } else if (data.scraped && data.entity_id && data.profile) {
+      } else if (data.entity_id && data.profile) {
+        // The company is there, read just now or known already. Known and not asked for
+        // again, it opens all the same, and the page says why nobody was asked.
         const entity = (data.profile as FullProfile).entity
         const newNode: NodeData = {
           id: entity.id, label: entity.name, nodeType: 'entity',
@@ -519,18 +523,13 @@ function AppInner() {
         setElements(els)
         setSelectedNode(newNode)
         setNavHistory([newNode])
-        scheduleDepth2Enrich(query, country)
-      } else if (data.reason === 'recently_missed') {
-        // The server refused to ask the sources again, because this exact search
-        // came back empty a moment ago. Saying "nothing found" a second time would
-        // suggest it looked — it did not, deliberately.
-        showToast(country
-          ? t('toast.scrapeAlreadyMissedIn', { query, country: countryName(country, i18n.language) })
-          : t('toast.scrapeAlreadyMissed', { query }), 'info')
-      } else if (data.reason === 'busy' || data.reason === 'in_progress') {
-        // The sources were not asked: too many look-ups are running, or this very one
-        // is. "Nothing found" would be said of a search that was not made.
-        showToast(t(data.reason === 'busy' ? 'toast.scrapeBusy' : 'toast.scrapeInProgress', { query }), 'info')
+        if (data.scraped) scheduleDepth2Enrich(query, country)
+        else if (notAsked) showToast(notAsked, 'info', { sticky: true })     // two sentences: four seconds are too few
+      } else if (notAsked) {
+        // The server did not ask the sources: this very search came back empty a moment
+        // ago, too many look-ups are running, or somebody else is asking for it now.
+        // "Nothing found" would be said of a search that was not made.
+        showToast(notAsked, 'info')
       } else {
         // Named, because the search was restricted: "nothing in Germany" is a
         // different fact from "nothing anywhere", and only one of them is true.

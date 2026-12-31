@@ -367,11 +367,11 @@ describe('refreshing a company from its panel', () => {
  * different events is how a working guard gets mistaken for a broken search.
  */
 describe('a search that was already tried', () => {
-  const scrapeFor = async (query: string, reason: string) => {
+  const scrapeFor = async (query: string, reason: string, known: object = {}) => {
     mockSearch.mockResolvedValue({ data: [] } as never)          // nothing in the DB
     mockEnsure.mockResolvedValue({
       data: { scraped: false, reason, entity_id: null, depth_reached: 0,
-              sources_run: [], profile: null, missed_at: '2026-08-16T10:00:00Z' },
+              sources_run: [], profile: null, missed_at: '2026-08-16T10:00:00Z', ...known },
     } as never)
     render(<App />)
     await userEvent.type(screen.getByPlaceholderText(/Search companies/i), query, { delay: null })
@@ -388,10 +388,42 @@ describe('a search that was already tried', () => {
   it.each([
     ['busy', /The sources were not asked for "alphabet"/],
     ['in_progress', /The sources are already being asked for "alphabet"/],      // by somebody else
+    ['disabled', /They were not asked for "alphabet"/],                         // a server that asks nobody
   ])('does not say "nothing found" of a search the server did not make: %s', async (reason, says) => {
     await scrapeFor('alphabet', reason)
     expect(await screen.findByText(says)).toBeInTheDocument()
     expect(screen.queryByText(/Nothing found/i)).toBeNull()
+  })
+
+  // "Barclays", sent to the sources a second time on one day: the server knows the company,
+  // answers with it and asks nobody. The page emptied the graph and said the sources had
+  // nothing (backend findings item 464).
+  it.each([
+    ['cooldown', /Barclays PLC was updated within the last 24 hours, so the sources weren't asked again/],
+    ['busy', /The sources were not asked for "barclays"/],
+    ['in_progress', /The sources are already being asked for "barclays"/],
+    ['disabled', /They were not asked for "barclays"/],
+    ['recently_missed', /Already searched the sources for "barclays"/],
+  ])('opens a company it knows, and says why the sources were not asked: %s', async (reason, says) => {
+    await scrapeFor('barclays', reason, { entity_id: 'b1', profile: fullProfile('b1', 'Barclays PLC') })
+    await waitFor(() => expect(screen.getByTestId('node-panel')).toHaveAttribute('data-node', 'b1'))
+    expect(screen.getByTestId('graph').dataset.ids).toContain('b1')
+    expect(await screen.findByText(says)).toBeInTheDocument()
+    expect(screen.queryByText(/Nothing found/i)).toBeNull()
+  })
+
+  it('leaves that sentence on the page until the reader goes on, and asks nobody afterwards', async () => {
+    await scrapeFor('barclays', 'cooldown', { entity_id: 'b1', profile: fullProfile('b1', 'Barclays PLC') })
+    await screen.findByText(/If you mean another company, type its full name/)
+    await act(async () => { await new Promise(done => setTimeout(done, 4300)) })
+    expect(screen.getByText(/If you mean another company, type its full name/)).toBeInTheDocument()
+    expect(mockEnsure).toHaveBeenCalledTimes(1)                 // the deeper reading of a fresh scrape comes when the page is idle
+  }, 10_000)
+
+  it('has no word for a company that is shown to nobody', async () => {
+    await scrapeFor('barclays', 'cooldown', { entity_id: 'b1', profile: null })
+    expect(await screen.findByText(/Nothing found/i)).toBeInTheDocument()
+    expect(screen.queryByText(/24 hours/)).toBeNull()
   })
 
   it('still says "nothing found" when the sources really were asked', async () => {
