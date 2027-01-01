@@ -972,14 +972,15 @@ export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpa
 
 /** The lines beside the pointer over a line: a role, or what kind of holding
  *  it is, its percentage in the reading shown and the votes. A percentage of
- *  one share class says of which, as the panel's row does. */
+ *  one share class says of which, and one a filer reports for others too says
+ *  so, as the panel's row does. */
 export function edgeTooltip(d: EdgeData, t: TFunction): string[] {
   if (d.edgeType === 'role') return [`${t('tooltip.role')}: ${d.label}`]
   const lines: string[] = []
   if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
   if (d.stakePct != null) {
     const pct = d.ofClass ? t('panel.classPart', { pct: d.stakePct, cls: d.ofClass.name ?? t('panel.oneClass') }) : `${d.stakePct}%`
-    lines.push(`${t('tooltip.stake')}: ${pct}`)
+    lines.push(`${t('tooltip.stake')}: ${pct}${d.others ? ` (${t('panel.withOthers', { count: d.others })})` : ''}`)
   }
   if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
   return lines

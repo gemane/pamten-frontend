@@ -136,7 +136,7 @@ export interface Source {
 
 // Relationship types
 /** One co-filer of a joint 13G: its name, the type code(s) of its cover, and
- *  its own count and percent of class — only where they are not the filer's. */
+ *  its own count and percent of class — only where they are not the holding's. */
 export interface CoFiler {
   name: string
   type?: string | null
@@ -186,6 +186,11 @@ export interface OwnsRelationship {
    *  with its subsidiaries — on the ONE holding the graph draws from the filer
    *  of record (utils/coFilers). The filing's words, not nodes. */
   co_filers?: CoFiler[] | null
+  /** What the filer of a joint 13G states for itself, where the report's figure
+   *  is another party's or its total: ICONIQ Strategic Partners III reports 9.4 %
+   *  of Procore for 24 parties and 0.7 % of its own (backend findings item 385).
+   *  Empty where nobody could read its line; absent where the figure is its own. */
+  own_line?: Pick<CoFiler, 'shares' | 'percent'> | null
   /** Set by the backend staleness pass: a community-tier assertion nothing has
    *  re-confirmed for months. Wikidata has no retirement signal — a deleted
    *  statement just stops being seen — so age is the only evidence, and it is
@@ -685,6 +690,8 @@ export interface EdgeData {
   stakePct?: number | null
   /** the share class `stakePct` is of (`StakeReading.of_class`), on the line's tooltip */
   ofClass?: { name: string | null } | null
+  /** how many others the percentage is reported for (`othersInReport`), there too */
+  others?: number | null
   /** Counts behind the stake, carried so the filter can compute an effective
    *  percentage for a below-floor null stake. Not displayed. */
   shares?: number | null

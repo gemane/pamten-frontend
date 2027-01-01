@@ -29,7 +29,7 @@ import { FOCUS_ATTR, useGraphFocusHighlight, useGraphHoverHighlight, useGraphPic
 import { byStakeDesc } from '../utils/ordering'
 import { formatDate } from '../utils/dates'
 import { employeesText, revenueText } from '../utils/figures'
-import { coFilersOf, coFilersText } from '../utils/coFilers'
+import { coFilersOf, coFilersText, lineFigure, othersInReport } from '../utils/coFilers'
 import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
 import { displayName, entityLabel } from '../utils/displayName'
@@ -1011,6 +1011,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ReadingBadge rel={h.relationship} />
               <SecurityKindBadge rel={h.relationship} />
               <ClassPartBadge rel={h.relationship} />
+              <OthersInReport rel={h.relationship} badge />
               <ContradictionBadge rel={h.relationship} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
@@ -1145,8 +1146,10 @@ interface RelTarget {
   /** the day the filing's numbers are as of (13D/G date of event) */
   eventDate?: string | null
   votingShares?: number | null
-  /** a joint 13G's other reporting persons (utils/coFilers) */
+  /** a joint 13G's other reporting persons, and what its filer states for
+   *  itself where the holding's figure is not its own (utils/coFilers) */
   coFilers?: CoFiler[]
+  ownLine?: string | null
   /** How surely the parser read this relationship (see types.ReadFrom). Every
    *  grade is listed in the menu — the row itself badges only layout/prose. */
   readFrom?: ReadFrom | null
@@ -1250,6 +1253,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     eventDate: rel?.event_date,
     votingShares: rel?.voting_shares,
     coFilers: coFilersOf(rel?.co_filers),
+    ownLine: lineFigure(rel?.own_line),
     readFrom: rel?.read_from,
     readByModel: !!rel?.read_by_model,
     stakeHistory: rel?.stake_history,
@@ -1421,6 +1425,21 @@ function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
   )
 }
 
+/** "and 23 others" after the filer of a joint report that states more than the
+ *  filer's own line (utils/coFilers, backend findings item 385): the percentage
+ *  beside it is the report's. In the holder's own list the row bears the name of
+ *  the company held, so the words stand in a badge of their own, "with 23 others". */
+function OthersInReport({ rel, badge = false }: { rel?: OwnsRelationship | null; badge?: boolean }) {
+  const { t } = useTranslation()
+  const count = othersInReport(rel)
+  if (!count) return null
+  const own = lineFigure(rel?.own_line)
+  const title = t('panel.othersHint') + (own ? ` ${t('menu.ownLine')}: ${own}` : '')
+  return badge
+    ? <span className="security-kind-badge" data-testid="others-badge" title={title}>{t('panel.withOthers', { count })}</span>
+    : <span className="rel-item__place" data-testid="and-others" title={title}> {t('panel.andOthers', { count })}</span>
+}
+
 function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   node: NodeData | null
   onNavigate?: (n: NodeData) => void
@@ -1554,6 +1573,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.coFilers'), wide: true,
                    value: coFilersText(rel.coFilers, count => t('menu.coFilersMore', { count })) })
   }
+  if (rel.ownLine) details.push({ label: t('menu.ownLine'), value: rel.ownLine })
   // The day the numbers were true, above the day they were said — only when
   // the filing states one and it differs (a 13G/A of a quarter-end, filed weeks on).
   const asOf = formatDate(rel.eventDate, i18n.language), filed = formatDate(rel.filedDate, i18n.language)
@@ -1718,6 +1738,7 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
             <SecurityKindBadge rel={rel} />
             <ClassPartBadge rel={rel} />
+            <OthersInReport rel={rel} badge />
             <ContradictionBadge rel={rel} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
@@ -2093,6 +2114,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 {o.owner && ownerPlaces.has(o.owner.id) && (
                   <span className="rel-item__place"> ({ownerPlaces.get(o.owner.id)})</span>
                 )}
+                <OthersInReport rel={o.relationship} />
                 {o.owner && 'name' in o.owner && o.owner.is_nominee && (
                   <span className="nominee-badge" title={t('panel.nomineeHint')}>{t('panel.nominee')}</span>
                 )}
@@ -2296,6 +2318,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     group's control is voting" says nothing. */}
                 <SecurityKindBadge rel={s.relationship} />
                 <ClassPartBadge rel={s.relationship} />
+                <OthersInReport rel={s.relationship} badge />
                 <ContradictionBadge rel={s.relationship} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}

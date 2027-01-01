@@ -295,6 +295,18 @@ describe('an end is a transition too', () => {
     expect(end).not.toHaveTextContent('no longer holds a reportable stake')
   })
 
+  it('… and one that stands in the newer report of somebody it reports with', async () => {
+    // findings item 385: Farallon Capital Partners' 13G on Agios of February under Farallon Capital Management's of August
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2026-02-09', until: '2026-06-30', active: false, filing_type: '13G/A',
+           until_reason: 'reported_by_co_filer', party: { id: 'fp', name: 'Farallon Capital Partners, L.P.' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const end = await screen.findByTestId('tl-ended')
+    expect(end).toHaveTextContent('From 2026-06-30 the holding is in a newer ownership report by a company or person that reports together with this holder')
+    expect(end).not.toHaveTextContent('no longer holds a reportable stake')
+  })
+
   it('a holding whose shares ceased to exist says so, not that the holder sold', async () => {
     // findings item 99: SoftBank's 13D/A on Sprint, ended by the NYSE's 25-NSE of 2020-04-01
     mockHistory.mockResolvedValue({ data: [

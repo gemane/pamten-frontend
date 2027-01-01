@@ -3860,3 +3860,62 @@ describe('the co-filers of a joint 13G in the holding\'s menu', () => {
       expect(line(await show(rel))).toBeUndefined()
     })
 })
+
+describe('a joint report that states more than its filer\'s own line (backend findings item 385)', () => {
+  // ICONIQ Strategic Partners III files 9.4 % of Procore for 24 parties and holds 0.7 % itself
+  const JOINT = { stake_percent: 9.4, shares: 13_900_000, filing_type: '13G/A', own_line: { shares: 1007520, percent: 0.7 },
+                  co_filers: [{ name: 'Example Partners III-B, L.P.', shares: 100, percent: 0.1 }, { name: 'Example GP III, L.L.C.' }] }
+  const FUND = { id: 'f', name: 'Example Partners III, L.P.', type: 'company' }, ISSUER = { id: 'i', name: 'Sample Software, Inc.', type: 'company' }
+  const show = async (of: 'owner' | 'subsidiary' | 'tree' | 'person', rel: Record<string, unknown> = JOINT) => {
+    vi.mocked(getSubsidiaryTree).mockResolvedValue({ data: { root_id: 'f', nodes: [{ entity: ISSUER, parent_id: 'f', depth: 1 }],
+      edges: [{ from_id: 'f', to_id: 'i', depth: 1, relationship: rel }], truncated: false } } as never)
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+      person: { id: 'p', full_name: 'Jane Roe' }, roles: [], holdings: [{ entity: ISSUER, relationship: rel }], relatives: [] } } as never)
+    mockProfile.mockResolvedValue({ data: {
+      entity: of === 'owner' ? ISSUER : FUND, executives: [],
+      owners: of === 'owner' ? [{ owner: FUND, relationship: rel }] : [],
+      subsidiaries: of === 'owner' ? [] : [{ entity: ISSUER, relationship: rel }] } } as never)
+    render(of === 'person'
+      ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0} />
+      : <NodePanel node={of === 'owner' ? entityNode('i', ISSUER.name) : entityNode('f', FUND.name)} refreshKey={0} allLevels={of === 'tree'} />)
+    return (await screen.findByText(of === 'owner' ? FUND.name : ISSUER.name, { selector: '.rel-item__name' })).closest('.rel-item') as HTMLElement
+  }
+
+  it('names the filer with the others in the company\'s list, and says whose figure it is', async () => {
+    const row = await show('owner')
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P. and 2 others')
+    expect(within(row).getByTestId('and-others')).toHaveAttribute('title',
+      "One joint report: the percentage is the whole report's, not the filer's alone. The filer itself: 0.7%")
+    expect(row.textContent).toContain('9.4%')
+    expect(within(row).queryByTestId('others-badge')).toBeNull()
+  })
+
+  it.each(['subsidiary', 'tree', 'person'] as const)('says it in a badge where the row bears the company\'s name: %s', async of => {
+    const row = await show(of)
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Sample Software, Inc.')
+    expect(within(row).getByTestId('others-badge')).toHaveTextContent(/^with 2 others$/)
+    expect(within(row).getByTestId('others-badge').title).toContain('The filer itself: 0.7%')
+  })
+
+  it('puts the filer\'s own line into the menu, under the others', async () => {
+    const row = (await show('owner')).closest('.rel-row') as HTMLElement
+    fireEvent.contextMenu(row)
+    const said = [...row.querySelectorAll('.action-menu__detail')].map(d => [d.querySelector('dt')?.textContent, d.querySelector('dd')?.textContent])
+    const at = said.findIndex(([label]) => label === 'Filed together with')
+    expect(said[at + 1]).toEqual(['The filer itself', '0.7%'])
+  })
+
+  it('one other is one, and a line nobody could read is left out', async () => {
+    const row = await show('owner', { ...JOINT, own_line: {}, co_filers: [{ name: 'Jane Roe' }] })
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P. and 1 other')
+    expect(within(row).getByTestId('and-others').title).toMatch(/not the filer's alone\.$/)
+    fireEvent.contextMenu(row.closest('.rel-row')!)
+    expect(row.closest('.rel-row')!.textContent).not.toContain('The filer itself')
+  })
+
+  it.each([['the filer states the figure itself', { ...JOINT, own_line: undefined }],
+           ['a past day has another report\'s figure', { ...JOINT, stake_as_of: '2024-12-31' }]])('says nothing where %s', async (_, rel) => {
+    const row = await show('owner', rel)
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P.')
+  })
+})

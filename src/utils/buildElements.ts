@@ -1,3 +1,4 @@
+import { othersInReport } from './coFilers'
 import { entityLabel } from './displayName'
 import type { GraphElement, FullProfile, PersonProfile, Entity, Person, GroupParty, OwnsRelationship, EntityType, SubsidiaryTree, VotingGroupEntry } from '../types'
 import { endedBy, evidenceDate, startedAfter, type Tenure } from './asOf'
@@ -169,6 +170,7 @@ function ownershipElements(
       ownershipType:  rel?.ownership_type || '',
       stakePct:       stake ?? null,
       ofClass:        rel?.of_class ?? null,
+      others:         othersInReport(rel),
       // Carried so the filter can compute an effective % for a below-floor
       // null stake (see effectiveStakePct); not displayed.
       shares:            rel?.shares ?? null,
@@ -206,6 +208,7 @@ function ownershipElements(
         votingPowerPct: vote,
         stakePct:       stake ?? null,
         ofClass:        rel?.of_class ?? null,
+        others:         othersInReport(rel),
         ...tenureData(rel),
       } })
     }

@@ -112,6 +112,10 @@ export default function GraphHelp() {
         <HelpItem sample={<span className="security-kind-badge">{t('panel.securityKind.fund_series')}</span>}>{t('coverage.help.otherSecurity')}</HelpItem>
         <HelpItem sample={<span className="security-kind-badge">{t('panel.classPart', { pct: 54, cls: 'Class A' })}</span>}>{t('panel.classPartHint')}</HelpItem>
         <HelpItem sample={<span className="security-kind-badge">{t('panel.ofClass', { cls: 'Class B' })}</span>}>{t('panel.ofClassHint')}</HelpItem>
+        <HelpItem wide sample={<>
+          <span className="rel-item__place">{t('panel.andOthers', { count: 23 })}</span>
+          <span className="security-kind-badge">{t('panel.withOthers', { count: 23 })}</span>
+        </>}>{t('panel.othersHint')}</HelpItem>
         <HelpItem sample={<span className="contradiction-badge">{t('panel.contradiction')}</span>}>{t('panel.contradictionHintPlain')}</HelpItem>
         <HelpItem sample={<span className="ownership-badge ownership-badge--computed">38%</span>}>
           {t('coverage.help.computed', { freeFloat: t('panel.freeFloat') })}

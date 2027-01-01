@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CO_FILERS_SHOWN, coFilerLabel, coFilersOf, coFilersText } from './coFilers'
+import { CO_FILERS_SHOWN, coFilerLabel, coFilersOf, coFilersText, lineFigure, othersInReport } from './coFilers'
 
 const more = (n: number) => `and ${n} more`
 
@@ -34,6 +34,30 @@ describe('coFilerLabel', () => {
 
   it('falls back to the count when the cover gave no percentage', () => {
     expect(coFilerLabel({ name: 'Some Fund', shares: 1234567 })).toBe(`Some Fund (${(1234567).toLocaleString()})`)
+  })
+})
+
+describe('lineFigure', () => {
+  it.each([[{ shares: 1007520, percent: 0.7 }, '0.7%'], [{ shares: 0, percent: 0 }, '0%'], [{ shares: 1007520 }, (1007520).toLocaleString()],
+           [{ shares: 1007520, percent: null }, (1007520).toLocaleString()], [{}, null], [null, null], [undefined, null]])(
+    'reads %j as %s', (line, figure) => { expect(lineFigure(line)).toBe(figure) })
+})
+
+describe('othersInReport', () => {
+  // ICONIQ Strategic Partners III files 9.4 % of Procore for 24 parties and holds 0.7 % itself
+  const co_filers = [{ name: 'ICONIQ Strategic Partners III-B, L.P.', shares: 1000, percent: 0.1 }, { name: 'Divesh Makan' }]
+
+  it('counts whom the filer states the figure with', () => {
+    expect(othersInReport({ co_filers, own_line: { shares: 1007520, percent: 0.7 } })).toBe(2)
+    expect(othersInReport({ co_filers, own_line: {} })).toBe(2)              // its own line could not be read
+  })
+
+  it('is nothing where the figure is the filer\'s own, or another report\'s', () => {
+    expect(othersInReport({ co_filers })).toBeNull()
+    expect(othersInReport({ co_filers, own_line: null })).toBeNull()
+    expect(othersInReport({ co_filers, own_line: { percent: 0.7 }, stake_as_of: '2024-12-31' })).toBeNull()
+    expect(othersInReport({ co_filers: [], own_line: { percent: 0.7 } })).toBeNull()
+    expect(othersInReport(null)).toBeNull()
   })
 })
 

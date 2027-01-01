@@ -134,7 +134,7 @@ function withTransitionEvents(events: TimelineEvent[]): TimelineEvent[] {
 
 /** How the source says a holding ended, as a words key. */
 const END_REASONS = new Set(['gleif_inactive', 'gleif_dropped', 'ceased', 'withdrawn', 'dissolution', 'merged', 'split',
-                             'reported_by_parent', 'class_ended', 'not_in_issuer_table',
+                             'reported_by_parent', 'reported_by_co_filer', 'class_ended', 'not_in_issuer_table',
                              'holder_is_subsidiary', 'passed_to_estate'])
 function endReasonKey(ev: TimelineEvent): string {
   if (ev.announced) return 'timeline.endReason.announced'
