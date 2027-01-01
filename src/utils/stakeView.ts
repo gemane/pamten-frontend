@@ -105,6 +105,12 @@ export function classPart(rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_c
   return { pct: rel.bloc_percent, cls: named ? `${named[1][0].toUpperCase()}${named[1].slice(1).toLowerCase()} ${named[2].toUpperCase()}` : null }
 }
 
+/** … as a row says it. Not in the ownership reading where the group's own figure
+ *  is the number on the row: that is of the same class, and says so (`of_class`),
+ *  or of the whole company (backend findings item 394). */
+export const classPartOnRow = (rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_class' | 'views' | 'stake_view' | 'stake_percent'> | null) =>
+  rel?.stake_view === 'ownership' && rel.stake_percent != null ? null : classPart(rel)
+
 /** What the statement behind a recalculated percentage says itself, and whether
  *  that is another number than ours: "35.9 %" where the page shows 27.58, but
  *  not "7.3 %" beside 7.3012, which is the same to the statement's own decimals.

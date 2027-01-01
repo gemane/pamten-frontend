@@ -2130,7 +2130,7 @@ describe("shares counted in another owner's stake", () => {
     expect(row.textContent).toContain('23.2%')
     const badge = row.querySelector('.counted-badge') as HTMLElement
     expect(badge.textContent).toBe('not added')
-    expect(badge.getAttribute('title')).toContain("Daniel Hajj's stake")
+    expect(badge.getAttribute('title')).toContain("the stake of Daniel Hajj")
   })
 
   it('marks only the holder left out, not the one whose stake holds it', async () => {
@@ -2143,7 +2143,7 @@ describe("shares counted in another owner's stake", () => {
   it('says under the list why the total is lower than the rows', async () => {
     await show(MARK, LEFT_OUT)
     expect(screen.getByTestId('counted-in-note').textContent)
-      .toBe("1 holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.")
+      .toBe("1 holder's shares are counted in another holder's stake; its own line is not added to the total.")
   })
 
   it("names whose stake, the filing's words and that a model read them, in the row's menu", async () => {
@@ -2210,6 +2210,28 @@ describe("shares counted in another owner's stake", () => {
     const row = await show({}, { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0 })
     expect(row.querySelector('.counted-badge')).toBeNull()
     expect(menuOf(row).textContent).not.toContain('Counted in')
+  })
+
+  // Backend findings item 394: BRC beside AB InBev's voting group. No model read that, and no mark says it
+  it('says it of a party of a listed group, which carries no mark', async () => {
+    const row = await show({ stake_percent: null, shares: 769317631 }, LEFT_OUT)
+    expect(row.querySelector('.counted-badge')?.textContent).toBe('not added')
+    expect(row.querySelector('.counted-badge')?.getAttribute('title')).toBe('These shares are counted in the stake of Daniel Hajj, so they are not added to the total.')
+    expect(screen.getByTestId('counted-in-note')).toBeInTheDocument()
+    const text = menuOf(row).textContent ?? ''
+    expect(text).toContain('Daniel Hajj — this stake is not added to the total')
+    expect(text).not.toContain('language model')
+    expect(text).not.toContain('Filing says')
+  })
+
+  it('names the one the total left it out for, where a mark names another', async () => {
+    const row = await show({ ...MARK, counted_in: 'somebody' }, LEFT_OUT)
+    expect(row.querySelector('.counted-badge')?.getAttribute('title')).toContain('Daniel Hajj')
+    const text = menuOf(row).textContent ?? ''
+    expect(text).toContain('Daniel Hajj — this stake is not added to the total')
+    expect(text).not.toContain('Control Trust”')         // the filing's words are of the other
+    expect(text).not.toContain('language model')
+    expect(within(row).queryByText('Filing this was read from')).toBeNull()
   })
 
   it('counts several holders in the note', async () => {
@@ -2378,16 +2400,37 @@ describe('the reading a row is in — ownership or voting power (findings item 1
   })
 
   // Backend findings item 378: the TPG founders' group reports 54 % of the Class A stock; the company's table: 93.7 % of the votes
-  const GROUP = { stake_percent: null, bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value', stake_view: 'ownership',
-                  views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 93.7, basis: 'stated', type: 'majority' } } }
+  const GROUP = { stake_percent: null, bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value', stake_view: 'voting',
+                  views: { ownership: { pct: 54, basis: 'filed', type: 'majority', of_class: { name: 'Class A' } },
+                           voting: { pct: 93.7, basis: 'stated', type: 'majority' } } }
 
-  it('a group says of which class its percentage is, in both readings, beside the votes', async () => {
-    const { row } = await panel({ ...GROUP, voting_power_pct: 93.7 })
+  it('a group says of which class its percentage is, beside the votes', async () => {
+    const { row } = await panel({ ...GROUP, stake_percent: 93.7, stake_basis: 'stated', voting_power_pct: 93.7, other_percent: 54 })
     expect(within(row).getByTestId('class-part-badge')).toHaveTextContent('54% of Class A')
     expect(within(row).getByTestId('class-part-badge')).toHaveAttribute('title', expect.stringMatching(/not of the votes.*Class A Common Stock/))
     const said = menu(row)
     expect(said).toContain('Of the class54%')
-    expect(said).toContain('Voting93.7%')
+    expect(said).toContain('Voting power93.7%')
+  })
+
+  // findings item 394: what the parties hold together is the group's own percentage
+  it('what it owns is that percentage, said once', async () => {
+    const { row } = await panel({ ...GROUP, stake_view: 'ownership', stake_percent: 54, stake_basis: 'filed', of_class: { name: 'Class A' }, voting_power_pct: 93.7 })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of Class A$/)
+    expect(row.textContent).toContain('54%')
+    const said = menu(row)
+    expect(said).toContain('Ownership54% of Class A')
+    expect(said).not.toContain('Of the class')
+  })
+
+  it('… or the share of the whole company it makes, and the filed one in the menu', async () => {
+    const { row } = await panel({ ...GROUP, stake_view: 'ownership', stake_percent: 14.2, stake_basis: 'company', company_percent: 14.2, voting_power_pct: 93.7,
+                                  views: { ...GROUP.views, ownership: { pct: 14.2, basis: 'company', type: 'minority' } } })
+    expect(within(row).queryByTestId('class-part-badge')).toBeNull()
+    expect(row.textContent).toContain('14.2%')
+    const said = menu(row)
+    expect(said).toContain('Ownership14.2% of the whole company')
+    expect(said).toContain('Of the class54%')
   })
 
   it('… and without them, where nobody states what it votes', async () => {
@@ -2429,25 +2472,50 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(within(row).queryByTestId('class-part-badge')).toBeNull()
   })
 
-  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now
-  const RECALCULATED = { stake_percent: null, bloc_percent: 27.5838, filed_stake_percent: 35.9, voting_shares: 395600215,
+  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now.
+  // What its parties hold together is its own count and percentage (item 394)
+  const RECALCULATED = { stake_percent: 27.5838, filed_percent: null, stake_basis: 'filed', bloc_percent: 27.5838, filed_stake_percent: 35.9,
+                         shares: 395600215, voting_shares: 395600215,
                          shares_outstanding: 1434178000, denominator_date: '2026-11-04', share_class: 'Common Stock', stake_view: 'ownership',
-                         voting_power_pct: 27.5838, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
+                         voting_power_pct: 27.5838, views: { ownership: { pct: 27.5838, basis: 'filed', type: 'controlling' }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
 
-  it.each(['ownership', 'voting'] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async stake_view => {
-    const { row } = await panel({ ...RECALCULATED, stake_view, ...(stake_view === 'voting' ? { stake_percent: 27.5838, stake_basis: 'bloc' } : {}) })
+  it.each([['ownership', 'filed'], ['voting', 'bloc']] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async (stake_view, stake_basis) => {
+    const { row } = await panel({ ...RECALCULATED, stake_view, stake_basis })
     const said = menu(row)
     expect(said).toContain('As filed35.9%')
-    expect(said).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
+    expect(said).toContain('Shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
   })
 
   it('… and as filed it says neither', async () => {
-    const { row } = await panel({ ...RECALCULATED, bloc_percent: 35.9, voting_power_pct: 35.9, filed_stake_percent: null, denominator_date: null,
-                                  shares_outstanding: 1101950460, views: { ...RECALCULATED.views, voting: { pct: 35.9, basis: 'bloc', type: 'controlling' } } })
+    const pct = 35.9
+    const { row } = await panel({ ...RECALCULATED, stake_percent: pct, bloc_percent: pct, voting_power_pct: pct, filed_stake_percent: null, denominator_date: null,
+                                  shares_outstanding: 1101950460, views: { ownership: { pct, basis: 'filed', type: 'controlling' }, voting: { pct, basis: 'bloc', type: 'controlling' } } })
     const said = menu(row)
     expect(said).not.toContain('As filed')
-    expect(said).toContain('Voted shares395,600,215 of 1,101,950,460')
+    expect(said).toContain('Shares395,600,215 of 1,101,950,460')
     expect(said).not.toContain('total as of')
+  })
+
+  it('who reports jointly votes what they hold: the count stands once', async () => {
+    const { row } = await panel(RECALCULATED)
+    expect(menu(row)).not.toMatch(/Voted shares/i)
+  })
+
+  it('… and the parties of a pact the shares of others too: both counts, both percentages', async () => {
+    const pact = { ...RECALCULATED, filed_stake_percent: null, denominator_date: null, stake_percent: 39, bloc_percent: 52.3, voting_power_pct: 52.3,
+                   shares: 39000000, voting_shares: 52300000, shares_outstanding: 100000000,
+                   views: { ownership: { pct: 39, basis: 'filed', type: 'controlling' }, voting: { pct: 52.3, basis: 'bloc', type: 'majority' } } }
+    const { row } = await panel(pact)
+    const said = menu(row)
+    expect(row.textContent).toContain('39%')
+    expect(said).toContain('Shares39,000,000 of 100,000,000')
+    expect(said).toContain('Voted shares52,300,000')
+    expect(said).toContain('52.3%')
+  })
+
+  it('a count that is the bloc’s alone still says what it is of', async () => {
+    const { row } = await panel({ ...RECALCULATED, shares: null })
+    expect(menu(row)).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
   })
 
   it('a holder’s says it too, unless it is the filed number to its decimals', async () => {

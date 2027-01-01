@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, asStated, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+import { STAKE_VIEW_KEY, asStated, classPart, classPartOnRow, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -321,6 +321,14 @@ describe('what a filing group reports of one share class (backend findings item 
     expect(classPart(group(views(9, 'stated'), { bloc_percent: null }))).toBeNull()
     expect(classPart(group(views(9, 'stated'), { views: undefined }))).toBeNull()
     expect(classPart(null)).toBeNull()
+  })
+
+  it('… and the row does not say it twice: the group’s own figure is of that class, or of the company', () => {
+    const rel = { ...group(views(93.7, 'stated')), stake_percent: 54 }
+    expect(classPartOnRow({ ...rel, stake_view: 'ownership' })).toBeNull()
+    expect(classPartOnRow({ ...rel, stake_view: 'ownership', stake_percent: null })).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPartOnRow({ ...rel, stake_view: 'voting' })).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPartOnRow(null)).toBeNull()
   })
 
   it('stays the group’s voting power in the ownership reading of a one-class company', () => {

@@ -39,7 +39,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { asStated, classPart, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
+import { asStated, classPart, classPartOnRow, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
 import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -1175,21 +1175,29 @@ interface CountedIn {
   via?: string | null
   readFrom?: 'table' | 'statement' | null
   sourceUrl?: string | null
+  /** read off a filing by a language model — not so a party of a voting group,
+   *  whose statement gives one count for all of them */
+  marked: boolean
 }
 
-/** The mark on an owner's edge, for its row — null when the edge carries none
- *  or the owner it names is not in the list (nothing to point at, and the
- *  total does not act on such a mark either). */
+/** Whose stake an owner's shares are counted in, for its row: the one the total
+ *  left it out for, as the backend lists it — a party of a listed voting group
+ *  too, which has no mark on its edge (backend findings item 394) — else the one
+ *  the mark on its edge names. Null when there is neither or the owner named is
+ *  not in the list (nothing to point at, and the total does not act on such a
+ *  mark either). */
 function countedInOf(rel: OwnsRelationship | undefined, ownerId: string | undefined,
                             names: Map<string, string>,
                             leftOut: { owner: string; in: string }[] | undefined): CountedIn | null {
-  const name = rel?.counted_in ? names.get(rel.counted_in) : undefined
-  if (!rel?.counted_in || !name) return null
-  return {
-    name,
-    leftOut: !!leftOut?.some(c => c.owner === ownerId && c.in === rel.counted_in),
-    basis: rel.counted_in_basis, quote: rel.counted_in_quote, via: rel.counted_in_via,
-    readFrom: rel.counted_in_read_from, sourceUrl: rel.counted_in_source_url,
+  const notAdded = leftOut?.find(c => c.owner === ownerId)?.in
+  const inside = notAdded ?? rel?.counted_in
+  const name = inside ? names.get(inside) : undefined
+  if (!name) return null
+  const beside = { name, leftOut: !!notAdded }
+  return rel?.counted_in !== inside ? { ...beside, marked: false } : {
+    ...beside, marked: true,
+    basis: rel?.counted_in_basis, quote: rel?.counted_in_quote, via: rel?.counted_in_via,
+    readFrom: rel?.counted_in_read_from, sourceUrl: rel?.counted_in_source_url,
   }
 }
 
@@ -1409,12 +1417,12 @@ function SecurityKindBadge({ rel }: { rel?: OwnsRelationship | null }) {
 
 /** "54% of Class A": what a filing group reports, where that is no share of the
  *  votes (backend findings item 378) — beside the votes the company's own table
- *  states for it, or beside none. And "of Class B" beside a holder's own
- *  percentage, where the server cannot say what part of the company it is
- *  (`of_class`, item 330). A group has no percentage of its own: never both. */
+ *  states for it, or beside none. And "of Class B" beside the percentage of the
+ *  row, a holder's own or a group's, where the server cannot say what part of
+ *  the company it is (`of_class`, item 330). Never both (`classPartOnRow`). */
 function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
   const { t } = useTranslation()
-  const part = classPart(rel)
+  const part = classPartOnRow(rel)
   if (!part && !rel?.of_class) return null
   const cls = (part ? part.cls : rel?.of_class?.name) ?? t('panel.oneClass')
   return (
@@ -1490,7 +1498,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   const details: MenuDetail[] = []
   if (rel.shareClass) details.push({ label: t('menu.class'), value: rel.shareClass })
   // what a filing group reports of that class, where it is no share of the votes
-  if (rel.classPart != null) details.push({ label: t('menu.classPart'), value: `${rel.classPart}%` })
+  // and not the number the next line gives
+  if (rel.classPart != null && rel.classPart !== rel.stake) details.push({ label: t('menu.classPart'), value: `${rel.classPart}%` })
   // The number the row shows, named for the reading it is in (the Ownership /
   // Voting power switch, utils/stakeView) and for what it stands on: a share
   // of the whole company is not the percentage the filing states.
@@ -1560,9 +1569,11 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   if (rel.shares != null) details.push({ label: t('menu.shares'), value: ofTotal(rel.shares) })
   // The bloc's own count, under the percentage it produces. Its own line
   // rather than folded into the Voting one, which already carries a
-  // comparison and would become unreadable. The total is a filing group's,
-  // which has no shares of its own; a party's stands beside its own count.
-  if (rel.votingShares != null) {
+  // comparison and would become unreadable. Only where it is another number
+  // than the one above: who reports jointly votes what they hold together,
+  // the parties of a pact the shares of others as well (backend findings
+  // item 394). The total stands beside it where no count of their own does.
+  if (rel.votingShares != null && rel.votingShares !== rel.shares) {
     details.push({ label: t('menu.votingShares'),
                    value: rel.shares == null ? ofTotal(rel.votingShares) : rel.votingShares.toLocaleString() })
   }
@@ -1607,7 +1618,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
                    wide: counted.leftOut })
     if (counted.via) details.push({ label: t('menu.countedInVia'), value: counted.via })
     if (counted.quote) details.push({ label: t('menu.countedInQuote'), value: `“${counted.quote}”`, wide: true })
-    details.push({
+    if (counted.marked) details.push({
       wide: true,
       label: t('menu.countedInRead'),
       value: t(`trust.countedInRead.${counted.readFrom ?? 'unknown'}`)
