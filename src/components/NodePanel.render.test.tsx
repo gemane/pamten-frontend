@@ -3785,6 +3785,25 @@ describe('the stake history behind a holding\'s row', () => {
     expect(within(rows[1]).queryByTestId('stake-history-restated')).toBeNull()
   })
 
+  it('numbers of two share classes each name their own (backend findings item 481)', async () => {
+    mockProfile.mockResolvedValue(twoOwners() as never)
+    mockStakeHistory.mockResolvedValue({ data: [
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 84.7, previous_percent: null,
+        as_of: '2026-04-01', filing_type: 'DEF 14A', share_class: 'Class B', of_class: 'Class B' },
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 4.7, previous_percent: 5.2,
+        as_of: '2023-12-31', filing_type: '13G/A', share_class: 'Class A common stock', of_class: 'Class A' },
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 5.2, previous_percent: null,
+        as_of: '2022-12-31', filing_type: '13G', share_class: 'Class A common stock' },
+    ] } as never)
+    render(<NodePanel node={entityNode('ms', 'Microsoft')} refreshKey={0} />)
+    await screen.findByText('BlackRock')
+    await userEvent.click(screen.getByRole('button', { name: 'Stake history' }))
+    const rows = await within(await screen.findByTestId('stake-history')).findAllByRole('listitem')
+    expect(rows.map(r => r.querySelector('.stake-history__stake')?.textContent)).toEqual(['84.7 % of Class B', '4.7 % of Class A', '5.2 %'])
+    expect(rows[0]).not.toHaveTextContent('was')
+    expect(rows[1]).toHaveTextContent('was 5.2 %')
+  })
+
   it('an empty series and a failed fetch each say so', async () => {
     mockProfile.mockResolvedValue(twoOwners() as never)
     mockStakeHistory.mockResolvedValueOnce({ data: [] } as never)

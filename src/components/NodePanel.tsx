@@ -1393,6 +1393,7 @@ function StakeHistoryList({ fromId, toId }: { fromId: string; toId: string }) {
                 <span className="stake-history__date">{formatDate(r.as_of, i18n.language) ?? '—'}</span>
                 <span className="stake-history__stake">
                   {r.stake_is_upper_bound && r.stake_percent != null ? `< ${pct(r.stake_percent)}` : pct(r.stake_percent)}
+                  {r.of_class && ` ${t('panel.ofClass', { cls: r.of_class })}`}
                 </span>
                 {r.previous_percent != null && (
                   <span className="stake-history__prev">{t('stakeHistory.was', { pct: pct(r.previous_percent) })}</span>

@@ -388,6 +388,8 @@ export interface StakeHistoryRow {
   stake_is_upper_bound?: boolean | null
   shares_outstanding?: number | null
   share_class?: string | null
+  /** The class the percentage is of, in short ("Class B"): where the holding's rows are of several. */
+  of_class?: string | null
 }
 
 export interface RoleRelationship {
