@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { TFunction } from 'i18next'
-import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip } from './Graph'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip, statedStakes } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { EdgeData, Entity, GraphElement, NodeData, Person } from '../types'
@@ -880,6 +880,17 @@ describe('a holding no source confirms any more is dimmed in the graph too', () 
       expect(node).not.toHaveProperty('opacity')
       expect(node).not.toHaveProperty('text-opacity')
     }
+  })
+})
+
+describe('statedStakes — what the minimum stake can judge', () => {
+  it('counts the holdings, not the lines of votes, of parties or of roles', () => {
+    const line = (edgeType: string, stakePct: number | null, id: string) =>
+      ({ data: { id, source: 'a', target: 'b', label: '', edgeType, stakePct } }) as unknown as GraphElement
+    const els = [node('a', 'A'), node('b', 'B'), line('owns', 4.5, '1'), line('votes', 4.5, '2'),
+                 line('owns', null, '3'), line('member', null, '4'), line('role', null, '5')]
+    expect(statedStakes(els)).toEqual({ stated: 1, total: 2 })
+    expect(statedStakes([])).toEqual({ stated: 0, total: 0 })
   })
 })
 

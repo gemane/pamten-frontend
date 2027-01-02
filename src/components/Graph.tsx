@@ -962,6 +962,14 @@ export function readingOf(elements: GraphElement[]): 'ownership' | 'voting' | nu
   return null
 }
 
+/** What the minimum stake can judge on this graph: the holdings that state a
+ *  percentage, out of the holdings there are. A line of votes stands beside its
+ *  holding's own and a party's to its voting group is no holding: neither counts. */
+export function statedStakes(elements: GraphElement[]): { stated: number; total: number } {
+  const owns = elements.map(el => el.data).filter((d): d is EdgeData => 'source' in d && d.edgeType === 'owns')
+  return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
+}
+
 /** The lines beside the pointer over a node: a company's facts in the words of
  *  the panel, a person's description. */
 export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpand: boolean): string[] {
@@ -1311,14 +1319,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     },
   }), [theme, centerLabel, asOf, t, i18n.language, classified, stakeFilter, allLevels])
 
-  // What the filter can actually judge on this graph: ownership links that state
-  // a percentage, out of the ownership links there are.
-  const stakeCoverage = useMemo(() => {
-    const owns = elements
-      .map(el => el.data)
-      .filter((d): d is EdgeData => 'edgeType' in d && d.edgeType !== 'role')
-    return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
-  }, [elements])
+  const stakeCoverage = useMemo(() => statedStakes(elements), [elements])
 
   // a box a filter hides has nothing to expand on the canvas
   const showNodeActions = !!selectedNode
