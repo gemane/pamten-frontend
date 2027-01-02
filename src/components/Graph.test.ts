@@ -548,7 +548,7 @@ describe('classifyElements — a count-only insider holding', () => {
     owns('officer', 'co', { shares: 321_763, filingType: 'Form 4', shareClass: 'Common Stock' }),
     owns('founder', 'co', { shares: 12_000_000, filingType: 'Form 4', shareClass: 'Common Stock' }),
     // the same officer's count in a company nobody states a total for: unknown, kept
-    owns('officer', 'other', { shares: 500, filingType: 'Form 4', shareClass: 'Common Stock' }),
+    owns('co', 'other', {}), owns('officer', 'other', { shares: 500, filingType: 'Form 4', shareClass: 'Common Stock' }),
   ]
 
   it('hides the tiny one and keeps the large one and the one nobody can judge', () => {
@@ -569,6 +569,62 @@ describe('classifyElements — a count-only insider holding', () => {
     }
     expect(shown('2099-01-01')).not.toContain('officer__owns__co')
     expect(shown('2020-01-01')).toContain('officer__owns__co')       // nobody states a total: kept
+  })
+})
+
+describe('classifyElements — what hangs on a hidden holding goes with it', () => {
+  const n = (id: string, raw: Record<string, unknown> = {}) =>
+    ({ data: { id, label: id, nodeType: 'entity', raw } }) as unknown as GraphElement
+  const line = (source: string, target: string, edgeType: string, extra: Record<string, unknown> = {}) =>
+    ({ data: { id: `${source}__${edgeType}__${target}`, source, target, label: '', edgeType, stakePct: null, ...extra } }) as unknown as GraphElement
+  const owns = (source: string, target: string, stakePct: number | null, extra = {}) => line(source, target, 'owns', { stakePct, ...extra })
+  const gte5 = STAKE_FILTERS.find(f => f.id === 'gte5')!
+  const shown = (els: GraphElement[], centre: string | null, asOf: string | null = null, filter = gte5) =>
+    classifyElements(els, filter, centre, asOf).visible.map(el => el.data.id)
+
+  it('a company below the hidden one is not left behind without a line to the centre', () => {
+    // Peninsula Capital's 4.6 % of DaVita, and DaVita's 735 companies, under all levels
+    const els = [n('holder'), n('davita'), n('clinic'), n('lab'),
+                 owns('holder', 'davita', 4.6), owns('davita', 'clinic', null), owns('clinic', 'lab', 100)]
+    expect(shown(els, 'holder')).toEqual(['holder'])
+    expect(shown(els, 'holder', null, ANY_STAKE)).toHaveLength(els.length)
+  })
+
+  it('what another line still connects stays', () => {
+    const els = [n('c'), n('small'), n('big'), n('shared'),
+                 owns('c', 'small', 4.6), owns('c', 'big', 60), owns('big', 'shared', 10), owns('small', 'shared', 90)]
+    expect(shown(els, 'c')).toEqual(['c', 'small', 'big', 'shared', 'c__owns__big', 'big__owns__shared', 'small__owns__shared'])
+  })
+
+  it('without a centre on the canvas every end of a visible line stays', () => {
+    const els = [n('a'), n('b'), n('x'), n('y'), owns('a', 'b', 50), owns('x', 'y', 50), n('alone')]
+    for (const centre of [null, 'elsewhere']) {
+      expect(shown(els, centre)).toEqual(['a', 'b', 'x', 'y', 'a__owns__b', 'x__owns__y'])
+    }
+  })
+
+  it('a voting group goes with its holding, unless it is the centre', () => {
+    // Carl C. Icahn's four joint filings of less than 5 % led nowhere under "≥25%"
+    const els = [n('person'), n('partner'), n('group'), n('company'), owns('group', 'company', 3.4),
+                 line('person', 'group', 'member'), line('partner', 'group', 'member')]
+    expect(shown(els, 'person')).toEqual(['person'])
+    expect(shown(els, 'company')).toEqual(['company'])
+    expect(shown(els, 'group')).toEqual(['person', 'partner', 'group', 'person__member__group', 'partner__member__group'])
+    expect(shown(els, 'person', null, ANY_STAKE)).toHaveLength(els.length)
+  })
+
+  it('a voting line is a holding too, and a group nobody states a holding for stays', () => {
+    const votes = [n('person'), n('group'), n('company'), line('person', 'group', 'member'),
+                   owns('group', 'company', 3.4), line('group', 'company', 'votes', { votingPowerPct: 60 })]
+    expect(shown(votes, 'person')).toContain('group')
+    expect(shown([n('person'), n('group'), line('person', 'group', 'member')], 'person')).toContain('group')
+  })
+
+  it('the day hides in the same way: what hung on a holding that began later', () => {
+    const els = [n('c'), n('bought'), n('below'),
+                 owns('c', 'bought', 100, { since: '2020-05-01' }), owns('bought', 'below', 100, { since: '2010-01-01' })]
+    expect(shown(els, 'c', '2015-12-31')).toEqual(['c'])
+    expect(shown(els, 'c', '2021-12-31')).toHaveLength(els.length)
   })
 })
 

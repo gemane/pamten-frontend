@@ -300,7 +300,7 @@ const LEVEL_GAP    = 220            // vertical px between hop levels beyond the
 // Pure function — works on the React elements array, no Cytoscape required.
 // Returns a map of nodeId → {x, y} to use when calling cy.add().
 /** The elements that survive a stake filter: ownership edges below the band
- *  go, nodes left with no visible edge go (the centre always stays), role
+ *  go, and what they alone connected with the centre (which always stays); role
  *  edges are never filtered. Pure, so the re-layout it feeds is testable. */
 export function filterVisibleElements(
   elements: GraphElement[],
@@ -318,7 +318,11 @@ export function filterVisibleElements(
  *  - a node founded after the day does not exist, and takes its edges with it;
  *  - an ownership edge below the stake band is hidden (role edges never are);
  *  - an edge absent on the day (started later, ended by then) is hidden;
- *  - a node left with no visible edge is hidden — the centre always stays;
+ *  - what no visible edge connects with the centre any more is hidden with the
+ *    edge that did: a holder's 4.6 % of DaVita under "≥5%", and DaVita's 735
+ *    companies with it. The centre always stays;
+ *  - a voting group whose holding is hidden goes, and its parties' lines with
+ *    it: it stands between them and the company, and leads nowhere without it;
  *  - a visible edge the sources do not document for that day is `unknown`,
  *    and so is a node all of whose visible edges are;
  *  - a visible edge no source confirms any more is `stale`, on any day, and so
@@ -359,35 +363,47 @@ export function classifyElements(
     presence.set(d.id, p)
     return p !== 'absent'
   }
-  const nodeHasEdge = new Set<string>()
-  const nodeHasPresentEdge = new Set<string>()
-  for (const el of elements) {
-    const d = el.data
-    if ('source' in d && edgeVisible(d)) {
-      nodeHasEdge.add(d.source)
-      nodeHasEdge.add(d.target)
-      if (presence.get(d.id) === 'present') {
-        nodeHasPresentEdge.add(d.source)
-        nodeHasPresentEdge.add(d.target)
-      }
-    }
+  const kept = new Map<string, EdgeData>()
+  const holders = new Set<string>()        // with a holding among the elements…
+  const shownHolders = new Set<string>()   // …and with one that is visible
+  for (const { data: d } of elements) {
+    if (!('source' in d)) continue
+    const isHolding = d.edgeType === 'owns' || d.edgeType === 'votes'
+    if (isHolding) holders.add(d.source)
+    if (!edgeVisible(d)) continue
+    kept.set(d.id, d)
+    if (isHolding) shownHolders.add(d.source)
   }
+  for (const d of kept.values()) {
+    if (d.edgeType === 'member' && d.target !== centerId && holders.has(d.target) && !shownHolders.has(d.target)) kept.delete(d.id)
+  }
+  const neighbours = new Map<string, string[]>()
+  const link = (from: string, to: string) => {
+    const known = neighbours.get(from)
+    if (known) known.push(to)
+    else neighbours.set(from, [to])
+  }
+  for (const d of kept.values()) { link(d.source, d.target); link(d.target, d.source) }
   // The centre always stays — it is what the user asked to see, founded
   // whenever. A neighbour that did not exist yet has no visible edge (edgeVisible
   // drops every edge to it), so it goes with them.
-  const nodeVisible = (id: string) => id === centerId || nodeHasEdge.has(id)
-  const visible = elements.filter(el => {
-    const d = el.data
-    if ('source' in d) return edgeVisible(d) && nodeVisible(d.source) && nodeVisible(d.target)
-    return nodeVisible(d.id)
-  })
+  const reached = new Set<string>()
+  const todo = centerId && exists.has(centerId) ? [centerId] : [...neighbours.keys()]
+  for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+    if (reached.has(id)) continue
+    reached.add(id)
+    for (const next of neighbours.get(id) ?? []) if (!reached.has(next)) todo.push(next)
+  }
+  const visible = elements.filter(({ data: d }) =>
+    'source' in d ? kept.has(d.id) && reached.has(d.source) : reached.has(d.id))
   const unknownEdges = new Set<string>()
   const unknownNodes = new Set<string>()
   if (asOf) {
-    for (const el of visible) {
-      const d = el.data
+    const documented = new Set<string>()
+    for (const d of kept.values()) if (presence.get(d.id) === 'present') documented.add(d.source).add(d.target)
+    for (const { data: d } of visible) {
       if ('source' in d) { if (presence.get(d.id) === 'unknown') unknownEdges.add(d.id) }
-      else if (d.id !== centerId && nodeHasEdge.has(d.id) && !nodeHasPresentEdge.has(d.id)) unknownNodes.add(d.id)
+      else if (d.id !== centerId && !documented.has(d.id)) unknownNodes.add(d.id)
     }
   }
   const staleEdges = new Set<string>()
@@ -1203,6 +1219,13 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     if (centerId) cy.$id(centerId).addClass('center')
   }, [centerId, elements])
 
+  // One classification for the canvas, the exported picture and the buttons: what
+  // is drawn, and what is drawn dimmed — because the sources do not document it
+  // for the chosen day, or because no source confirms it any more.
+  const classified = useMemo(() => classifyElements(elements, stakeFilter, centerId ?? null, asOf),
+                             [elements, stakeFilter, centerId, asOf])
+  const drawn = useMemo(() => new Set(classified.visible.map(el => el.data.id)), [classified])
+
   // Hide ownership below the chosen band; hide nodes left with nothing — and
   // RE-PLACE the survivors. The arc positions were computed for the full node
   // set, so filtering used to leave four owners marooned at their original
@@ -1212,14 +1235,9 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   useEffect(() => {
     const cy = cyRef.current
     if (!cy || elements.length === 0) return
-    // One classification for both: what is drawn, and what is drawn dimmed —
-    // because the sources do not document it for the chosen day, or because no
-    // source confirms it any more.
-    const { visible, unknownEdges, unknownNodes, staleEdges, staleNodes } =
-      classifyElements(elements, stakeFilter, centerId ?? null, asOf)
-    const shown = new Set(visible.map(el => el.data.id))
+    const { visible, unknownEdges, unknownNodes, staleEdges, staleNodes } = classified
     cy.elements().forEach(ele => {
-      ele.style('display', shown.has(ele.id()) ? 'element' : 'none')
+      ele.style('display', drawn.has(ele.id()) ? 'element' : 'none')
       ele.toggleClass('unknown', unknownEdges.has(ele.id()) || unknownNodes.has(ele.id()))
       ele.toggleClass('stale', staleEdges.has(ele.id()) || staleNodes.has(ele.id()))
     })
@@ -1242,7 +1260,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       cy.edges('.implied').style('display', 'none')
       fitGraph(cy)
     }
-  }, [stakeFilter, elements, centerId, asOf])
+  }, [classified, drawn, elements, centerId])
 
   const centerLabel = elements.find(el => 'id' in el.data && el.data.id === centerId)
     ?.data.label ?? 'graph'
@@ -1275,7 +1293,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
           const today = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date())
           const date = asOf ? `${t('asOf.chip', { year: asOfYear(asOf) })} · ${today}` : today
           // the legend for what is drawn: the stake filter's and the day's survivors
-          const { visible, staleEdges, unknownEdges } = classifyElements(elements, stakeFilter, centerId ?? null, asOf)
+          const { visible, staleEdges, unknownEdges } = classified
           const faint = { unconfirmed: staleEdges.size > 0, undocumented: unknownEdges.size > 0, opacity: DIM_EDGE }
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
@@ -1291,7 +1309,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       a.download = `${centerLabel}.png`
       a.click()
     },
-  }), [theme, centerLabel, asOf, t, i18n.language, elements, stakeFilter, centerId, allLevels])
+  }), [theme, centerLabel, asOf, t, i18n.language, classified, stakeFilter, allLevels])
 
   // What the filter can actually judge on this graph: ownership links that state
   // a percentage, out of the ownership links there are.
@@ -1302,9 +1320,10 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
   }, [elements])
 
-  const showNodeActions = elements.length > 0
-    && !!selectedNode
+  // a box a filter hides has nothing to expand on the canvas
+  const showNodeActions = !!selectedNode
     && selectedNode.id !== centerId
+    && drawn.has(selectedNode.id)
 
   return (
     <div className="graph-wrapper">
