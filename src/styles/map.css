@@ -46,6 +46,8 @@
 .map-detail__place { color: var(--text-subtle); font-size: var(--font-size-sm); }
 .map-detail__addr  { color: var(--text-soft); font-size: var(--font-size-xs); line-height: var(--line-snug); }
 .map-detail__addr--legal { color: var(--grey); font-style: italic; }
+/* already the smallest size here, so the address's other version has the same */
+.map-detail__addr .address-other, .map-panel__address .address-other { font-size: inherit; }
 .map-detail__approx {
   align-self: flex-start;
   margin-top: 2px;

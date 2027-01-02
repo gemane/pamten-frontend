@@ -135,6 +135,17 @@
 .meta-icon { color: var(--text-faint); font-size: var(--font-size-md); flex-shrink: 0; }
 .meta-label { color: var(--text-muted); min-width: 70px; }
 .meta-value { color: var(--text-body); font-weight: var(--font-weight-medium); }
+/* An address's other version, beneath the one the viewer reads (components/AddressText):
+   in the panel, the map's panel and the street map. */
+.address-other {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-snug);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
 .meta-value--link { color: var(--text-link); text-decoration: none; display: inline-flex;
                     align-items: center; gap: 3px; }
 .meta-value--link:hover { text-decoration: underline; }
@@ -207,6 +218,8 @@
    nested case so the spacing between top-level sections is untouched. */
 .panel-section .panel-section:last-child { margin-bottom: 0; }
 .panel-section .panel-section > .panel-desc:last-child { margin-bottom: 0; }
+/* a fold that follows a note of the list, or its last row ("Earlier reports") */
+:is(.ownership-note, .ownership-warning, .rel-row) + .panel-section { margin-top: 12px; }
 
 /* Collapsible section header (e.g. Sources) */
 .panel-section__toggle {
@@ -297,8 +310,10 @@
 
 .rel-item {
   display: flex;
+  flex-wrap: wrap;              /* badges that would squeeze the name go below it … */
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;    /* … and stand at the right edge there too */
+  row-gap: 4px;
   padding: 8px 10px;
   background: var(--surface-hover);
   border-radius: var(--radius-md);
@@ -349,10 +364,12 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   color: var(--text-bright);
   font-weight: var(--font-weight-medium);
   /* Absorb the row's free space so the marker stays tucked against the name and
-     the stake badge is what gets pushed to the right edge. Without this, the
-     row's `justify-content: space-between` spreads all three apart. */
-  flex: 1;
-  min-width: 0;
+     the stake badge is what gets pushed to the right edge. Its longest word keeps
+     its room: "Liberty Media Corp" stood two letters a line beside four badges. */
+  flex: 1 1 5em;
+  flex-basis: min-content;
+  min-width: 5em;
+  overflow-wrap: break-word;    /* a word longer than the row */
 }
 
 /* Node-type marker: same palette as the graph (see utils/entityColors.ts), and
@@ -411,7 +428,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   background: var(--mist-15);
 }
 
-.rel-item__year {
+/* the years of a seat; "as of Sep 2026", the month a figure is of */
+.rel-item__year, .rel-item__asof {
   font-size: var(--font-size-xs);
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;

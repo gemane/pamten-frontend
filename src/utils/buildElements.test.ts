@@ -208,6 +208,18 @@ describe('buildPersonProfileElements', () => {
     expect((edges(els)[0].data as EdgeData).label).toBe('Chairman')   // not "CEO · Chairman"
   })
 
+  it.each([[null, ['alight']], ['2025-12-31', ['alight', 'brk']], ['2017-12-31', ['brk']]])(
+    'draws the holdings in force on the day, as the panel lists them: %s', (asOf, held) => {
+      const p: PersonProfile = {
+        person: person('wb', 'Warren Buffett'), positions: [],
+        holdings: [
+          { entity: entity('brk', 'Berkshire Hathaway'), relationship: { stake_percent: 38.4, until: '2026-12-14' } },
+          { entity: entity('alight', 'Alight'), relationship: { stake_percent: 5.1, since: '2018-02-01' } },
+        ],
+      } as PersonProfile
+      expect(nodes(buildPersonProfileElements(p, new Set(), asOf)).map(e => e.data.id).sort()).toEqual([...held, 'wb'].sort())
+    })
+
   it('draws a seat whose end is only announced (backend findings item 415)', () => {
     const p: PersonProfile = {
       person: person('b', 'Kathryn Bueker'),
@@ -260,6 +272,21 @@ describe('buildPersonProfileElements', () => {
     }
     const label = (id: string) => (edges(buildPersonProfileElements(p)).find(e => e.data.id === id)!.data as unknown as { label: string }).label
     expect([label('ubs__owns__bidu'), label('ubs__owns__other')]).toEqual(['< 5%', '5%'])
+  })
+
+  it('labels the edge "≥ 2.39%" where the holder has at least that, and tells the tooltip', () => {
+    // backend findings item 474
+    const p: PersonProfile = {
+      person: person('b', 'A Founder'), positions: [],
+      holdings: [{ entity: entity('z', 'Zillow'), relationship: { stake_percent: 2.39, partial: true, voting_power_pct: 50 } },
+                 { entity: entity('other', 'Other'), relationship: { stake_percent: 5 } },
+                 { entity: entity('votes', 'Votes'), relationship: { stake_percent: 50, stake_view: 'voting', other_percent: 2.39, other_partial: true } }],
+    }
+    const edge = (id: string) => edges(buildPersonProfileElements(p)).find(e => e.data.id === id)!.data as unknown as { label: string; partial: unknown; otherPartial: unknown }
+    expect([edge('b__owns__z').label, edge('b__owns__z').partial, edge('b__votes__z').partial]).toEqual(['≥ 2.39%', true, true])
+    expect([edge('b__owns__other').label, edge('b__owns__other').partial]).toEqual(['5%', null])
+    // in the voting reading the line adds what is owned: that it is the least goes with it
+    expect([edge('b__owns__votes').otherPartial, edge('b__owns__other').otherPartial]).toEqual([true, null])
   })
 
   it('emits nothing but the person node when there are neither holdings nor positions', () => {
@@ -588,7 +615,8 @@ describe('every builder emits the same edge, whichever way you stand', () => {
   // one builder fails here, before a person has to notice it on two screens.
   const REL: OwnsRelationship = {
     stake_percent: 8.05, voting_power_pct: 51.9, ownership_type: 'minority',
-    direct_or_indirect: 'direct',
+    direct_or_indirect: 'direct', of_class: { name: 'Class A' },
+    co_filers: [{ name: 'A Fund' }, { name: 'Its Manager' }], own_line: { percent: 0.7 },
   } as OwnsRelationship
 
   const abi = entity('abi', 'AB InBev')
@@ -620,7 +648,7 @@ describe('every builder emits the same edge, whichever way you stand', () => {
       expect(Object.keys(owns).sort(), `${name}: key set differs`)
         .toEqual(Object.keys(reference).sort())
       for (const k of ['stakePct', 'votingPowerPct', 'ownershipType',
-                       'directOrIndirect', 'label'] as const) {
+                       'directOrIndirect', 'label', 'ofClass', 'others'] as const) {
         expect(owns[k], `${name}.${k}`).toEqual(reference[k])
       }
     }
@@ -631,6 +659,8 @@ describe('every builder emits the same edge, whichever way you stand', () => {
     expect(reference.ownershipType).toBe('minority')
     expect(reference.directOrIndirect).toBe('direct')
     expect(reference.label).toBe('8.05%')
+    expect(reference.ofClass).toEqual({ name: 'Class A' })
+    expect(reference.others).toBe(2)
   })
 
   it('the votes edge exists everywhere the bloc differs from the stake', () => {
@@ -642,6 +672,8 @@ describe('every builder emits the same edge, whichever way you stand', () => {
       expect(votes!.votingPowerPct, `${name}`).toBe(51.9)
       expect(votes!.stakePct, `${name}: the person builder used to drop this`)
         .toBe(8.05)
+      expect(votes!.ofClass, `${name}`).toEqual({ name: 'Class A' })
+      expect(votes!.others, `${name}`).toBe(2)
     }
   })
 
@@ -705,9 +737,9 @@ describe('buildTreeElements — the "all levels" view', () => {
 })
 
 describe('the as-of view: dates travel on the edges', () => {
-  it('every builder carries since / sinceBasis / until / sourceDate / stale on its ownership edges', () => {
+  it('every builder carries since / sinceBasis / until / sourceDate / stale and its reason on its ownership edges', () => {
     const rel = { stake_percent: 10, since: '2013-06-30', since_basis: 'first_listed',
-                  until: null, source_date: '2026-08-07', stale: true }
+                  until: null, source_date: '2026-08-07', stale: true, stale_reason: 'final_report' }
     const prof: FullProfile = {
       entity: entity('c', 'Centre'),
       owners: [{ owner: entity('o', 'Owner'), relationship: rel }],
@@ -718,8 +750,8 @@ describe('the as-of view: dates travel on the edges', () => {
                          buildElementsDownward(prof, new Set())]) {
       for (const e of edges(built)) {
         const d = e.data as EdgeData
-        expect([d.since, d.sinceBasis, d.until, d.sourceDate, d.stale])
-          .toEqual(['2013-06-30', 'first_listed', null, '2026-08-07', true])
+        expect([d.since, d.sinceBasis, d.until, d.sourceDate, d.stale, d.staleReason])
+          .toEqual(['2013-06-30', 'first_listed', null, '2026-08-07', true, 'final_report'])
       }
     }
   })

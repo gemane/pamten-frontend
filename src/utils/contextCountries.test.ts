@@ -71,6 +71,16 @@ describe('the basis decides everything', () => {
     expect(build(node(cayman), els, 'hq')[0].hqAddress).toMatch(/Churchill Place/)
   })
 
+  it('carries each address with its own version in Latin letters, and the city the viewer reads (backend findings item 494)', () => {
+    const vipshop = entity('v1', 'Vipshop Holdings Ltd', { country: 'KY', hq_country: 'CN', hq_city: '广州市', hq_city_latin: 'Guangzhou',
+      hq_address: '海珠区鼎新路128号, 广州市, CN', hq_address_latin: 'No.128 Dingxin Road, Guangzhou, CN',
+      address: 'Harbour Place, 乔治敦, KY', address_latin: 'Harbour Place, George Town, KY' })
+    const [hq] = build(node(vipshop), graph(vipshop, []), 'hq'), [reg] = build(node(vipshop), graph(vipshop, []), 'jurisdiction')
+    expect(hq).toMatchObject({ city: 'Guangzhou', hqAddress: vipshop.hq_address, hqAddressLatin: vipshop.hq_address_latin,
+                               legalAddress: vipshop.address, legalAddressLatin: vipshop.address_latin })
+    expect(reg).toMatchObject({ hqAddress: vipshop.address, hqAddressLatin: vipshop.address_latin, legalAddressLatin: undefined })
+  })
+
   it('does not carry the HQ city into the registered view', () => {
     expect(build(node(cayman), els, 'jurisdiction')[0].city).toBeUndefined()
     expect(build(node(cayman), els, 'hq')[0].city).toBe('LONDON')

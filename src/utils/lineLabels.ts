@@ -25,15 +25,17 @@ export function withLineLabels(elements: GraphElement[], below: (n: number) => s
  *  something: the ownership is known and is not the number already shown (a
  *  company with one share class votes as it is owned). A holder nobody states
  *  a voting power for still gets it: "owns 2.66%" on a line without a vote.
- *  `owns` words the number in the viewer's language. Before `withLineLabels`,
- *  so the subsidiaries count stays last. */
-export function withOtherReading(elements: GraphElement[], owns: (pct: number) => string): GraphElement[] {
+ *  `owns` words the number in the viewer's language, and says where it is the
+ *  least the holder has. Before `withLineLabels`, so the subsidiaries count
+ *  stays last. */
+export function withOtherReading(elements: GraphElement[], owns: (pct: number, atLeast?: boolean | null) => string): GraphElement[] {
   return elements.map(el => {
     const d = el.data
     if (!('source' in d) || d.edgeType !== 'owns' || d.stakeView !== 'voting') return el
     const other = d.otherPct
     if (typeof other !== 'number' || other === d.stakePct) return el
     const base = String(d.label ?? '')
-    return { data: { ...d, label: base ? `${base} · ${owns(other)}` : owns(other) } }
+    const said = owns(other, d.otherPartial)
+    return { data: { ...d, label: base ? `${base} · ${said}` : said } }
   })
 }

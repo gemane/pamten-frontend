@@ -22,7 +22,7 @@ vi.mock('./NodeFlags', () => ({ default: () => null }))
 vi.mock('./TimelinePanel', () => ({ default: () => null }))
 
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getMediaImage, getStakeHistory } from '../services/api'
-import { STAKE_FILTERS } from './GraphStakeFilter'
+import { DEFAULT_STAKE, STAKE_FILTERS } from './GraphStakeFilter'
 
 const mockProfile = vi.mocked(getFullProfile)
 const mockSources = vi.mocked(getEntitySources)
@@ -1859,7 +1859,7 @@ describe('how surely a row was read', () => {
 
 
 describe('a stale community assertion', () => {
-  const withOwnerRel = async (relationship: Record<string, unknown>) => {
+  const withOwnerRel = async (relationship: Record<string, unknown>, folded = false) => {
     mockProfile.mockResolvedValue({ data: {
       entity: { id: 'e1', name: 'Held Co', type: 'company' } as Entity,
       subsidiaries: [], executives: [],
@@ -1867,6 +1867,7 @@ describe('a stale community assertion', () => {
                  relationship }],
     } } as never)
     render(<NodePanel node={entityNode('e1', 'Held Co')} refreshKey={0} />)
+    if (folded) await userEvent.click(await screen.findByRole('button', { name: /^Earlier reports/ }))
     return (await screen.findByText('Community Holdings')).closest('.rel-item') as HTMLElement
   }
 
@@ -1887,7 +1888,7 @@ describe('a stale community assertion', () => {
   it('says the recorded reason on hover, not "six months" (Barclays on Mercer International)', async () => {
     // a 13G/A at 4.0 % filed three weeks ago: its last report, dimmed the day it is filed
     const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30',
-                                     stake_percent: 4.0 })
+                                     stake_percent: 4.0 }, true)
     const title = row.getAttribute('title') ?? ''
     expect(title).toMatch(/puts it at 5 % or less and is its last/)
     expect(title).toMatch(/2026/)
@@ -1895,17 +1896,18 @@ describe('a stale community assertion', () => {
   })
 
   it.each([
-    ['13f_not_confirmed', /13F report for the quarter ending/],
-    ['not_restated', /older than the window/],
-    ['lei_lapsed', /register record behind it lapsed/],
-    ['a_reason_from_the_future', /No newer source confirms this/],
-  ])('words the reason %s as the Timeline does', async (reason, text) => {
-    const row = await withOwnerRel({ stale: true, stale_reason: reason, stale_since: '2026-06-30' })
+    ['13f_not_confirmed', /13F report for the quarter ending/, true],
+    ['not_restated', /older than the window/, true],
+    ['table_outdated', /last ownership table that names the holder, filed .*2026, is more than a year and a half old/, true],
+    ['lei_lapsed', /register record behind it lapsed/, false],
+    ['a_reason_from_the_future', /No newer source confirms this/, false],
+  ])('words the reason %s as the Timeline does', async (reason, text, folded) => {
+    const row = await withOwnerRel({ stale: true, stale_reason: reason, stale_since: '2026-06-30' }, folded)
     expect(row.getAttribute('title')).toMatch(text)
   })
 
   it('gives the reason in the row\'s menu too, where there is no hover', async () => {
-    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30' })
+    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30' }, true)
     fireEvent.contextMenu(row.closest('.rel-row') as HTMLElement)
     const d = document.querySelector('.action-menu__details')?.textContent ?? ''
     expect(d).toContain('Dimmed')
@@ -1993,6 +1995,15 @@ describe('a company whose filings measure different securities', () => {
     await withSummary({ disclosed_pct: 143, multi_class: false, unknown_owners: 0, exceeds_100: true,
                         exceeds_pct: 143, exceeds_class: null })
     expect(screen.getByText(/Disclosed ownership sums to 143%/)).toBeInTheDocument()
+  })
+
+  it('says that the filings cover one class, where that is all there is', async () => {
+    // Grifols: 24.3 % of its Class B, and the 75.7 % left of that class read as the free float
+    await withSummary({ disclosed_pct: null, free_float_pct: null, multi_class: false, one_class: true,
+                        unknown_owners: 0, exceeds_100: false })
+    expect(screen.getByTestId('one-class-note')).toHaveTextContent(/one share class only/)
+    expect(screen.queryByText(/different securities/i)).toBeNull()
+    expect(screen.queryByText(/Free float \/ undisclosed/)).toBeNull()
   })
 
   it('stays silent for an ordinary single-class company', async () => {
@@ -2120,7 +2131,7 @@ describe("shares counted in another owner's stake", () => {
     expect(row.textContent).toContain('23.2%')
     const badge = row.querySelector('.counted-badge') as HTMLElement
     expect(badge.textContent).toBe('not added')
-    expect(badge.getAttribute('title')).toContain("Daniel Hajj's stake")
+    expect(badge.getAttribute('title')).toContain("the stake of Daniel Hajj")
   })
 
   it('marks only the holder left out, not the one whose stake holds it', async () => {
@@ -2133,7 +2144,7 @@ describe("shares counted in another owner's stake", () => {
   it('says under the list why the total is lower than the rows', async () => {
     await show(MARK, LEFT_OUT)
     expect(screen.getByTestId('counted-in-note').textContent)
-      .toBe("1 holder's shares are counted in another holder's stake; its percentage is listed but not added to the total.")
+      .toBe("1 holder's shares are counted in another holder's stake; its own line is not added to the total.")
   })
 
   it("names whose stake, the filing's words and that a model read them, in the row's menu", async () => {
@@ -2200,6 +2211,28 @@ describe("shares counted in another owner's stake", () => {
     const row = await show({}, { disclosed_pct: 71.1, exceeds_100: false, unknown_owners: 0 })
     expect(row.querySelector('.counted-badge')).toBeNull()
     expect(menuOf(row).textContent).not.toContain('Counted in')
+  })
+
+  // Backend findings item 394: BRC beside AB InBev's voting group. No model read that, and no mark says it
+  it('says it of a party of a listed group, which carries no mark', async () => {
+    const row = await show({ stake_percent: null, shares: 769317631 }, LEFT_OUT)
+    expect(row.querySelector('.counted-badge')?.textContent).toBe('not added')
+    expect(row.querySelector('.counted-badge')?.getAttribute('title')).toBe('These shares are counted in the stake of Daniel Hajj, so they are not added to the total.')
+    expect(screen.getByTestId('counted-in-note')).toBeInTheDocument()
+    const text = menuOf(row).textContent ?? ''
+    expect(text).toContain('Daniel Hajj — this stake is not added to the total')
+    expect(text).not.toContain('language model')
+    expect(text).not.toContain('Filing says')
+  })
+
+  it('names the one the total left it out for, where a mark names another', async () => {
+    const row = await show({ ...MARK, counted_in: 'somebody' }, LEFT_OUT)
+    expect(row.querySelector('.counted-badge')?.getAttribute('title')).toContain('Daniel Hajj')
+    const text = menuOf(row).textContent ?? ''
+    expect(text).toContain('Daniel Hajj — this stake is not added to the total')
+    expect(text).not.toContain('Control Trust”')         // the filing's words are of the other
+    expect(text).not.toContain('language model')
+    expect(within(row).queryByText('Filing this was read from')).toBeNull()
   })
 
   it('counts several holders in the note', async () => {
@@ -2297,7 +2330,7 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     await screen.findByText('Renesas Electronics America')
     const badges = screen.getAllByTestId('held-badge')
     expect(badges.map(b => b.textContent)).toEqual(['held 31.45%', 'held <0.01%'])
-    expect(badges[0].getAttribute('title')).toMatch(/^Filed: 39\.9%/)
+    expect(badges[0].getAttribute('title')).toMatch(/^Filed: 39\.9% .* It holds 31\.45% today, and only that is added to the total\.$/)
     expect(screen.getByTestId('held-note').textContent).toMatch(/^2 holders are added with the shares they hold/)
   })
 
@@ -2309,7 +2342,7 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     fireEvent.contextMenu(row)
     const menu = row.querySelector('.action-menu__list') as HTMLElement
     expect(menu.textContent).toContain('Of which held')
-    expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares/)
+    expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares\. The rest of the filed count are shares still to be issued/)
   })
 
   it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
@@ -2358,6 +2391,11 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(said).not.toMatch(/more than/)
   })
 
+  it('voting power: what is owned may be the least there is', async () => {
+    const { row } = await panel({ ...VOTING, other_partial: true })
+    expect(menu(row)).toContain('Ownershipat least 75.17%')
+  })
+
   it('voting power of a one-class company says it is the ownership, and repeats nothing', async () => {
     const { row } = await panel({ stake_percent: 7.3, voting_power_pct: 7.3, stake_view: 'voting', stake_basis: 'ownership',
                                   filed_percent: 7.3, other_percent: 7.3 })
@@ -2368,16 +2406,37 @@ describe('the reading a row is in — ownership or voting power (findings item 1
   })
 
   // Backend findings item 378: the TPG founders' group reports 54 % of the Class A stock; the company's table: 93.7 % of the votes
-  const GROUP = { stake_percent: null, bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value', stake_view: 'ownership',
-                  views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 93.7, basis: 'stated', type: 'majority' } } }
+  const GROUP = { stake_percent: null, bloc_percent: 54, share_class: 'Class A Common Stock, $0.001 par value', stake_view: 'voting',
+                  views: { ownership: { pct: 54, basis: 'filed', type: 'majority', of_class: { name: 'Class A' } },
+                           voting: { pct: 93.7, basis: 'stated', type: 'majority' } } }
 
-  it('a group says of which class its percentage is, in both readings, beside the votes', async () => {
-    const { row } = await panel({ ...GROUP, voting_power_pct: 93.7 })
+  it('a group says of which class its percentage is, beside the votes', async () => {
+    const { row } = await panel({ ...GROUP, stake_percent: 93.7, stake_basis: 'stated', voting_power_pct: 93.7, other_percent: 54 })
     expect(within(row).getByTestId('class-part-badge')).toHaveTextContent('54% of Class A')
     expect(within(row).getByTestId('class-part-badge')).toHaveAttribute('title', expect.stringMatching(/not of the votes.*Class A Common Stock/))
     const said = menu(row)
     expect(said).toContain('Of the class54%')
-    expect(said).toContain('Voting93.7%')
+    expect(said).toContain('Voting power93.7%')
+  })
+
+  // findings item 394: what the parties hold together is the group's own percentage
+  it('what it owns is that percentage, said once', async () => {
+    const { row } = await panel({ ...GROUP, stake_view: 'ownership', stake_percent: 54, stake_basis: 'filed', of_class: { name: 'Class A' }, voting_power_pct: 93.7 })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of Class A$/)
+    expect(row.textContent).toContain('54%')
+    const said = menu(row)
+    expect(said).toContain('Ownership54% of Class A')
+    expect(said).not.toContain('Of the class')
+  })
+
+  it('… or the share of the whole company it makes, and the filed one in the menu', async () => {
+    const { row } = await panel({ ...GROUP, stake_view: 'ownership', stake_percent: 14.2, stake_basis: 'company', company_percent: 14.2, voting_power_pct: 93.7,
+                                  views: { ...GROUP.views, ownership: { pct: 14.2, basis: 'company', type: 'minority' } } })
+    expect(within(row).queryByTestId('class-part-badge')).toBeNull()
+    expect(row.textContent).toContain('14.2%')
+    const said = menu(row)
+    expect(said).toContain('Ownership14.2% of the whole company')
+    expect(said).toContain('Of the class54%')
   })
 
   it('… and without them, where nobody states what it votes', async () => {
@@ -2394,25 +2453,75 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(menu(row)).not.toContain('Of the class')
   })
 
-  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now
-  const RECALCULATED = { stake_percent: null, bloc_percent: 27.5838, filed_stake_percent: 35.9, voting_shares: 395600215,
-                         shares_outstanding: 1434178000, denominator_date: '2026-11-04', share_class: 'Common Stock', stake_view: 'ownership',
-                         voting_power_pct: 27.5838, views: { ownership: { pct: null, basis: null, type: null }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
+  // Backend findings item 330: Brandes on Grifols, whose Class B share is a part of a Class A share
+  const OF_CLASS_B = { stake_percent: 24.3, filed_percent: 24.3, stake_view: 'ownership', stake_basis: 'filed', of_class: { name: 'Class B' },
+                       other_percent: null, share_class: 'Class B shares' }
 
-  it.each(['ownership', 'voting'] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async stake_view => {
-    const { row } = await panel({ ...RECALCULATED, stake_view, ...(stake_view === 'voting' ? { stake_percent: 27.5838, stake_basis: 'bloc' } : {}) })
+  it('a percentage that is of one share class and of no known part of the company says so', async () => {
+    const { row } = await panel(OF_CLASS_B)
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of Class B$/)
+    expect(within(row).getByTestId('class-part-badge')).toHaveAttribute('title', expect.stringMatching(/cannot be worked out.*Class B shares/))
+    expect(row.textContent).toContain('24.3%')
+    const said = menu(row)
+    expect(said).toContain('Ownership24.3% of Class B')
+    expect(said).not.toContain('As filed')
+  })
+
+  it('… or that it is of one of them, where the filing names none', async () => {
+    const { row } = await panel({ ...OF_CLASS_B, of_class: { name: null }, share_class: 'Common Stock' })
+    expect(within(row).getByTestId('class-part-badge')).toHaveTextContent(/^of one share class$/)
+    expect(menu(row)).toContain('Ownership24.3% of one share class')
+  })
+
+  it('… and nothing beside a share of the whole company', async () => {
+    const { row } = await panel({ ...OWNERSHIP, of_class: null })
+    expect(within(row).queryByTestId('class-part-badge')).toBeNull()
+  })
+
+  // Backend findings item 391: QXO's group filed 35.9 %; its 395,600,215 shares are 27.58 % of the shares there are now.
+  // What its parties hold together is its own count and percentage (item 394)
+  const RECALCULATED = { stake_percent: 27.5838, filed_percent: null, stake_basis: 'filed', bloc_percent: 27.5838, filed_stake_percent: 35.9,
+                         shares: 395600215, voting_shares: 395600215,
+                         shares_outstanding: 1434178000, denominator_date: '2026-11-04', share_class: 'Common Stock', stake_view: 'ownership',
+                         voting_power_pct: 27.5838, views: { ownership: { pct: 27.5838, basis: 'filed', type: 'controlling' }, voting: { pct: 27.5838, basis: 'bloc', type: 'controlling' } } }
+
+  it.each([['ownership', 'filed'], ['voting', 'bloc']] as const)('a group’s recalculated percentage says what was filed and what it is of (%s)', async (stake_view, stake_basis) => {
+    const { row } = await panel({ ...RECALCULATED, stake_view, stake_basis })
     const said = menu(row)
     expect(said).toContain('As filed35.9%')
-    expect(said).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
+    expect(said).toContain('Shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
   })
 
   it('… and as filed it says neither', async () => {
-    const { row } = await panel({ ...RECALCULATED, bloc_percent: 35.9, voting_power_pct: 35.9, filed_stake_percent: null, denominator_date: null,
-                                  shares_outstanding: 1101950460, views: { ...RECALCULATED.views, voting: { pct: 35.9, basis: 'bloc', type: 'controlling' } } })
+    const pct = 35.9
+    const { row } = await panel({ ...RECALCULATED, stake_percent: pct, bloc_percent: pct, voting_power_pct: pct, filed_stake_percent: null, denominator_date: null,
+                                  shares_outstanding: 1101950460, views: { ownership: { pct, basis: 'filed', type: 'controlling' }, voting: { pct, basis: 'bloc', type: 'controlling' } } })
     const said = menu(row)
     expect(said).not.toContain('As filed')
-    expect(said).toContain('Voted shares395,600,215 of 1,101,950,460')
+    expect(said).toContain('Shares395,600,215 of 1,101,950,460')
     expect(said).not.toContain('total as of')
+  })
+
+  it('who reports jointly votes what they hold: the count stands once', async () => {
+    const { row } = await panel(RECALCULATED)
+    expect(menu(row)).not.toMatch(/Voted shares/i)
+  })
+
+  it('… and the parties of a pact the shares of others too: both counts, both percentages', async () => {
+    const pact = { ...RECALCULATED, filed_stake_percent: null, denominator_date: null, stake_percent: 39, bloc_percent: 52.3, voting_power_pct: 52.3,
+                   shares: 39000000, voting_shares: 52300000, shares_outstanding: 100000000,
+                   views: { ownership: { pct: 39, basis: 'filed', type: 'controlling' }, voting: { pct: 52.3, basis: 'bloc', type: 'majority' } } }
+    const { row } = await panel(pact)
+    const said = menu(row)
+    expect(row.textContent).toContain('39%')
+    expect(said).toContain('Shares39,000,000 of 100,000,000')
+    expect(said).toContain('Voted shares52,300,000')
+    expect(said).toContain('52.3%')
+  })
+
+  it('a count that is the bloc’s alone still says what it is of', async () => {
+    const { row } = await panel({ ...RECALCULATED, shares: null })
+    expect(menu(row)).toContain('Voted shares395,600,215 of 1,434,178,000 (total as of Nov 4, 2026)')
   })
 
   it('a holder’s says it too, unless it is the filed number to its decimals', async () => {
@@ -3403,6 +3512,9 @@ describe('company names in the viewer\'s order', () => {
     const alt = document.querySelector('.panel-name-alt')!
     expect(alt).toHaveTextContent('네슬레코리아 유한책임회사')
     expect(alt).toHaveTextContent('legal name')
+    // the browser takes the font by it, and a screen reader the voice
+    expect(alt.querySelector('.panel-name-alt__name')).toHaveAttribute('lang', 'ko')
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveAttribute('lang')
   })
 
   it('for a reader of Hangul the other way round', async () => {
@@ -3412,6 +3524,8 @@ describe('company names in the viewer\'s order', () => {
     expect(await screen.findByText('네슬레코리아 유한책임회사', { selector: 'h1' })).toBeInTheDocument()
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('Nestle Korea')
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('in Latin script')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'ko')
+    expect(document.querySelector('.panel-name-alt__name')).not.toHaveAttribute('lang')
   })
 
   it('a row hands the graph the name the viewer reads (entityToNode)', () => {
@@ -3676,6 +3790,25 @@ describe('the stake history behind a holding\'s row', () => {
     expect(within(rows[1]).queryByTestId('stake-history-restated')).toBeNull()
   })
 
+  it('numbers of two share classes each name their own (backend findings item 481)', async () => {
+    mockProfile.mockResolvedValue(twoOwners() as never)
+    mockStakeHistory.mockResolvedValue({ data: [
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 84.7, previous_percent: null,
+        as_of: '2026-04-01', filing_type: 'DEF 14A', share_class: 'Class B', of_class: 'Class B' },
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 4.7, previous_percent: 5.2,
+        as_of: '2023-12-31', filing_type: '13G/A', share_class: 'Class A common stock', of_class: 'Class A' },
+      { from_id: 'br', to_id: 'ms', source_id: 'sec', source_name: 'SEC EDGAR', stake_percent: 5.2, previous_percent: null,
+        as_of: '2022-12-31', filing_type: '13G', share_class: 'Class A common stock' },
+    ] } as never)
+    render(<NodePanel node={entityNode('ms', 'Microsoft')} refreshKey={0} />)
+    await screen.findByText('BlackRock')
+    await userEvent.click(screen.getByRole('button', { name: 'Stake history' }))
+    const rows = await within(await screen.findByTestId('stake-history')).findAllByRole('listitem')
+    expect(rows.map(r => r.querySelector('.stake-history__stake')?.textContent)).toEqual(['84.7 % of Class B', '4.7 % of Class A', '5.2 %'])
+    expect(rows[0]).not.toHaveTextContent('was')
+    expect(rows[1]).toHaveTextContent('was 5.2 %')
+  })
+
   it('an empty series and a failed fetch each say so', async () => {
     mockProfile.mockResolvedValue(twoOwners() as never)
     mockStakeHistory.mockResolvedValueOnce({ data: [] } as never)
@@ -3824,4 +3957,395 @@ describe('the co-filers of a joint 13G in the holding\'s menu', () => {
     'has no such line for a statement filed alone (%j)', async rel => {
       expect(line(await show(rel))).toBeUndefined()
     })
+})
+
+describe('a joint report that states more than its filer\'s own line (backend findings item 385)', () => {
+  // ICONIQ Strategic Partners III files 9.4 % of Procore for 24 parties and holds 0.7 % itself
+  const JOINT = { stake_percent: 9.4, shares: 13_900_000, filing_type: '13G/A', own_line: { shares: 1007520, percent: 0.7 },
+                  co_filers: [{ name: 'Example Partners III-B, L.P.', shares: 100, percent: 0.1 }, { name: 'Example GP III, L.L.C.' }] }
+  const FUND = { id: 'f', name: 'Example Partners III, L.P.', type: 'company' }, ISSUER = { id: 'i', name: 'Sample Software, Inc.', type: 'company' }
+  const show = async (of: 'owner' | 'subsidiary' | 'tree' | 'person', rel: Record<string, unknown> = JOINT) => {
+    vi.mocked(getSubsidiaryTree).mockResolvedValue({ data: { root_id: 'f', nodes: [{ entity: ISSUER, parent_id: 'f', depth: 1 }],
+      edges: [{ from_id: 'f', to_id: 'i', depth: 1, relationship: rel }], truncated: false } } as never)
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+      person: { id: 'p', full_name: 'Jane Roe' }, roles: [], holdings: [{ entity: ISSUER, relationship: rel }], relatives: [] } } as never)
+    mockProfile.mockResolvedValue({ data: {
+      entity: of === 'owner' ? ISSUER : FUND, executives: [],
+      owners: of === 'owner' ? [{ owner: FUND, relationship: rel }] : [],
+      subsidiaries: of === 'owner' ? [] : [{ entity: ISSUER, relationship: rel }] } } as never)
+    render(of === 'person'
+      ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0} />
+      : <NodePanel node={of === 'owner' ? entityNode('i', ISSUER.name) : entityNode('f', FUND.name)} refreshKey={0} allLevels={of === 'tree'} />)
+    return (await screen.findByText(of === 'owner' ? FUND.name : ISSUER.name, { selector: '.rel-item__name' })).closest('.rel-item') as HTMLElement
+  }
+
+  it('names the filer with the others in the company\'s list, and says whose figure it is', async () => {
+    const row = await show('owner')
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P. and 2 others')
+    expect(within(row).getByTestId('and-others')).toHaveAttribute('title',
+      "One joint report: the percentage is the whole report's, not the filer's alone. The filer itself: 0.7%")
+    expect(row.textContent).toContain('9.4%')
+    expect(within(row).queryByTestId('others-badge')).toBeNull()
+  })
+
+  it.each(['subsidiary', 'tree', 'person'] as const)('says it in a badge where the row bears the company\'s name: %s', async of => {
+    const row = await show(of)
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Sample Software, Inc.')
+    expect(within(row).getByTestId('others-badge')).toHaveTextContent(/^with 2 others$/)
+    expect(within(row).getByTestId('others-badge').title).toContain('The filer itself: 0.7%')
+  })
+
+  it('puts the filer\'s own line into the menu, under the others', async () => {
+    const row = (await show('owner')).closest('.rel-row') as HTMLElement
+    fireEvent.contextMenu(row)
+    const said = [...row.querySelectorAll('.action-menu__detail')].map(d => [d.querySelector('dt')?.textContent, d.querySelector('dd')?.textContent])
+    const at = said.findIndex(([label]) => label === 'Filed together with')
+    expect(said[at + 1]).toEqual(['The filer itself', '0.7%'])
+  })
+
+  it('one other is one, and a line nobody could read is left out', async () => {
+    const row = await show('owner', { ...JOINT, own_line: {}, co_filers: [{ name: 'Jane Roe' }] })
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P. and 1 other')
+    expect(within(row).getByTestId('and-others').title).toMatch(/not the filer's alone\.$/)
+    fireEvent.contextMenu(row.closest('.rel-row')!)
+    expect(row.closest('.rel-row')!.textContent).not.toContain('The filer itself')
+  })
+
+  it.each([['the filer states the figure itself', { ...JOINT, own_line: undefined }],
+           ['a past day has another report\'s figure', { ...JOINT, stake_as_of: '2024-12-31' }]])('says nothing where %s', async (_, rel) => {
+    const row = await show('owner', rel)
+    expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P.')
+  })
+})
+
+
+/** A holder's row in the company's list, in the holder's own, in the tree of all levels and on a person's page,
+ *  from one relationship; and what its menu says. */
+const HOLDER = { id: 'h', name: 'Example Manager LP', type: 'company' }, COMPANY = { id: 'c', name: 'Sample Software, Inc.', type: 'company' }
+type Side = 'owner' | 'subsidiary' | 'tree' | 'person'
+const SIDES: Side[] = ['owner', 'subsidiary', 'tree', 'person']
+
+const showHolding = async (of: Side, rel: Record<string, unknown>, more: { asOf?: string; ownership?: Record<string, unknown>; fold?: boolean } = {}) => {
+  vi.mocked(getSubsidiaryTree).mockResolvedValue({ data: { root_id: 'h', nodes: [{ entity: COMPANY, parent_id: 'h', depth: 1 }],
+    edges: [{ from_id: 'h', to_id: 'c', depth: 1, relationship: rel }], truncated: false } } as never)
+  vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+    person: { id: 'p', full_name: 'Jane Roe' }, positions: [], holdings: [{ entity: COMPANY, relationship: rel }] } } as never)
+  mockProfile.mockResolvedValue({ data: {
+    entity: of === 'owner' ? COMPANY : HOLDER, executives: [], ownership: more.ownership,
+    owners: of === 'owner' ? [{ owner: HOLDER, relationship: rel }] : [],
+    subsidiaries: of === 'owner' ? [] : [{ entity: COMPANY, relationship: rel }] } } as never)
+  render(of === 'person'
+    ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0}
+                 asOf={more.asOf ?? null} />
+    : <NodePanel node={of === 'owner' ? entityNode('c', COMPANY.name) : entityNode('h', HOLDER.name)} refreshKey={0} allLevels={of === 'tree'}
+                 asOf={more.asOf ?? null} />)
+  const name = of === 'owner' ? HOLDER.name : COMPANY.name
+  if (more.fold) await userEvent.click(await screen.findByRole('button', { name: /^Earlier reports/ }))
+  return (await screen.findByText(name, { selector: '.rel-item__name, .rel-item__name *' })).closest('.rel-item') as HTMLElement
+}
+const menuLines = (row: HTMLElement): Record<string, string> => {
+  const rel = row.closest('.rel-row') as HTMLElement
+  fireEvent.contextMenu(rel)
+  return Object.fromEntries([...rel.querySelectorAll('.action-menu__detail')].map(d => [d.querySelector('dt')?.textContent, d.querySelector('dd')?.textContent]))
+}
+/** Each link of the open menu with the address it opens. */
+const menuLinks = (): [string, string][] => {
+  const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+  const names = screen.getAllByRole('menuitem').map(i => i.textContent ?? '').filter(n => !/Report relationship|history/i.test(n))
+  const row = document.querySelector('.action-menu__list')!.closest('.rel-row') as HTMLElement
+  const links = names.map(name => {
+    if (!document.querySelector('.action-menu__list')) fireEvent.contextMenu(row)
+    open.mockClear()
+    fireEvent.click(screen.getByRole('menuitem', { name }))
+    return [name, String(open.mock.calls[0]?.[0])] as [string, string]
+  })
+  open.mockRestore()
+  return links
+}
+const LIST = 'https://www.sec.gov/its-list', REPORT = 'https://www.sec.gov/its-report'
+
+describe('the reports too old for today stand folded away (backend findings item 283)', () => {
+  // dimmed as the backend dims it: a 13G of February 2024 that nobody has restated since
+  const OLD = { stake_percent: 5.1, shares: 6_345_000, filing_type: '13G/A', event_date: '2023-12-31', source_date: '2024-02-14', source_url: REPORT,
+                stale: true, stale_reason: 'not_restated', stale_since: '2025-05-15' }
+  const fold = () => screen.queryByRole('button', { name: /^Earlier reports/ })
+  const nameOf = (of: Side) => of === 'owner' ? HOLDER.name : COMPANY.name
+
+  it.each(['owner', 'subsidiary', 'person'] as const)('one click shows them with their last percentage and its month: %s', async of => {
+    const row = await showHolding(of, OLD, { fold: true })
+    expect(row).toHaveClass('rel-item--stale')
+    expect(row.textContent).toContain('5.1%')
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Dec 2023$/)
+    expect(screen.getByText(/^The last percentages reported, each with its month\. Nothing newer confirms them/)).toBeInTheDocument()
+    expect(fold()).toHaveTextContent(/1$/)
+    await userEvent.click(fold()!)
+    expect(screen.queryByText(nameOf(of), { selector: '.rel-item__name, .rel-item__name *' })).toBeNull()
+  })
+
+  it.each(['owner', 'subsidiary', 'person'] as const)('closed at first, behind the others: %s', async of => {
+    const rows = [['Old Report', OLD], ['In Force', { stake_percent: 2, filing_type: '13G' }], ['Lapsed', { ...OLD, stake_percent: 1, stale_reason: 'lei_lapsed' }]] as const
+    const party = (name: string) => ({ id: name, name, type: 'company' })
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+      person: { id: 'p', full_name: 'Jane Roe' }, positions: [], holdings: rows.map(([n, r]) => ({ entity: party(n), relationship: r })) } } as never)
+    mockProfile.mockResolvedValue({ data: {
+      entity: COMPANY, executives: [], owners: of === 'owner' ? rows.map(([n, r]) => ({ owner: party(n), relationship: r })) : [],
+      subsidiaries: of === 'owner' ? [] : rows.map(([n, r]) => ({ entity: party(n), relationship: r })) } } as never)
+    render(of === 'person' ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p' } } as never} refreshKey={0} />
+                           : <NodePanel node={entityNode('c', COMPANY.name)} refreshKey={0} />)
+    await screen.findByText('In Force')
+    const names = () => [...document.querySelectorAll('.rel-item__name')].map(n => n.textContent).filter(n => rows.some(([name]) => name === n))
+    expect(names()).toEqual(['In Force', 'Lapsed'])
+    expect(screen.queryByTestId('as-of-badge')).toBeNull()                     // their days are in the menu
+    await userEvent.click(fold()!)
+    expect(names()).toEqual(['In Force', 'Lapsed', 'Old Report'])
+  })
+
+  it('there is none where every report is in force', async () => {
+    await showHolding('owner', { ...OLD, stale: false })
+    expect(fold()).toBeNull()
+  })
+
+  it('how many of its shares were issued is in the menu alone: none of them is in a total', async () => {
+    const row = await showHolding('owner', { ...OLD, held: { pct: 0, shares: 0 } }, { fold: true })
+    expect(within(row).queryByTestId('held-badge')).toBeNull()
+    expect(menuLines(row)['Of which held']).toMatch(/^0% — 0 shares\./)
+  })
+
+  it('the day a report was filed stands for the day it is of', async () => {
+    const row = await showHolding('owner', { ...OLD, event_date: undefined }, { fold: true })
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Feb 2024$/)
+  })
+
+  it('the tree of all levels keeps the row in its place, for what hangs below it', async () => {
+    const row = await showHolding('tree', OLD)
+    expect(fold()).toBeNull()
+    expect(row).toHaveClass('rel-item--stale')
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Dec 2023$/)
+  })
+
+  it.each(['owner', 'subsidiary'] as const)('a box picked in the graph opens them: %s', async of => {
+    const rel = OLD, id = of === 'owner' ? 'h' : 'c'
+    mockProfile.mockResolvedValue({ data: {
+      entity: of === 'owner' ? COMPANY : HOLDER, executives: [], owners: of === 'owner' ? [{ owner: HOLDER, relationship: rel }] : [],
+      subsidiaries: of === 'owner' ? [] : [{ entity: COMPANY, relationship: rel }] } } as never)
+    const node = of === 'owner' ? entityNode('c', COMPANY.name) : entityNode('h', HOLDER.name), onPickMiss = vi.fn()
+    const { rerender } = render(<NodePanel node={node} refreshKey={0} onNavigate={() => {}} onPickMiss={onPickMiss} />)
+    await screen.findByRole('button', { name: /^Earlier reports/ })
+    expect(document.querySelector(`[data-graph-focus="${id}"]`)).toBeNull()
+    rerender(<NodePanel node={node} refreshKey={0} onNavigate={() => {}} onPickMiss={onPickMiss} graphPickId={id} />)
+    await waitFor(() => expect(document.querySelector(`[data-graph-focus="${id}"]`)).toHaveClass('rel-item--graph-pick'))
+    expect(onPickMiss).not.toHaveBeenCalled()
+  })
+
+  // not filed yet at the end of 2020, in force through 2024, and nobody's word for the end of 2025
+  it.each([['2020-12-31', false], ['2024-12-31', false], ['2025-12-31', true]])('in the view of a past year only where it had run out by then: %s', async (asOf, folded) => {
+    await showHolding('owner', OLD, { asOf, fold: folded })
+    expect(fold() !== null).toBe(folded)
+  })
+
+  // Baidu at the end of 2008 had reports of 2013 and 2019 among its earlier ones
+  it.each(SIDES)('in a year before the report the row is undocumented, and has no month: %s', async of => {
+    const row = await showHolding(of, OLD, { asOf: '2020-12-31' })
+    expect(fold()).toBeNull()
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
+  })
+})
+
+describe("a figure of the holder's own quarterly list (backend findings item 283)", () => {
+  // as `relAsRead` hands it over: the list's figure and count, and what the last report had said
+  const LISTED = { stake_percent: 29.99, ownership_type: 'controlling', stake_view: 'ownership', stake_basis: 'listed', listed_day: '2026-09-30',
+                   own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_url: LIST, own_list_why: 'not_restated', shares: 29_500_000,
+                   filed_percent: 42.9, filing_type: '13D/A', event_date: '2023-12-31', source_date: '2024-02-14', source_url: REPORT, source_id: 'sec-edgar',
+                   reported: { stake_percent: 42.9, shares: 39_900_000 } }
+
+  it.each(SIDES)('the row says what month it is of, and on hover whose word it is and what the report said: %s', async of => {
+    const row = await showHolding(of, LISTED)
+    const badge = within(row).getByTestId('as-of-badge')
+    expect(badge).toHaveTextContent(/^as of Sep 2026$/)
+    expect(badge.title).toBe("From the holder's own quarterly list (Form 13F) of Sep 30, 2026. Its last ownership report is older. That report said 42.9%.")
+    expect(row.textContent).toContain('29.99%')
+    expect(row).not.toHaveClass('rel-item--stale')
+    expect(screen.queryByRole('button', { name: /^Earlier reports/ })).toBeNull()
+  })
+
+  it('the menu has both counts, each with its day, and no line that mixes them', async () => {
+    const said = menuLines(await showHolding('owner', LISTED))
+    expect(said['Ownership']).toBe('29.99%')
+    expect(said['Its own quarterly list']).toBe('29,500,000 shares on Sep 30, 2026 (Form 13F). The percentage above is of these.')
+    expect(said['Last ownership report']).toBe('42.9%, 39,900,000 shares, as of Dec 31, 2023, filed Feb 14, 2024')
+    for (const label of ['As filed', 'Shares', 'As of', 'Filed']) expect(said).not.toHaveProperty(label)
+  })
+
+  it.each(SIDES)('beside a report in force the row has no month, and the menu the same two counts (item 493): %s', async of => {
+    const row = await showHolding(of, { ...LISTED, own_list_why: null })
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
+    expect(row.textContent).toContain('29.99%')
+    const said = menuLines(row)
+    expect([said['Its own quarterly list'], said['Last ownership report']]).toEqual([
+      '29,500,000 shares on Sep 30, 2026 (Form 13F). The percentage above is of these.',
+      '42.9%, 39,900,000 shares, as of Dec 31, 2023, filed Feb 14, 2024'])
+  })
+
+  it.each([
+    ['the votes of a table', { stake_percent: 46, stake_basis: 'stated', voting_power_pct: 46, other_percent: 29.99 }, ['Voting power', '46%', 'Ownership', '29.99%']],
+    ['no votes known', { stake_percent: null, stake_basis: null, other_percent: 29.99 }, ['Ownership', '29.99%']],
+    ['one vote a share', { stake_basis: 'ownership', voting_power_pct: 29.99, other_percent: 29.99 }, ['Voting power', '29.99% — one share class, votes as owned']],
+  ])('in the voting reading too the percentage above the list is the one of its shares: %s', async (_, more, above) => {
+    const said = Object.entries(menuLines(await showHolding('owner', { ...LISTED, own_list_why: null, stake_view: 'voting', other_basis: 'listed', ...more }))).flat()
+    const list = said.indexOf('Its own quarterly list')
+    expect(said[list + 1]).toMatch(/The percentage above is of these\.$/)
+    expect(said.slice(0, list)).toEqual(above)
+  })
+
+  it.each([
+    ['a ceiling', { reported: { stake_percent: 5, stake_is_upper_bound: true, shares: null } }, 'less than 5%, as of Dec 31, 2023, filed Feb 14, 2024'],
+    ['one filed on its day', { event_date: '2024-02-14', reported: { stake_percent: 5 } }, '5%, filed Feb 14, 2024'],
+    ['one without a percentage', { reported: { stake_percent: null, shares: 1_000 } }, '1,000 shares, as of Dec 31, 2023, filed Feb 14, 2024'],
+  ])('the last report in words: %s', async (_, more, text) => {
+    const row = await showHolding('owner', { ...LISTED, ...more })
+    expect(menuLines(row)['Last ownership report']).toBe(text)
+    const was = more.reported.stake_percent
+    expect(within(row).getByTestId('as-of-badge').title.endsWith(was == null ? 'report is older.' : `That report said ${'stake_is_upper_bound' in more.reported ? '< ' : ''}5%.`)).toBe(true)
+  })
+
+  it('the menu opens the report, and the list', async () => {
+    menuLines(await showHolding('owner', LISTED))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('a list that only bears the report out is named in the menu, and the report stays as it is', async () => {
+    const row = await showHolding('owner', { stake_percent: 4.2, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 4.2, shares: 1_000, own_list_day: '2026-09-30',
+                                             own_list_url: LIST, event_date: '2026-09-30', source_date: '2026-11-14', source_url: REPORT, source_id: 'sec-edgar' })
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
+    const said = menuLines(row)
+    expect(said['Its own quarterly list']).toBe("The list of Sep 30, 2026 (Form 13F) still names these shares, so the holder's last report stands.")
+    expect([said['Shares'], said['As of'], said['Filed'], said['Last ownership report']]).toEqual(['1,000', 'Sep 30, 2026', 'Nov 14, 2026', undefined])
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('an address that is none of the web is no link', async () => {
+    menuLines(await showHolding('owner', { ...LISTED, own_list_url: 'javascript:alert(1)' }))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT]])
+  })
+})
+
+describe('the least a holder has, and its shares of two classes (backend findings items 474 and 375)', () => {
+  // Capital World at Zillow: 13 % of Class A by its 13G, and the Class C its list names
+  const ZILLOW = { stake_percent: 8.09, stake_view: 'ownership', stake_basis: 'company', filed_percent: 13, share_class: 'Class A Common Stock', source_id: 'sec-edgar',
+                   filing_type: '13G/A', source_url: REPORT, shares: 5_379_613,
+                   classes: [{ name: 'Class A', pct: 13, shares: 5_379_613 },
+                             { name: 'Class C', pct: 7.2252, shares: 12_853_905, day: '2026-09-30', url: LIST }] }
+
+  it.each(SIDES)('the one line names both classes, and says how many of each and by what: %s', async of => {
+    const row = await showHolding(of, ZILLOW)
+    const badge = within(row).getByTestId('classes-badge')
+    expect(badge).toHaveTextContent(/^Class A \+ C$/)
+    expect(badge.title).toBe('13% of Class A (5,379,613 shares); 7.23% of Class C (12,853,905 shares) by its own quarterly list of Sep 30, 2026')
+  })
+
+  it('the menu says it too, and opens the list', async () => {
+    const said = menuLines(await showHolding('owner', ZILLOW))
+    expect(said['Ownership']).toBe('8.09% of the whole company')
+    expect(said['Share classes']).toBe('13% of Class A (5,379,613 shares); 7.23% of Class C (12,853,905 shares) by its own quarterly list of Sep 30, 2026')
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('one list that gives the count and a class is one link', async () => {
+    menuLines(await showHolding('owner', { ...ZILLOW, own_list_url: LIST, own_list_day: '2026-09-30' }))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('the percentages have two decimals, and a part too small for them is there', async () => {
+    const said = (classes: unknown[]) => showHolding('owner', { ...ZILLOW, classes }).then(row => within(row).getByTestId('classes-badge').title)
+    expect(await said([{ name: 'Class A', pct: 23.3874, shares: 9_681_997 }, { name: 'Class C', pct: 0, shares: 0, day: '2026-09-30', url: LIST }]))
+      .toBe('23.39% of Class A (9,681,997 shares); 0% of Class C (0 shares) by its own quarterly list of Sep 30, 2026')
+    cleanup()
+    expect(await said([{ name: 'Class A', pct: 0.0034, shares: 1_400 }, { name: 'Class C', pct: 7.2252, shares: null }]))
+      .toBe('<0.01% of Class A (1,400 shares); 7.23% of Class C')
+  })
+
+  it('a second report is named as one, with its class on the link', async () => {
+    // John C. Malone at Liberty Live Holdings
+    const row = await showHolding('owner', { ...ZILLOW, stake_percent: 3.54, classes: [
+      { name: 'Series A', pct: 3.1, shares: 791_925 },
+      { name: 'Series B', pct: 97.4, shares: 2_465_003, day: '2025-12-15', url: 'https://www.sec.gov/on-series-b', form: '13D' }] })
+    const said = menuLines(row)
+    expect(said['Share classes']).toBe('3.1% of Series A (791,925 shares); 97.4% of Series B (2,465,003 shares) by its Schedule 13D as of Dec 15, 2025')
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its report on Series B', 'https://www.sec.gov/on-series-b']])
+  })
+
+  it('shares the first count has too are said to be in it, and a class without a name or a percentage is said so', async () => {
+    const row = await showHolding('owner', { ...ZILLOW, classes: [
+      { name: null, pct: 5, shares: 100 }, { name: 'Class B', pct: null, shares: 40, day: '2025-12-15', url: REPORT, form: '13G/A', counted: true }] })
+    expect(within(row).getByTestId('classes-badge')).toHaveTextContent(/^one share class \+ Class B$/)
+    expect(menuLines(row)['Share classes']).toBe(
+      '5% of one share class (100 shares); Class B (40 shares) by its Schedule 13G/A as of Dec 15, 2025 (already in the first count)')
+  })
+
+  it.each(SIDES)('"at least" stands on the row in words, and in the menu: %s', async of => {
+    const row = await showHolding(of, { ...ZILLOW, stake_percent: 2.39, partial: true, classes: undefined })
+    expect(row.textContent).toContain('at least 2.39%')
+    expect(within(row).queryByTestId('classes-badge')).toBeNull()
+    expect(menuLines(row)['Ownership']).toBe('at least 2.39% of the whole company')
+  })
+
+  it("the menu of a list's figure says it as well", async () => {
+    const row = await showHolding('owner', { stake_percent: 6.06, stake_view: 'ownership', stake_basis: 'listed', listed_day: '2026-09-30', own_list_day: '2026-09-30',
+                                             shares: 9, partial: true, reported: {} })
+    expect(menuLines(row)['Ownership']).toBe('at least 6.06%')
+  })
+
+  // each holder's least; 0.84 % is below what the list shows unless asked for
+  it.each([['one', [2.39], {}, '1 holder has at least the percentage shown, so the total is a minimum.'],
+           ['those on the rows', [4.36, 2.39, 0.84], {}, '2 holders have at least the percentages shown, so the total is a minimum.'],
+           ['none on a row', [0.84], {}, null], ['none in the total', [2.39], { partial_owners: 0 }, null],
+           ['no total', [2.39], { disclosed_pct: null }, null]] as [string, number[], object, string | null][])(
+    'says of the total that it is a minimum, of the holders it lists: %s', async (_, least, more, text) => {
+      mockProfile.mockResolvedValue({ data: {
+        entity: COMPANY, executives: [], subsidiaries: [], ownership: { disclosed_pct: 18.09, partial_owners: least.length, ...more },
+        owners: [{ owner: HOLDER, relationship: { ...ZILLOW, stake_percent: 10.5 } }, ...least.map((stake_percent, i) => (
+          { owner: { id: `h${i}`, name: `Holder ${i} Example LP` }, relationship: { ...ZILLOW, stake_percent, partial: true } }))] } } as never)
+      render(<NodePanel node={entityNode('c', COMPANY.name)} refreshKey={0} stakeFilter={DEFAULT_STAKE} />)
+      await screen.findByText(HOLDER.name)
+      if (text) expect(screen.getByTestId('partial-note')).toHaveTextContent(text)
+      else expect(screen.queryByTestId('partial-note')).toBeNull()
+    })
+})
+
+describe('how many of the shares a statement counts are issued (backend findings item 252)', () => {
+  // Slate Path at Wolfspeed: 9.99 % with its warrants, 5,245,956 shares on its list
+  const HELD = { stake_percent: 9.99, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 9.99, shares: 6_438_156, source_id: 'sec-edgar', source_url: REPORT,
+                 held: { pct: 8.1401, shares: 5_245_956, day: '2026-09-30', url: LIST } }
+
+  it("says that the number is of the holder's own list, and opens it", async () => {
+    const row = await showHolding('owner', HELD)
+    const badge = within(row).getByTestId('held-badge')
+    expect(badge).toHaveTextContent(/^held 8\.14%$/)
+    expect(badge.title).toMatch(/^Filed: 9\.99% .* Its own quarterly list of Sep 30, 2026 shows 5,245,956 shares, 8\.14%, and only that is added to the total\.$/)
+    expect(menuLines(row)['Of which held']).toMatch(/^8\.14% — 5,245,956 shares, by the holder's own quarterly list of Sep 30, 2026\./)
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('names what the report says, where the row has another figure', async () => {
+    // NVIDIA at Nebius: 9.3 % filed, 7.98 by today's shares, and nearly all of it still to be issued
+    const row = await showHolding('owner', { ...HELD, stake_percent: 7.98, filed_percent: 7.9834, filed_stake_percent: 9.3, held: { pct: 0.4619, shares: 1_190_476 } })
+    expect(within(row).getByTestId('held-badge').title).toMatch(/^Filed: 9\.3% .* It holds 0\.46% today/)
+  })
+
+  const sum = { exceeds_100: true, exceeds_pct: 103.5, disclosed_pct: 103.5 }
+  const warning = () => document.querySelector('.ownership-warning')?.textContent ?? ''
+
+  it.each([['the company', {}, 'Disclosed ownership sums to 103.5%'],
+           ['one class', { disclosed_pct: null, exceeds_class: 'Class A Common Stock' }, 'Class A Common Stock sum to 103.5%']])(
+    'a total over 100 % names them as a reason where somebody may count some: %s', async (_, more, text) => {
+      await showHolding('owner', HELD, { ownership: { ...sum, ...more, unissued_owners: 2 } })
+      expect(warning()).toContain(text)
+      expect(warning()).toMatch(/overlapping .*, or shares still to be issued that 2 holders may be counting$/)
+    })
+
+  it.each([0, undefined])('and only there: %s', async unissued_owners => {
+    await showHolding('owner', HELD, { ownership: { ...sum, unissued_owners } })
+    expect(warning()).toContain('103.5%')
+    expect(warning()).not.toContain('still to be issued')
+  })
 })

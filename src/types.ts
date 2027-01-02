@@ -41,6 +41,7 @@ export interface Entity {
   sec_cik?: string
   hq_country?: string
   hq_city?: string
+  hq_city_latin?: string     // the register's own version in Latin letters, where `hq_city` is in another script
   hq_lat?: number
   hq_lng?: number
   countries?: string[]      // all domiciles (dual-listed companies have >1)
@@ -55,8 +56,13 @@ export interface Entity {
   registration_authority?: string  // register name, e.g. "Companies Register"
   registration_number?: string     // the entity's id at that authority
   address?: string          // human-readable registered (legal) address
+  /** The register's own version in Latin letters, where `address` is in another
+   *  script (GLEIF: 北京市海淀区… → "Baidu Campus, No. 10, …"); the same of `hq_address`.
+   *  utils/displayAddress picks what to show first. */
+  address_latin?: string
   address_normalized?: string  // the matching key of `address` (lowercased, punctuation stripped) — the same-name dedup corroborator, never shown
   hq_address?: string       // full HQ address (map pin is geocoded from this)
+  hq_address_latin?: string
   hq_geo_precision?: string  // 'exact' | 'approx' — how precisely hq_lat/hq_lng was geocoded
   reg_lat?: number          // the REGISTERED office, geocoded from `address` — an offshore
   reg_lng?: number          // company's agent's door, which is not where it is run
@@ -136,7 +142,7 @@ export interface Source {
 
 // Relationship types
 /** One co-filer of a joint 13G: its name, the type code(s) of its cover, and
- *  its own count and percent of class — only where they are not the filer's. */
+ *  its own count and percent of class — only where they are not the holding's. */
 export interface CoFiler {
   name: string
   type?: string | null
@@ -152,6 +158,18 @@ export interface OwnsRelationship {
    *  fund of an umbrella trust, preferred shares, debt. Such a percentage is
    *  shown with its label and is in no sum (findings item 239). */
   security_kind?: 'fund_series' | 'preferred' | 'debt' | null
+  /** What the holder's own quarterly list (Form 13F) says of a holding whose last
+   *  report is from before it (backend findings items 283 and 493): the last day
+   *  of the list's quarter, the list, and the shares it names. Without a count the
+   *  list only bears the report out. `own_list_why` is the `stale_reason` the
+   *  holding would have without it, none where the report is in force;
+   *  `own_list_partial` a list that is known to carry only a part. */
+  own_list_day?: string | null
+  own_list_url?: string | null
+  own_list_shares?: number | null
+  own_list_percent?: number | null
+  own_list_partial?: boolean | null
+  own_list_why?: string | null
   /** The filing's share count and its percentage cannot both be true: the
    *  company's own share count contradicts them by orders of magnitude
    *  (findings item 289). Both are shown as filed, the row is dimmed with a
@@ -186,6 +204,11 @@ export interface OwnsRelationship {
    *  with its subsidiaries — on the ONE holding the graph draws from the filer
    *  of record (utils/coFilers). The filing's words, not nodes. */
   co_filers?: CoFiler[] | null
+  /** What the filer of a joint 13G states for itself, where the report's figure
+   *  is another party's or its total: ICONIQ Strategic Partners III reports 9.4 %
+   *  of Procore for 24 parties and 0.7 % of its own (backend findings item 385).
+   *  Empty where nobody could read its line; absent where the figure is its own. */
+  own_line?: Pick<CoFiler, 'shares' | 'percent'> | null
   /** Set by the backend staleness pass: a community-tier assertion nothing has
    *  re-confirmed for months. Wikidata has no retirement signal — a deleted
    *  statement just stops being seen — so age is the only evidence, and it is
@@ -198,7 +221,9 @@ export interface OwnsRelationship {
    *  `stale_source_url`, no longer names it), `unconfirmed` (no source has
    *  confirmed it since `stale_since`), `lei_lapsed` (the GLEIF record lapsed;
    *  last updated `stale_since`), `not_restated` (the holder's last Schedule
-   *  13D/G, filed `stale_since`, is older than the form's restatement window).
+   *  13D/G, filed `stale_since`, is older than the form's restatement window),
+   *  `table_outdated` (the company's last ownership table that names the
+   *  holder, filed `stale_since`, is older than 18 months).
    *  Edges marked before these existed carry none. */
   stale_since?: string | null
   stale_reason?: string | null
@@ -248,9 +273,22 @@ export interface OwnsRelationship {
   /** What an estimate across a share merger stands on (`StakeReading.merger`),
    *  where `stake_percent` IS the estimate. */
   merger?: MergerEstimate | null
+  /** The share class `stake_percent` is of (`StakeReading.of_class`). */
+  of_class?: { name: string | null } | null
+  /** `stake_percent` is the least the holder has (`StakeReading.partial`). */
+  partial?: boolean | null
+  /** What the holder has of each of the company's classes (`StakeReading.classes`). */
+  classes?: ClassHeld[] | null
+  /** The day `stake_percent` is of, where it is not the report's: that of the
+   *  holder's own quarterly list, whose count then stands in `shares`. What the
+   *  report had said stands in `reported`. */
+  listed_day?: string | null
+  reported?: Pick<OwnsRelationship, 'stake_percent' | 'stake_is_upper_bound' | 'shares'> | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
+  /** `other_percent` is the least the holder has, as `partial` says of `stake_percent` */
+  other_partial?: boolean | null
   other_basis?: string | null
   since?: string | null
   until?: string | null
@@ -356,6 +394,8 @@ export interface StakeHistoryRow {
   stake_is_upper_bound?: boolean | null
   shares_outstanding?: number | null
   share_class?: string | null
+  /** The class the percentage is of, in short ("Class B"): where the holding's rows are of several. */
+  of_class?: string | null
 }
 
 export interface RoleRelationship {
@@ -404,6 +444,8 @@ export interface SearchResult {
  *  null with no number. */
 interface StakeReading {
   pct: number | null
+  /** … and `listed`: the shares on the holder's own quarterly list over the whole
+   *  company's, where its last report is too old (`OwnsRelationship.own_list_day`). */
   basis: string | null
   type: OwnershipType | null
   /** Of a 13D/G's count, the shares the holder HOLDS — without the warrants,
@@ -417,6 +459,32 @@ interface StakeReading {
    *  this is what it stands on. `basis: 'merger'` in the ownership reading,
    *  `'ownership'` in the voting one where the estimate stands for the votes. */
   merger?: MergerEstimate | null
+  /** `pct` is of one of the company's share classes and nobody can say of what
+   *  part of the company (findings item 330): which one — "Class B", "Series A"
+   *  — or null for "one of them". Only in the ownership reading. */
+  of_class?: { name: string | null } | null
+  /** At least `pct`: nobody says how much the holder has of the company's other
+   *  class of shares (backend findings item 474), or its list is known to leave
+   *  out a part of what it reports. */
+  partial?: boolean
+  /** The company's classes the holder has shares of, where another source than its
+   *  statement names a second one: first the class the statement is about. Only in
+   *  the ownership reading. */
+  classes?: ClassHeld[]
+}
+
+/** What a holder has of one class of shares. The first row of a list is the class
+ *  its statement is about; the others say where they come from: its own quarterly
+ *  list of `day`, or another statement of its own (`form`, "13D/A"). `counted`:
+ *  the statement's count has these shares too. */
+export interface ClassHeld {
+  name: string | null
+  pct: number | null
+  shares: number | null
+  day?: string | null
+  url?: string | null
+  form?: string
+  counted?: boolean
 }
 
 /** The parts of an estimate across a share merger: the percentage recalculated
@@ -433,6 +501,10 @@ export interface MergerEstimate {
 export interface HeldShares {
   pct: number | null
   shares: number
+  /** Where the holder's own quarterly list says it, not its statement: the last
+   *  day of the list's quarter, and the list (backend findings item 252). */
+  day?: string | null
+  url?: string | null
 }
 
 export interface OwnerEntry {
@@ -507,6 +579,11 @@ interface OwnershipSummary {
   /** The holders the reading's sum counts with the shares they hold rather
    *  than their filed percentage (`StakeReading.held`). */
   held_owners?: number
+  /** Holders whose figure may count shares still to be issued, and nobody says
+   *  how many: a sum of over 100 % can come from there. */
+  unissued_owners?: number
+  /** Holders who have at least what is shown (`StakeReading.partial`). */
+  partial_owners?: number
   /** The holders the reading's sum counts with an estimate across a share
    *  merger (`StakeReading.merger`). */
   merger_owners?: number
@@ -529,6 +606,10 @@ interface OwnershipSummary {
    *  different wholes and no single total is meaningful. `disclosed_pct` is
    *  null when this is set; `by_class` carries the per-security totals. */
   multi_class?: boolean
+  /** Every percentage is of the same one of the company's several share
+   *  classes (`StakeReading.of_class`): what is left is left of that class,
+   *  so there is no total and no free float. */
+  one_class?: boolean
   by_class?: ShareClassTotal[]
   /** The owners the sums leave out because their shares are counted in
    *  another listed owner's stake, each with that owner (ids). They are still
@@ -577,7 +658,7 @@ interface PositionEntry {
   role: RoleRelationship
 }
 
-interface HoldingEntry {
+export interface HoldingEntry {
   entity: Entity
   relationship: OwnsRelationship
 }
@@ -670,7 +751,14 @@ export interface EdgeData {
    *  line's label adds it (utils/lineLabels `withOtherReading`). */
   stakeView?: 'ownership' | 'voting' | null
   otherPct?: number | null
+  otherPartial?: boolean | null
   stakePct?: number | null
+  /** the share class `stakePct` is of (`StakeReading.of_class`), on the line's tooltip */
+  ofClass?: { name: string | null } | null
+  /** `stakePct` is the least the holder has (`StakeReading.partial`), there too */
+  partial?: boolean | null
+  /** how many others the percentage is reported for (`othersInReport`), there too */
+  others?: number | null
   /** Counts behind the stake, carried so the filter can compute an effective
    *  percentage for a below-floor null stake. Not displayed. */
   shares?: number | null
@@ -692,6 +780,8 @@ export interface EdgeData {
   stale?: boolean | null
   /** the day the evidence behind the mark is dated (OwnsRelationship.stale_since) */
   staleSince?: string | null
+  /** why it carries the mark: an earlier report can be left out (utils/staleReason) */
+  staleReason?: string | null
   /** companies below the target at any level (OwnsRelationship.descendants), on the line's label */
   descendants?: number | null
 }
@@ -985,9 +1075,11 @@ export interface ContextCountry {
   lat?: number           // coordinates for the SELECTED basis (hq_* or reg_*)
   lng?: number
   label: string          // entity name for tooltip
-  city?: string          // hq_city — shown in the location detail popup (HQ basis only)
+  city?: string          // hq_city, as the viewer reads it — shown in the location detail popup (HQ basis only)
   hqAddress?: string     // the address the pin actually stands on, for the selected basis
+  hqAddressLatin?: string
   legalAddress?: string  // registered/legal address (shown as info when it differs)
+  legalAddressLatin?: string
   basis?: 'jurisdiction' | 'hq'   // which place this pin is, so it can be styled and labelled
   precise?: boolean      // geo precision 'exact' → pin vs approximate circle
   /** Every company this marker stands for: there is one marker per role and

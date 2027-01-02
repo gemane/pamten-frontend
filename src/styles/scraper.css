@@ -690,7 +690,7 @@
 .graph-filters__panel {
   width: 300px;
   max-width: calc(100vw - 24px);
-  max-height: min(70vh, 520px);
+  max-height: min(70vh, 620px);
   overflow-y: auto;
   background: color-mix(in srgb, var(--glass) 96%, transparent);
   border: 1px solid color-mix(in srgb, var(--tint) 10%, transparent);

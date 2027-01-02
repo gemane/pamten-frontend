@@ -20,7 +20,8 @@ import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
 import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, endedBy, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
-import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
+import { isEarlierReport } from '../utils/staleReason'
+import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage, wordsNeed, type ExportText } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
 import { untilAnswered } from '../utils/untilAnswered'
 
@@ -300,7 +301,7 @@ const LEVEL_GAP    = 220            // vertical px between hop levels beyond the
 // Pure function — works on the React elements array, no Cytoscape required.
 // Returns a map of nodeId → {x, y} to use when calling cy.add().
 /** The elements that survive a stake filter: ownership edges below the band
- *  go, nodes left with no visible edge go (the centre always stays), role
+ *  go, and what they alone connected with the centre (which always stays); role
  *  edges are never filtered. Pure, so the re-layout it feeds is testable. */
 export function filterVisibleElements(
   elements: GraphElement[],
@@ -311,14 +312,21 @@ export function filterVisibleElements(
   return classifyElements(elements, filter, centerId, asOf).visible
 }
 
-/** The stake filter and the as-of day together: which elements are drawn,
- *  and which of those are only UNKNOWN for that day (drawn dimmed).
+/** The stake filter, the switch for earlier reports and the as-of day together:
+ *  which elements are drawn, and which of those are only UNKNOWN for that day
+ *  (drawn dimmed).
  *
- *  Rules, with `asOf` null reducing to the stake filter alone:
+ *  Rules, with `asOf` null reducing to the two filters alone:
  *  - a node founded after the day does not exist, and takes its edges with it;
  *  - an ownership edge below the stake band is hidden (role edges never are);
+ *  - an earlier report, as the panel folds it away, is hidden with
+ *    `earlierReports` off;
  *  - an edge absent on the day (started later, ended by then) is hidden;
- *  - a node left with no visible edge is hidden — the centre always stays;
+ *  - what no visible edge connects with the centre any more is hidden with the
+ *    edge that did: a holder's 4.6 % of DaVita under "≥5%", and DaVita's 735
+ *    companies with it. The centre always stays;
+ *  - a voting group whose holding is hidden goes, and its parties' lines with
+ *    it: it stands between them and the company, and leads nowhere without it;
  *  - a visible edge the sources do not document for that day is `unknown`,
  *    and so is a node all of whose visible edges are;
  *  - a visible edge no source confirms any more is `stale`, on any day, and so
@@ -329,6 +337,7 @@ export function classifyElements(
   filter: StakeFilter,
   centerId: string | null,
   asOf: string | null = null,
+  earlierReports = true,
 ): { visible: GraphElement[]; unknownEdges: Set<string>; unknownNodes: Set<string>;
      staleEdges: Set<string>; staleNodes: Set<string> } {
   const exists = new Map<string, boolean>()
@@ -355,39 +364,52 @@ export function classifyElements(
       const eff = stakePctAmong(factsOf(d), holdingsIn.get(d.target) ?? [])
       if (!keepsEdge(eff, filter)) return false
     }
+    if (!earlierReports && isEarlierReport(tenureOfEdge(d), asOf)) return false
     const p = edgePresence(tenureOfEdge(d), asOf)
     presence.set(d.id, p)
     return p !== 'absent'
   }
-  const nodeHasEdge = new Set<string>()
-  const nodeHasPresentEdge = new Set<string>()
-  for (const el of elements) {
-    const d = el.data
-    if ('source' in d && edgeVisible(d)) {
-      nodeHasEdge.add(d.source)
-      nodeHasEdge.add(d.target)
-      if (presence.get(d.id) === 'present') {
-        nodeHasPresentEdge.add(d.source)
-        nodeHasPresentEdge.add(d.target)
-      }
-    }
+  const kept = new Map<string, EdgeData>()
+  const holders = new Set<string>()        // with a holding among the elements…
+  const shownHolders = new Set<string>()   // …and with one that is visible
+  for (const { data: d } of elements) {
+    if (!('source' in d)) continue
+    const isHolding = d.edgeType === 'owns' || d.edgeType === 'votes'
+    if (isHolding) holders.add(d.source)
+    if (!edgeVisible(d)) continue
+    kept.set(d.id, d)
+    if (isHolding) shownHolders.add(d.source)
   }
+  for (const d of kept.values()) {
+    if (d.edgeType === 'member' && d.target !== centerId && holders.has(d.target) && !shownHolders.has(d.target)) kept.delete(d.id)
+  }
+  const neighbours = new Map<string, string[]>()
+  const link = (from: string, to: string) => {
+    const known = neighbours.get(from)
+    if (known) known.push(to)
+    else neighbours.set(from, [to])
+  }
+  for (const d of kept.values()) { link(d.source, d.target); link(d.target, d.source) }
   // The centre always stays — it is what the user asked to see, founded
   // whenever. A neighbour that did not exist yet has no visible edge (edgeVisible
   // drops every edge to it), so it goes with them.
-  const nodeVisible = (id: string) => id === centerId || nodeHasEdge.has(id)
-  const visible = elements.filter(el => {
-    const d = el.data
-    if ('source' in d) return edgeVisible(d) && nodeVisible(d.source) && nodeVisible(d.target)
-    return nodeVisible(d.id)
-  })
+  const reached = new Set<string>()
+  const todo = centerId && exists.has(centerId) ? [centerId] : [...neighbours.keys()]
+  for (let id = todo.pop(); id !== undefined; id = todo.pop()) {
+    if (reached.has(id)) continue
+    reached.add(id)
+    for (const next of neighbours.get(id) ?? []) if (!reached.has(next)) todo.push(next)
+  }
+  const visible = elements.filter(({ data: d }) =>
+    'source' in d ? kept.has(d.id) && reached.has(d.source) : reached.has(d.id))
   const unknownEdges = new Set<string>()
   const unknownNodes = new Set<string>()
   if (asOf) {
-    for (const el of visible) {
-      const d = el.data
+    const documented = new Set<string>()
+    for (const d of kept.values()) if (presence.get(d.id) === 'present') documented.add(d.source).add(d.target)
+    for (const { data: d } of visible) {
       if ('source' in d) { if (presence.get(d.id) === 'unknown') unknownEdges.add(d.id) }
-      else if (d.id !== centerId && nodeHasEdge.has(d.id) && !nodeHasPresentEdge.has(d.id)) unknownNodes.add(d.id)
+      else if (d.id !== centerId && !documented.has(d.id)) unknownNodes.add(d.id)
     }
   }
   const staleEdges = new Set<string>()
@@ -896,6 +918,10 @@ interface GraphProps {
   /** Shared with the node-panel list so one control filters both views. */
   stakeFilter: StakeFilter
   onStakeFilterChange: (filter: StakeFilter) => void
+  /** Whether the holdings of earlier reports are drawn. The panel's list keeps
+   *  them either way, folded away (utils/staleReason `isEarlierReport`). */
+  earlierReports?: boolean
+  onEarlierReportsChange?: (shown: boolean) => void
   /** "All levels": the whole subsidiary tree below the centre is loaded, not
    *  only its first level (both are drawn as a tree). Shared with the panel,
    *  which indents its list. */
@@ -946,6 +972,26 @@ export function readingOf(elements: GraphElement[]): 'ownership' | 'voting' | nu
   return null
 }
 
+/** What the minimum stake can judge on this graph: the holdings that state a
+ *  percentage, out of the holdings there are. A line of votes stands beside its
+ *  holding's own and a party's to its voting group is no holding: neither counts. */
+export function statedStakes(elements: GraphElement[]): { stated: number; total: number } {
+  const owns = elements.map(el => el.data).filter((d): d is EdgeData => 'source' in d && d.edgeType === 'owns')
+  return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
+}
+
+/** How many holdings of earlier reports the graph has, drawn or left out: of
+ *  those the minimum stake and the day leave, as the panel counts its own. */
+export function countEarlierReports(
+  elements: GraphElement[],
+  filter: StakeFilter,
+  centerId: string | null,
+  asOf: string | null = null,
+): number {
+  return classifyElements(elements, filter, centerId, asOf).visible
+    .filter(({ data: d }) => 'source' in d && d.edgeType === 'owns' && isEarlierReport(tenureOfEdge(d), asOf)).length
+}
+
 /** The lines beside the pointer over a node: a company's facts in the words of
  *  the panel, a person's description. */
 export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpand: boolean): string[] {
@@ -970,8 +1016,25 @@ export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpa
   return lines
 }
 
+/** The lines beside the pointer over a line: a role, or what kind of holding
+ *  it is, its percentage in the reading shown and the votes. A percentage of
+ *  one share class says of which, the least a holder has says that it is, and
+ *  one a filer reports for others too says so, as the panel's row does. */
+export function edgeTooltip(d: EdgeData, t: TFunction): string[] {
+  if (d.edgeType === 'role') return [`${t('tooltip.role')}: ${d.label}`]
+  const lines: string[] = []
+  if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
+  if (d.stakePct != null) {
+    const pct = d.ofClass ? t('panel.classPart', { pct: d.stakePct, cls: d.ofClass.name ?? t('panel.oneClass') })
+      : d.partial ? t('ownershipType.atLeast', { pct: d.stakePct }) : `${d.stakePct}%`
+    lines.push(`${t('tooltip.stake')}: ${pct}${d.others ? ` (${t('panel.withOthers', { count: d.others })})` : ''}`)
+  }
+  if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
+  return lines
+}
+
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
-  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
+  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, earlierReports = true, onEarlierReportsChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
 ) {
   const { t, i18n } = useTranslation()
@@ -980,7 +1043,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   // ("Agrointegral Andina S.A.S. (Ecuador)") — before the layout measures them.
   // Names told apart, then each holding's line label completed with what hangs
   // below the company it reaches — the same wording as the panel's chip.
-  const otherReading = useCallback((pct: number) => t('graph.labelOwns', { pct }), [t])
+  const otherReading = useCallback((pct: number, atLeast?: boolean | null) => t('graph.labelOwns', { pct: atLeast ? `≥ ${pct}` : pct }), [t])
   const elements = useMemo(
     () => withLineLabels(withOtherReading(relabelNamesakes(rawElements, i18n.language), otherReading), belowLabel),
     [rawElements, i18n.language, belowLabel, otherReading])
@@ -1057,16 +1120,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     bindHoldToMove(cy)
 
     cy.on('mouseover', 'edge', (evt) => {
-      const d   = evt.target.data()
       const me  = evt.originalEvent as MouseEvent
-      const lines: string[] = []
-      if (d.edgeType === 'role') {
-        lines.push(`${t('tooltip.role')}: ${d.label}`)
-      } else {
-        if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
-        if (d.stakePct != null)  lines.push(`${t('tooltip.stake')}: ${d.stakePct}%`)
-        if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
-      }
+      const lines = edgeTooltip(evt.target.data(), t)
       if (lines.length > 0) setTooltip({ x: me.clientX, y: me.clientY, lines })
     })
 
@@ -1194,6 +1249,13 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
     if (centerId) cy.$id(centerId).addClass('center')
   }, [centerId, elements])
 
+  // One classification for the canvas, the exported picture and the buttons: what
+  // is drawn, and what is drawn dimmed — because the sources do not document it
+  // for the chosen day, or because no source confirms it any more.
+  const classified = useMemo(() => classifyElements(elements, stakeFilter, centerId ?? null, asOf, earlierReports),
+                             [elements, stakeFilter, centerId, asOf, earlierReports])
+  const drawn = useMemo(() => new Set(classified.visible.map(el => el.data.id)), [classified])
+
   // Hide ownership below the chosen band; hide nodes left with nothing — and
   // RE-PLACE the survivors. The arc positions were computed for the full node
   // set, so filtering used to leave four owners marooned at their original
@@ -1203,14 +1265,9 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   useEffect(() => {
     const cy = cyRef.current
     if (!cy || elements.length === 0) return
-    // One classification for both: what is drawn, and what is drawn dimmed —
-    // because the sources do not document it for the chosen day, or because no
-    // source confirms it any more.
-    const { visible, unknownEdges, unknownNodes, staleEdges, staleNodes } =
-      classifyElements(elements, stakeFilter, centerId ?? null, asOf)
-    const shown = new Set(visible.map(el => el.data.id))
+    const { visible, unknownEdges, unknownNodes, staleEdges, staleNodes } = classified
     cy.elements().forEach(ele => {
-      ele.style('display', shown.has(ele.id()) ? 'element' : 'none')
+      ele.style('display', drawn.has(ele.id()) ? 'element' : 'none')
       ele.toggleClass('unknown', unknownEdges.has(ele.id()) || unknownNodes.has(ele.id()))
       ele.toggleClass('stale', staleEdges.has(ele.id()) || staleNodes.has(ele.id()))
     })
@@ -1233,7 +1290,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       cy.edges('.implied').style('display', 'none')
       fitGraph(cy)
     }
-  }, [stakeFilter, elements, centerId, asOf])
+  }, [classified, drawn, elements, centerId])
 
   const centerLabel = elements.find(el => 'id' in el.data && el.data.id === centerId)
     ?.data.label ?? 'graph'
@@ -1256,24 +1313,26 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       const [graph, logo] = await Promise.all([loadImage(uri), loadImage(LOGO_SRC)])
       let href = uri
       if (graph) {
-        const layout = exportLayout({ w: graph.naturalWidth, h: graph.naturalHeight })
         const canvas = document.createElement('canvas')
-        canvas.width = layout.width
-        canvas.height = layout.height
         const ctx = canvas.getContext('2d')
         if (ctx) {
           const lang = i18n.language
           const today = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(new Date())
           const date = asOf ? `${t('asOf.chip', { year: asOfYear(asOf) })} · ${today}` : today
           // the legend for what is drawn: the stake filter's and the day's survivors
-          const { visible, staleEdges, unknownEdges } = classifyElements(elements, stakeFilter, centerId ?? null, asOf)
+          const { visible, staleEdges, unknownEdges } = classified
           const faint = { unconfirmed: staleEdges.size > 0, undocumented: unknownEdges.size > 0, opacity: DIM_EDGE }
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
+            + (earlierReports ? '' : ` · ${t('panel.earlierReports')}: ${t('graph.earlierHidden')}`)
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
-          drawExport(ctx, layout, { graph, logo }, {
+          const text: ExportText = {
             title: centerLabel, date, legend: legendItems(visible, t, theme, faint), filters, link: window.location.href,
             fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif', theme,
-          })
+          }
+          const layout = exportLayout({ w: graph.naturalWidth, h: graph.naturalHeight }, EXPORT_SCALE, wordsNeed(ctx, text).all)
+          canvas.width = layout.width
+          canvas.height = layout.height
+          drawExport(ctx, layout, { graph, logo }, text)
           href = canvas.toDataURL('image/png')
         }
       }
@@ -1282,20 +1341,16 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       a.download = `${centerLabel}.png`
       a.click()
     },
-  }), [theme, centerLabel, asOf, t, i18n.language, elements, stakeFilter, centerId, allLevels])
+  }), [theme, centerLabel, asOf, t, i18n.language, classified, stakeFilter, allLevels, earlierReports])
 
-  // What the filter can actually judge on this graph: ownership links that state
-  // a percentage, out of the ownership links there are.
-  const stakeCoverage = useMemo(() => {
-    const owns = elements
-      .map(el => el.data)
-      .filter((d): d is EdgeData => 'edgeType' in d && d.edgeType !== 'role')
-    return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
-  }, [elements])
+  const stakeCoverage = useMemo(() => statedStakes(elements), [elements])
+  const earlierCount = useMemo(() => countEarlierReports(elements, stakeFilter, centerId ?? null, asOf),
+                               [elements, stakeFilter, centerId, asOf])
 
-  const showNodeActions = elements.length > 0
-    && !!selectedNode
+  // a box a filter hides has nothing to expand on the canvas
+  const showNodeActions = !!selectedNode
     && selectedNode.id !== centerId
+    && drawn.has(selectedNode.id)
 
   return (
     <div className="graph-wrapper">
@@ -1373,6 +1428,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
                     stake={stakeFilter} onStakeChange={onStakeFilterChange}
                     stated={stakeCoverage.stated} total={stakeCoverage.total}
                     allLevels={allLevels} onAllLevelsChange={onAllLevelsChange}
+                    earlierReports={earlierReports} onEarlierReportsChange={onEarlierReportsChange} earlierCount={earlierCount}
                     asOf={asOf} onAsOfChange={onAsOfChange} centerId={centerId}
                     country={country} onCountryChange={onCountryChange} countries={countries} />
 

@@ -295,6 +295,18 @@ describe('an end is a transition too', () => {
     expect(end).not.toHaveTextContent('no longer holds a reportable stake')
   })
 
+  it('… and one that stands in the newer report of somebody it reports with', async () => {
+    // findings item 385: Farallon Capital Partners' 13G on Agios of February under Farallon Capital Management's of August
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2026-02-09', until: '2026-06-30', active: false, filing_type: '13G/A',
+           until_reason: 'reported_by_co_filer', party: { id: 'fp', name: 'Farallon Capital Partners, L.P.' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const end = await screen.findByTestId('tl-ended')
+    expect(end).toHaveTextContent('From 2026-06-30 the holding is in a newer ownership report by a company or person that reports together with this holder')
+    expect(end).not.toHaveTextContent('no longer holds a reportable stake')
+  })
+
   it('a holding whose shares ceased to exist says so, not that the holder sold', async () => {
     // findings item 99: SoftBank's 13D/A on Sprint, ended by the NYSE's 25-NSE of 2020-04-01
     mockHistory.mockResolvedValue({ data: [
@@ -319,6 +331,27 @@ describe('an end is a transition too', () => {
     expect(end).toHaveTextContent("no longer lists this holder among its shareholders of more than 5 %")
     expect(end).toHaveTextContent('may have fallen below 5 % earlier')
     expect(end).not.toHaveTextContent('no longer holds a reportable stake')
+  })
+
+  it("a holding the holder's own list no longer names says so, with the list, and not that it was sold", async () => {
+    // backend findings item 283
+    const LIST = 'https://www.sec.gov/Archives/edgar/data/1/a-list-index.htm'
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-06-30', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_own_list', until_source_url: LIST, source_url: 'https://www.sec.gov/the-report',
+           party: { id: 'm', name: 'Example Manager LP' } }),
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-03-31', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_own_list', until_source_url: 'javascript:alert(1)', party: { id: 'n', name: 'Other Manager LP' } }),
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-02-28', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_issuer_table', until_source_url: LIST, party: { id: 'o', name: 'Third Manager LP' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const [own, unsafe, table] = await screen.findAllByTestId('tl-ended')
+    expect(own).toHaveTextContent("By 2026-06-30 the holder's own quarterly list (Form 13F) no longer names these shares, which an earlier one did")
+    expect(own).not.toHaveTextContent('no longer holds a reportable stake')
+    expect(within(own).getByRole('link', { name: 'filing' })).toHaveAttribute('href', LIST)
+    expect(within(unsafe).queryByRole('link', { name: 'filing' })).toBeNull()
+    expect(within(table).queryByRole('link', { name: 'filing' })).toBeNull()        // as it was
   })
 
   it('a holding that passed to the holder\'s estate says so, not that they sold', async () => {
@@ -408,6 +441,19 @@ describe('why a holding went grey', () => {
     expect(entry).not.toHaveTextContent('No newer source confirms this')
   })
 
+  it('words a row of the last ownership table a company filed', async () => {
+    // a bankrupt company: nobody says that its shares ended, and it files no proxy any more
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2002-06-03', since_basis: 'first_reported', stake_percent: 9.1, filing_type: 'DEF 14A',
+           party: { id: 'x', name: 'Example Capital' }, stale: true, stale_since: '2002-08-05',
+           stale_reason: 'table_outdated', stale_source_url: null }),
+    ] } as never)
+    render(<TimelinePanel entityId="gone" />)
+    const entry = await screen.findByTestId('tl-dimmed')
+    expect(entry).toHaveTextContent('last ownership table that names the holder, filed 2002-08-05')
+    expect(entry).not.toHaveTextContent('No newer source confirms this')
+  })
+
   it("words a 13D/G that is the holder's last report and links it", async () => {
     // findings item 35: BlackRock, Inc.'s 13G/A on Tesla ticks Item 5 — 4.96 % as of 2026-09-30
     mockHistory.mockResolvedValue({ data: [
@@ -436,6 +482,15 @@ describe('why a holding went grey', () => {
     const link = entry.querySelector('a')!
     expect(link).toHaveAttribute('href', 'https://www.sec.gov/Archives/edgar/data/1/0002/ex21.htm')
     expect(link).toHaveTextContent('the newer list')
+  })
+
+  it("the link of a holder's last report is that report, and no newer list", async () => {
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2025-03-31', party: { id: 'h', name: 'Holder Inc' }, stale: true, stale_since: '2025-03-31',
+           stale_reason: 'final_report', stale_source_url: 'https://www.sec.gov/Archives/edgar/data/1/0003/13ga.htm' }),
+    ] } as never)
+    render(<TimelinePanel entityId="nc" />)
+    expect((await screen.findByTestId('tl-dimmed')).querySelector('a')).toHaveTextContent(/^filing$/)
   })
 
   it('a holding dimmed before the reason was recorded keeps the badge but gets no dated entry', async () => {

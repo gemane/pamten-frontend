@@ -87,7 +87,7 @@
   --shadow-xl: 0 12px 40px var(--shadow-45);
   /* Layers, lowest first: what lies over what. A new overlay takes the layer of its
      kind; a new number goes here, in order, never into a rule. */
-  --z-raised: 1;          /* a sticky cell, a control inside the map */
+  --z-raised: 1;          /* a sticky cell, a control inside the map, a phone's canvas over the panel below it */
   --z-control: 10;        /* buttons and hints over a canvas */
   --z-card: 20;           /* the map's detail card */
   --z-topbar: 30;         /* the graph's top bar */

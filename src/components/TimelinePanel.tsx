@@ -1,4 +1,5 @@
 import { staleReasonKey } from '../utils/staleReason'
+import { safeHref } from '../utils/safeHref'
 import { useTranslation } from 'react-i18next'
 import { FiArrowDownRight, FiArrowUpLeft, FiUser, FiClock, FiInbox, FiEyeOff, FiLogOut, FiExternalLink, FiTag, FiTrendingUp, FiTrendingDown, FiGitBranch, FiGitMerge, FiActivity, FiXCircle, FiPieChart, FiFlag, FiFileText } from 'react-icons/fi'
 import { getHistory } from '../services/api'
@@ -51,6 +52,9 @@ interface TimelineEvent {
    *  filing type; `dissolution` when no source said so and a company's
    *  `dissolved_on` ended it) and the filing itself — for the end entry. */
   until_reason?: string | null
+  /** The record that says so, where it is another than the holding's own: the
+   *  amendment, the company's table, the holder's own list. */
+  until_source_url?: string | null
   source_url?: string | null
   filing_type?: string | null
   /** On a derived entry ('dimmed', 'ended'): the kind of the row it came from. */
@@ -134,8 +138,8 @@ function withTransitionEvents(events: TimelineEvent[]): TimelineEvent[] {
 
 /** How the source says a holding ended, as a words key. */
 const END_REASONS = new Set(['gleif_inactive', 'gleif_dropped', 'ceased', 'withdrawn', 'dissolution', 'merged', 'split',
-                             'reported_by_parent', 'class_ended', 'not_in_issuer_table',
-                             'holder_is_subsidiary', 'passed_to_estate'])
+                             'reported_by_parent', 'reported_by_co_filer', 'class_ended', 'not_in_issuer_table',
+                             'holder_is_subsidiary', 'passed_to_estate', 'not_in_own_list'])
 function endReasonKey(ev: TimelineEvent): string {
   if (ev.announced) return 'timeline.endReason.announced'
   if (ev.until_reason && END_REASONS.has(ev.until_reason)) return `timeline.endReason.${ev.until_reason}`
@@ -431,7 +435,10 @@ function EndedRow({ ev }: { ev: TimelineEvent }) {
               : ev.until_reason === 'merged' ? t('timeline.roleEndedMerged', { role })
               : ev.until_reason === 'split' ? t('timeline.roleEndedSplit', { role })
               : t('timeline.roleEnded', { role })
-  const amendment = endReasonKey(ev) === 'timeline.endReason.amendment'
+  // the filing that says so: an amendment is the holding's own record, the list of the
+  // holder's without the shares is another (backend findings item 283)
+  const proof = safeHref(endReasonKey(ev) === 'timeline.endReason.amendment' ? ev.source_url
+    : ev.until_reason === 'not_in_own_list' ? ev.until_source_url : null)
   return (
     <div className="tl-event tl-event--ended" data-testid="tl-ended">
       <div className="tl-event__dot" style={{ background: KIND_COLOR.ended }} />
@@ -451,10 +458,10 @@ function EndedRow({ ev }: { ev: TimelineEvent }) {
         {ev.origin !== 'role' && (
           <div className="tl-event__meta tl-event__reason">
             {t(endReasonKey(ev), { date })}
-            {amendment && ev.source_url && (
+            {proof && (
               <>
                 {' '}
-                <a href={ev.source_url} target="_blank" rel="noreferrer">
+                <a href={proof} target="_blank" rel="noreferrer">
                   {t('timeline.filing')} <FiExternalLink />
                 </a>
               </>
@@ -489,7 +496,7 @@ function DimmedRow({ ev }: { ev: TimelineEvent }) {
             <>
               {' '}
               <a href={ev.stale_source_url} target="_blank" rel="noreferrer">
-                {t('timeline.reasonSource')} <FiExternalLink />
+                {t(ev.stale_reason === 'ex21_not_listed' ? 'timeline.reasonSource' : 'timeline.filing')} <FiExternalLink />
               </a>
             </>
           )}

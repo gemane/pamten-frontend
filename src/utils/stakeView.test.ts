@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, asStated, classPart, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+import { STAKE_VIEW_KEY, asStated, classPart, classPartOnRow, currentStakeView, filedPct, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -48,6 +48,16 @@ describe('one holding, as a reading sees it', () => {
     const r = relAsRead(CONIFER, 'voting')
     expect([r.stake_percent, r.stake_basis, r.voting_power_pct]).toEqual([null, null, null])
     expect(r.other_percent).toBe(2.66)
+  })
+
+  // Backend findings item 330: Brandes' 24.3 % is of Grifols' Class B, and nobody can say of what part of the company
+  it('a percentage of one of several classes says which, in the reading that shows it', () => {
+    const brandes = (name: string | null): OwnsRelationship => ({ stake_percent: 24.3, share_class: 'Class B shares',
+      views: { ownership: { pct: 24.3, basis: 'filed', type: 'controlling', of_class: { name } }, voting: { pct: null, basis: null, type: 'controlling' } } })
+    expect(relAsRead(brandes('Class B'), 'ownership')).toMatchObject({ stake_percent: 24.3, stake_basis: 'filed', of_class: { name: 'Class B' } })
+    expect(relAsRead(brandes(null), 'ownership').of_class).toEqual({ name: null })
+    expect(relAsRead(brandes('Class B'), 'voting').of_class).toBeNull()
+    expect(relAsRead(BENNETT, 'ownership').of_class).toBeNull()
   })
 
   it('one share class: the same number in both readings', () => {
@@ -234,6 +244,95 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   })
 })
 
+// backend findings item 283: a manager's last report of 2024, and its own quarterly list of September 2026
+describe("a figure of the holder's own quarterly list", () => {
+  const LISTED: OwnsRelationship = {
+    stake_percent: 42.9, ownership_type: 'controlling', shares: 39_900_000, shares_outstanding: 93_000_000, denominator_date: '2024-02-28',
+    filed_stake_percent: 43.1, voting_power_pct: 46, voting_shares: 42_000_000, bloc_percent: 44, stake_is_upper_bound: true,
+    count_contradicts_percent: true,
+    own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_percent: 29.98765, own_list_url: 'https://www.sec.gov/a-list',
+    own_list_why: 'not_restated',
+    views: { ownership: { pct: 29.98765, basis: 'listed', type: 'controlling' }, voting: { pct: 29.98765, basis: 'ownership', type: 'controlling' } },
+  }
+
+  it.each(['ownership', 'voting'] as const)('is the number of the row, with its day and its count: %s', view => {
+    const r = relAsRead(LISTED, view)
+    expect([r.stake_percent, r.other_percent, r.ownership_type, r.listed_day]).toEqual([29.99, 29.99, 'controlling', '2026-09-30'])
+    expect([r.shares, r.shares_outstanding, r.denominator_date]).toEqual([29_500_000, null, null])
+  })
+
+  it.each(['ownership', 'voting'] as const)('leaves nothing of the old report beside it: %s', view => {
+    const r = relAsRead(LISTED, view)
+    expect([r.voting_shares, r.bloc_percent, r.filed_stake_percent, r.stake_is_upper_bound, r.count_contradicts_percent]).toEqual(Array(5).fill(null))
+    expect(isUpperBound(r)).toBe(false)
+    // the votes it stated are of its day: no "votes 46 %" beside 29.99 (and no second line in the graph)
+    expect(r.voting_power_pct).toBe(view === 'voting' ? 29.99 : null)
+  })
+
+  it.each(['ownership', 'voting'] as const)('what the report said stands behind it as it was filed: %s', view => {
+    // 42.9 is its count over a newer total of shares; where nobody divided again there is the one figure
+    expect(relAsRead(LISTED, view).reported).toEqual({ stake_percent: 43.1, stake_is_upper_bound: true, shares: 39_900_000 })
+    expect(relAsRead({ ...LISTED, filed_stake_percent: null }, view).reported?.stake_percent).toBe(42.9)
+  })
+
+  // backend findings item 493: a company with several classes, whose own table states the votes of each holder
+  it('the votes that are stated beside a report in force stay', () => {
+    const inForce: OwnsRelationship = { ...LISTED, own_list_why: null,
+      views: { ownership: { pct: 29.98765, basis: 'listed', type: 'controlling' }, voting: { pct: 46, basis: 'stated', type: 'controlling' } } }
+    const owns = relAsRead(inForce, 'ownership'), votes = relAsRead(inForce, 'voting')
+    expect([owns.stake_percent, owns.voting_power_pct, owns.listed_day]).toEqual([29.99, 46, '2026-09-30'])
+    expect([votes.stake_percent, votes.voting_power_pct, votes.other_percent]).toEqual([46, 46, 29.99])
+    // … and where each share has one vote, they are the list's as well
+    expect(relAsRead({ ...LISTED, own_list_why: null }, 'ownership').voting_power_pct).toBeNull()
+  })
+
+  // SoftBank's joint filing on ESS Tech: a filing group's line has the percentage and the count of its statement in fields of their own
+  it.each(['ownership', 'voting'] as const)('the line of a joint filing names what that one reported, in the %s reading', view => {
+    const group: OwnsRelationship = { stake_percent: null, shares: null, bloc_percent: 20.2, voting_shares: 2_396_980, ownership_type: 'controlling',
+      own_list_day: '2026-09-30', own_list_shares: 2_396_980, own_list_percent: 7.2702, own_list_why: null,
+      views: { ownership: { pct: 7.2702, basis: 'listed', type: 'minority' }, voting: { pct: 7.2702, basis: 'ownership', type: 'minority' } } }
+    const r = relAsRead(group, view)
+    expect([r.stake_percent, r.ownership_type, r.bloc_percent]).toEqual([7.27, 'minority', null])
+    expect(r.reported).toMatchObject({ stake_percent: 20.2, shares: 2_396_980 })
+    expect(relAsRead({ ...group, filed_stake_percent: 21.1, shares: 2_300_000 }, view).reported).toMatchObject({ stake_percent: 21.1, shares: 2_300_000 })
+  })
+
+  it('a list that only bears the report out changes nothing', () => {
+    const stands = { ...LISTED, own_list_shares: null, own_list_percent: null,
+                     views: { ownership: { pct: 42.9, basis: 'filed', type: 'controlling' }, voting: { pct: 46, basis: 'stated', type: 'controlling' } } } as OwnsRelationship
+    const r = relAsRead(stands, 'ownership')
+    expect([r.stake_percent, r.shares, r.voting_power_pct, r.listed_day, r.reported]).toEqual([42.9, 39_900_000, 46, undefined, undefined])
+  })
+})
+
+// backend findings items 474 and 375: Capital World at Zillow, whose list of September 2026 names both classes
+describe('shares of more than one class', () => {
+  const CLASSES = [{ name: 'Class A', pct: 13, shares: 5_379_613 },
+                   { name: 'Class C', pct: 7.2252, shares: 12_853_905, day: '2026-09-30', url: 'https://www.sec.gov/a-list' }]
+  const ZILLOW: OwnsRelationship = {
+    stake_percent: 13, ownership_type: 'minority', share_class: 'Class A Common Stock', company_percent: 8.0851,
+    views: { ownership: { pct: 8.0851, basis: 'company', type: 'minority', classes: CLASSES }, voting: { pct: null, basis: null, type: 'minority' } },
+  }
+
+  it('the row has what the holder has of each, in the reading of what it owns', () => {
+    expect(relAsRead(ZILLOW, 'ownership').classes).toEqual(CLASSES)
+    expect(relAsRead(ZILLOW, 'voting').classes).toBeNull()
+  })
+
+  it('"at least" goes with the number it is of', () => {
+    const least = { ...ZILLOW, views: { ...ZILLOW.views!, ownership: { pct: 2.3854, basis: 'company', type: 'minority' as const, partial: true } } }
+    expect([relAsRead(least, 'ownership').stake_percent, relAsRead(least, 'ownership').partial]).toEqual([2.39, true])
+    expect([relAsRead(least, 'voting').partial, relAsRead(ZILLOW, 'ownership').partial]).toEqual([null, null])
+    // … and beside the votes, which name what is owned
+    expect([relAsRead(least, 'voting').other_percent, relAsRead(least, 'voting').other_partial]).toEqual([2.39, true])
+    expect([relAsRead(least, 'ownership').other_partial, relAsRead(ZILLOW, 'voting').other_partial]).toEqual([null, null])
+  })
+
+  it('is printed with its sign', () => {
+    expect([percentText(2.39, false, true), percentText(5, true, true), percentText(5, false, false), percentText(5)]).toEqual(['≥ 2.39%', '< 5%', '5%', '5%'])
+  })
+})
+
 // findings item 291: "Less than 5%" on a closing 13G/A
 describe('a percentage the filing states as a ceiling', () => {
   const UBS: OwnsRelationship = { stake_percent: 5, ownership_type: 'minority', stake_is_upper_bound: true }
@@ -269,6 +368,16 @@ describe('what a statement says beside a recalculated percentage (backend findin
   it('is another number where the shares there are now make another one', () => {
     expect(asStated(held(5.2157, 5.9))).toEqual({ pct: 5.9, another: true })
     expect(asStated(held(null, 35.9, { bloc_percent: 27.5838 }))).toEqual({ pct: 35.9, another: true })
+  })
+
+  it('is what a sentence about the filing names, whatever the row shows', () => {
+    expect(filedPct(held(5.2157, 5.9))).toBe(5.9)
+    expect(filedPct(held(9.99, null))).toBe(9.99)                                                        // nothing was divided again
+    expect(filedPct(held(3.72, null, { stake_view: 'ownership', filed_percent: 84.7 }))).toBe(84.7)      // the row: of the whole company
+    expect(filedPct(held(35.9, null, { stake_view: 'ownership', filed_percent: null, bloc_percent: 35.9 }))).toBe(35.9)
+    expect(filedPct(held(27.58, 35.9, { stake_view: 'ownership', filed_percent: null, bloc_percent: 27.5838 }))).toBe(35.9)
+    expect(filedPct(held(null, null))).toBeNull()
+    expect(filedPct(null)).toBeNull()
   })
 
   it('is the same to the decimals the statement has', () => {
@@ -311,6 +420,14 @@ describe('what a filing group reports of one share class (backend findings item 
     expect(classPart(group(views(9, 'stated'), { bloc_percent: null }))).toBeNull()
     expect(classPart(group(views(9, 'stated'), { views: undefined }))).toBeNull()
     expect(classPart(null)).toBeNull()
+  })
+
+  it('… and the row does not say it twice: the group’s own figure is of that class, or of the company', () => {
+    const rel = { ...group(views(93.7, 'stated')), stake_percent: 54 }
+    expect(classPartOnRow({ ...rel, stake_view: 'ownership' })).toBeNull()
+    expect(classPartOnRow({ ...rel, stake_view: 'ownership', stake_percent: null })).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPartOnRow({ ...rel, stake_view: 'voting' })).toEqual({ pct: 54, cls: 'Class A' })
+    expect(classPartOnRow(null)).toBeNull()
   })
 
   it('stays the group’s voting power in the ownership reading of a one-class company', () => {

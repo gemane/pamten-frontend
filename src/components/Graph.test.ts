@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import type { TFunction } from 'i18next'
-import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip } from './Graph'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, countEarlierReports, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip, statedStakes } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
-import type { Entity, GraphElement, NodeData, Person } from '../types'
+import type { EdgeData, Entity, GraphElement, NodeData, Person } from '../types'
 import { token } from '../styles/tokens'
 import { ENTITY_COLORS } from '../utils/entityColors'
 import { legendItems } from '../utils/exportPng'
@@ -548,7 +548,7 @@ describe('classifyElements — a count-only insider holding', () => {
     owns('officer', 'co', { shares: 321_763, filingType: 'Form 4', shareClass: 'Common Stock' }),
     owns('founder', 'co', { shares: 12_000_000, filingType: 'Form 4', shareClass: 'Common Stock' }),
     // the same officer's count in a company nobody states a total for: unknown, kept
-    owns('officer', 'other', { shares: 500, filingType: 'Form 4', shareClass: 'Common Stock' }),
+    owns('co', 'other', {}), owns('officer', 'other', { shares: 500, filingType: 'Form 4', shareClass: 'Common Stock' }),
   ]
 
   it('hides the tiny one and keeps the large one and the one nobody can judge', () => {
@@ -569,6 +569,108 @@ describe('classifyElements — a count-only insider holding', () => {
     }
     expect(shown('2099-01-01')).not.toContain('officer__owns__co')
     expect(shown('2020-01-01')).toContain('officer__owns__co')       // nobody states a total: kept
+  })
+})
+
+describe('classifyElements — what hangs on a hidden holding goes with it', () => {
+  const n = (id: string, raw: Record<string, unknown> = {}) =>
+    ({ data: { id, label: id, nodeType: 'entity', raw } }) as unknown as GraphElement
+  const line = (source: string, target: string, edgeType: string, extra: Record<string, unknown> = {}) =>
+    ({ data: { id: `${source}__${edgeType}__${target}`, source, target, label: '', edgeType, stakePct: null, ...extra } }) as unknown as GraphElement
+  const owns = (source: string, target: string, stakePct: number | null, extra = {}) => line(source, target, 'owns', { stakePct, ...extra })
+  const gte5 = STAKE_FILTERS.find(f => f.id === 'gte5')!
+  const shown = (els: GraphElement[], centre: string | null, asOf: string | null = null, filter = gte5) =>
+    classifyElements(els, filter, centre, asOf).visible.map(el => el.data.id)
+
+  it('a company below the hidden one is not left behind without a line to the centre', () => {
+    // Peninsula Capital's 4.6 % of DaVita, and DaVita's 735 companies, under all levels
+    const els = [n('holder'), n('davita'), n('clinic'), n('lab'),
+                 owns('holder', 'davita', 4.6), owns('davita', 'clinic', null), owns('clinic', 'lab', 100)]
+    expect(shown(els, 'holder')).toEqual(['holder'])
+    expect(shown(els, 'holder', null, ANY_STAKE)).toHaveLength(els.length)
+  })
+
+  it('what another line still connects stays', () => {
+    const els = [n('c'), n('small'), n('big'), n('shared'),
+                 owns('c', 'small', 4.6), owns('c', 'big', 60), owns('big', 'shared', 10), owns('small', 'shared', 90)]
+    expect(shown(els, 'c')).toEqual(['c', 'small', 'big', 'shared', 'c__owns__big', 'big__owns__shared', 'small__owns__shared'])
+  })
+
+  it('without a centre on the canvas every end of a visible line stays', () => {
+    const els = [n('a'), n('b'), n('x'), n('y'), owns('a', 'b', 50), owns('x', 'y', 50), n('alone')]
+    for (const centre of [null, 'elsewhere']) {
+      expect(shown(els, centre)).toEqual(['a', 'b', 'x', 'y', 'a__owns__b', 'x__owns__y'])
+    }
+  })
+
+  it('a voting group goes with its holding, unless it is the centre', () => {
+    // Carl C. Icahn's four joint filings of less than 5 % led nowhere under "≥25%"
+    const els = [n('person'), n('partner'), n('group'), n('company'), owns('group', 'company', 3.4),
+                 line('person', 'group', 'member'), line('partner', 'group', 'member')]
+    expect(shown(els, 'person')).toEqual(['person'])
+    expect(shown(els, 'company')).toEqual(['company'])
+    expect(shown(els, 'group')).toEqual(['person', 'partner', 'group', 'person__member__group', 'partner__member__group'])
+    expect(shown(els, 'person', null, ANY_STAKE)).toHaveLength(els.length)
+  })
+
+  it('a voting line is a holding too, and a group nobody states a holding for stays', () => {
+    const votes = [n('person'), n('group'), n('company'), line('person', 'group', 'member'),
+                   owns('group', 'company', 3.4), line('group', 'company', 'votes', { votingPowerPct: 60 })]
+    expect(shown(votes, 'person')).toContain('group')
+    expect(shown([n('person'), n('group'), line('person', 'group', 'member')], 'person')).toContain('group')
+  })
+
+  it('the day hides in the same way: what hung on a holding that began later', () => {
+    const els = [n('c'), n('bought'), n('below'),
+                 owns('c', 'bought', 100, { since: '2020-05-01' }), owns('bought', 'below', 100, { since: '2010-01-01' })]
+    expect(shown(els, 'c', '2015-12-31')).toEqual(['c'])
+    expect(shown(els, 'c', '2021-12-31')).toHaveLength(els.length)
+  })
+})
+
+describe('classifyElements — the earlier reports left out (backend findings item 283)', () => {
+  const n = (id: string, nodeType = 'entity') => ({ data: { id, label: id, nodeType, raw: {} } }) as unknown as GraphElement
+  const line = (source: string, target: string, edgeType: string, extra: Record<string, unknown> = {}) =>
+    ({ data: { id: `${source}__${edgeType}__${target}`, source, target, label: '', edgeType, stakePct: null, ...extra } }) as unknown as GraphElement
+  const EARLIER = { stale: true, staleReason: 'final_report', staleSince: '2013-02-14' }
+  const shown = (els: GraphElement[], centre: string, asOf: string | null = null, earlierReports = false) =>
+    classifyElements(els, ANY_STAKE, centre, asOf, earlierReports).visible.map(el => el.data.id)
+  const els = [n('co'), n('now'), n('before'), n('lapsed'), n('sub'),
+               line('now', 'co', 'owns', { stakePct: 19.2 }),
+               line('before', 'co', 'owns', { stakePct: 2.8, ...EARLIER }), line('before', 'co', 'votes', { stakePct: 2.8, votingPowerPct: 4, ...EARLIER }),
+               line('lapsed', 'co', 'owns', { stale: true, staleReason: 'lei_lapsed' }), line('co', 'sub', 'owns')]
+
+  it('takes out the holder with its lines, and nothing that is dimmed for another reason', () => {
+    expect(shown(els, 'co')).toEqual(['co', 'now', 'lapsed', 'sub', 'now__owns__co', 'lapsed__owns__co', 'co__owns__sub'])
+    expect(shown(els, 'co', null, true)).toHaveLength(els.length)
+    expect(classifyElements(els, ANY_STAKE, 'co').visible).toHaveLength(els.length)      // shown unless switched off
+  })
+
+  it('a company whose every holder is one stands alone', () => {
+    expect(shown([n('co'), n('before'), line('before', 'co', 'owns', EARLIER)], 'co')).toEqual(['co'])
+  })
+
+  it('takes what hangs on it along: a voting group\'s parties, the companies below', () => {
+    const group = [n('person', 'person'), n('group'), n('co'), n('below'), line('person', 'group', 'member'),
+                   line('group', 'co', 'owns', { stakePct: 3.4, ...EARLIER }), line('co', 'below', 'owns')]
+    expect(shown(group, 'person')).toEqual(['person'])
+  })
+
+  it('a holder who also runs the company stays, by that line', () => {
+    const both = [n('person', 'person'), n('co'), line('person', 'co', 'owns', EARLIER), line('person', 'co', 'role')]
+    expect(shown(both, 'person')).toEqual(['person', 'co', 'person__role__co'])
+  })
+
+  it('in the view of a past year only those that had run out by then', () => {
+    expect(shown(els, 'co', '2012-12-31')).toContain('before__owns__co')
+    expect(shown(els, 'co', '2013-12-31')).not.toContain('before__owns__co')
+  })
+
+  it('their number is that of the holdings, drawn or not, which the other filter and the day leave', () => {
+    const count = (filter = ANY_STAKE, asOf: string | null = null) => countEarlierReports(els, filter, 'co', asOf)
+    expect(count()).toBe(1)                                                       // its line of votes is no second one
+    expect(count(STAKE_FILTERS.find(f => f.id === 'gte5')!)).toBe(0)
+    expect([count(ANY_STAKE, '2012-12-31'), count(ANY_STAKE, '2013-12-31')]).toEqual([0, 1])
   })
 })
 
@@ -827,6 +929,17 @@ describe('a holding no source confirms any more is dimmed in the graph too', () 
   })
 })
 
+describe('statedStakes — what the minimum stake can judge', () => {
+  it('counts the holdings, not the lines of votes, of parties or of roles', () => {
+    const line = (edgeType: string, stakePct: number | null, id: string) =>
+      ({ data: { id, source: 'a', target: 'b', label: '', edgeType, stakePct } }) as unknown as GraphElement
+    const els = [node('a', 'A'), node('b', 'B'), line('owns', 4.5, '1'), line('votes', 4.5, '2'),
+                 line('owns', null, '3'), line('member', null, '4'), line('role', null, '5')]
+    expect(statedStakes(els)).toEqual({ stated: 1, total: 2 })
+    expect(statedStakes([])).toEqual({ stated: 0, total: 0 })
+  })
+})
+
 describe('the lines beside the pointer', () => {
   const t = ((key: string) => key) as unknown as TFunction
   const company = (raw: Partial<Entity>): NodeData =>
@@ -852,5 +965,22 @@ describe('the lines beside the pointer', () => {
       .toEqual(['Samsung', 'サンプル株式会社', 'Company'])
     const person: NodeData = { id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', description: 'an executive' } as Person }
     expect(nodeTooltip(person, t, 'en', true)).toEqual(['Jane Roe', 'an executive'])
+  })
+
+  it('says over a line which class its percentage is of (backend findings item 330)', () => {
+    const said = ((key: string, o?: object) => o ? `${key} ${JSON.stringify(o)}` : key) as unknown as TFunction
+    const line = (d: Partial<EdgeData>) =>
+      edgeTooltip({ id: 'l', source: 'a', target: 'b', label: '24.3%', edgeType: 'owns', stakePct: 24.3, ...d } as EdgeData, said)
+    expect(line({ ownershipType: 'controlling', votingPowerPct: 3 }))
+      .toEqual(['tooltip.type: controlling', 'tooltip.stake: 24.3%', 'tooltip.votingPower: 3%'])
+    expect(line({ ofClass: { name: 'Class B' } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"Class B"}'])
+    expect(line({ ofClass: { name: null } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"panel.oneClass"}'])
+    // … that it is the least the holder has (item 474)
+    expect(line({ partial: true, votingPowerPct: 3 })).toEqual(['tooltip.stake: ownershipType.atLeast {"pct":24.3}', 'tooltip.votingPower: 3%'])
+    // … and whom a joint report states it for (item 385)
+    expect(line({ others: 23 })).toEqual(['tooltip.stake: 24.3% (panel.withOthers {"count":23})'])
+    expect(line({ others: null })).toEqual(['tooltip.stake: 24.3%'])
+    expect(line({ edgeType: 'role', label: 'CEO', stakePct: null })).toEqual(['tooltip.role: CEO'])
+    expect(line({ stakePct: null })).toEqual([])
   })
 })

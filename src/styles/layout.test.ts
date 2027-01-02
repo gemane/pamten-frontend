@@ -312,6 +312,23 @@ describe('the search pop-up opens over the graph icons', () => {
   })
 })
 
+describe('the open filters lie over the panel below a phone\'s graph', () => {
+  // The Filters panel hangs out of the canvas over the company's panel. Under a finger
+  // that panel's tabs and links are positioned, for their touch area, and come later in
+  // the page: with the canvas on the page's own layer they were drawn through the filters,
+  // and took the taps there.
+  const layer = (selector: string) => Number(token(/z-index:\s*var\(--(z-[\w-]+)\)/.exec(ruleFor(selector))?.[1] ?? ''))
+
+  it('the phone\'s canvas has a layer above the panel, below the top bar with its pop-up', () => {
+    expect(layer('.mobile-canvas')).toBeGreaterThan(0)
+    expect(layer('.mobile-canvas')).toBeLessThan(Number(token('z-phone-topbar')))
+  })
+
+  it('the panel has none, so that its rows\' menus still open over everything', () => {
+    expect(ruleFor('.mobile-panel')).not.toMatch(/z-index|isolation|transform|position/)
+  })
+})
+
 describe("a menu fact's value never shrinks to a sliver beside a long label", () => {
   // Vanguard → Becton Dickinson: beside "Tochtergesellschaften (alle Ebenen)"
   // the value "≥ 907" stood one character a line. It wraps under the label.

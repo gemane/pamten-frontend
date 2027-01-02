@@ -1,4 +1,5 @@
 import { countryName } from './isoCountries'
+import { displayAddress, type DisplayAddress } from './displayAddress'
 import { token } from '../styles/tokens'
 import type { Entity, NodeData } from '../types'
 
@@ -73,10 +74,10 @@ export function basisCoords(
  * Registered would caption a Cayman pin with a London address — the two are
  * different places, which is the entire reason the switch exists.
  */
-export function basisAddress(entity: Entity | undefined | null, basis: MapBasis): string | null {
+export function basisAddress(entity: Entity | undefined | null, basis: MapBasis): DisplayAddress | null {
   // `address` is GLEIF's human-readable legal address — the registered office.
-  const value = basis === 'hq' ? entity?.hq_address : entity?.address
-  return value?.trim() ? value.trim() : null
+  return basis === 'hq' ? displayAddress(entity?.hq_address, entity?.hq_address_latin)
+                        : displayAddress(entity?.address, entity?.address_latin)
 }
 
 /**

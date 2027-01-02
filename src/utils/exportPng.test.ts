@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { token } from '../styles/tokens'
 import { BRAND_COLOR, BRAND_FONT, BRAND_GAP, BRAND_MARK, BRAND_NAME, BRAND_SUBTITLE, BRAND_SUB_FONT, DATE_FONT,
   EXPORT_BG, EXPORT_BORDER, EXPORT_MUTED, EXPORT_SCALE, EXPORT_TEXT, FOOTER_FONT, FOOTER_MIN_FONT, LEGEND_FONT,
-  TITLE_FONT, TITLE_MIN_FONT, drawExport, exportLayout, legendItems, type ExportContext, type ExportText, type LegendItem } from './exportPng'
+  TITLE_FONT, TITLE_MIN_FONT, drawExport, exportLayout, legendItems, wordsNeed, type ExportContext, type ExportText, type LegendItem } from './exportPng'
 import { ENTITY_COLORS } from './entityColors'
 import type { GraphElement } from '../types'
 
@@ -167,13 +167,14 @@ describe('drawExport — the footer', () => {
     expect(link).toMatchObject({ args: [text.link, l.footer.right, l.footer.y2], align: 'right', fillStyle: EXPORT_MUTED.light })
   })
 
-  it('shrinks a long link to half the width at most, not below the minimum', () => {
+  it('shrinks a long link to the room the whole legend leaves, not below the minimum', () => {
     const { ctx, calls } = recorder()
-    drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, { ...text, link: 'https://owlgraph.example/#graph/e/' + 'x'.repeat(26) })
+    drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, { ...text, link: 'https://owlgraph.example/#graph/e/' + 'x'.repeat(60) })
     const link = texts(calls).find(c => c.args[0] !== text.link && String(c.args[0]).startsWith('https'))!
     expect(fontSize(link)).toBeLessThan(l.footer.font)
-    expect(fontSize(link)).toBeGreaterThanOrEqual(l.footer.minFont)
-    expect((34 + 26) * 0.6 * fontSize(link)).toBeLessThanOrEqual((l.footer.right - l.footer.x) / 2)
+    expect(fontSize(link)).toBeGreaterThan(l.footer.minFont)
+    expect((34 + 60) * 0.6 * fontSize(link)).toBeLessThanOrEqual(l.footer.right - l.footer.x - wordsNeed(ctx, text).legend)
+    expect(texts(calls).filter(c => legend.some(i => i.label === c.args[0]))).toHaveLength(legend.length)
 
     const { ctx: ctx2, calls: calls2 } = recorder()
     drawExport(ctx2, l, { graph: GRAPH, logo: LOGO }, { ...text, link: 'https://owlgraph.example/#graph/e/' + 'x'.repeat(400) })
@@ -210,9 +211,55 @@ describe('drawExport — the footer', () => {
     expect(rows).toEqual(new Set([narrow.footer.y1, narrow.footer.y2]))
     expect(labels.length).toBeLessThan(12)
     expect(labels.length).toBeGreaterThan(2)
-    // nothing runs under the right block
-    const rightLeft = narrow.footer.right - text.link.length * 0.6 * narrow.footer.font
+    // nothing runs under the right block, the link at its smallest
+    const rightLeft = narrow.footer.right - text.link.length * 0.6 * narrow.footer.minFont
     for (const c of labels) expect((c.args[1] as number) + String(c.args[0]).length * 0.6 * narrow.footer.legendFont).toBeLessThan(rightLeft)
+  })
+})
+
+describe('a picture is as wide as its words need', () => {
+  // GSK with its one holder: the link was written over the legend, and "no longer confirmed" left out
+  const long: ExportText = { ...text, title: 'Example Corporation International', date: 'Stand 2019 · 2. Januar 2027',
+    filters: 'Töchter: Direkt · Mindestanteil: ≥1% · Frühere Meldungen: Ausgeblendet', link: 'https://owlgraph.example/#graph/e/lei%3A5493000HZTVUYLO1D793',
+    legend: [...legend, { kind: 'line', label: 'Faded: no longer confirmed by any source', color: '#111111', opacity: 0.35 }] }
+  const draw = (graph: { w: number; h: number }, words: ExportText) => {
+    const { ctx, calls } = recorder()
+    const l = exportLayout(graph, EXPORT_SCALE, wordsNeed(ctx, words).all)
+    drawExport(ctx, l, { graph: GRAPH, logo: LOGO }, words)
+    // every text with the room it takes, left to right in its row
+    const rows = new Map<number, [number, number, string][]>()
+    for (const c of texts(calls)) {
+      const [s, x, y] = c.args as [string, number, number], w = s.length * 0.6 * fontSize(c)
+      rows.set(y, [...(rows.get(y) ?? []), c.align === 'right' ? [x - w, x, s] : [x, x + w, s]])
+    }
+    return { l, calls, rows: [...rows.values()].map(r => r.sort((a, b) => a[0] - b[0])) }
+  }
+
+  it.each([['one box', { w: 320, h: 200 }], ['two', { w: 640, h: 380 }], ['a wide graph', graph]])(
+    'no word over another, and the whole legend: %s', (_, size) => {
+      const { l, rows, calls } = draw(size, long)
+      for (const row of rows) {
+        expect(row[0][0]).toBeGreaterThanOrEqual(EXPORT_BORDER * EXPORT_SCALE)
+        expect(row[row.length - 1][1]).toBeLessThanOrEqual(l.width - EXPORT_BORDER * EXPORT_SCALE + 0.01)
+        row.slice(1).forEach((t, i) => expect(t[0], `${row[i][2]} | ${t[2]}`).toBeGreaterThan(row[i][1]))
+      }
+      const drawn = texts(calls).map(c => c.args[0])
+      for (const item of long.legend) expect(drawn).toContain(item.label)
+    })
+
+  it('puts a narrow graph in the middle and leaves a wide one alone', () => {
+    const { ctx } = recorder(), least = wordsNeed(ctx, long).all
+    const narrow = exportLayout({ w: 320, h: 200 }, EXPORT_SCALE, least)
+    expect(narrow.width - 2 * EXPORT_BORDER * EXPORT_SCALE).toBe(Math.floor(least) + 1)
+    expect(narrow.graph.w).toBe(320)
+    expect(Math.abs(narrow.graph.x + 160 - narrow.width / 2)).toBeLessThanOrEqual(1)
+    expect(exportLayout(graph, EXPORT_SCALE, least)).toEqual(exportLayout(graph))
+  })
+
+  it('a long name needs its room beside the brand', () => {
+    const { ctx } = recorder(), need = (title: string) => wordsNeed(ctx, { ...text, title }).all
+    expect(need('A'.repeat(120))).toBeGreaterThan(need('A'.repeat(100)))
+    expect(need('A')).toBe(need('B'))
   })
 })
 

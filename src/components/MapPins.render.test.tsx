@@ -215,6 +215,12 @@ describe('opening the selected company\'s pin on request', () => {
     expect(pinDetail(london)).toMatchObject({ label: london.label, lat: 51.5074, lng: -0.0757, precise: true })
   })
 
+  it('tells the street map both addresses, each with its version in Latin letters (backend findings item 494)', () => {
+    const both = { hqAddress: '海珠区鼎新路128号, CN', hqAddressLatin: 'No.128 Dingxin Road, CN',
+                   legalAddress: 'Harbour Place, 乔治敦, KY', legalAddressLatin: 'Harbour Place, George Town, KY' }
+    expect(pinDetail({ ...london, ...both })).toMatchObject(both)
+  })
+
   it('opens nothing by itself, and the street map on a request', async () => {
     const { rerender } = render(view(0, [sub, london]))
     expect(screen.queryByTestId('street-map')).toBeNull()

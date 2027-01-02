@@ -1,3 +1,4 @@
+import { othersInReport } from './coFilers'
 import { entityLabel } from './displayName'
 import type { GraphElement, FullProfile, PersonProfile, Entity, Person, GroupParty, OwnsRelationship, EntityType, SubsidiaryTree, VotingGroupEntry } from '../types'
 import { endedBy, evidenceDate, startedAfter, type Tenure } from './asOf'
@@ -159,15 +160,19 @@ function ownershipElements(
     els.push({ data: {
       id:             ownsId,
       source, target,
-      // "< 5%" where the filing states only a ceiling (findings item 291);
-      // "10% ?" where its share count contradicts the percentage (item 289)
+      // "< 5%" where the filing states only a ceiling (findings item 291), "≥ 2.39%"
+      // where the holder has at least that (item 474); "10% ?" where its share
+      // count contradicts the percentage (item 289)
       label:          stake != null
-        ? percentText(stake, isUpperBound(rel)) + (rel?.count_contradicts_percent ? ' ?' : '')
+        ? percentText(stake, isUpperBound(rel), rel?.partial) + (rel?.count_contradicts_percent ? ' ?' : '')
         : '',
       edgeType:       'owns',
       edgeDir:        dir,
       ownershipType:  rel?.ownership_type || '',
       stakePct:       stake ?? null,
+      ofClass:        rel?.of_class ?? null,
+      partial:        rel?.partial ?? null,
+      others:         othersInReport(rel),
       // Carried so the filter can compute an effective % for a below-floor
       // null stake (see effectiveStakePct); not displayed.
       shares:            rel?.shares ?? null,
@@ -181,6 +186,7 @@ function ownershipElements(
       // owned; in the ownership reading the voting line below carries the vote.
       stakeView:      rel?.stake_view ?? null,
       otherPct:       rel?.other_percent ?? null,
+      otherPartial:   rel?.other_partial ?? null,
       directOrIndirect: rel?.direct_or_indirect ?? '',
       // What hangs below the company reached: the line's label adds it.
       descendants:      rel?.descendants ?? null,
@@ -204,6 +210,9 @@ function ownershipElements(
         edgeDir:        dir,
         votingPowerPct: vote,
         stakePct:       stake ?? null,
+        ofClass:        rel?.of_class ?? null,
+        partial:        rel?.partial ?? null,
+        others:         othersInReport(rel),
         ...tenureData(rel),
       } })
     }
@@ -216,7 +225,8 @@ function ownershipElements(
 function tenureData(rel: Tenure | null | undefined) {
   return { since: rel?.since ?? null, sinceBasis: rel?.since_basis ?? null,
            until: rel?.until ?? null, sourceDate: rel?.source_date ?? null,
-           stale: rel?.stale ?? null, staleSince: rel?.stale_since ?? null }
+           stale: rel?.stale ?? null, staleSince: rel?.stale_since ?? null,
+           staleReason: rel?.stale_reason ?? null }
 }
 
 export function buildElements(profile: FullProfile, loadedIds: Set<string>): GraphElement[] {
@@ -336,10 +346,14 @@ function roleElements(
 // an entity node + owns edge for every entity they OWN, and a dashed role edge
 // to every company they currently lead. Passing a shared loadedIds set lets the
 // person be expanded incrementally into an existing graph.
+// The profile has the ended holdings too, for the Timeline: not drawn, as the
+// panel does not list them (Warren Buffett stood at 38.4 % of Berkshire after
+// the shares had passed to the estate).
 export function buildPersonProfileElements(profile: PersonProfile, loadedIds: Set<string> = new Set(),
                                            asOf: string | null = null): GraphElement[] {
+  const holdings = (profile.holdings ?? []).filter(h => !endedBy(h.relationship, asOf) && !startedAfter(h.relationship, asOf))
   return [
-    ...buildPersonElements({ person: profile.person }, profile.holdings, loadedIds),
+    ...buildPersonElements({ person: profile.person }, holdings, loadedIds),
     ...roleElements(profile.person, profile.positions, loadedIds, asOf),
     // A person can be a party to a filing group — three of AB InBev's nine are
     // — and this is the fifth builder that had to be told so. The helper is

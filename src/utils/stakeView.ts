@@ -46,10 +46,30 @@ export function setStakeView(view: StakeView): void {
 /** A derived percentage carries four decimals from the division; two say
  *  everything a row or a line can use. A filed number stays as filed. An
  *  estimate is one in the voting reading as well, where its basis is only
- *  that it is what the holder owns. */
-function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null): number | null {
+ *  that it is what the holder owns, and so is a list's figure (`listed`). */
+function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null, listed = false): number | null {
   if (r?.pct == null) return null
-  return (r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
+  return (listed || r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
+}
+
+/** Does the holder's own quarterly list give the figure, being a later word than its
+ *  report (backend findings items 283 and 493)? */
+const isListed = (rel: OwnsRelationship) => rel.views?.ownership.basis === 'listed'
+
+/** … then the row's count is the list's as well, and the report's numbers stand
+ *  behind it: its count, its total and the ceiling it stated say nothing of today.
+ *  Its percentage is the one it stated, not that count divided by today's shares; a
+ *  filing group's line has its figures in fields of their own. `votes`: those that do
+ *  say something. */
+function asListed(rel: OwnsRelationship, votes: number | null): Partial<OwnsRelationship> {
+  return {
+    listed_day: rel.own_list_day ?? null,
+    shares: rel.own_list_shares ?? null, shares_outstanding: null, denominator_date: null,
+    voting_power_pct: votes, voting_shares: null, bloc_percent: null, filed_stake_percent: null,
+    stake_is_upper_bound: null, count_contradicts_percent: null,
+    reported: { stake_percent: rel.filed_stake_percent ?? rel.stake_percent ?? rel.bloc_percent, stake_is_upper_bound: rel.stake_is_upper_bound,
+                shares: rel.shares ?? rel.voting_shares },
+  }
 }
 
 /**
@@ -71,7 +91,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
              other_percent: rel.stake_percent ?? null, other_basis: rel.stake_percent != null ? 'filed' : null }
   }
   const other = rel.views?.[view === 'ownership' ? 'voting' : 'ownership']
-  const pct = shown(v)
+  const listed = isListed(rel)
+  const pct = shown(v, listed)
   return {
     ...rel, ...filed,
     stake_percent: pct,
@@ -82,7 +103,11 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     // voting reading too where that is the one shown as the votes
     held: v.held ?? null,
     merger: v.merger ?? null,
-    other_percent: shown(other),
+    of_class: v.of_class ?? null,
+    partial: v.partial ?? null,
+    classes: v.classes ?? null,
+    other_percent: shown(other, listed),
+    other_partial: other?.partial ?? null,
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
     // "votes more than it owns" beside it (the ⚡ marker, a second line). In the
@@ -90,6 +115,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     // shares is its votes, and the server says so (basis "bloc").
     voting_power_pct: view === 'voting' ? pct
       : rel.voting_power_pct ?? (other?.basis === 'bloc' ? other.pct : rel.voting_power_pct),
+    // … the votes the company's own table states, beside a report in force
+    ...(listed ? asListed(rel, view === 'voting' ? pct : other?.basis === 'stated' ? other.pct : null) : {}),
   }
 }
 
@@ -103,6 +130,12 @@ export function classPart(rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_c
   const named = /\b(class|series)\s+([a-z]|\d{1,2})\b/i.exec(rel.share_class ?? '')
   return { pct: rel.bloc_percent, cls: named ? `${named[1][0].toUpperCase()}${named[1].slice(1).toLowerCase()} ${named[2].toUpperCase()}` : null }
 }
+
+/** … as a row says it. Not in the ownership reading where the group's own figure
+ *  is the number on the row: that is of the same class, and says so (`of_class`),
+ *  or of the whole company (backend findings item 394). */
+export const classPartOnRow = (rel?: Pick<OwnsRelationship, 'bloc_percent' | 'share_class' | 'views' | 'stake_view' | 'stake_percent'> | null) =>
+  rel?.stake_view === 'ownership' && rel.stake_percent != null ? null : classPart(rel)
 
 /** What the statement behind a recalculated percentage says itself, and whether
  *  that is another number than ours: "35.9 %" where the page shows 27.58, but
@@ -118,6 +151,11 @@ export function asStated(rel?: Pick<OwnsRelationship, 'filed_stake_percent' | 's
   const decimals = String(pct).split('.')[1]?.length ?? 0
   return { pct, another: ours == null || Number(ours.toFixed(decimals)) !== pct }
 }
+
+/** The percentage its statement puts beside a holder, whatever the row shows in
+ *  its place: one divided again, or a share of the whole company. */
+export const filedPct = (rel: Parameters<typeof asStated>[0]): number | null =>
+  asStated(rel)?.pct ?? (rel?.stake_view ? rel.filed_percent : rel?.stake_percent) ?? rel?.bloc_percent ?? rel?.stake_percent ?? null
 
 /** The votes a holding casts, whatever reading the app is in: the server's
  *  voting reading, or the stated figure of a server without readings. */
@@ -178,7 +216,8 @@ export function isUpperBound(rel?: Pick<OwnsRelationship, 'stake_is_upper_bound'
     && (rel.stake_basis == null || rel.stake_basis === 'filed' || rel.stake_basis === 'ownership')
 }
 
-/** A percentage as text, with the "<" of a ceiling: "5%" or "< 5%". */
-export function percentText(percent: number, upperBound?: boolean | null): string {
-  return upperBound ? `< ${percent}%` : `${percent}%`
+/** A percentage as text, with the "<" of a ceiling and the "≥" of what is the least a
+ *  holder has: "5%", "< 5%" or "≥ 5%". */
+export function percentText(percent: number, upperBound?: boolean | null, atLeast?: boolean | null): string {
+  return `${upperBound ? '< ' : atLeast ? '≥ ' : ''}${percent}%`
 }
