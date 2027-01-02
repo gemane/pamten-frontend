@@ -38,6 +38,7 @@ export const LEGEND_FONT = px('font-size-sm')
 const LEGEND_SWATCH = 14
 const LEGEND_LINE = 24
 const LEGEND_ITEM_GAP = 18
+const LEGEND_PAD = 6
 export const FOOTER_FONT = px('font-size-md')
 export const FOOTER_MIN_FONT = px('font-size-2xs')
 /** Where the two rows of the band sit, as fractions of the mark's height. */
@@ -79,12 +80,14 @@ interface ExportLayout {
 
 /** Where everything goes, in export pixels, for a graph image of `graph`
  *  pixels (already at EXPORT_SCALE). The band is the mark's height plus the
- *  border above and below it. */
-export function exportLayout(graph: { w: number; h: number }, scale = EXPORT_SCALE): ExportLayout {
+ *  border above and below it. A graph narrower than the words around it
+ *  (`least`, from `wordsNeed`) stands in the middle of a picture that wide. */
+export function exportLayout(graph: { w: number; h: number }, scale = EXPORT_SCALE, least = 0): ExportLayout {
   const border = EXPORT_BORDER * scale
   const mark = BRAND_MARK * scale
   const band = border + mark + border
-  const width = graph.w + 2 * border
+  const inner = Math.max(graph.w, Math.floor(least) + (least ? 1 : 0))   // whole pixels, never a hair too few
+  const width = inner + 2 * border
   const textX = border + mark + BRAND_GAP * scale
   const footerTop = band + graph.h + border
   return {
@@ -95,7 +98,7 @@ export function exportLayout(graph: { w: number; h: number }, scale = EXPORT_SCA
     subtitle: { x: textX, y: border + mark * ROW_2, font: BRAND_SUB_FONT * scale },
     title: { x: width - border, y: border + mark * ROW_1, font: TITLE_FONT * scale, minFont: TITLE_MIN_FONT * scale },
     date: { x: width - border, y: border + mark * ROW_2, font: DATE_FONT * scale },
-    graph: { x: border, y: band, w: graph.w, h: graph.h },
+    graph: { x: border + Math.round((inner - graph.w) / 2), y: band, w: graph.w, h: graph.h },
     footer: { x: border, right: width - border, y1: footerTop + mark * ROW_1, y2: footerTop + mark * ROW_2,
               font: FOOTER_FONT * scale, minFont: FOOTER_MIN_FONT * scale, legendFont: LEGEND_FONT * scale },
   }
@@ -148,12 +151,36 @@ export interface ExportText {
   theme: 'dark' | 'light'
 }
 
+const face = (text: ExportText, weight: number, size: number) => `${weight} ${size}px ${text.fontFamily}`
+
+/** How wide a legend entry is, in the font that is set: its sample, a gap, its words. */
+const entryWidth = (ctx: ExportContext, item: LegendItem, scale: number): number =>
+  ((item.kind === 'node' ? LEGEND_SWATCH : LEGEND_LINE) + LEGEND_PAD) * scale + ctx.measureText(item.label).width
+
+/** The room the words take inside the frame, in export pixels: `legend` is the
+ *  narrowest block that holds every entry in its two rows, `all` what the header
+ *  and the footer need side by side with the texts that shrink at their smallest.
+ *  The graph of a company and its one holder is narrower than that: the link was
+ *  written over the legend, and the entries beyond two were left out. */
+export function wordsNeed(ctx: ExportContext, text: ExportText, scale = EXPORT_SCALE): { legend: number; all: number } {
+  const width = (s: string, weight: number, size: number) => { ctx.font = face(text, weight, size * scale); return ctx.measureText(s).width }
+  const gap = 2 * BRAND_GAP * scale
+  const header = (BRAND_MARK + BRAND_GAP) * scale + Math.max(width(BRAND_NAME, BOLD, BRAND_FONT), width(BRAND_SUBTITLE, MEDIUM, BRAND_SUB_FONT))
+    + gap + Math.max(width(text.title, BOLD, TITLE_MIN_FONT), width(text.date, MEDIUM, DATE_FONT))
+  ctx.font = face(text, MEDIUM, LEGEND_FONT * scale)
+  const entries = text.legend.map(item => entryWidth(ctx, item, scale))
+  const row = (some: number[]) => some.reduce((sum, w) => sum + w + LEGEND_ITEM_GAP * scale, -LEGEND_ITEM_GAP * scale)
+  const legend = entries.length ? Math.min(...entries.map((_, i) => Math.max(row(entries.slice(0, i + 1)), row(entries.slice(i + 1))))) : 0
+  const right = Math.max(width(text.filters, MEDIUM, FOOTER_MIN_FONT), width(text.link, REGULAR, FOOTER_MIN_FONT))
+  return { legend, all: Math.max(header, legend + (legend ? gap : 0) + right) }
+}
+
 /** Draw the frame, the header and the graph. */
 export function drawExport(
   ctx: ExportContext, layout: ExportLayout,
   images: { graph: CanvasImageSource; logo: CanvasImageSource | null }, text: ExportText,
 ): void {
-  const font = (weight: number, size: number) => `${weight} ${size}px ${text.fontFamily}`
+  const font = (weight: number, size: number) => face(text, weight, size)
   ctx.fillStyle = EXPORT_BG[text.theme]
   ctx.fillRect(0, 0, layout.width, layout.height)
 
@@ -195,24 +222,26 @@ export function drawExport(
 
   ctx.drawImage(images.graph, layout.graph.x, layout.graph.y, layout.graph.w, layout.graph.h)
 
-  // the footer, right: the filters over the link, each shrunk to half the
-  // width at most so the legend keeps the other half
+  // the footer, right: the filters over the link, each shrunk to the room the
+  // whole legend leaves
   const f = layout.footer
-  const half = (f.right - f.x) / 2
+  const scale = layout.mark.w / BRAND_MARK
+  const { legend } = wordsNeed(ctx, text, scale)
+  const beside = f.right - f.x - (legend ? legend + 2 * gap : 0)
   ctx.textAlign = 'right'
   ctx.fillStyle = EXPORT_TEXT[text.theme]
-  fit(text.filters, MEDIUM, f.font, f.minFont, half)
+  fit(text.filters, MEDIUM, f.font, f.minFont, beside)
   ctx.fillText(text.filters, f.right, f.y1)
   const filtersW = ctx.measureText(text.filters).width
   ctx.fillStyle = EXPORT_MUTED[text.theme]
-  fit(text.link, REGULAR, f.font, f.minFont, half)
+  fit(text.link, REGULAR, f.font, f.minFont, beside)
   ctx.fillText(text.link, f.right, f.y2)
   const rightW = Math.max(filtersW, ctx.measureText(text.link).width)
 
   // the footer, left: the legend flowed across the two rows, in the room the
-  // right block leaves; what does not fit two rows is left out
-  const scale = layout.mark.w / BRAND_MARK
-  const swatch = LEGEND_SWATCH * scale, line = LEGEND_LINE * scale, itemGap = LEGEND_ITEM_GAP * scale, pad = 6 * scale
+  // right block leaves; in a picture narrower than its words what does not fit
+  // two rows is left out
+  const swatch = LEGEND_SWATCH * scale, line = LEGEND_LINE * scale, itemGap = LEGEND_ITEM_GAP * scale, pad = LEGEND_PAD * scale
   const legendRight = f.right - rightW - 2 * gap
   ctx.textAlign = 'left'
   ctx.font = font(MEDIUM, f.legendFont)
@@ -220,8 +249,8 @@ export function drawExport(
   let row: number | null = f.y1
   for (const item of text.legend) {
     const sw = item.kind === 'node' ? swatch : line
-    const w = sw + pad + ctx.measureText(item.label).width
-    if (x + w > legendRight && x > f.x) { x = f.x; row = row === f.y1 ? f.y2 : null }
+    const w = entryWidth(ctx, item, scale)
+    if (x + w > legendRight + 0.5 && x > f.x) { x = f.x; row = row === f.y1 ? f.y2 : null }
     if (row === null) break
     if (item.kind === 'node') {
       ctx.fillStyle = item.fill

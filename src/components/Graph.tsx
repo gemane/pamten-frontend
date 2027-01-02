@@ -20,7 +20,7 @@ import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
 import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, endedBy, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
-import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage } from '../utils/exportPng'
+import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage, wordsNeed, type ExportText } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
 import { untilAnswered } from '../utils/untilAnswered'
 
@@ -1291,10 +1291,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       const [graph, logo] = await Promise.all([loadImage(uri), loadImage(LOGO_SRC)])
       let href = uri
       if (graph) {
-        const layout = exportLayout({ w: graph.naturalWidth, h: graph.naturalHeight })
         const canvas = document.createElement('canvas')
-        canvas.width = layout.width
-        canvas.height = layout.height
         const ctx = canvas.getContext('2d')
         if (ctx) {
           const lang = i18n.language
@@ -1305,10 +1302,14 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
           const faint = { unconfirmed: staleEdges.size > 0, undocumented: unknownEdges.size > 0, opacity: DIM_EDGE }
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
-          drawExport(ctx, layout, { graph, logo }, {
+          const text: ExportText = {
             title: centerLabel, date, legend: legendItems(visible, t, theme, faint), filters, link: window.location.href,
             fontFamily: getComputedStyle(document.body).fontFamily || 'sans-serif', theme,
-          })
+          }
+          const layout = exportLayout({ w: graph.naturalWidth, h: graph.naturalHeight }, EXPORT_SCALE, wordsNeed(ctx, text).all)
+          canvas.width = layout.width
+          canvas.height = layout.height
+          drawExport(ctx, layout, { graph, logo }, text)
           href = canvas.toDataURL('image/png')
         }
       }
