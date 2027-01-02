@@ -774,6 +774,8 @@ export interface EdgeData {
   stale?: boolean | null
   /** the day the evidence behind the mark is dated (OwnsRelationship.stale_since) */
   staleSince?: string | null
+  /** why it carries the mark: an earlier report can be left out (utils/staleReason) */
+  staleReason?: string | null
   /** companies below the target at any level (OwnsRelationship.descendants), on the line's label */
   descendants?: number | null
 }

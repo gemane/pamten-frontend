@@ -19,7 +19,7 @@ const COUNTRIES = [{ country: 'DE', count: 12 }, { country: 'GB', count: 3400 }]
 const show = (over: Partial<Parameters<typeof GraphFilters>[0]> = {}) => {
   const props = {
     hasGraph: true, stake: DEFAULT_STAKE, onStakeChange: vi.fn(), stated: 26, total: 115,
-    allLevels: false, onAllLevelsChange: vi.fn(), asOf: null, onAsOfChange: vi.fn(), centerId: 'nc',
+    allLevels: false, onAllLevelsChange: vi.fn(), earlierReports: true, onEarlierReportsChange: vi.fn(), earlierCount: 14, asOf: null, onAsOfChange: vi.fn(), centerId: 'nc',
     country: '', onCountryChange: vi.fn(), countries: COUNTRIES, ...over,
   }
   render(<GraphFilters {...props} />)
@@ -37,8 +37,8 @@ describe('the button', () => {
   })
 
   it('counts the filters that are off their default', () => {
-    show({ stake: STAKE_FILTERS[3], allLevels: true, country: 'DE', asOf: '2019-12-31' })
-    expect(screen.getByLabelText('4 filters active')).toHaveTextContent('4')
+    show({ stake: STAKE_FILTERS[3], allLevels: true, earlierReports: false, country: 'DE', asOf: '2019-12-31' })
+    expect(screen.getByLabelText('5 filters active')).toHaveTextContent('5')
   })
 
   it('names the year when the graph shows the past: a past graph must not look like the present', () => {
@@ -55,16 +55,41 @@ describe('the button', () => {
   })
 
   it('without a graph only the country counts: nothing else is in force', () => {
-    expect(activeFilterCount({ hasGraph: false, stake: STAKE_FILTERS[4], allLevels: true,
+    expect(activeFilterCount({ hasGraph: false, stake: STAKE_FILTERS[4], allLevels: true, earlierReports: false,
                                asOf: '2019-12-31', country: 'DE' })).toBe(1)
   })
 })
 
 describe('the panel', () => {
-  it('puts the subsidiaries first, then the minimum stake', async () => {
+  it('puts the subsidiaries first, then the earlier reports, then the minimum stake', async () => {
     show({ onAllLevelsChange: () => {} })
     const groups = within(await open()).getAllByRole('group').map(g => g.getAttribute('aria-label'))
-    expect(groups).toEqual(['Subsidiaries', 'Minimum stake'])
+    expect(groups).toEqual(['Subsidiaries', 'Earlier reports', 'Minimum stake'])
+  })
+
+  // backend findings item 283: the graph drew them always, and nothing took them out
+  it('shows or hides the holdings of earlier reports, and says how many there are', async () => {
+    const p = show()
+    const row = within(await open()).getByRole('group', { name: 'Earlier reports' })
+    expect(within(row).getAllByRole('button').map(b => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([['Shown', 'true'], ['Hidden', 'false']])
+    expect(row).toHaveTextContent('14 in this graph, dimmed: nothing newer confirms them.')
+    await userEvent.click(within(row).getByRole('button', { name: 'Hidden' }))
+    expect(p.onEarlierReportsChange).toHaveBeenCalledWith(false)
+    expect(screen.queryByRole('dialog')).toBeNull()               // a choice closes the panel
+  })
+
+  it('says how many are left out, and that the list still has them', async () => {
+    const p = show({ earlierReports: false, earlierCount: 1 })
+    const row = within(await open()).getByRole('group', { name: 'Earlier reports' })
+    expect(row).toHaveTextContent('1 left out of the graph. The list still has it.')
+    expect(screen.getByLabelText('1 filter active')).toBeInTheDocument()
+    await userEvent.click(within(row).getByRole('button', { name: 'Shown' }))
+    expect(p.onEarlierReportsChange).toHaveBeenCalledWith(true)
+  })
+
+  it.each([true, false])('a graph without any says so, whichever way the switch stands: %s', async earlierReports => {
+    show({ earlierReports, earlierCount: 0 })
+    expect(within(await open()).getByRole('group', { name: 'Earlier reports' })).toHaveTextContent('None in this graph.')
   })
 
   it('offers the six stake bands in order and reports the chosen one', async () => {

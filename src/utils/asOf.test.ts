@@ -112,9 +112,10 @@ describe('asOf rules', () => {
   it('edge data maps back to the API shape', () => {
     expect(tenureOfEdge({ id: 'e', source: 'a', target: 'b', label: '', edgeType: 'owns',
                           since: '2010-01-01', sinceBasis: 'first_listed', until: null,
-                          sourceDate: '2026-01-01', stale: true, staleSince: '2026-06-30' } as never))
+                          sourceDate: '2026-01-01', stale: true, staleSince: '2026-06-30',
+                          staleReason: '13f_not_confirmed' } as never))
       .toEqual({ since: '2010-01-01', since_basis: 'first_listed', until: null, source_date: '2026-01-01',
-                 stale: true, stale_since: '2026-06-30' })
+                 stale: true, stale_since: '2026-06-30', stale_reason: '13f_not_confirmed' })
   })
 
   it("the mark's own date decides the dimming, not the filing date", () => {

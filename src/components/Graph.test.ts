@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { TFunction } from 'i18next'
-import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip, statedStakes } from './Graph'
+import { DIM_EDGE, DIM_NODE, EDGE_WIDTH, MIN_LABEL_PX, applyTreeRoutes, computeArcPositions, buildStylesheet, canvasAspect, classifyElements, countEarlierReports, diffElements, readingOf, edgeTooltip, filterVisibleElements, fitRegion, fitViewport, layoutGraph, nodeTooltip, statedStakes } from './Graph'
 import { ARC_GAP_X, CROWD_GAP_X, CROWD_GAP_Y } from '../utils/arcPack'
 import { STAKE_FILTERS, ANY_STAKE } from './GraphStakeFilter'
 import type { EdgeData, Entity, GraphElement, NodeData, Person } from '../types'
@@ -625,6 +625,52 @@ describe('classifyElements — what hangs on a hidden holding goes with it', () 
                  owns('c', 'bought', 100, { since: '2020-05-01' }), owns('bought', 'below', 100, { since: '2010-01-01' })]
     expect(shown(els, 'c', '2015-12-31')).toEqual(['c'])
     expect(shown(els, 'c', '2021-12-31')).toHaveLength(els.length)
+  })
+})
+
+describe('classifyElements — the earlier reports left out (backend findings item 283)', () => {
+  const n = (id: string, nodeType = 'entity') => ({ data: { id, label: id, nodeType, raw: {} } }) as unknown as GraphElement
+  const line = (source: string, target: string, edgeType: string, extra: Record<string, unknown> = {}) =>
+    ({ data: { id: `${source}__${edgeType}__${target}`, source, target, label: '', edgeType, stakePct: null, ...extra } }) as unknown as GraphElement
+  const EARLIER = { stale: true, staleReason: 'final_report', staleSince: '2013-02-14' }
+  const shown = (els: GraphElement[], centre: string, asOf: string | null = null, earlierReports = false) =>
+    classifyElements(els, ANY_STAKE, centre, asOf, earlierReports).visible.map(el => el.data.id)
+  const els = [n('co'), n('now'), n('before'), n('lapsed'), n('sub'),
+               line('now', 'co', 'owns', { stakePct: 19.2 }),
+               line('before', 'co', 'owns', { stakePct: 2.8, ...EARLIER }), line('before', 'co', 'votes', { stakePct: 2.8, votingPowerPct: 4, ...EARLIER }),
+               line('lapsed', 'co', 'owns', { stale: true, staleReason: 'lei_lapsed' }), line('co', 'sub', 'owns')]
+
+  it('takes out the holder with its lines, and nothing that is dimmed for another reason', () => {
+    expect(shown(els, 'co')).toEqual(['co', 'now', 'lapsed', 'sub', 'now__owns__co', 'lapsed__owns__co', 'co__owns__sub'])
+    expect(shown(els, 'co', null, true)).toHaveLength(els.length)
+    expect(classifyElements(els, ANY_STAKE, 'co').visible).toHaveLength(els.length)      // shown unless switched off
+  })
+
+  it('a company whose every holder is one stands alone', () => {
+    expect(shown([n('co'), n('before'), line('before', 'co', 'owns', EARLIER)], 'co')).toEqual(['co'])
+  })
+
+  it('takes what hangs on it along: a voting group\'s parties, the companies below', () => {
+    const group = [n('person', 'person'), n('group'), n('co'), n('below'), line('person', 'group', 'member'),
+                   line('group', 'co', 'owns', { stakePct: 3.4, ...EARLIER }), line('co', 'below', 'owns')]
+    expect(shown(group, 'person')).toEqual(['person'])
+  })
+
+  it('a holder who also runs the company stays, by that line', () => {
+    const both = [n('person', 'person'), n('co'), line('person', 'co', 'owns', EARLIER), line('person', 'co', 'role')]
+    expect(shown(both, 'person')).toEqual(['person', 'co', 'person__role__co'])
+  })
+
+  it('in the view of a past year only those that had run out by then', () => {
+    expect(shown(els, 'co', '2012-12-31')).toContain('before__owns__co')
+    expect(shown(els, 'co', '2013-12-31')).not.toContain('before__owns__co')
+  })
+
+  it('their number is that of the holdings, drawn or not, which the other filter and the day leave', () => {
+    const count = (filter = ANY_STAKE, asOf: string | null = null) => countEarlierReports(els, filter, 'co', asOf)
+    expect(count()).toBe(1)                                                       // its line of votes is no second one
+    expect(count(STAKE_FILTERS.find(f => f.id === 'gte5')!)).toBe(0)
+    expect([count(ANY_STAKE, '2012-12-31'), count(ANY_STAKE, '2013-12-31')]).toEqual([0, 1])
   })
 })
 

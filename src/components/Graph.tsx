@@ -20,6 +20,7 @@ import { relabelNamesakes } from '../utils/namesakes'
 import { entityBoxLabel, personBoxLabel } from '../utils/deathMark'
 import { withLineLabels, withOtherReading } from '../utils/lineLabels'
 import { asOfYear, edgePresence, endedBy, nodeExists, tenureOfEdge, type Presence, type Lifespan } from '../utils/asOf'
+import { isEarlierReport } from '../utils/staleReason'
 import { EXPORT_SCALE, LOGO_SRC, drawExport, exportLayout, legendItems, loadImage, wordsNeed, type ExportText } from '../utils/exportPng'
 import { START_EXAMPLES, type StartExample } from '../utils/startExamples'
 import { untilAnswered } from '../utils/untilAnswered'
@@ -311,12 +312,15 @@ export function filterVisibleElements(
   return classifyElements(elements, filter, centerId, asOf).visible
 }
 
-/** The stake filter and the as-of day together: which elements are drawn,
- *  and which of those are only UNKNOWN for that day (drawn dimmed).
+/** The stake filter, the switch for earlier reports and the as-of day together:
+ *  which elements are drawn, and which of those are only UNKNOWN for that day
+ *  (drawn dimmed).
  *
- *  Rules, with `asOf` null reducing to the stake filter alone:
+ *  Rules, with `asOf` null reducing to the two filters alone:
  *  - a node founded after the day does not exist, and takes its edges with it;
  *  - an ownership edge below the stake band is hidden (role edges never are);
+ *  - an earlier report, as the panel folds it away, is hidden with
+ *    `earlierReports` off;
  *  - an edge absent on the day (started later, ended by then) is hidden;
  *  - what no visible edge connects with the centre any more is hidden with the
  *    edge that did: a holder's 4.6 % of DaVita under "≥5%", and DaVita's 735
@@ -333,6 +337,7 @@ export function classifyElements(
   filter: StakeFilter,
   centerId: string | null,
   asOf: string | null = null,
+  earlierReports = true,
 ): { visible: GraphElement[]; unknownEdges: Set<string>; unknownNodes: Set<string>;
      staleEdges: Set<string>; staleNodes: Set<string> } {
   const exists = new Map<string, boolean>()
@@ -359,6 +364,7 @@ export function classifyElements(
       const eff = stakePctAmong(factsOf(d), holdingsIn.get(d.target) ?? [])
       if (!keepsEdge(eff, filter)) return false
     }
+    if (!earlierReports && isEarlierReport(tenureOfEdge(d), asOf)) return false
     const p = edgePresence(tenureOfEdge(d), asOf)
     presence.set(d.id, p)
     return p !== 'absent'
@@ -912,6 +918,10 @@ interface GraphProps {
   /** Shared with the node-panel list so one control filters both views. */
   stakeFilter: StakeFilter
   onStakeFilterChange: (filter: StakeFilter) => void
+  /** Whether the holdings of earlier reports are drawn. The panel's list keeps
+   *  them either way, folded away (utils/staleReason `isEarlierReport`). */
+  earlierReports?: boolean
+  onEarlierReportsChange?: (shown: boolean) => void
   /** "All levels": the whole subsidiary tree below the centre is loaded, not
    *  only its first level (both are drawn as a tree). Shared with the panel,
    *  which indents its list. */
@@ -970,6 +980,18 @@ export function statedStakes(elements: GraphElement[]): { stated: number; total:
   return { stated: owns.filter(d => d.stakePct != null).length, total: owns.length }
 }
 
+/** How many holdings of earlier reports the graph has, drawn or left out: of
+ *  those the minimum stake and the day leave, as the panel counts its own. */
+export function countEarlierReports(
+  elements: GraphElement[],
+  filter: StakeFilter,
+  centerId: string | null,
+  asOf: string | null = null,
+): number {
+  return classifyElements(elements, filter, centerId, asOf).visible
+    .filter(({ data: d }) => 'source' in d && d.edgeType === 'owns' && isEarlierReport(tenureOfEdge(d), asOf)).length
+}
+
 /** The lines beside the pointer over a node: a company's facts in the words of
  *  the panel, a person's description. */
 export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpand: boolean): string[] {
@@ -1012,7 +1034,7 @@ export function edgeTooltip(d: EdgeData, t: TFunction): string[] {
 }
 
 const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
-  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
+  { elements: rawElements, centerId, selectedNode, onNodeClick, onExampleClick, onClear, onNavigateTo, onExpand, expandingId, theme, stakeFilter, onStakeFilterChange, earlierReports = true, onEarlierReportsChange, allLevels = false, onAllLevelsChange, stakeView = 'ownership', onStakeViewChange, asOf = null, onAsOfChange, country = '', onCountryChange, countries = NO_COUNTRIES, focusedId = null, onNodeHover }: GraphProps,
   ref
 ) {
   const { t, i18n } = useTranslation()
@@ -1230,8 +1252,8 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   // One classification for the canvas, the exported picture and the buttons: what
   // is drawn, and what is drawn dimmed — because the sources do not document it
   // for the chosen day, or because no source confirms it any more.
-  const classified = useMemo(() => classifyElements(elements, stakeFilter, centerId ?? null, asOf),
-                             [elements, stakeFilter, centerId, asOf])
+  const classified = useMemo(() => classifyElements(elements, stakeFilter, centerId ?? null, asOf, earlierReports),
+                             [elements, stakeFilter, centerId, asOf, earlierReports])
   const drawn = useMemo(() => new Set(classified.visible.map(el => el.data.id)), [classified])
 
   // Hide ownership below the chosen band; hide nodes left with nothing — and
@@ -1301,6 +1323,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
           const { visible, staleEdges, unknownEdges } = classified
           const faint = { unconfirmed: staleEdges.size > 0, undocumented: unknownEdges.size > 0, opacity: DIM_EDGE }
           const filters = `${t('graph.levelsLabel')}: ${t(allLevels ? 'graph.levelsAll' : 'graph.levelsDirect')}`
+            + (earlierReports ? '' : ` · ${t('panel.earlierReports')}: ${t('graph.earlierHidden')}`)
             + ` · ${t('graph.filterTitle')}: ${filterLabel(stakeFilter, t('graph.filterAny'))}`
           const text: ExportText = {
             title: centerLabel, date, legend: legendItems(visible, t, theme, faint), filters, link: window.location.href,
@@ -1318,9 +1341,11 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
       a.download = `${centerLabel}.png`
       a.click()
     },
-  }), [theme, centerLabel, asOf, t, i18n.language, classified, stakeFilter, allLevels])
+  }), [theme, centerLabel, asOf, t, i18n.language, classified, stakeFilter, allLevels, earlierReports])
 
   const stakeCoverage = useMemo(() => statedStakes(elements), [elements])
+  const earlierCount = useMemo(() => countEarlierReports(elements, stakeFilter, centerId ?? null, asOf),
+                               [elements, stakeFilter, centerId, asOf])
 
   // a box a filter hides has nothing to expand on the canvas
   const showNodeActions = !!selectedNode
@@ -1403,6 +1428,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
                     stake={stakeFilter} onStakeChange={onStakeFilterChange}
                     stated={stakeCoverage.stated} total={stakeCoverage.total}
                     allLevels={allLevels} onAllLevelsChange={onAllLevelsChange}
+                    earlierReports={earlierReports} onEarlierReportsChange={onEarlierReportsChange} earlierCount={earlierCount}
                     asOf={asOf} onAsOfChange={onAsOfChange} centerId={centerId}
                     country={country} onCountryChange={onCountryChange} countries={countries} />
 

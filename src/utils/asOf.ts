@@ -138,5 +138,5 @@ export function rowPresence(
 export function tenureOfEdge(d: EdgeData): Tenure {
   return { since: d.since ?? null, since_basis: d.sinceBasis ?? null,
            until: d.until ?? null, source_date: d.sourceDate ?? null, stale: d.stale ?? null,
-           stale_since: d.staleSince ?? null }
+           stale_since: d.staleSince ?? null, stale_reason: d.staleReason ?? null }
 }

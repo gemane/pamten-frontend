@@ -737,9 +737,9 @@ describe('buildTreeElements — the "all levels" view', () => {
 })
 
 describe('the as-of view: dates travel on the edges', () => {
-  it('every builder carries since / sinceBasis / until / sourceDate / stale on its ownership edges', () => {
+  it('every builder carries since / sinceBasis / until / sourceDate / stale and its reason on its ownership edges', () => {
     const rel = { stake_percent: 10, since: '2013-06-30', since_basis: 'first_listed',
-                  until: null, source_date: '2026-08-07', stale: true }
+                  until: null, source_date: '2026-08-07', stale: true, stale_reason: 'final_report' }
     const prof: FullProfile = {
       entity: entity('c', 'Centre'),
       owners: [{ owner: entity('o', 'Owner'), relationship: rel }],
@@ -750,8 +750,8 @@ describe('the as-of view: dates travel on the edges', () => {
                          buildElementsDownward(prof, new Set())]) {
       for (const e of edges(built)) {
         const d = e.data as EdgeData
-        expect([d.since, d.sinceBasis, d.until, d.sourceDate, d.stale])
-          .toEqual(['2013-06-30', 'first_listed', null, '2026-08-07', true])
+        expect([d.since, d.sinceBasis, d.until, d.sourceDate, d.stale, d.staleReason])
+          .toEqual(['2013-06-30', 'first_listed', null, '2026-08-07', true, 'final_report'])
       }
     }
   })

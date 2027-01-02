@@ -138,6 +138,9 @@ function AppInner() {
   const [stakeFilter,     setStakeFilter]     = useState<StakeFilter>(DEFAULT_STAKE)
   const stakeFilterRef = useRef<StakeFilter>(DEFAULT_STAKE)   // read by the export outside React's deps
   stakeFilterRef.current = stakeFilter
+  // Whether the graph draws the holdings of earlier reports. Shown at the start: of
+  // many a company nothing else is known of who holds it (120 on dev, January 2027).
+  const [earlierReports,  setEarlierReports]  = useState<boolean>(true)
   // "All levels": load the whole subsidiary tree below the centre, not only the
   // direct holdings. A ref too — loadEntity reads it outside React's deps.
   const [allLevels,       setAllLevels]       = useState<boolean>(false)
@@ -1307,6 +1310,8 @@ function AppInner() {
                     theme={theme}
                     stakeFilter={stakeFilter}
                     onStakeFilterChange={setStakeFilter}
+                    earlierReports={earlierReports}
+                    onEarlierReportsChange={setEarlierReports}
                     allLevels={allLevels}
                     onAllLevelsChange={handleAllLevelsChange}
                     stakeView={stakeView}
@@ -1449,6 +1454,8 @@ function AppInner() {
                     theme={theme}
                     stakeFilter={stakeFilter}
                     onStakeFilterChange={setStakeFilter}
+                    earlierReports={earlierReports}
+                    onEarlierReportsChange={setEarlierReports}
                     allLevels={allLevels}
                     onAllLevelsChange={handleAllLevelsChange}
                     stakeView={stakeView}

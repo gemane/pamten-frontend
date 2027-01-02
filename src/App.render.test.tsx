@@ -10,7 +10,10 @@ import type { FullProfile, Entity, SearchResult } from './types'
 vi.mock('./components/Graph', () => ({
   // Exposes the one prop the graph-focus wiring is about.
   default: ({ focusedId, onNodeHover, onNodeClick, onExampleClick, onExpand, selectedNode, elements,
-              stakeView, onStakeViewChange, allLevels, onAllLevelsChange }: { focusedId?: string | null
+              stakeView, onStakeViewChange, allLevels, onAllLevelsChange,
+              earlierReports, onEarlierReportsChange }: { focusedId?: string | null
+                                          earlierReports?: boolean
+                                          onEarlierReportsChange?: (shown: boolean) => void
                                           stakeView?: string
                                           onStakeViewChange?: (view: string) => void
                                           allLevels?: boolean
@@ -31,9 +34,11 @@ vi.mock('./components/Graph', () => ({
            return [...els.filter(e => e.data.source && (!nodes.has(e.data.source) || !nodes.has(e.data.target!))).map(e => e.data.id),
                    ...ids.filter((id, i) => ids.indexOf(id) !== i)].join(',')
          })()}
-         data-action-node={selectedNode?.id ?? ''} data-reading={stakeView} data-levels={allLevels ? 'all' : 'direct'}>
+         data-action-node={selectedNode?.id ?? ''} data-reading={stakeView} data-levels={allLevels ? 'all' : 'direct'}
+         data-earlier={earlierReports ? 'shown' : 'hidden'}>
       {onStakeViewChange && <button onClick={() => onStakeViewChange('voting')}>read-voting</button>}
       {onAllLevelsChange && <button onClick={() => onAllLevelsChange(true)}>all-levels</button>}
+      {onEarlierReportsChange && <button onClick={() => onEarlierReportsChange(false)}>hide-earlier</button>}
       {onNodeHover && <button onClick={() => onNodeHover('own1')}>hover-own1</button>}
       {onNodeHover && <button onClick={() => onNodeHover(null)}>hover-none</button>}
       {/* A tap on a box the open panel lists (sub1), and on one it does not (far). */}
@@ -971,6 +976,28 @@ describe('a choice whose answer does not come', () => {
     await said()
     expect(mockProfile).toHaveBeenLastCalledWith('e2', '2019-12-31')
     expect(day()).toBe('')
+  })
+})
+
+describe('the switch for earlier reports (backend findings item 283)', () => {
+  it('starts with them shown, asks the server nothing, and stays as chosen on the next company', async () => {
+    mockSearch.mockResolvedValue({ data: [result('e1', 'Acme GmbH', 'DE')] } as never)
+    render(<App />)
+    await userEvent.type(screen.getByPlaceholderText(/Search companies/i), 'acme', { delay: null })
+    await userEvent.click(await screen.findByText('Acme GmbH'))
+    await waitFor(() => expect(screen.getByTestId('node-panel').getAttribute('data-node')).toBe('e1'))
+    const earlier = () => screen.getByTestId('graph').getAttribute('data-earlier')
+    expect(earlier()).toBe('shown')
+    await waitFor(() => expect(mockEnsure).toHaveBeenCalled())
+    mockProfile.mockClear()
+
+    await userEvent.click(screen.getByRole('button', { name: 'hide-earlier' }))
+    expect(earlier()).toBe('hidden')
+    expect(mockProfile).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'navigate-far' }))
+    await waitFor(() => expect(screen.getByTestId('node-panel').getAttribute('data-node')).toBe('far'))
+    expect(earlier()).toBe('hidden')
   })
 })
 

@@ -16,7 +16,8 @@ import { DEFAULT_STAKE, STAKE_FILTERS, filterLabel, type StakeFilter } from './G
  * graph and each other. Now the canvas keeps Clear, this button and the ⓘ.
  *
  * The panel reads top-down from the graph's shape to its detail: the
- * subsidiaries' levels, the minimum stake, the year, the search's country.
+ * subsidiaries' levels, the earlier reports, the minimum stake, the year, the
+ * search's country.
  *
  * The button says how many of them are off their default, and names the year
  * when the graph shows the past: a filtered graph must never look like the
@@ -33,6 +34,12 @@ interface GraphFiltersProps {
   total: number
   allLevels: boolean
   onAllLevelsChange?: (on: boolean) => void
+  /** Whether the graph draws the holdings of earlier reports, dimmed, or leaves
+   *  them out (utils/staleReason `isEarlierReport`)… */
+  earlierReports?: boolean
+  onEarlierReportsChange?: (shown: boolean) => void
+  /** …and how many it has. */
+  earlierCount?: number
   asOf: string | null
   /** A year chosen (as its 31 December) or null = back to the present. */
   onAsOfChange?: (asOf: string | null) => void
@@ -61,16 +68,39 @@ const BOTTOM_NAV = 84        // the phone's bottom navigation, plus a margin
 
 /** How many filters are off their default — what the badge shows. */
 export function activeFilterCount(
-  p: Pick<GraphFiltersProps, 'hasGraph' | 'stake' | 'allLevels' | 'asOf' | 'country'>,
+  p: Pick<GraphFiltersProps, 'hasGraph' | 'stake' | 'allLevels' | 'earlierReports' | 'asOf' | 'country'>,
 ): number {
   return (p.country ? 1 : 0)
     + (p.hasGraph && p.stake.id !== DEFAULT_STAKE.id ? 1 : 0)
     + (p.hasGraph && p.allLevels ? 1 : 0)
+    + (p.hasGraph && p.earlierReports === false ? 1 : 0)
     + (p.hasGraph && p.asOf ? 1 : 0)
+}
+
+/** Two choices side by side, the one in force pressed. */
+function Segments({ value, options, onPick }: {
+  value: boolean
+  options: { value: boolean; label: string; hint?: string }[]
+  onPick: (value: boolean) => void
+}) {
+  return (
+    <div className="graph-filters__segments">
+      {options.map(o => (
+        <button
+          key={o.label} type="button" aria-pressed={value === o.value} title={o.hint}
+          className={`graph-filters__segment ${value === o.value ? 'graph-filters__segment--active' : ''}`}
+          onClick={() => onPick(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
 }
 
 export default function GraphFilters(props: GraphFiltersProps) {
   const { hasGraph, stake, onStakeChange, stated, total, allLevels, onAllLevelsChange,
+          earlierReports = true, onEarlierReportsChange, earlierCount = 0,
           asOf, onAsOfChange, centerId, country, onCountryChange, countries } = props
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -142,18 +172,23 @@ export default function GraphFilters(props: GraphFiltersProps) {
           {hasGraph && onAllLevelsChange && (
             <div className="graph-filters__row" role="group" aria-label={t('graph.levelsLabel')}>
               <h2 className="graph-filters__label">{t('graph.levelsLabel')}</h2>
-              <div className="graph-filters__segments">
-                {([[false, 'graph.levelsDirect', 'graph.levelsDirectHint'],
-                   [true, 'graph.levelsAll', 'graph.levelsAllHint']] as const).map(([value, label, hint]) => (
-                  <button
-                    key={label} type="button" aria-pressed={allLevels === value} title={t(hint)}
-                    className={`graph-filters__segment ${allLevels === value ? 'graph-filters__segment--active' : ''}`}
-                    onClick={() => { if (allLevels !== value) onAllLevelsChange(value); leave() }}
-                  >
-                    {t(label)}
-                  </button>
-                ))}
-              </div>
+              <Segments value={allLevels}
+                        options={[{ value: false, label: t('graph.levelsDirect'), hint: t('graph.levelsDirectHint') },
+                                  { value: true, label: t('graph.levelsAll'), hint: t('graph.levelsAllHint') }]}
+                        onPick={all => { if (allLevels !== all) onAllLevelsChange(all); leave() }} />
+            </div>
+          )}
+
+          {hasGraph && onEarlierReportsChange && (
+            <div className="graph-filters__row" role="group" aria-label={t('panel.earlierReports')}>
+              <h2 className="graph-filters__label">{t('panel.earlierReports')}</h2>
+              <Segments value={earlierReports}
+                        options={[{ value: true, label: t('graph.earlierShown') }, { value: false, label: t('graph.earlierHidden') }]}
+                        onPick={shown => { onEarlierReportsChange(shown); leave() }} />
+              <p className="graph-filters__note">
+                {!earlierCount ? t('graph.earlierNone')
+                  : t(earlierReports ? 'graph.earlierDimmed' : 'graph.earlierLeftOut', { count: earlierCount })}
+              </p>
             </div>
           )}
 
