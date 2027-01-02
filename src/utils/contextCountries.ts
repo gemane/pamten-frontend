@@ -1,4 +1,5 @@
 import { basisCountry, basisCoords, type MapBasis } from './mapBasis'
+import { displayAddress } from './displayAddress'
 import type { ContextCountry, Entity, GraphElement, NodeData } from '../types'
 
 /** Country and coordinates remembered for an entity, so a subsidiary opened on
@@ -51,11 +52,13 @@ export function buildContextCountries(
     result.push({
       ids: [id],
       country, role, lat, lng, label: raw.name, basis,
-      city: basis === 'hq' ? raw.hq_city : undefined,
+      city: basis === 'hq' ? displayAddress(raw.hq_city, raw.hq_city_latin)?.primary : undefined,
       // The address the pin actually stands on, so the detail popup does not
       // caption a registered office with a headquarters street.
       hqAddress: basis === 'hq' ? raw.hq_address : raw.address,
+      hqAddressLatin: basis === 'hq' ? raw.hq_address_latin : raw.address_latin,
       legalAddress: basis === 'hq' ? raw.address : undefined,
+      legalAddressLatin: basis === 'hq' ? raw.address_latin : undefined,
       precise: coords?.precise ?? false,
     })
     seen.set(key, result[result.length - 1])

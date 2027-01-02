@@ -125,11 +125,11 @@ describe('basisAddress', () => {
   } as Entity
 
   it('gives the registered office under jurisdiction', () => {
-    expect(basisAddress(cayman, 'jurisdiction')).toMatch(/Ugland House/)
+    expect(basisAddress(cayman, 'jurisdiction')?.primary).toMatch(/Ugland House/)
   })
 
   it('gives the headquarters under hq', () => {
-    expect(basisAddress(cayman, 'hq')).toMatch(/Churchill Place/)
+    expect(basisAddress(cayman, 'hq')?.primary).toMatch(/Churchill Place/)
   })
 
   it('does NOT fall back to the other one', () => {
@@ -145,6 +145,13 @@ describe('basisAddress', () => {
   })
 
   it('trims what it returns', () => {
-    expect(basisAddress({ hq_address: '  1 High St  ' } as Entity, 'hq')).toBe('1 High St')
+    expect(basisAddress({ hq_address: '  1 High St  ' } as Entity, 'hq')?.primary).toBe('1 High St')
+  })
+
+  it('gives each basis its own version in Latin letters (backend findings item 494)', () => {
+    const vipshop = { address: 'Harbour Place, 乔治敦, KY1-1106, KY', address_latin: 'Harbour Place, George Town, KY1-1106, KY',
+                      hq_address: '海珠区鼎新路128号, 广州市, 510335, CN', hq_address_latin: 'No.128 Dingxin Road, Guangzhou, 510335, CN' } as Entity
+    expect(basisAddress(vipshop, 'hq')).toEqual({ primary: vipshop.hq_address_latin, secondary: vipshop.hq_address })
+    expect(basisAddress(vipshop, 'jurisdiction')).toEqual({ primary: vipshop.address_latin, secondary: vipshop.address })
   })
 })

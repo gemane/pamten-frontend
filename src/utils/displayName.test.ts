@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { displayName, entityLabel, isLatin, latinName, readerScripts, scriptOf, setViewerLanguages, viewerScripts } from './displayName'
+import { displayName, entityLabel, isLatin, languageOf, latinName, otherScript, readerScripts, scriptOf, setViewerLanguages, viewerScripts } from './displayName'
 
 const nestleKorea = { name: '네슬레코리아 유한책임회사', other_names: ['Nestle Korea'] }
 const nestleThai  = { name: 'บริษัท เนสท์เล่ (ไทย) จำกัด', other_names: ['NESTLE (THAI) LIMITED'] }
@@ -23,6 +23,44 @@ describe('scriptOf — the script most of the letters are in', () => {
   it('null without letters', () => {
     expect(scriptOf('1234 (5)')).toBeNull()
     expect(scriptOf('')).toBeNull()
+  })
+})
+
+describe('otherScript — the script beside the Latin letters', () => {
+  it('is the address\'s own, however many Latin letters stand in it', () => {
+    // Robert Bosch Korea's registered office: 29 Latin letters, 16 Korean ones
+    const sejong = '세종특별자치시 부강면 금호선말길 115, 1층, Sejong Special Autonomous City, 30077, KR'
+    expect(scriptOf(sejong)).toBe('Latin')
+    expect(otherScript(sejong)).toBe('Hangul')
+    expect(otherScript('北京市海淀区上地十街10号百度大厦A座, 北京, 100085, CN')).toBe('Han')
+  })
+  it('is none where every letter is Latin, or there is no letter', () => {
+    expect(otherScript('1 Rue de l\'Église, Genève, 1204, CH')).toBeNull()
+    expect(otherScript('100085')).toBeNull()
+  })
+})
+
+describe('languageOf — what the browser takes the font by', () => {
+  it.each([
+    ['서울특별시 서대문구 충정로 70', 'KR', 'ko'],
+    ['港南一丁目７番１号, 東京都 港区, 108-0075, JP', 'JP', 'ja'],      // no kana: the country says it
+    ['ネスレ日本株式会社', undefined, 'ja'],                              // kana: no country needed
+    ['北京市海淀区上地十街10号', 'CN', 'zh-Hans'],
+    ['曜智企業服務有限公司', 'HK', 'zh-Hant'],
+    ['新北市土城区中山路66号, 台湾省', 'TW', 'zh-Hans'],                 // registered in simplified characters
+    ['大开曼岛', 'KY', 'zh'],                                           // Chinese, and the country does not say which
+    ['ул. Красноармейская, д. 1, Москва', 'RU', 'ru'],
+    ['р-н Лозенец, София', 'BG', 'bg'],
+    ['Общество с ограниченной ответственностью', 'CY', 'ru'],
+    ['Εσπερίδων 5, Στρόβολος', 'CY', 'el'],
+    ['กรุงเทพมหานคร', 'TH', 'th'],
+  ])('%s (%s) → %s', (text, country, lang) => {
+    expect(languageOf(text, country)).toBe(lang)
+  })
+  it('says nothing about a text in Latin letters, or in a script it does not know', () => {
+    expect(languageOf('1 Churchill Place, London', 'GB')).toBeUndefined()
+    expect(languageOf('አዲስ አበባ', 'ET')).toBeUndefined()
+    expect(languageOf('108-0075')).toBeUndefined()
   })
 })
 

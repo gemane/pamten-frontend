@@ -54,6 +54,7 @@ const { FakeMap, FakeMarker } = fakes
 vi.mock('maplibre-gl', () => ({ Map: fakes.FakeMap, Marker: fakes.FakeMarker, NavigationControl: fakes.FakeNavigationControl, setWorkerUrl: (u: string) => fakes.workerUrls.push(u) }))
 
 import MapDetail, { basemapStyle, circlePolygon, OPENFREEMAP_STYLES } from './MapDetail'
+import { setViewerLanguages } from '../utils/displayName'
 
 const data = { label: 'Acme GmbH', country: 'DE', city: 'Berlin', lat: 52.52, lng: 13.405, precise: true }
 const loaded = () => { const m = FakeMap.maps.at(-1)!; m.styleLoaded = true; m.emit('style.load'); return m }
@@ -67,6 +68,23 @@ describe('the detail map on OpenFreeMap', () => {
                                             onClose={() => {}} />)
     expect(container.querySelectorAll('button')).toHaveLength(1)   // the close button, no rows, no "show more"
     expect(container.querySelector('ul')).toBeNull()
+  })
+
+  it('shows an address in another script in both versions, and looks for the original (backend findings item 494)', () => {
+    setViewerLanguages(['en'])
+    const own = '海珠区鼎新路128号, 广州市, 510335, CN', legal = 'Harbour Place, 乔治敦, KY1-1106, KY'
+    const { container } = render(<MapDetail data={{ ...data, country: 'CN', city: 'Guangzhou', hqAddress: own, hqAddressLatin: 'No.128 Dingxin Road, Guangzhou, 510335, CN',
+                                                    legalAddress: legal, legalAddressLatin: 'Harbour Place, George Town, KY1-1106, KY' }} onClose={() => {}} />)
+    setViewerLanguages(null)
+    expect([...container.querySelectorAll('.map-detail__addr')].map(line => [...line.querySelectorAll('span')].map(s => [s.textContent, s.lang])))
+      .toEqual([[['No.128 Dingxin Road, Guangzhou, 510335, CN', ''], [own, 'zh-Hans']],
+                [['Harbour Place, George Town, KY1-1106, KY', ''], [legal, 'zh']]])
+    expect(container.querySelector<HTMLAnchorElement>('.map-detail__link')!.href).toContain(encodeURIComponent('海珠区'))
+  })
+
+  it('names one address once, when it is the registered one too', () => {
+    const { container } = render(<MapDetail data={{ ...data, hqAddress: '1 Main St', legalAddress: '1 Main St' }} onClose={() => {}} />)
+    expect(container.querySelectorAll('.map-detail__addr')).toHaveLength(1)
   })
 
   it('has a + and a − for the zoom, and no compass (the user, 2026-11-29)', () => {

@@ -38,9 +38,9 @@ const SCRIPT_TESTS: [Exclude<Script, 'Japanese' | 'Other'>, RegExp][] = [
 const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u
 const LETTER = /\p{L}/u
 
-/** The script most of the name's letters are in (digits, spaces,
- *  punctuation and marks do not count); null for a name without letters. */
-export function scriptOf(text: string): Script | null {
+/** How many of a text's letters are in each script (digits, spaces,
+ *  punctuation and marks do not count). */
+function countScripts(text: string): Map<Script, number> {
   const counts = new Map<Script, number>()
   let kana = false
   for (const ch of text) {
@@ -55,9 +55,59 @@ export function scriptOf(text: string): Script | null {
     counts.set('Japanese', (counts.get('Japanese') ?? 0) + counts.get('Han')!)
     counts.delete('Han')
   }
-  let best: Script | null = null, most = 0
-  for (const [s, n] of counts) if (n > most) { best = s; most = n }
+  return counts
+}
+
+function most(counts: Map<Script, number>): Script | null {
+  let best: Script | null = null, n = 0
+  for (const [s, c] of counts) if (c > n) { best = s; n = c }
   return best
+}
+
+/** The script most of the name's letters are in; null for a name without letters. */
+export function scriptOf(text: string): Script | null {
+  return most(countScripts(text))
+}
+
+/** The script most of a text's letters are in that are not Latin; null when
+ *  all are. An address in Seoul can have more Latin letters than Korean ones
+ *  ("…금호선말길 115, 1층, Sejong Special Autonomous City, 30077, KR") and is a
+ *  Korean one all the same. */
+export function otherScript(text: string): Script | null {
+  const counts = countScripts(text)
+  counts.delete('Latin')
+  return most(counts)
+}
+
+/** The language of a text in such a script, by the country it is from ('' for
+ *  every other one). Two countries can write in one script and two scripts. */
+const LANGUAGES: Partial<Record<Script, Record<string, string>>> = {
+  Hangul: { '': 'ko' },
+  Japanese: { '': 'ja' },
+  Han: { '': 'zh', CN: 'zh-Hans', SG: 'zh-Hans', TW: 'zh-Hant', HK: 'zh-Hant', MO: 'zh-Hant', JP: 'ja', KR: 'ko' },
+  Thai: { '': 'th' },
+  Cyrillic: { '': 'ru', UA: 'uk', BG: 'bg', RS: 'sr', MK: 'mk', MN: 'mn' },
+  Greek: { '': 'el' },
+  Arabic: { '': 'ar', IR: 'fa', PK: 'ur' },
+  Hebrew: { '': 'he' },
+  Devanagari: { '': 'hi', NP: 'ne' },
+  Georgian: { '': 'ka' },
+  Armenian: { '': 'hy' },
+}
+
+/** Characters Taiwan and Hong Kong write otherwise (區 號 國 灣 …). Foxconn's
+ *  address in New Taipei is registered in simplified ones. */
+const SIMPLIFIED = /[区号国湾业东门广龙楼县乡园务华车]/
+
+/** What to put into `lang` on a text in another script than the page's: the
+ *  browser takes the font by it (one code point is drawn in one way in Japan
+ *  and in another in China) and a screen reader the voice. Nothing for a text
+ *  in Latin letters, whose language they do not tell. */
+export function languageOf(text: string, country?: string | null): string | undefined {
+  const script = otherScript(text)
+  if (script === 'Han' && country !== 'JP' && country !== 'KR' && SIMPLIFIED.test(text)) return 'zh-Hans'
+  const known = script ? LANGUAGES[script] : undefined
+  return known && (known[country ?? ''] ?? known[''])
 }
 
 /** Every letter Latin — "NESTLE (THAI) LIMITED", "Nestlé Türkiye", not a

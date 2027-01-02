@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next'
 import { FiX, FiExternalLink } from 'react-icons/fi'
 import * as maplibregl from 'maplibre-gl'
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
+import AddressText from './AddressText'
 import { countryName } from '../utils/isoCountries'
+import { displayAddress } from '../utils/displayAddress'
 import { token } from '../styles/tokens'
 import { osmLargeUrl, osmAddressUrl } from '../utils/osm'
 
@@ -14,7 +16,9 @@ export interface MapDetailData {
   lat: number            // HQ coordinate, geocoded server-side from the full HQ address
   lng: number
   hqAddress?: string     // the pinned (HQ) address
+  hqAddressLatin?: string
   legalAddress?: string  // registered/legal address — shown as info when it differs
+  legalAddressLatin?: string
   precise?: boolean      // exact street-level pin vs approximate (city) circle
 }
 
@@ -163,7 +167,8 @@ export default function MapDetail({ data, onClose }: {
   const { t, i18n } = useTranslation()
   const precise = data.precise ?? false
   const place = [data.city, countryName(data.country, i18n.language)].filter(Boolean).join(', ')
-  const legal = data.legalAddress && data.legalAddress !== data.hqAddress ? data.legalAddress : null
+  const pinned = displayAddress(data.hqAddress, data.hqAddressLatin)
+  const legal = data.legalAddress !== data.hqAddress ? displayAddress(data.legalAddress, data.legalAddressLatin) : null
 
   return (
     <div className="map-detail" role="dialog" aria-label={data.label}>
@@ -171,10 +176,10 @@ export default function MapDetail({ data, onClose }: {
         <div className="map-detail__title">
           <strong className="map-detail__name">{data.label}</strong>
           {place && <span className="map-detail__place">{place}</span>}
-          {data.hqAddress && <span className="map-detail__addr">{data.hqAddress}</span>}
+          {pinned && <span className="map-detail__addr"><AddressText address={pinned} /></span>}
           {legal && (
             <span className="map-detail__addr map-detail__addr--legal">
-              {t('map.registeredAddr')}: {legal}
+              {t('map.registeredAddr')}: <AddressText address={legal} />
             </span>
           )}
           {!precise && <span className="map-detail__approx">{t('map.approxLocation')}</span>}

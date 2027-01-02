@@ -135,6 +135,17 @@
 .meta-icon { color: var(--text-faint); font-size: var(--font-size-md); flex-shrink: 0; }
 .meta-label { color: var(--text-muted); min-width: 70px; }
 .meta-value { color: var(--text-body); font-weight: var(--font-weight-medium); }
+/* An address's other version, beneath the one the viewer reads (components/AddressText):
+   in the panel, the map's panel and the street map. */
+.address-other {
+  display: block;
+  margin-top: 1px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-snug);
+  color: var(--text-soft);
+  overflow-wrap: anywhere;
+}
 .meta-value--link { color: var(--text-link); text-decoration: none; display: inline-flex;
                     align-items: center; gap: 3px; }
 .meta-value--link:hover { text-decoration: underline; }

@@ -8,6 +8,7 @@ import { NO_COUNTRY, basisCountry, basisAddress, sortSubsidiaries, pinFill, type
 import type { CountryEntityGroup, Entity, NodeData } from '../types'
 import { colorFor } from '../utils/entityColors'
 import ActionMenu from './ActionMenu'
+import AddressText from './AddressText'
 import { NotLoaded } from './Notes'
 import ReportModal from './ReportModal'
 import ViewTitle from './ViewTitle'
@@ -230,8 +231,8 @@ export default function MapPanel({
             {primaryAddress && (
               onOpenPin
                 ? <button type="button" className="map-panel__address map-panel__address--link"
-                          title={t('map.openStreetMap')} onClick={onOpenPin}>{primaryAddress}</button>
-                : <div className="map-panel__address" title={primaryAddress}>{primaryAddress}</div>
+                          title={t('map.openStreetMap')} onClick={onOpenPin}><AddressText address={primaryAddress} /></button>
+                : <div className="map-panel__address" title={primaryAddress.primary}><AddressText address={primaryAddress} /></div>
             )}
           </div>
           {/* Same ⋮ as the node panel: the map is another place a company is

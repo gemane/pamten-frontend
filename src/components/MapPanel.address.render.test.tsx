@@ -9,6 +9,7 @@ vi.mock('./ReportModal', () => ({ default: () => null }))
 
 import MapPanel, { PANEL_DOOR_ROWS } from './MapPanel'
 import { getCompaniesAtAddress } from '../services/api'
+import { setViewerLanguages } from '../utils/displayName'
 import type { Entity, NodeData } from '../types'
 
 const CSC = 'C/O Corporation Service Company, 251 Little Falls Drive, Wilmington, 19808, US'
@@ -46,6 +47,23 @@ describe('the address under the company\'s name', () => {
     mount(undefined)
     expect(screen.getByText(CSC)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: CSC })).toBeNull()
+  })
+})
+
+describe('an address in another script (backend findings item 494)', () => {
+  const OWN = '港南一丁目７番１号, 東京都 港区, 108-0075, JP', LATIN = '1-7-1, Konan, Minato-ku Tokyo, 108-0075, JP'
+  const sony: NodeData = { id: 'A', label: 'Sony Group Corp', nodeType: 'entity',
+                           raw: { ...co('A', 'Sony Group Corp'), country: 'JP', address: OWN, address_latin: LATIN } as Entity }
+  afterEach(() => setViewerLanguages(null))
+
+  it('is shown in both versions, and asked for with the original', async () => {
+    setViewerLanguages(['en'])
+    answer(2, [co('A', 'Sony Group Corp'), co('B', 'Beta Finance LLC')])
+    panel(sony)
+    expect(await screen.findByText('Beta Finance LLC')).toBeInTheDocument()
+    expect([...document.querySelectorAll('.map-panel__address span')].map(s => [s.textContent, s.getAttribute('lang')]))
+      .toEqual([[LATIN, null], [OWN, 'ja']])
+    expect(getCompaniesAtAddress).toHaveBeenCalledWith(OWN, 0, PANEL_DOOR_ROWS + 1)
   })
 })
 

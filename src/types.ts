@@ -41,6 +41,7 @@ export interface Entity {
   sec_cik?: string
   hq_country?: string
   hq_city?: string
+  hq_city_latin?: string     // the register's own version in Latin letters, where `hq_city` is in another script
   hq_lat?: number
   hq_lng?: number
   countries?: string[]      // all domiciles (dual-listed companies have >1)
@@ -55,8 +56,13 @@ export interface Entity {
   registration_authority?: string  // register name, e.g. "Companies Register"
   registration_number?: string     // the entity's id at that authority
   address?: string          // human-readable registered (legal) address
+  /** The register's own version in Latin letters, where `address` is in another
+   *  script (GLEIF: 北京市海淀区… → "Baidu Campus, No. 10, …"); the same of `hq_address`.
+   *  utils/displayAddress picks what to show first. */
+  address_latin?: string
   address_normalized?: string  // the matching key of `address` (lowercased, punctuation stripped) — the same-name dedup corroborator, never shown
   hq_address?: string       // full HQ address (map pin is geocoded from this)
+  hq_address_latin?: string
   hq_geo_precision?: string  // 'exact' | 'approx' — how precisely hq_lat/hq_lng was geocoded
   reg_lat?: number          // the REGISTERED office, geocoded from `address` — an offshore
   reg_lng?: number          // company's agent's door, which is not where it is run
@@ -1069,9 +1075,11 @@ export interface ContextCountry {
   lat?: number           // coordinates for the SELECTED basis (hq_* or reg_*)
   lng?: number
   label: string          // entity name for tooltip
-  city?: string          // hq_city — shown in the location detail popup (HQ basis only)
+  city?: string          // hq_city, as the viewer reads it — shown in the location detail popup (HQ basis only)
   hqAddress?: string     // the address the pin actually stands on, for the selected basis
+  hqAddressLatin?: string
   legalAddress?: string  // registered/legal address (shown as info when it differs)
+  legalAddressLatin?: string
   basis?: 'jurisdiction' | 'hq'   // which place this pin is, so it can be styled and labelled
   precise?: boolean      // geo precision 'exact' → pin vs approximate circle
   /** Every company this marker stands for: there is one marker per role and

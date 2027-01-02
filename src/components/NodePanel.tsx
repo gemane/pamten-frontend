@@ -19,6 +19,7 @@ import NodeFlags      from './NodeFlags'
 import PersonTimeline, { hasDatedRows } from './PersonTimeline'
 import PersonIdentitySection from './PersonIdentity'
 import ActionMenu, { type MenuDetail } from './ActionMenu'
+import AddressText    from './AddressText'
 import ReportModal    from './ReportModal'
 import ViewTitle      from './ViewTitle'
 import { NotLoaded }   from './Notes'
@@ -32,7 +33,8 @@ import { employeesText, revenueText } from '../utils/figures'
 import { coFilersOf, coFilersText, lineFigure, othersInReport } from '../utils/coFilers'
 import { deathMark, dissolutionMark } from '../utils/deathMark'
 import { currentState } from '../utils/legalEvents'
-import { displayName, entityLabel } from '../utils/displayName'
+import { displayName, entityLabel, languageOf } from '../utils/displayName'
+import { displayAddress, type DisplayAddress } from '../utils/displayAddress'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
@@ -364,7 +366,7 @@ interface NodePanelProps {
 interface MetaRowProps {
   icon: React.ElementType
   label: string
-  value?: string | number | null
+  value?: React.ReactNode
   href?: string
 }
 
@@ -489,6 +491,9 @@ interface DetailRow {
    *  params (the row stays i18n-free here); `value` is then the bare fact. */
   valueKey?: string
   valueParams?: Record<string, string>
+  /** An address, with its version in Latin letters where it has one; `value` is
+   *  then the one shown first. */
+  address?: DisplayAddress
   /** When present, the value renders as an external link. Always pass a
    *  safeHref()-gated URL — the property is scraped data and gets no scheme
    *  trust, however plausible it looks. */
@@ -500,8 +505,9 @@ export function entityDetailRows(entity: Entity, lang: string): DetailRow[] {
   // The register's own status wording (Companies House) wins; else a proceeding
   // GLEIF records as in progress — "In liquidation since …" (utils/legalEvents, item 85d)
   const state = entity.company_status ? null : currentState(entity.gleif_events)
+  const registered = displayAddress(entity.address, entity.address_latin)
   const candidates: { icon: React.ElementType; labelKey: string; value?: string | null;
-                      href?: string; valueKey?: string; valueParams?: Record<string, string> }[] = [
+                      href?: string; valueKey?: string; valueParams?: Record<string, string>; address?: DisplayAddress }[] = [
     { icon: FiBriefcase, labelKey: 'panel.legalForm',    value: entity.legal_form },
     { icon: FiHash,      labelKey: 'panel.registeredAt', value: registeredAt || null },
     { icon: FiCalendar,  labelKey: 'panel.incorporated', value: formatDate(entity.incorporated_on, lang) },
@@ -509,7 +515,8 @@ export function entityDetailRows(entity: Entity, lang: string): DetailRow[] {
     { icon: FiActivity,  labelKey: 'panel.companyStatus', value: entity.company_status
                                                           ?? (state ? (formatDate(state.since, lang) || state.event) : null),
       ...(state ? { valueKey: `panel.state.${state.event}`, valueParams: { date: formatDate(state.since, lang) || '?' } } : {}) },
-    { icon: FiMapPin,    labelKey: 'panel.regAddress',   value: entity.address },
+    { icon: FiMapPin,    labelKey: 'panel.regAddress',   value: registered?.primary,
+      ...(registered ? { address: registered } : {}) },
   ]
   return candidates.filter((r): r is DetailRow => !!r.value)
 }
@@ -816,7 +823,8 @@ function DetailsSection({ entity, hasOwners }: { entity: Entity; hasOwners: bool
       {rows.length > 0 && (
         <div className="panel-meta">
           {rows.map((r, i) => <MetaRow key={i} icon={r.icon} label={t(r.labelKey)}
-                                        value={r.valueKey ? t(r.valueKey, r.valueParams) : r.value} href={r.href} />)}
+                                        value={r.address ? <AddressText address={r.address} />
+                                          : r.valueKey ? t(r.valueKey, r.valueParams) : r.value} href={r.href} />)}
         </div>
       )}
       {/* A sibling of `.panel-meta`, not a row inside it: that is what gives it the
@@ -2185,7 +2193,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   // HQ location comes from the entity itself. It used to prefer a linked
   // Location node and fall back to these; the node is gone, so the fallback is
   // now the only path — one place the address lives, one place to keep right.
-  const hqCity    = entity.hq_city
+  const hqCity    = displayAddress(entity.hq_city, entity.hq_city_latin)?.primary
   const hqCountry = entity.hq_country
   const hqText    = [hqCity, hqCountry && countryName(hqCountry, i18n.language)].filter(Boolean).join(', ')
 
@@ -2208,7 +2216,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
 
   // The full HQ address the map pin is geocoded from — previously assembled
   // from the Location node's street/city/state/zip/country.
-  const address   = entity.hq_address || ''
+  const address   = displayAddress(entity.hq_address, entity.hq_address_latin)
   const hasCoords = entity.hq_lat != null && entity.hq_lng != null
   const webRows   = webLinkRows(entity)
 
@@ -2227,7 +2235,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
         <span className="nominee-badge" title={t('panel.nomineeHint')}>{t('panel.nominee')}</span>
       )}
       <div className="panel-header-row">
-        <h1 className="panel-name">{names.primary}<DissolvedMark entity={entity} /></h1>
+        <h1 className="panel-name" lang={languageOf(names.primary, entity.country)}>{names.primary}<DissolvedMark entity={entity} /></h1>
         <NodeActions label={names.primary} nodeId={entity.id} targetKind="entity" onShare={onShare} />
       </div>
       {names.secondary && (
@@ -2235,7 +2243,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
         // register files the company under; the Latin one is the register's
         // own, stated beside it — nothing here is translated.
         <p className="panel-name-alt">
-          <span className="panel-name-alt__name">{names.secondary}</span>
+          <span className="panel-name-alt__name" lang={languageOf(names.secondary, entity.country)}>{names.secondary}</span>
           <span className="panel-name-alt__kind">{t(names.secondaryKind === 'legal' ? 'panel.legalName' : 'panel.latinName')}</span>
         </p>
       )}
@@ -2251,8 +2259,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
         <MetaRow icon={FiBarChart2}  label={t('panel.revenue')}  value={revenueText(entity, i18n.language)} />
         <MetaRow icon={FiUsers}      label={t('panel.employees')} value={employeesText(entity, i18n.language)} />
         {hqList.length > 0 && <MetaRow icon={FiMapPin} label={hqList.length > 1 ? t('panel.headquarters') : t('panel.hq')} value={hqList.join(' · ')} />}
-        {address && address !== hqText && (
-          <MetaRow icon={FiMapPin} label={t('panel.address')} value={address} />
+        {address && address.primary !== hqText && (
+          <MetaRow icon={FiMapPin} label={t('panel.address')} value={<AddressText address={address} />} />
         )}
         {hasCoords && (
           <div className="meta-row">

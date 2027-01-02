@@ -3512,6 +3512,9 @@ describe('company names in the viewer\'s order', () => {
     const alt = document.querySelector('.panel-name-alt')!
     expect(alt).toHaveTextContent('네슬레코리아 유한책임회사')
     expect(alt).toHaveTextContent('legal name')
+    // the browser takes the font by it, and a screen reader the voice
+    expect(alt.querySelector('.panel-name-alt__name')).toHaveAttribute('lang', 'ko')
+    expect(screen.getByRole('heading', { level: 1 })).not.toHaveAttribute('lang')
   })
 
   it('for a reader of Hangul the other way round', async () => {
@@ -3521,6 +3524,8 @@ describe('company names in the viewer\'s order', () => {
     expect(await screen.findByText('네슬레코리아 유한책임회사', { selector: 'h1' })).toBeInTheDocument()
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('Nestle Korea')
     expect(document.querySelector('.panel-name-alt')).toHaveTextContent('in Latin script')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute('lang', 'ko')
+    expect(document.querySelector('.panel-name-alt__name')).not.toHaveAttribute('lang')
   })
 
   it('a row hands the graph the name the viewer reads (entityToNode)', () => {
