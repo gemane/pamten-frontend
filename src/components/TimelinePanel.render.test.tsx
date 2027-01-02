@@ -484,6 +484,15 @@ describe('why a holding went grey', () => {
     expect(link).toHaveTextContent('the newer list')
   })
 
+  it("the link of a holder's last report is that report, and no newer list", async () => {
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2025-03-31', party: { id: 'h', name: 'Holder Inc' }, stale: true, stale_since: '2025-03-31',
+           stale_reason: 'final_report', stale_source_url: 'https://www.sec.gov/Archives/edgar/data/1/0003/13ga.htm' }),
+    ] } as never)
+    render(<TimelinePanel entityId="nc" />)
+    expect((await screen.findByTestId('tl-dimmed')).querySelector('a')).toHaveTextContent(/^filing$/)
+  })
+
   it('a holding dimmed before the reason was recorded keeps the badge but gets no dated entry', async () => {
     mockHistory.mockResolvedValue({ data: [
       ev({ kind: 'ownership_in', since: '2018-01-01', party: { id: 'w', name: 'Old Mark Inc' }, stale: true }),

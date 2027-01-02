@@ -496,7 +496,7 @@ function DimmedRow({ ev }: { ev: TimelineEvent }) {
             <>
               {' '}
               <a href={ev.stale_source_url} target="_blank" rel="noreferrer">
-                {t('timeline.reasonSource')} <FiExternalLink />
+                {t(ev.stale_reason === 'ex21_not_listed' ? 'timeline.reasonSource' : 'timeline.filing')} <FiExternalLink />
               </a>
             </>
           )}
