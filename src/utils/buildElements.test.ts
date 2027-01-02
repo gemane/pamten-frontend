@@ -208,6 +208,18 @@ describe('buildPersonProfileElements', () => {
     expect((edges(els)[0].data as EdgeData).label).toBe('Chairman')   // not "CEO · Chairman"
   })
 
+  it.each([[null, ['alight']], ['2025-12-31', ['alight', 'brk']], ['2017-12-31', ['brk']]])(
+    'draws the holdings in force on the day, as the panel lists them: %s', (asOf, held) => {
+      const p: PersonProfile = {
+        person: person('wb', 'Warren Buffett'), positions: [],
+        holdings: [
+          { entity: entity('brk', 'Berkshire Hathaway'), relationship: { stake_percent: 38.4, until: '2026-12-14' } },
+          { entity: entity('alight', 'Alight'), relationship: { stake_percent: 5.1, since: '2018-02-01' } },
+        ],
+      } as PersonProfile
+      expect(nodes(buildPersonProfileElements(p, new Set(), asOf)).map(e => e.data.id).sort()).toEqual([...held, 'wb'].sort())
+    })
+
   it('draws a seat whose end is only announced (backend findings item 415)', () => {
     const p: PersonProfile = {
       person: person('b', 'Kathryn Bueker'),

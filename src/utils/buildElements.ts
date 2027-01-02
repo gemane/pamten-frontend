@@ -341,10 +341,14 @@ function roleElements(
 // an entity node + owns edge for every entity they OWN, and a dashed role edge
 // to every company they currently lead. Passing a shared loadedIds set lets the
 // person be expanded incrementally into an existing graph.
+// The profile has the ended holdings too, for the Timeline: not drawn, as the
+// panel does not list them (Warren Buffett stood at 38.4 % of Berkshire after
+// the shares had passed to the estate).
 export function buildPersonProfileElements(profile: PersonProfile, loadedIds: Set<string> = new Set(),
                                            asOf: string | null = null): GraphElement[] {
+  const holdings = (profile.holdings ?? []).filter(h => !endedBy(h.relationship, asOf) && !startedAfter(h.relationship, asOf))
   return [
-    ...buildPersonElements({ person: profile.person }, profile.holdings, loadedIds),
+    ...buildPersonElements({ person: profile.person }, holdings, loadedIds),
     ...roleElements(profile.person, profile.positions, loadedIds, asOf),
     // A person can be a party to a filing group — three of AB InBev's nine are
     // — and this is the fifth builder that had to be told so. The helper is
