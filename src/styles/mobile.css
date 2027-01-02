@@ -54,6 +54,10 @@
     position: relative;
     overflow: hidden;
     isolation: isolate;      /* as .graph-area: the canvas icons stay below the search pop-up */
+    /* The canvas and all in it above the panel below. The open Filters hang out over that
+       panel, whose tabs and links are positioned under a finger, for their touch area
+       (base.css, Touch): without a layer of its own here they were drawn over the Filters. */
+    z-index: var(--z-raised);
   }
 
   /* Detail panel below canvas: fills remaining height, scrolls internally */

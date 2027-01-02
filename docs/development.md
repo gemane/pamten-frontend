@@ -471,7 +471,10 @@ control is dimmed with `--opacity-disabled`, an out-of-date row is dimmed by col
 
 What lies over what is one ladder of `--z-*` tokens in `tokens.css`, lowest first, each
 with the things on it. A rule writes `z-index: var(--z-modal)`, never a number; a new
-layer is added to the ladder in order (a test checks both). A floating thing casts one
+layer is added to the ladder in order (a test checks both). A control of the list under
+*Touch* is positioned on a touch screen, so it is drawn over everything before it that has
+no layer: a box that something hangs out of, as the open Filters do out of a phone's
+canvas, needs a layer itself (`.mobile-canvas`). A mouse shows nothing of this. A floating thing casts one
 of four shadows by how far it floats: `--shadow-sm` (a chip), `-md` (a menu, a tooltip),
 `-lg` (a card, a dropdown), `-xl` (a dialog). The light theme casts them softer. What can
 be used while a dialog is open is another matter: *Names, states and dialogs*, above.
