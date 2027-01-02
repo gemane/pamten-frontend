@@ -152,6 +152,11 @@ export function asStated(rel?: Pick<OwnsRelationship, 'filed_stake_percent' | 's
   return { pct, another: ours == null || Number(ours.toFixed(decimals)) !== pct }
 }
 
+/** The percentage its statement puts beside a holder, whatever the row shows in
+ *  its place: one divided again, or a share of the whole company. */
+export const filedPct = (rel: Parameters<typeof asStated>[0]): number | null =>
+  asStated(rel)?.pct ?? (rel?.stake_view ? rel.filed_percent : rel?.stake_percent) ?? rel?.bloc_percent ?? rel?.stake_percent ?? null
+
 /** The votes a holding casts, whatever reading the app is in: the server's
  *  voting reading, or the stated figure of a server without readings. */
 export const votesOf = (rel?: Pick<OwnsRelationship, 'voting_power_pct' | 'views'> | null): number | null =>

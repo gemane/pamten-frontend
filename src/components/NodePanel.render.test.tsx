@@ -4326,6 +4326,12 @@ describe('how many of the shares a statement counts are issued (backend findings
     expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
   })
 
+  it('names what the report says, where the row has another figure', async () => {
+    // NVIDIA at Nebius: 9.3 % filed, 7.98 by today's shares, and nearly all of it still to be issued
+    const row = await showHolding('owner', { ...HELD, stake_percent: 7.98, filed_percent: 7.9834, filed_stake_percent: 9.3, held: { pct: 0.4619, shares: 1_190_476 } })
+    expect(within(row).getByTestId('held-badge').title).toMatch(/^Filed: 9\.3% .* It holds 0\.46% today/)
+  })
+
   const sum = { exceeds_100: true, exceeds_pct: 103.5, disclosed_pct: 103.5 }
   const warning = () => document.querySelector('.ownership-warning')?.textContent ?? ''
 

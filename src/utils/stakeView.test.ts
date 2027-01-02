@@ -5,7 +5,7 @@
  * 75.17 % and 8.35 % of the company and control 88 % and 10 % of the vote.
  */
 import { describe, it, expect, beforeEach } from 'vitest'
-import { STAKE_VIEW_KEY, asStated, classPart, classPartOnRow, currentStakeView, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
+import { STAKE_VIEW_KEY, asStated, classPart, classPartOnRow, currentStakeView, filedPct, heldPctLabel, isUpperBound, percentText, personAsRead, profileAsRead, readStakeView, relAsRead, roundedPct, setStakeView,
          treeAsRead, votesOf } from './stakeView'
 import type { FullProfile, OwnsRelationship, PersonProfile, SubsidiaryTree } from '../types'
 
@@ -368,6 +368,16 @@ describe('what a statement says beside a recalculated percentage (backend findin
   it('is another number where the shares there are now make another one', () => {
     expect(asStated(held(5.2157, 5.9))).toEqual({ pct: 5.9, another: true })
     expect(asStated(held(null, 35.9, { bloc_percent: 27.5838 }))).toEqual({ pct: 35.9, another: true })
+  })
+
+  it('is what a sentence about the filing names, whatever the row shows', () => {
+    expect(filedPct(held(5.2157, 5.9))).toBe(5.9)
+    expect(filedPct(held(9.99, null))).toBe(9.99)                                                        // nothing was divided again
+    expect(filedPct(held(3.72, null, { stake_view: 'ownership', filed_percent: 84.7 }))).toBe(84.7)      // the row: of the whole company
+    expect(filedPct(held(35.9, null, { stake_view: 'ownership', filed_percent: null, bloc_percent: 35.9 }))).toBe(35.9)
+    expect(filedPct(held(27.58, 35.9, { stake_view: 'ownership', filed_percent: null, bloc_percent: 27.5838 }))).toBe(35.9)
+    expect(filedPct(held(null, null))).toBeNull()
+    expect(filedPct(null)).toBeNull()
   })
 
   it('is the same to the decimals the statement has', () => {

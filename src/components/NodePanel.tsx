@@ -41,7 +41,7 @@ import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
 import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate, ClassHeld, OwnerEntry, HoldingEntry } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { asStated, classPart, classPartOnRow, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
+import { asStated, classPart, classPartOnRow, filedPct, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
 import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -2152,7 +2152,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
       {o.relationship?.held && !isEarlierReport(o.relationship, asOf) && (
         <span className="held-badge" data-testid="held-badge"
               title={t(o.relationship.held.day ? 'panel.heldHintList' : 'panel.heldHint', {
-                filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held),
+                filed: filedPct(o.relationship), pct: heldPctLabel(o.relationship.held),
                 shares: o.relationship.held.shares.toLocaleString(i18n.language),
                 date: formatDate(o.relationship.held.day, i18n.language) })}>
           {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
