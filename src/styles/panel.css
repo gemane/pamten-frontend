@@ -297,8 +297,10 @@
 
 .rel-item {
   display: flex;
+  flex-wrap: wrap;              /* badges that would squeeze the name go below it … */
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;    /* … and stand at the right edge there too */
+  row-gap: 4px;
   padding: 8px 10px;
   background: var(--surface-hover);
   border-radius: var(--radius-md);
@@ -349,10 +351,12 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   color: var(--text-bright);
   font-weight: var(--font-weight-medium);
   /* Absorb the row's free space so the marker stays tucked against the name and
-     the stake badge is what gets pushed to the right edge. Without this, the
-     row's `justify-content: space-between` spreads all three apart. */
-  flex: 1;
-  min-width: 0;
+     the stake badge is what gets pushed to the right edge. Its longest word keeps
+     its room: "Liberty Media Corp" stood two letters a line beside four badges. */
+  flex: 1 1 5em;
+  flex-basis: min-content;
+  min-width: 5em;
+  overflow-wrap: break-word;    /* a word longer than the row */
 }
 
 /* Node-type marker: same palette as the graph (see utils/entityColors.ts), and
