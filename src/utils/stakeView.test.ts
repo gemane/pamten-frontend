@@ -251,6 +251,7 @@ describe("a figure of the holder's own quarterly list", () => {
     filed_stake_percent: 43.1, voting_power_pct: 46, voting_shares: 42_000_000, bloc_percent: 44, stake_is_upper_bound: true,
     count_contradicts_percent: true,
     own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_percent: 29.98765, own_list_url: 'https://www.sec.gov/a-list',
+    own_list_why: 'not_restated',
     views: { ownership: { pct: 29.98765, basis: 'listed', type: 'controlling' }, voting: { pct: 29.98765, basis: 'ownership', type: 'controlling' } },
   }
 
@@ -266,8 +267,34 @@ describe("a figure of the holder's own quarterly list", () => {
     expect(isUpperBound(r)).toBe(false)
     // the votes it stated are of its day: no "votes 46 %" beside 29.99 (and no second line in the graph)
     expect(r.voting_power_pct).toBe(view === 'voting' ? 29.99 : null)
-    expect(r.reported).toEqual({ stake_percent: 42.9, stake_is_upper_bound: true, shares: 39_900_000, shares_outstanding: 93_000_000,
-                                 denominator_date: '2024-02-28' })
+  })
+
+  it.each(['ownership', 'voting'] as const)('what the report said stands behind it as it was filed: %s', view => {
+    // 42.9 is its count over a newer total of shares; where nobody divided again there is the one figure
+    expect(relAsRead(LISTED, view).reported).toEqual({ stake_percent: 43.1, stake_is_upper_bound: true, shares: 39_900_000 })
+    expect(relAsRead({ ...LISTED, filed_stake_percent: null }, view).reported?.stake_percent).toBe(42.9)
+  })
+
+  // backend findings item 493: a company with several classes, whose own table states the votes of each holder
+  it('the votes that are stated beside a report in force stay', () => {
+    const inForce: OwnsRelationship = { ...LISTED, own_list_why: null,
+      views: { ownership: { pct: 29.98765, basis: 'listed', type: 'controlling' }, voting: { pct: 46, basis: 'stated', type: 'controlling' } } }
+    const owns = relAsRead(inForce, 'ownership'), votes = relAsRead(inForce, 'voting')
+    expect([owns.stake_percent, owns.voting_power_pct, owns.listed_day]).toEqual([29.99, 46, '2026-09-30'])
+    expect([votes.stake_percent, votes.voting_power_pct, votes.other_percent]).toEqual([46, 46, 29.99])
+    // … and where each share has one vote, they are the list's as well
+    expect(relAsRead({ ...LISTED, own_list_why: null }, 'ownership').voting_power_pct).toBeNull()
+  })
+
+  // SoftBank's joint filing on ESS Tech: a filing group's line has the percentage and the count of its statement in fields of their own
+  it.each(['ownership', 'voting'] as const)('the line of a joint filing names what that one reported, in the %s reading', view => {
+    const group: OwnsRelationship = { stake_percent: null, shares: null, bloc_percent: 20.2, voting_shares: 2_396_980, ownership_type: 'controlling',
+      own_list_day: '2026-09-30', own_list_shares: 2_396_980, own_list_percent: 7.2702, own_list_why: null,
+      views: { ownership: { pct: 7.2702, basis: 'listed', type: 'minority' }, voting: { pct: 7.2702, basis: 'ownership', type: 'minority' } } }
+    const r = relAsRead(group, view)
+    expect([r.stake_percent, r.ownership_type, r.bloc_percent]).toEqual([7.27, 'minority', null])
+    expect(r.reported).toMatchObject({ stake_percent: 20.2, shares: 2_396_980 })
+    expect(relAsRead({ ...group, filed_stake_percent: 21.1, shares: 2_300_000 }, view).reported).toMatchObject({ stake_percent: 21.1, shares: 2_300_000 })
   })
 
   it('a list that only bears the report out changes nothing', () => {

@@ -4154,9 +4154,9 @@ describe('the reports too old for today stand folded away (backend findings item
 describe("a figure of the holder's own quarterly list (backend findings item 283)", () => {
   // as `relAsRead` hands it over: the list's figure and count, and what the last report had said
   const LISTED = { stake_percent: 29.99, ownership_type: 'controlling', stake_view: 'ownership', stake_basis: 'listed', listed_day: '2026-09-30',
-                   own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_url: LIST, shares: 29_500_000,
+                   own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_url: LIST, own_list_why: 'not_restated', shares: 29_500_000,
                    filed_percent: 42.9, filing_type: '13D/A', event_date: '2023-12-31', source_date: '2024-02-14', source_url: REPORT, source_id: 'sec-edgar',
-                   reported: { stake_percent: 42.9, shares: 39_900_000, shares_outstanding: 93_000_000, denominator_date: '2024-02-28' } }
+                   reported: { stake_percent: 42.9, shares: 39_900_000 } }
 
   it.each(SIDES)('the row says what month it is of, and on hover whose word it is and what the report said: %s', async of => {
     const row = await showHolding(of, LISTED)
@@ -4174,6 +4174,27 @@ describe("a figure of the holder's own quarterly list (backend findings item 283
     expect(said['Its own quarterly list']).toBe('29,500,000 shares on Sep 30, 2026 (Form 13F). The percentage above is of these.')
     expect(said['Last ownership report']).toBe('42.9%, 39,900,000 shares, as of Dec 31, 2023, filed Feb 14, 2024')
     for (const label of ['As filed', 'Shares', 'As of', 'Filed']) expect(said).not.toHaveProperty(label)
+  })
+
+  it.each(SIDES)('beside a report in force the row has no month, and the menu the same two counts (item 493): %s', async of => {
+    const row = await showHolding(of, { ...LISTED, own_list_why: null })
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
+    expect(row.textContent).toContain('29.99%')
+    const said = menuLines(row)
+    expect([said['Its own quarterly list'], said['Last ownership report']]).toEqual([
+      '29,500,000 shares on Sep 30, 2026 (Form 13F). The percentage above is of these.',
+      '42.9%, 39,900,000 shares, as of Dec 31, 2023, filed Feb 14, 2024'])
+  })
+
+  it.each([
+    ['the votes of a table', { stake_percent: 46, stake_basis: 'stated', voting_power_pct: 46, other_percent: 29.99 }, ['Voting power', '46%', 'Ownership', '29.99%']],
+    ['no votes known', { stake_percent: null, stake_basis: null, other_percent: 29.99 }, ['Ownership', '29.99%']],
+    ['one vote a share', { stake_basis: 'ownership', voting_power_pct: 29.99, other_percent: 29.99 }, ['Voting power', '29.99% — one share class, votes as owned']],
+  ])('in the voting reading too the percentage above the list is the one of its shares: %s', async (_, more, above) => {
+    const said = Object.entries(menuLines(await showHolding('owner', { ...LISTED, own_list_why: null, stake_view: 'voting', other_basis: 'listed', ...more }))).flat()
+    const list = said.indexOf('Its own quarterly list')
+    expect(said[list + 1]).toMatch(/The percentage above is of these\.$/)
+    expect(said.slice(0, list)).toEqual(above)
   })
 
   it.each([

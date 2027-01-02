@@ -52,21 +52,23 @@ function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null, lis
   return (listed || r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
 }
 
-/** Does the holder's own quarterly list give the figure, its last report being too
- *  old to stand for today (backend findings item 283)? */
+/** Does the holder's own quarterly list give the figure, being a later word than its
+ *  report (backend findings items 283 and 493)? */
 const isListed = (rel: OwnsRelationship) => rel.views?.ownership.basis === 'listed'
 
 /** … then the row's count is the list's as well, and the report's numbers stand
- *  behind it: its count, its total, the votes and the ceiling it stated say nothing
- *  of today. */
+ *  behind it: its count, its total and the ceiling it stated say nothing of today.
+ *  Its percentage is the one it stated, not that count divided by today's shares; a
+ *  filing group's line has its figures in fields of their own. `votes`: those that do
+ *  say something. */
 function asListed(rel: OwnsRelationship, votes: number | null): Partial<OwnsRelationship> {
   return {
     listed_day: rel.own_list_day ?? null,
     shares: rel.own_list_shares ?? null, shares_outstanding: null, denominator_date: null,
     voting_power_pct: votes, voting_shares: null, bloc_percent: null, filed_stake_percent: null,
     stake_is_upper_bound: null, count_contradicts_percent: null,
-    reported: { stake_percent: rel.stake_percent, stake_is_upper_bound: rel.stake_is_upper_bound, shares: rel.shares,
-                shares_outstanding: rel.shares_outstanding, denominator_date: rel.denominator_date },
+    reported: { stake_percent: rel.filed_stake_percent ?? rel.stake_percent ?? rel.bloc_percent, stake_is_upper_bound: rel.stake_is_upper_bound,
+                shares: rel.shares ?? rel.voting_shares },
   }
 }
 
@@ -113,7 +115,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     // shares is its votes, and the server says so (basis "bloc").
     voting_power_pct: view === 'voting' ? pct
       : rel.voting_power_pct ?? (other?.basis === 'bloc' ? other.pct : rel.voting_power_pct),
-    ...(listed ? asListed(rel, view === 'voting' ? pct : null) : {}),
+    // … the votes the company's own table states, beside a report in force
+    ...(listed ? asListed(rel, view === 'voting' ? pct : other?.basis === 'stated' ? other.pct : null) : {}),
   }
 }
 

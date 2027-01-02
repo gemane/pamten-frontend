@@ -159,11 +159,11 @@ export interface OwnsRelationship {
    *  shown with its label and is in no sum (findings item 239). */
   security_kind?: 'fund_series' | 'preferred' | 'debt' | null
   /** What the holder's own quarterly list (Form 13F) says of a holding whose last
-   *  report is too old to stand for today (backend findings item 283): the last day
+   *  report is from before it (backend findings items 283 and 493): the last day
    *  of the list's quarter, the list, and the shares it names. Without a count the
    *  list only bears the report out. `own_list_why` is the `stale_reason` the
-   *  holding would have without it; `own_list_partial` a list that is known to
-   *  carry only a part. */
+   *  holding would have without it, none where the report is in force;
+   *  `own_list_partial` a list that is known to carry only a part. */
   own_list_day?: string | null
   own_list_url?: string | null
   own_list_shares?: number | null
@@ -283,7 +283,7 @@ export interface OwnsRelationship {
    *  holder's own quarterly list, whose count then stands in `shares`. What the
    *  report had said stands in `reported`. */
   listed_day?: string | null
-  reported?: Pick<OwnsRelationship, 'stake_percent' | 'stake_is_upper_bound' | 'shares' | 'shares_outstanding' | 'denominator_date'> | null
+  reported?: Pick<OwnsRelationship, 'stake_percent' | 'stake_is_upper_bound' | 'shares'> | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null

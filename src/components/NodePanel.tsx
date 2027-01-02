@@ -1532,19 +1532,21 @@ function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
 }
 
 /** "as of Sep 2026": the month a figure is of, where a reader has to know it. That of the
- *  holder's own quarterly list, which stands for a report too old for today; and in an
- *  earlier report's row that of the report (backend findings item 283). */
+ *  holder's own quarterly list, where it stands for a report too old for today; and in an
+ *  earlier report's row that of the report (backend findings item 283). Not that of a list
+ *  beside a report in force, which is newer than the figures around it (item 493). */
 function AsOfBadge({ rel, earlier = false }: { rel?: OwnsRelationship | null; earlier?: boolean }) {
   const { t, i18n } = useTranslation()
-  const day = rel?.listed_day ?? (earlier ? rel?.event_date ?? rel?.source_date : null)
+  const list = rel?.own_list_why ? rel.listed_day : null
+  const day = list ?? (earlier ? rel?.event_date ?? rel?.source_date : null)
   const month = formatDate(day?.slice(0, 7), i18n.language)
   if (!month) return null
   const was = rel?.reported?.stake_percent
   return (
     <span className="rel-item__asof" data-testid="as-of-badge"
-          title={rel?.listed_day == null ? undefined
-            : t('panel.listedHint', { date: formatDate(rel.listed_day, i18n.language) })
-              + (was == null ? '' : ` ${t('panel.listedReported', { pct: percentText(was, rel.reported?.stake_is_upper_bound) })}`)}>
+          title={list == null ? undefined
+            : t('panel.listedHint', { date: formatDate(list, i18n.language) })
+              + (was == null ? '' : ` ${t('panel.listedReported', { pct: percentText(was, rel?.reported?.stake_is_upper_bound) })}`)}>
       {t('panel.asOfMonth', { month })}
     </span>
   )
@@ -1647,6 +1649,11 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
             : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake })
             : rel.ofClass ? t('panel.classPart', { pct: rel.stake, cls: rel.ofClass.name ?? t('panel.oneClass') }) : `${rel.stake}%` })
   }
+  // … and what is owned, where the votes are another number or nobody states them:
+  // what follows is of these shares ("The percentage above is of these").
+  if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
+    details.push({ label: t('menu.ownership'), value: rel.otherAtLeast ? t('ownershipType.atLeast', { pct: rel.otherPct }) : `${rel.otherPct}%` })
+  }
   // Of the filed percentage, what the holder holds today: the rest are shares
   // it may still receive, which the filing counts and the total does not.
   if (rel.held) {
@@ -1675,11 +1682,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
                                                   name: rel.merger.target_name ?? '?',
                                                   date: formatDate(rel.merger.day, i18n.language) }) })
   }
-  // … the other reading, where it is another number …
-  if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
-    details.push({ label: t('menu.ownership'), value: rel.otherAtLeast ? t('ownershipType.atLeast', { pct: rel.otherPct }) : `${rel.otherPct}%` })
-  }
-  // … and what the source filed, where neither line above is that number:
+  // … and what the source filed, where neither reading is that number:
   // "81.2 % of Class A" beside the 75.17 % of the company it comes to, "35.9 %"
   // beside the 27.58 its count is of the shares there are now.
   if (!rel.listedDay && (rel.stated?.another || (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
