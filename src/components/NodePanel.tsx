@@ -1333,7 +1333,7 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
  *  each once, and its other statements, named by the class they are about. */
 function ownSources(rel: OwnsRelationship | undefined): { url: string; cls?: string }[] {
   const others = rel?.classes ?? []
-  const lists = [rel?.own_list_url, ...others.filter(c => !c.form).map(c => c.url)]
+  const lists = [rel?.own_list_url, rel?.held?.url, ...others.filter(c => !c.form).map(c => c.url)]
   return [...[...new Set(lists)].map(url => ({ url })), ...others.filter(c => c.form).map(c => ({ url: c.url, cls: c.name ?? undefined }))]
     .flatMap(s => { const url = safeHref(s.url); return url ? [{ ...s, url }] : [] })
 }
@@ -1647,7 +1647,9 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // it may still receive, which the filing counts and the total does not.
   if (rel.held) {
     details.push({ label: t('menu.held'), wide: true,
-                   value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
+                   value: t(rel.held.day ? 'menu.heldValueList' : 'menu.heldValue',
+                            { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString(),
+                              date: formatDate(rel.held.day, i18n.language) }) })
   }
   if (rel.classes?.length) details.push({ label: t('menu.classes'), wide: true, value: classesText(rel.classes, t, i18n.language) })
   // The figure of the holder's own quarterly list, and what its last report had said:
@@ -2142,7 +2144,10 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           report is in no total; its menu still has the number. */}
       {o.relationship?.held && !isFolded(o.owner, o.relationship, asOf) && (
         <span className="held-badge" data-testid="held-badge"
-              title={t('panel.heldHint', { filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held) })}>
+              title={t(o.relationship.held.day ? 'panel.heldHintList' : 'panel.heldHint', {
+                filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held),
+                shares: o.relationship.held.shares.toLocaleString(i18n.language),
+                date: formatDate(o.relationship.held.day, i18n.language) })}>
           {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
         </span>
       )}
@@ -2353,10 +2358,13 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {ownership?.exceeds_100 && (
             <div className="ownership-warning">
               {/* With several securities there is no total; the sum that passed
-                  100 % is one security's, named (findings item 110). */}
+                  100 % is one security's, named (findings item 110). And where
+                  a holder's figure may count shares that are still to be issued,
+                  that is a reason too (backend findings item 252). */}
               ⚠ {ownership.exceeds_class
                   ? t('panel.ownershipExceedsClass', { pct: ownership.exceeds_pct, security: ownership.exceeds_class })
                   : t('panel.ownershipExceeds', { pct: ownership.exceeds_pct ?? ownership.disclosed_pct })}
+              {!!ownership.unissued_owners && t('panel.ownershipExceedsUnissued', { count: ownership.unissued_owners })}
             </div>
           )}
           {/* Several securities, several denominators — so there is no total to

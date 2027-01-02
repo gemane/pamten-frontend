@@ -493,6 +493,10 @@ export interface MergerEstimate {
 export interface HeldShares {
   pct: number | null
   shares: number
+  /** Where the holder's own quarterly list says it, not its statement: the last
+   *  day of the list's quarter, and the list (backend findings item 252). */
+  day?: string | null
+  url?: string | null
 }
 
 export interface OwnerEntry {
@@ -567,6 +571,9 @@ interface OwnershipSummary {
   /** The holders the reading's sum counts with the shares they hold rather
    *  than their filed percentage (`StakeReading.held`). */
   held_owners?: number
+  /** Holders whose figure may count shares still to be issued, and nobody says
+   *  how many: a sum of over 100 % can come from there. */
+  unissued_owners?: number
   /** Holders who have at least what is shown (`StakeReading.partial`). */
   partial_owners?: number
   /** The holders the reading's sum counts with an estimate across a share

@@ -2330,7 +2330,7 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     await screen.findByText('Renesas Electronics America')
     const badges = screen.getAllByTestId('held-badge')
     expect(badges.map(b => b.textContent)).toEqual(['held 31.45%', 'held <0.01%'])
-    expect(badges[0].getAttribute('title')).toMatch(/^Filed: 39\.9%/)
+    expect(badges[0].getAttribute('title')).toMatch(/^Filed: 39\.9% .* It holds 31\.45% today, and only that is added to the total\.$/)
     expect(screen.getByTestId('held-note').textContent).toMatch(/^2 holders are added with the shares they hold/)
   })
 
@@ -2342,7 +2342,7 @@ describe('a holder shown as filed and added as held (findings item 253)', () => 
     fireEvent.contextMenu(row)
     const menu = row.querySelector('.action-menu__list') as HTMLElement
     expect(menu.textContent).toContain('Of which held')
-    expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares/)
+    expect(menu.textContent).toMatch(/31\.45% — 16,852,372 shares\. The rest of the filed count are shares still to be issued/)
   })
 
   it.each(['ownership', 'voting'] as const)('says nothing without such a holder: %s', async (view) => {
@@ -4257,4 +4257,36 @@ describe('the least a holder has, and its shares of two classes (backend finding
       if (text) expect(screen.getByTestId('partial-note')).toHaveTextContent(text)
       else expect(screen.queryByTestId('partial-note')).toBeNull()
     })
+})
+
+describe('how many of the shares a statement counts are issued (backend findings item 252)', () => {
+  // Slate Path at Wolfspeed: 9.99 % with its warrants, 5,245,956 shares on its list
+  const HELD = { stake_percent: 9.99, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 9.99, shares: 6_438_156, source_id: 'sec-edgar', source_url: REPORT,
+                 held: { pct: 8.1401, shares: 5_245_956, day: '2026-09-30', url: LIST } }
+
+  it("says that the number is of the holder's own list, and opens it", async () => {
+    const row = await showHolding('owner', HELD)
+    const badge = within(row).getByTestId('held-badge')
+    expect(badge).toHaveTextContent(/^held 8\.14%$/)
+    expect(badge.title).toMatch(/^Filed: 9\.99% .* Its own quarterly list of Sep 30, 2026 shows 5,245,956 shares, 8\.14%, and only that is added to the total\.$/)
+    expect(menuLines(row)['Of which held']).toMatch(/^8\.14% — 5,245,956 shares, by the holder's own quarterly list of Sep 30, 2026\./)
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  const sum = { exceeds_100: true, exceeds_pct: 103.5, disclosed_pct: 103.5 }
+  const warning = () => document.querySelector('.ownership-warning')?.textContent ?? ''
+
+  it.each([['the company', {}, 'Disclosed ownership sums to 103.5%'],
+           ['one class', { disclosed_pct: null, exceeds_class: 'Class A Common Stock' }, 'Class A Common Stock sum to 103.5%']])(
+    'a total over 100 % names them as a reason where somebody may count some: %s', async (_, more, text) => {
+      await showHolding('owner', HELD, { ownership: { ...sum, ...more, unissued_owners: 2 } })
+      expect(warning()).toContain(text)
+      expect(warning()).toMatch(/overlapping .*, or shares still to be issued that 2 holders may be counting$/)
+    })
+
+  it.each([0, undefined])('and only there: %s', async unissued_owners => {
+    await showHolding('owner', HELD, { ownership: { ...sum, unissued_owners } })
+    expect(warning()).toContain('103.5%')
+    expect(warning()).not.toContain('still to be issued')
+  })
 })
