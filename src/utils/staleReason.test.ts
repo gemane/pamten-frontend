@@ -13,6 +13,16 @@ describe('a report of a holding that is too old to stand for today', () => {
       expect(isEarlierReport({ stale: true, stale_reason: reason })).toBe(false)
     })
 
+  // FMR's last report on Baidu is of February 2013: no earlier report at the end of 2012
+  it('in the view of a past year only where it had run out by then', () => {
+    const rel = { stale: true, stale_reason: 'final_report', source_date: '2013-02-14' }
+    expect(['2012-12-31', '2013-12-31'].map(day => isEarlierReport(rel, day))).toEqual([false, true])
+    // the mark's own day decides, not the day of the filing
+    const restated = { ...rel, stale_reason: 'not_restated', stale_since: '2014-06-30' }
+    expect(['2013-12-31', '2014-12-31'].map(day => isEarlierReport(restated, day))).toEqual([false, true])
+    expect(isEarlierReport({ ...rel, stale_reason: 'ex21_not_listed' }, '2013-12-31')).toBe(false)
+  })
+
   it('needs a holding', () => {
     expect(isEarlierReport(null)).toBe(false)
     expect(isEarlierReport(undefined)).toBe(false)

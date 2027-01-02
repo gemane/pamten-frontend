@@ -1,6 +1,7 @@
 /** Why a holding is dimmed, in words — one wording for the Timeline's
  *  "No longer confirmed" entry and for the row in the panel, so the two can
  *  never tell different stories about the same edge. */
+import { ranOutBy, type Tenure } from './asOf'
 
 /** The reasons the backend writes (edge_schema.STALE_REASONS); anything else
  *  reads as the generic one. */
@@ -17,6 +18,8 @@ export const staleReasonKey = (reason: string | null | undefined): string =>
 const REPORT_RAN_OUT = new Set(['final_report', 'not_restated', 'table_outdated', '13f_not_confirmed'])
 
 /** Such a holding stands folded away under "Earlier reports" in a list of holders or
- *  holdings (backend findings item 283). */
-export const isEarlierReport = (rel: { stale?: boolean | null; stale_reason?: string | null } | null | undefined): boolean =>
-  !!rel?.stale && REPORT_RAN_OUT.has(rel.stale_reason ?? '')
+ *  holdings (backend findings item 283). In the view of a past year only where the report
+ *  had run out by then: before that it stood for its day, and one of a later year is none
+ *  of that time's earlier reports but not documented yet. */
+export const isEarlierReport = (rel: Tenure | null | undefined, asOf: string | null = null): boolean =>
+  !!rel?.stale && REPORT_RAN_OUT.has(rel.stale_reason ?? '') && (!asOf || ranOutBy(rel, asOf))

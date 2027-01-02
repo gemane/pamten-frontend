@@ -4030,7 +4030,8 @@ const showHolding = async (of: Side, rel: Record<string, unknown>, more: { asOf?
     owners: of === 'owner' ? [{ owner: HOLDER, relationship: rel }] : [],
     subsidiaries: of === 'owner' ? [] : [{ entity: COMPANY, relationship: rel }] } } as never)
   render(of === 'person'
-    ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0} />
+    ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0}
+                 asOf={more.asOf ?? null} />
     : <NodePanel node={of === 'owner' ? entityNode('c', COMPANY.name) : entityNode('h', HOLDER.name)} refreshKey={0} allLevels={of === 'tree'}
                  asOf={more.asOf ?? null} />)
   const name = of === 'owner' ? HOLDER.name : COMPANY.name
@@ -4131,10 +4132,17 @@ describe('the reports too old for today stand folded away (backend findings item
     expect(onPickMiss).not.toHaveBeenCalled()
   })
 
-  // in force through 2024, and nobody's word for the end of 2025
-  it.each([['2024-12-31', false], ['2025-12-31', true]])('in the view of a past year only where it had run out by then: %s', async (asOf, folded) => {
+  // not filed yet at the end of 2020, in force through 2024, and nobody's word for the end of 2025
+  it.each([['2020-12-31', false], ['2024-12-31', false], ['2025-12-31', true]])('in the view of a past year only where it had run out by then: %s', async (asOf, folded) => {
     await showHolding('owner', OLD, { asOf, fold: folded })
     expect(fold() !== null).toBe(folded)
+  })
+
+  // Baidu at the end of 2008 had reports of 2013 and 2019 among its earlier ones
+  it.each(SIDES)('in a year before the report the row is undocumented, and has no month: %s', async of => {
+    const row = await showHolding(of, OLD, { asOf: '2020-12-31' })
+    expect(fold()).toBeNull()
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
   })
 })
 

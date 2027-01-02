@@ -421,11 +421,6 @@ function Section({ title, count, shown, children }: {
 /** The number after a title. The space keeps "Subsidiaries 15" from being heard as "Subsidiaries15". */
 const Count = ({ n }: { n: number }) => <>{' '}<span className="panel-section__count">{n}</span></>
 
-/** Is a row one of an old report? In a view of a past year only where the report had run
- *  out by then (`rowPresence` "unknown"): before that it stood for its day. */
-const isFolded = (party: Entity | Person | null | undefined, rel: OwnsRelationship | null | undefined, asOf: string | null): boolean =>
-  isEarlierReport(rel) && (!asOf || rowPresence(party, rel, asOf) === 'unknown')
-
 /** The holders or holdings whose last report is too old to stand for today, folded away
  *  at the end of their list: one click shows them with their last percentage and its date
  *  (backend findings item 283, the user's choice of 2026-12-31). */
@@ -1039,7 +1034,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ClassesBadge rel={h.relationship} />
               <OthersInReport rel={h.relationship} badge />
               <ContradictionBadge rel={h.relationship} />
-              <AsOfBadge rel={h.relationship} earlier={isFolded(h.entity, h.relationship, asOf)} />
+              <AsOfBadge rel={h.relationship} earlier={isEarlierReport(h.relationship, asOf)} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
@@ -1051,7 +1046,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
             </RelRow>
             )
             const sorted = [...holdings].sort(byStakeDesc(h => h.relationship?.stake_percent, h => h.entity ? entityLabel(h.entity) : '', h => h.relationship?.shares))
-            const before = sorted.filter(h => isFolded(h.entity, h.relationship, asOf))
+            const before = sorted.filter(h => isEarlierReport(h.relationship, asOf))
             return (
               <>
                 {sorted.filter(h => !before.includes(h)).map(row)}
@@ -1906,7 +1901,7 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
             <OthersInReport rel={rel} badge />
             <ContradictionBadge rel={rel} />
             {/* no fold in the tree: what hangs below such a holding would go with it */}
-            <AsOfBadge rel={rel} earlier={isFolded(n.entity, rel, asOf)} />
+            <AsOfBadge rel={rel} earlier={isEarlierReport(rel, asOf)} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
                               upperBound={isUpperBound(rel)} atLeast={rel?.partial} />
@@ -2097,8 +2092,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
     o => o.owner ? ownerName(o.owner) : '',
     o => o.relationship?.shares,
   ))
-  const ownersNow = ownersSorted.filter(o => !isFolded(o.owner, o.relationship, asOf))
-  const ownersBefore = ownersSorted.filter(o => isFolded(o.owner, o.relationship, asOf))
+  const ownersNow = ownersSorted.filter(o => !isEarlierReport(o.relationship, asOf))
+  const ownersBefore = ownersSorted.filter(o => isEarlierReport(o.relationship, asOf))
   // The rows that read "at least": the total counts more of them where the stake
   // filter hides the small ones, and a sentence about those would name no row.
   const partialShown = ownership?.partial_owners ? ownersNow.filter(o => o.relationship?.partial).length : 0
@@ -2143,7 +2138,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
       {/* Shown as filed, added as held: without a word on the row the
           total reads as a mistake in the list (findings item 253). An earlier
           report is in no total; its menu still has the number. */}
-      {o.relationship?.held && !isFolded(o.owner, o.relationship, asOf) && (
+      {o.relationship?.held && !isEarlierReport(o.relationship, asOf) && (
         <span className="held-badge" data-testid="held-badge"
               title={t(o.relationship.held.day ? 'panel.heldHintList' : 'panel.heldHint', {
                 filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held),
@@ -2165,7 +2160,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
           {t('panel.estimate')}
         </span>
       )}
-      <AsOfBadge rel={o.relationship} earlier={isFolded(o.owner, o.relationship, asOf)} />
+      <AsOfBadge rel={o.relationship} earlier={isEarlierReport(o.relationship, asOf)} />
       <OwnershipBadge
         type={o.relationship?.ownership_type}
         percent={o.relationship?.stake_percent}
@@ -2518,7 +2513,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 <ClassesBadge rel={s.relationship} />
                 <OthersInReport rel={s.relationship} badge />
                 <ContradictionBadge rel={s.relationship} />
-                <AsOfBadge rel={s.relationship} earlier={isFolded(s.entity, s.relationship, asOf)} />
+                <AsOfBadge rel={s.relationship} earlier={isEarlierReport(s.relationship, asOf)} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}
@@ -2540,8 +2535,8 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             // stay in the main list rather than getting a group of their own. That
             // does not claim they are direct — the list makes no claim either way —
             // where a "Direct holdings" heading above them would have.
-            const now = sorted.filter(s => !isFolded(s.entity, s.relationship, asOf))
-            const before = sorted.filter(s => isFolded(s.entity, s.relationship, asOf))
+            const now = sorted.filter(s => !isEarlierReport(s.relationship, asOf))
+            const before = sorted.filter(s => isEarlierReport(s.relationship, asOf))
             const indirect = now.filter(s => s.relationship?.direct_or_indirect === 'indirect')
             const rest = now.filter(s => s.relationship?.direct_or_indirect !== 'indirect')
 

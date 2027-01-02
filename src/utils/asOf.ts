@@ -40,6 +40,8 @@ export interface Tenure {
    *  lists it, the newer list, the last confirmation. Beats `source_date` for
    *  the dimming, which is what it was written for. */
   stale_since?: string | null
+  /** Why it carries the mark (utils/staleReason). */
+  stale_reason?: string | null
 }
 
 export const isAsOf = (s: string | null | undefined): s is string =>
@@ -89,16 +91,20 @@ export function evidenceDate(rel: Tenure | null | undefined): string | null {
   return rel?.since || rel?.source_date || null
 }
 
+/** A STALE edge was last confirmed on its source_date and not since — a 13F
+ *  position missing from the next quarter, a subsidiary a newer Exhibit 21
+ *  no longer lists. Silence is not an end, so after that date it is not
+ *  hidden, but not asserted either: dimmed. It used to show as present in
+ *  every later year. */
+export function ranOutBy(rel: Tenure | null | undefined, asOf: string): boolean {
+  const confirmedUntil = rel?.stale_since || rel?.source_date
+  return !!rel?.stale && !!confirmedUntil && asOf > confirmedUntil
+}
+
 export function edgePresence(rel: Tenure | null | undefined, asOf: string | null): Presence {
   if (!asOf) return 'present'
   if (startedAfter(rel, asOf) || endedBy(rel, asOf)) return 'absent'
-  // A STALE edge was last confirmed on its source_date and not since — a 13F
-  // position missing from the next quarter, a subsidiary a newer Exhibit 21
-  // no longer lists. Silence is not an end, so after that date it is not
-  // hidden, but not asserted either: dimmed. It used to show as present in
-  // every later year.
-  const confirmedUntil = rel?.stale_since || rel?.source_date
-  if (rel?.stale && confirmedUntil && asOf > confirmedUntil) return 'unknown'
+  if (ranOutBy(rel, asOf)) return 'unknown'
   const evidence = evidenceDate(rel)
   return evidence && evidence <= asOf ? 'present' : 'unknown'
 }
