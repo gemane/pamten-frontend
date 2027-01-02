@@ -207,6 +207,8 @@
    nested case so the spacing between top-level sections is untouched. */
 .panel-section .panel-section:last-child { margin-bottom: 0; }
 .panel-section .panel-section > .panel-desc:last-child { margin-bottom: 0; }
+/* a fold that follows a note of the list, or its last row ("Earlier reports") */
+:is(.ownership-note, .ownership-warning, .rel-row) + .panel-section { margin-top: 12px; }
 
 /* Collapsible section header (e.g. Sources) */
 .panel-section__toggle {
@@ -415,7 +417,8 @@ button.rel-item--clickable.rel-item--graph-focus:hover {
   background: var(--mist-15);
 }
 
-.rel-item__year {
+/* the years of a seat; "as of Sep 2026", the month a figure is of */
+.rel-item__year, .rel-item__asof {
   font-size: var(--font-size-xs);
   color: var(--text-soft);
   font-variant-numeric: tabular-nums;

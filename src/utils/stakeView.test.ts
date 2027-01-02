@@ -244,6 +244,40 @@ describe('the shares a holder holds of its filed count (findings item 253)', () 
   })
 })
 
+// backend findings item 283: a manager's last report of 2024, and its own quarterly list of September 2026
+describe("a figure of the holder's own quarterly list", () => {
+  const LISTED: OwnsRelationship = {
+    stake_percent: 42.9, ownership_type: 'controlling', shares: 39_900_000, shares_outstanding: 93_000_000, denominator_date: '2024-02-28',
+    filed_stake_percent: 43.1, voting_power_pct: 46, voting_shares: 42_000_000, bloc_percent: 44, stake_is_upper_bound: true,
+    count_contradicts_percent: true,
+    own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_percent: 29.98765, own_list_url: 'https://www.sec.gov/a-list',
+    views: { ownership: { pct: 29.98765, basis: 'listed', type: 'controlling' }, voting: { pct: 29.98765, basis: 'ownership', type: 'controlling' } },
+  }
+
+  it.each(['ownership', 'voting'] as const)('is the number of the row, with its day and its count: %s', view => {
+    const r = relAsRead(LISTED, view)
+    expect([r.stake_percent, r.other_percent, r.ownership_type, r.listed_day]).toEqual([29.99, 29.99, 'controlling', '2026-09-30'])
+    expect([r.shares, r.shares_outstanding, r.denominator_date]).toEqual([29_500_000, null, null])
+  })
+
+  it.each(['ownership', 'voting'] as const)('leaves nothing of the old report beside it: %s', view => {
+    const r = relAsRead(LISTED, view)
+    expect([r.voting_shares, r.bloc_percent, r.filed_stake_percent, r.stake_is_upper_bound, r.count_contradicts_percent]).toEqual(Array(5).fill(null))
+    expect(isUpperBound(r)).toBe(false)
+    // the votes it stated are of its day: no "votes 46 %" beside 29.99 (and no second line in the graph)
+    expect(r.voting_power_pct).toBe(view === 'voting' ? 29.99 : null)
+    expect(r.reported).toEqual({ stake_percent: 42.9, stake_is_upper_bound: true, shares: 39_900_000, shares_outstanding: 93_000_000,
+                                 denominator_date: '2024-02-28' })
+  })
+
+  it('a list that only bears the report out changes nothing', () => {
+    const stands = { ...LISTED, own_list_shares: null, own_list_percent: null,
+                     views: { ownership: { pct: 42.9, basis: 'filed', type: 'controlling' }, voting: { pct: 46, basis: 'stated', type: 'controlling' } } } as OwnsRelationship
+    const r = relAsRead(stands, 'ownership')
+    expect([r.stake_percent, r.shares, r.voting_power_pct, r.listed_day, r.reported]).toEqual([42.9, 39_900_000, 46, undefined, undefined])
+  })
+})
+
 // findings item 291: "Less than 5%" on a closing 13G/A
 describe('a percentage the filing states as a ceiling', () => {
   const UBS: OwnsRelationship = { stake_percent: 5, ownership_type: 'minority', stake_is_upper_bound: true }

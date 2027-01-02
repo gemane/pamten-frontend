@@ -1,6 +1,6 @@
 import { createContext, useState, useContext, useEffect, useMemo, useRef, useCallback } from 'react'
 import { safeHref } from '../utils/safeHref'
-import { staleReasonKey } from '../utils/staleReason'
+import { isEarlierReport, staleReasonKey } from '../utils/staleReason'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { FiMoreVertical, FiShare2, FiMapPin, FiCalendar, FiBarChart2, FiUsers, FiExternalLink, FiList, FiClock, FiDownload, FiChevronRight, FiChevronDown, FiFlag, FiTag, FiBriefcase, FiHash, FiGlobe, FiSearch, FiBookOpen, FiTrendingUp, FiActivity } from 'react-icons/fi'
@@ -36,10 +36,10 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate } from '../types'
+import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate, OwnerEntry, HoldingEntry } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
-import { asStated, classPart, classPartOnRow, heldPctLabel, isUpperBound, roundedPct, votesOf } from '../utils/stakeView'
+import { asStated, classPart, classPartOnRow, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
 import { announcedEnd, asOfYear, edgePresence, endedBy, rowPresence, startedAfter, type Tenure } from '../utils/asOf'
 
 // Ordering helpers for the related-node lists (owners, subsidiaries, …), which
@@ -420,6 +420,30 @@ function Section({ title, count, shown, children }: {
 
 /** The number after a title. The space keeps "Subsidiaries 15" from being heard as "Subsidiaries15". */
 const Count = ({ n }: { n: number }) => <>{' '}<span className="panel-section__count">{n}</span></>
+
+/** Is a row one of an old report? In a view of a past year only where the report had run
+ *  out by then (`rowPresence` "unknown"): before that it stood for its day. */
+const isFolded = (party: Entity | Person | null | undefined, rel: OwnsRelationship | null | undefined, asOf: string | null): boolean =>
+  isEarlierReport(rel) && (!asOf || rowPresence(party, rel, asOf) === 'unknown')
+
+/** The holders or holdings whose last report is too old to stand for today, folded away
+ *  at the end of their list: one click shows them with their last percentage and its date
+ *  (backend findings item 283, the user's choice of 2026-12-31). */
+function EarlierReports({ count, openFor, onOpenChange, children }: {
+  count: number
+  openFor?: boolean
+  onOpenChange?: (open: boolean) => void
+  children: React.ReactNode
+}) {
+  const { t } = useTranslation()
+  if (!count) return null
+  return (
+    <CollapsibleSection title={t('panel.earlierReports')} count={count} openFor={openFor} onOpenChange={onOpenChange}>
+      <div className="ownership-note" role="note">{t('panel.earlierReportsNote')}</div>
+      {children}
+    </CollapsibleSection>
+  )
+}
 
 /** Below this, grouping costs more than it gives — three subsidiaries do not need
  *  three headings. Barclays (118) and Unilever (112) are the cases it exists for. */
@@ -1001,7 +1025,8 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
 
       {holdings.length > 0 && (
         <Section title={t('panel.ownerships')}>
-          {[...holdings].sort(byStakeDesc(h => h.relationship?.stake_percent, h => h.entity ? entityLabel(h.entity) : '', h => h.relationship?.shares)).map((h, i) => (
+          {(() => {
+            const row = (h: HoldingEntry, i: number) => (
             <RelRow key={i} node={entityToNode(h.entity)} onNavigate={onNavigate}
               rel={relFromOwns(h.relationship, {
                      fromId: node.id, toId: h.entity.id, label: h.entity.name,
@@ -1013,6 +1038,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ClassPartBadge rel={h.relationship} />
               <OthersInReport rel={h.relationship} badge />
               <ContradictionBadge rel={h.relationship} />
+              <AsOfBadge rel={h.relationship} earlier={isFolded(h.entity, h.relationship, asOf)} />
               <OwnershipBadge
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
@@ -1021,7 +1047,16 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
                 shares={h.relationship?.shares}
               />
             </RelRow>
-          ))}
+            )
+            const sorted = [...holdings].sort(byStakeDesc(h => h.relationship?.stake_percent, h => h.entity ? entityLabel(h.entity) : '', h => h.relationship?.shares))
+            const before = sorted.filter(h => isFolded(h.entity, h.relationship, asOf))
+            return (
+              <>
+                {sorted.filter(h => !before.includes(h)).map(row)}
+                <EarlierReports count={before.length}>{before.map(row)}</EarlierReports>
+              </>
+            )
+          })()}
         </Section>
       )}
 
@@ -1099,6 +1134,15 @@ interface RelTarget {
    *  header when there is more than one, because "SEC EDGAR + Wikidata" answers
    *  the trust question better than either name alone. */
   assertedBy?: string[]
+  /** The day the row's figure is of, from the holder's own quarterly list, whose
+   *  count is in `shares` then, and what its last report had said (`listed_day`,
+   *  `reported`; backend findings item 283). `listConfirms`: the day of a list that
+   *  only bears the report out. */
+  listedDay?: string | null
+  reported?: OwnsRelationship['reported']
+  listConfirms?: string | null
+  /** that list, to open */
+  ownListUrl?: string | null
   /** The staleness mark: a community assertion nothing has confirmed for
    *  months. Dims the row — kept, never hidden. */
   stale?: boolean | null
@@ -1250,6 +1294,10 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stakeUpperBound: isUpperBound(rel),
     contradicts: !!rel?.count_contradicts_percent,
     held: rel?.held,
+    listedDay: rel?.listed_day,
+    reported: rel?.reported,
+    listConfirms: rel?.own_list_shares == null ? rel?.own_list_day : null,
+    ownListUrl: safeHref(rel?.own_list_url),
     merger: rel?.merger,
     filedPct: rel?.filed_percent,
     stated: asStated(rel),
@@ -1268,6 +1316,17 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stakeAsOf: rel?.stake_as_of,
     countedIn: ids.countedIn,
   }
+}
+
+/** "5.1%, 6,345,000 shares, as of Dec 31, 2023, filed Feb 14, 2024": the last report of a
+ *  holding whose row shows the figure of the holder's own list. */
+function reportedText(rel: RelTarget, t: TFunction, lang: string): string {
+  const { stake_percent: pct, stake_is_upper_bound: ceiling, shares } = rel.reported ?? {}
+  const asOf = formatDate(rel.eventDate, lang), filed = formatDate(rel.filedDate, lang)
+  return [pct == null ? null : ceiling ? t('menu.lessThan', { pct }) : `${pct}%`,
+          shares == null ? null : t('menu.sharesCount', { shares: shares.toLocaleString(lang) }),
+          asOf && asOf !== filed ? t('menu.reportDay', { date: asOf }) : null,
+          filed ? t('menu.reportFiled', { date: filed }) : null].filter(Boolean).join(', ')
 }
 
 /** The series behind a holding's row: every number a source stated for it,
@@ -1433,6 +1492,25 @@ function ClassPartBadge({ rel }: { rel?: OwnsRelationship | null }) {
   )
 }
 
+/** "as of Sep 2026": the month a figure is of, where a reader has to know it. That of the
+ *  holder's own quarterly list, which stands for a report too old for today; and in an
+ *  earlier report's row that of the report (backend findings item 283). */
+function AsOfBadge({ rel, earlier = false }: { rel?: OwnsRelationship | null; earlier?: boolean }) {
+  const { t, i18n } = useTranslation()
+  const day = rel?.listed_day ?? (earlier ? rel?.event_date ?? rel?.source_date : null)
+  const month = formatDate(day?.slice(0, 7), i18n.language)
+  if (!month) return null
+  const was = rel?.reported?.stake_percent
+  return (
+    <span className="rel-item__asof" data-testid="as-of-badge"
+          title={rel?.listed_day == null ? undefined
+            : t('panel.listedHint', { date: formatDate(rel.listed_day, i18n.language) })
+              + (was == null ? '' : ` ${t('panel.listedReported', { pct: percentText(was, rel.reported?.stake_is_upper_bound) })}`)}>
+      {t('panel.asOfMonth', { month })}
+    </span>
+  )
+}
+
 /** "and 23 others" after the filer of a joint report that states more than the
  *  filer's own line (utils/coFilers, backend findings item 385): the percentage
  *  beside it is the report's. In the holder's own list the row bears the name of
@@ -1519,6 +1597,16 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.held'), wide: true,
                    value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
   }
+  // The figure of the holder's own quarterly list, and what its last report had said:
+  // two counts of two days, each in a sentence of its own.
+  if (rel.listedDay && rel.shares != null) {
+    details.push({ label: t('menu.ownList'), wide: true,
+                   value: t('menu.ownListValue', { shares: rel.shares.toLocaleString(), date: formatDate(rel.listedDay, i18n.language) }) })
+    details.push({ label: t('menu.lastReport'), wide: true, value: reportedText(rel, t, i18n.language) })
+  }
+  if (rel.listConfirms) {
+    details.push({ label: t('menu.ownList'), wide: true, value: t('menu.ownListConfirms', { date: formatDate(rel.listConfirms, i18n.language) }) })
+  }
   // An estimate says what it is made of: the number from the holder's own
   // statement, and what it held of the company that merged in (item 309).
   if (rel.merger) {
@@ -1535,8 +1623,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   // … and what the source filed, where neither line above is that number:
   // "81.2 % of Class A" beside the 75.17 % of the company it comes to, "35.9 %"
   // beside the 27.58 its count is of the shares there are now.
-  if (rel.stated?.another || (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
-      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct))) {
+  if (!rel.listedDay && (rel.stated?.another || (rel.stakeView && rel.filedPct != null && rel.filedPct !== rel.stake
+      && !(rel.stakeView === 'voting' && rel.filedPct === rel.otherPct)))) {
     details.push({ label: t('menu.asFiled'), value: `${rel.stated?.pct ?? rel.filedPct}%` })
   }
   // Only when it differs from the stake: on a lone filer the two are the same
@@ -1566,7 +1654,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     : t(rel.denominatorDate ? 'menu.sharesOfAsOf' : 'menu.sharesOf',
         { shares: count.toLocaleString(), total: rel.sharesOutstanding.toLocaleString(),
           date: formatDate(rel.denominatorDate, i18n.language) })
-  if (rel.shares != null) details.push({ label: t('menu.shares'), value: ofTotal(rel.shares) })
+  if (rel.shares != null && !rel.listedDay) details.push({ label: t('menu.shares'), value: ofTotal(rel.shares) })
   // The bloc's own count, under the percentage it produces. Its own line
   // rather than folded into the Voting one, which already carries a
   // comparison and would become unreadable. Only where it is another number
@@ -1587,9 +1675,10 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   if (rel.ownLine) details.push({ label: t('menu.ownLine'), value: rel.ownLine })
   // The day the numbers were true, above the day they were said — only when
   // the filing states one and it differs (a 13G/A of a quarter-end, filed weeks on).
+  // Not beside a list's figure, whose day is another: there the last report has its own line.
   const asOf = formatDate(rel.eventDate, i18n.language), filed = formatDate(rel.filedDate, i18n.language)
-  if (asOf && asOf !== filed) details.push({ label: t('menu.asOf'), value: asOf })
-  if (filed) details.push({ label: t('menu.filed'), value: filed })
+  if (asOf && asOf !== filed && !rel.listedDay) details.push({ label: t('menu.asOf'), value: asOf })
+  if (filed && !rel.listedDay) details.push({ label: t('menu.filed'), value: filed })
   // Time travel: the percentage on the row is a past statement, not the
   // edge's current number — say which day it was stated on.
   const stakeAsOf = formatDate(rel.stakeAsOf, i18n.language)
@@ -1644,6 +1733,13 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       label: t('menu.endSource'),
       icon: <FiExternalLink size={12} />,
       onSelect: () => window.open(rel.endSourceUrl as string, '_blank', 'noopener,noreferrer'),
+    }] : []),
+    // The holder's own quarterly list, where the row's figure is its.
+    ...(rel.ownListUrl && rel.ownListUrl !== rel.sourceUrl ? [{
+      key: 'own-list',
+      label: t('menu.ownListSource'),
+      icon: <FiExternalLink size={12} />,
+      onSelect: () => window.open(rel.ownListUrl as string, '_blank', 'noopener,noreferrer'),
     }] : []),
     // The filing the "counted in" mark was read from — the issuer's table or
     // the other holder's statement, which need not be this row's own source.
@@ -1751,6 +1847,8 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
             <ClassPartBadge rel={rel} />
             <OthersInReport rel={rel} badge />
             <ContradictionBadge rel={rel} />
+            {/* no fold in the tree: what hangs below such a holding would go with it */}
+            <AsOfBadge rel={rel} earlier={isFolded(n.entity, rel, asOf)} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
                               upperBound={isUpperBound(rel)} />
@@ -1934,6 +2032,90 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   const otherExecutives = listedExecutives(executivesShown)
   const wikidataLeftOut = executivesShown.filter(e => e.role?.role !== 'Founder').length - otherExecutives.length
 
+  // The largest first, and the reports too old to stand for today behind them,
+  // folded away (`EarlierReports`).
+  const ownersSorted = [...ownersShown].sort(byStakeDesc(
+    o => o.relationship?.stake_percent,
+    o => o.owner ? ownerName(o.owner) : '',
+    o => o.relationship?.shares,
+  ))
+  const ownersNow = ownersSorted.filter(o => !isFolded(o.owner, o.relationship, asOf))
+  const ownersBefore = ownersSorted.filter(o => isFolded(o.owner, o.relationship, asOf))
+  const ownerRow = (o: OwnerEntry, i: number) => {
+    const counted = countedInOf(o.relationship, o.owner?.id, ownerNames, ownership?.counted_in)
+    return (
+    <RelRow key={i} node={o.owner ? ownerToNode(o.owner) : null} onNavigate={onNavigate}
+      focusId={o.owner?.id} unknownFor={unknownRow(o.owner, o.relationship)}
+      rel={o.owner
+        ? relFromOwns(o.relationship, {
+            fromId: o.owner.id, toId: entity.id,
+            label: ownerName(o.owner),
+            sourceName: sourceName.get(o.relationship?.source_id ?? ''),
+            countedIn: counted })
+        : undefined}>
+      <span className="rel-item__name"
+            title={o.owner && 'name' in o.owner ? displayName(o.owner).secondary ?? undefined : undefined}>
+        {o.owner ? ownerName(o.owner) : '—'}
+        {o.owner && !('name' in o.owner) && <DiedMark person={o.owner} />}
+        {o.owner && 'name' in o.owner && <DissolvedMark entity={o.owner} />}
+        {o.owner && ownerPlaces.has(o.owner.id) && (
+          <span className="rel-item__place"> ({ownerPlaces.get(o.owner.id)})</span>
+        )}
+        <OthersInReport rel={o.relationship} />
+        {o.owner && 'name' in o.owner && o.owner.is_nominee && (
+          <span className="nominee-badge" title={t('panel.nomineeHint')}>{t('panel.nominee')}</span>
+        )}
+      </span>
+      <CorroborationBadge rel={o.relationship} />
+      <ReadingBadge rel={o.relationship} />
+      {/* Listed with its own percent, but not added: without a word on
+          the row the total reads as a mistake in the list. */}
+      {counted?.leftOut && (
+        <span className="counted-badge" title={t('panel.notAddedHint', { name: counted.name })}>
+          {t('panel.notAdded')}
+        </span>
+      )}
+      <SecurityKindBadge rel={o.relationship} />
+      <ClassPartBadge rel={o.relationship} />
+      <ContradictionBadge rel={o.relationship} />
+      {/* Shown as filed, added as held: without a word on the row the
+          total reads as a mistake in the list (findings item 253). An earlier
+          report is in no total; its menu still has the number. */}
+      {o.relationship?.held && !isFolded(o.owner, o.relationship, asOf) && (
+        <span className="held-badge" data-testid="held-badge"
+              title={t('panel.heldHint', { filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held) })}>
+          {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
+        </span>
+      )}
+      {/* An estimate, not a filed number: the row says so beside it
+          (findings item 309). */}
+      {o.relationship?.merger && (
+        <span className="estimate-badge" data-testid="estimate-badge"
+              title={t('panel.estimateHint', {
+                recalculated: roundedPct(o.relationship.merger.recalculated),
+                target: roundedPct(o.relationship.merger.target_pct),
+                name: o.relationship.merger.target_name ?? '?',
+                date: formatDate(o.relationship.merger.day, i18n.language),
+                pct: o.relationship.stake_percent })}>
+          {t('panel.estimate')}
+        </span>
+      )}
+      <AsOfBadge rel={o.relationship} earlier={isFolded(o.owner, o.relationship, asOf)} />
+      <OwnershipBadge
+        type={o.relationship?.ownership_type}
+        percent={o.relationship?.stake_percent}
+        upperBound={isUpperBound(o.relationship)}
+        shares={o.relationship?.shares}
+        // Not on a voting group's own row: "this voting group votes more
+        // than it owns" is what a voting group is. The bloc figure is in
+        // the row's menu, where it says something.
+        votingPct={(o.owner as { type?: string })?.type === 'voting_group'
+                     ? null : o.relationship?.voting_power_pct}
+      />
+    </RelRow>
+    )
+  }
+
   // The panel's only branch on entity type. A voting group's "owners" are the
   // parties to the agreement and its "subsidiaries" are the company the bloc
   // controls — the sections hold the right things, only their titles would lie.
@@ -2101,82 +2283,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
 
       {ownersShown.length > 0 && (
         <Section title={t('panel.ownedBy')} count={counts?.owners} shown={owners.length}>
-          {[...ownersShown].sort(byStakeDesc(
-            o => o.relationship?.stake_percent,
-            o => o.owner ? ownerName(o.owner) : '',
-            o => o.relationship?.shares,
-          )).map((o, i) => {
-            const counted = countedInOf(o.relationship, o.owner?.id, ownerNames, ownership?.counted_in)
-            return (
-            <RelRow key={i} node={o.owner ? ownerToNode(o.owner) : null} onNavigate={onNavigate}
-              focusId={o.owner?.id} unknownFor={unknownRow(o.owner, o.relationship)}
-              rel={o.owner
-                ? relFromOwns(o.relationship, {
-                    fromId: o.owner.id, toId: entity.id,
-                    label: ownerName(o.owner),
-                    sourceName: sourceName.get(o.relationship?.source_id ?? ''),
-                    countedIn: counted })
-                : undefined}>
-              <span className="rel-item__name"
-                    title={o.owner && 'name' in o.owner ? displayName(o.owner).secondary ?? undefined : undefined}>
-                {o.owner ? ownerName(o.owner) : '—'}
-                {o.owner && !('name' in o.owner) && <DiedMark person={o.owner} />}
-                {o.owner && 'name' in o.owner && <DissolvedMark entity={o.owner} />}
-                {o.owner && ownerPlaces.has(o.owner.id) && (
-                  <span className="rel-item__place"> ({ownerPlaces.get(o.owner.id)})</span>
-                )}
-                <OthersInReport rel={o.relationship} />
-                {o.owner && 'name' in o.owner && o.owner.is_nominee && (
-                  <span className="nominee-badge" title={t('panel.nomineeHint')}>{t('panel.nominee')}</span>
-                )}
-              </span>
-              <CorroborationBadge rel={o.relationship} />
-              <ReadingBadge rel={o.relationship} />
-              {/* Listed with its own percent, but not added: without a word on
-                  the row the total reads as a mistake in the list. */}
-              {counted?.leftOut && (
-                <span className="counted-badge" title={t('panel.notAddedHint', { name: counted.name })}>
-                  {t('panel.notAdded')}
-                </span>
-              )}
-              <SecurityKindBadge rel={o.relationship} />
-              <ClassPartBadge rel={o.relationship} />
-              <ContradictionBadge rel={o.relationship} />
-              {/* Shown as filed, added as held: without a word on the row the
-                  total reads as a mistake in the list (findings item 253). */}
-              {o.relationship?.held && (
-                <span className="held-badge" data-testid="held-badge"
-                      title={t('panel.heldHint', { filed: o.relationship.stake_percent, pct: heldPctLabel(o.relationship.held) })}>
-                  {t('panel.held', { pct: heldPctLabel(o.relationship.held) })}
-                </span>
-              )}
-              {/* An estimate, not a filed number: the row says so beside it
-                  (findings item 309). */}
-              {o.relationship?.merger && (
-                <span className="estimate-badge" data-testid="estimate-badge"
-                      title={t('panel.estimateHint', {
-                        recalculated: roundedPct(o.relationship.merger.recalculated),
-                        target: roundedPct(o.relationship.merger.target_pct),
-                        name: o.relationship.merger.target_name ?? '?',
-                        date: formatDate(o.relationship.merger.day, i18n.language),
-                        pct: o.relationship.stake_percent })}>
-                  {t('panel.estimate')}
-                </span>
-              )}
-              <OwnershipBadge
-                type={o.relationship?.ownership_type}
-                percent={o.relationship?.stake_percent}
-                upperBound={isUpperBound(o.relationship)}
-                shares={o.relationship?.shares}
-                // Not on a voting group's own row: "this voting group votes more
-                // than it owns" is what a voting group is. The bloc figure is in
-                // the row's menu, where it says something.
-                votingPct={(o.owner as { type?: string })?.type === 'voting_group'
-                             ? null : o.relationship?.voting_power_pct}
-              />
-            </RelRow>
-            )
-          })}
+          {ownersNow.map(ownerRow)}
           {ownership?.free_float_pct != null && (
             <div className="rel-item">
               <span className="rel-item__name rel-item__name--muted">{t('panel.freeFloat')}</span>
@@ -2251,6 +2358,10 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               {t('panel.countedInNote', { count: countedShown })}
             </div>
           )}
+          <EarlierReports count={ownersBefore.length} onOpenChange={onRowsChange}
+                          openFor={!!graphPickId && ownersBefore.some(o => o.owner?.id === graphPickId)}>
+            {ownersBefore.map(ownerRow)}
+          </EarlierReports>
         </Section>
       )}
 
@@ -2331,6 +2442,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                 <ClassPartBadge rel={s.relationship} />
                 <OthersInReport rel={s.relationship} badge />
                 <ContradictionBadge rel={s.relationship} />
+                <AsOfBadge rel={s.relationship} earlier={isFolded(s.entity, s.relationship, asOf)} />
                 <WithBelow n={s.relationship?.descendants} bound={profile.descendants_truncated}>
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}
@@ -2351,23 +2463,30 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
             // stay in the main list rather than getting a group of their own. That
             // does not claim they are direct — the list makes no claim either way —
             // where a "Direct holdings" heading above them would have.
-            const indirect = sorted.filter(s => s.relationship?.direct_or_indirect === 'indirect')
-            const rest = sorted.filter(s => s.relationship?.direct_or_indirect !== 'indirect')
+            const now = sorted.filter(s => !isFolded(s.entity, s.relationship, asOf))
+            const before = sorted.filter(s => isFolded(s.entity, s.relationship, asOf))
+            const indirect = now.filter(s => s.relationship?.direct_or_indirect === 'indirect')
+            const rest = now.filter(s => s.relationship?.direct_or_indirect !== 'indirect')
 
             // Splitting earns its keep only on a long list that actually splits: with
             // nothing left in the main list, the heading would just retitle the section.
             const worthGrouping =
-              sorted.length > GROUPING_THRESHOLD && indirect.length > 0 && rest.length > 0
-            if (!worthGrouping) return sorted.map(row)
+              now.length > GROUPING_THRESHOLD && indirect.length > 0 && rest.length > 0
 
             return (
               <>
-                {rest.map(row)}
-                <CollapsibleSection title={t('panel.indirectHoldings')} count={indirect.length}
-                                    openFor={!!graphPickId && indirect.some(s => s.entity.id === graphPickId)}
-                                    onOpenChange={onRowsChange}>
-                  {indirect.map(row)}
-                </CollapsibleSection>
+                {(worthGrouping ? rest : now).map(row)}
+                {worthGrouping && (
+                  <CollapsibleSection title={t('panel.indirectHoldings')} count={indirect.length}
+                                      openFor={!!graphPickId && indirect.some(s => s.entity.id === graphPickId)}
+                                      onOpenChange={onRowsChange}>
+                    {indirect.map(row)}
+                  </CollapsibleSection>
+                )}
+                <EarlierReports count={before.length} onOpenChange={onRowsChange}
+                                openFor={!!graphPickId && before.some(s => s.entity.id === graphPickId)}>
+                  {before.map(row)}
+                </EarlierReports>
               </>
             )
           })()}

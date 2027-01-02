@@ -152,6 +152,18 @@ export interface OwnsRelationship {
    *  fund of an umbrella trust, preferred shares, debt. Such a percentage is
    *  shown with its label and is in no sum (findings item 239). */
   security_kind?: 'fund_series' | 'preferred' | 'debt' | null
+  /** What the holder's own quarterly list (Form 13F) says of a holding whose last
+   *  report is too old to stand for today (backend findings item 283): the last day
+   *  of the list's quarter, the list, and the shares it names. Without a count the
+   *  list only bears the report out. `own_list_why` is the `stale_reason` the
+   *  holding would have without it; `own_list_partial` a list that is known to
+   *  carry only a part. */
+  own_list_day?: string | null
+  own_list_url?: string | null
+  own_list_shares?: number | null
+  own_list_percent?: number | null
+  own_list_partial?: boolean | null
+  own_list_why?: string | null
   /** The filing's share count and its percentage cannot both be true: the
    *  company's own share count contradicts them by orders of magnitude
    *  (findings item 289). Both are shown as filed, the row is dimmed with a
@@ -257,6 +269,11 @@ export interface OwnsRelationship {
   merger?: MergerEstimate | null
   /** The share class `stake_percent` is of (`StakeReading.of_class`). */
   of_class?: { name: string | null } | null
+  /** The day `stake_percent` is of, where it is not the report's: that of the
+   *  holder's own quarterly list, whose count then stands in `shares`. What the
+   *  report had said stands in `reported`. */
+  listed_day?: string | null
+  reported?: Pick<OwnsRelationship, 'stake_percent' | 'stake_is_upper_bound' | 'shares' | 'shares_outstanding' | 'denominator_date'> | null
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
@@ -413,6 +430,8 @@ export interface SearchResult {
  *  null with no number. */
 interface StakeReading {
   pct: number | null
+  /** … and `listed`: the shares on the holder's own quarterly list over the whole
+   *  company's, where its last report is too old (`OwnsRelationship.own_list_day`). */
   basis: string | null
   type: OwnershipType | null
   /** Of a 13D/G's count, the shares the holder HOLDS — without the warrants,
@@ -594,7 +613,7 @@ interface PositionEntry {
   role: RoleRelationship
 }
 
-interface HoldingEntry {
+export interface HoldingEntry {
   entity: Entity
   relationship: OwnsRelationship
 }

@@ -46,10 +46,28 @@ export function setStakeView(view: StakeView): void {
 /** A derived percentage carries four decimals from the division; two say
  *  everything a row or a line can use. A filed number stays as filed. An
  *  estimate is one in the voting reading as well, where its basis is only
- *  that it is what the holder owns. */
-function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null): number | null {
+ *  that it is what the holder owns, and so is a list's figure (`listed`). */
+function shown(r?: NonNullable<OwnsRelationship['views']>[StakeView] | null, listed = false): number | null {
   if (r?.pct == null) return null
-  return (r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
+  return (listed || r.basis === 'company' || r.basis === 'merger' || r.merger) && r.pct >= 0.01 ? Math.round(r.pct * 100) / 100 : r.pct
+}
+
+/** Does the holder's own quarterly list give the figure, its last report being too
+ *  old to stand for today (backend findings item 283)? */
+const isListed = (rel: OwnsRelationship) => rel.views?.ownership.basis === 'listed'
+
+/** … then the row's count is the list's as well, and the report's numbers stand
+ *  behind it: its count, its total, the votes and the ceiling it stated say nothing
+ *  of today. */
+function asListed(rel: OwnsRelationship, votes: number | null): Partial<OwnsRelationship> {
+  return {
+    listed_day: rel.own_list_day ?? null,
+    shares: rel.own_list_shares ?? null, shares_outstanding: null, denominator_date: null,
+    voting_power_pct: votes, voting_shares: null, bloc_percent: null, filed_stake_percent: null,
+    stake_is_upper_bound: null, count_contradicts_percent: null,
+    reported: { stake_percent: rel.stake_percent, stake_is_upper_bound: rel.stake_is_upper_bound, shares: rel.shares,
+                shares_outstanding: rel.shares_outstanding, denominator_date: rel.denominator_date },
+  }
 }
 
 /**
@@ -71,7 +89,8 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
              other_percent: rel.stake_percent ?? null, other_basis: rel.stake_percent != null ? 'filed' : null }
   }
   const other = rel.views?.[view === 'ownership' ? 'voting' : 'ownership']
-  const pct = shown(v)
+  const listed = isListed(rel)
+  const pct = shown(v, listed)
   return {
     ...rel, ...filed,
     stake_percent: pct,
@@ -83,7 +102,7 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     held: v.held ?? null,
     merger: v.merger ?? null,
     of_class: v.of_class ?? null,
-    other_percent: shown(other),
+    other_percent: shown(other, listed),
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
     // "votes more than it owns" beside it (the ⚡ marker, a second line). In the
@@ -91,6 +110,7 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     // shares is its votes, and the server says so (basis "bloc").
     voting_power_pct: view === 'voting' ? pct
       : rel.voting_power_pct ?? (other?.basis === 'bloc' ? other.pct : rel.voting_power_pct),
+    ...(listed ? asListed(rel, view === 'voting' ? pct : null) : {}),
   }
 }
 

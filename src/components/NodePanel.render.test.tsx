@@ -1859,7 +1859,7 @@ describe('how surely a row was read', () => {
 
 
 describe('a stale community assertion', () => {
-  const withOwnerRel = async (relationship: Record<string, unknown>) => {
+  const withOwnerRel = async (relationship: Record<string, unknown>, folded = false) => {
     mockProfile.mockResolvedValue({ data: {
       entity: { id: 'e1', name: 'Held Co', type: 'company' } as Entity,
       subsidiaries: [], executives: [],
@@ -1867,6 +1867,7 @@ describe('a stale community assertion', () => {
                  relationship }],
     } } as never)
     render(<NodePanel node={entityNode('e1', 'Held Co')} refreshKey={0} />)
+    if (folded) await userEvent.click(await screen.findByRole('button', { name: /^Earlier reports/ }))
     return (await screen.findByText('Community Holdings')).closest('.rel-item') as HTMLElement
   }
 
@@ -1887,7 +1888,7 @@ describe('a stale community assertion', () => {
   it('says the recorded reason on hover, not "six months" (Barclays on Mercer International)', async () => {
     // a 13G/A at 4.0 % filed three weeks ago: its last report, dimmed the day it is filed
     const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30',
-                                     stake_percent: 4.0 })
+                                     stake_percent: 4.0 }, true)
     const title = row.getAttribute('title') ?? ''
     expect(title).toMatch(/puts it at 5 % or less and is its last/)
     expect(title).toMatch(/2026/)
@@ -1895,18 +1896,18 @@ describe('a stale community assertion', () => {
   })
 
   it.each([
-    ['13f_not_confirmed', /13F report for the quarter ending/],
-    ['not_restated', /older than the window/],
-    ['table_outdated', /last ownership table that names the holder, filed .*2026, is more than a year and a half old/],
-    ['lei_lapsed', /register record behind it lapsed/],
-    ['a_reason_from_the_future', /No newer source confirms this/],
-  ])('words the reason %s as the Timeline does', async (reason, text) => {
-    const row = await withOwnerRel({ stale: true, stale_reason: reason, stale_since: '2026-06-30' })
+    ['13f_not_confirmed', /13F report for the quarter ending/, true],
+    ['not_restated', /older than the window/, true],
+    ['table_outdated', /last ownership table that names the holder, filed .*2026, is more than a year and a half old/, true],
+    ['lei_lapsed', /register record behind it lapsed/, false],
+    ['a_reason_from_the_future', /No newer source confirms this/, false],
+  ])('words the reason %s as the Timeline does', async (reason, text, folded) => {
+    const row = await withOwnerRel({ stale: true, stale_reason: reason, stale_since: '2026-06-30' }, folded)
     expect(row.getAttribute('title')).toMatch(text)
   })
 
   it('gives the reason in the row\'s menu too, where there is no hover', async () => {
-    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30' })
+    const row = await withOwnerRel({ stale: true, stale_reason: 'final_report', stale_since: '2026-09-30' }, true)
     fireEvent.contextMenu(row.closest('.rel-row') as HTMLElement)
     const d = document.querySelector('.action-menu__details')?.textContent ?? ''
     expect(d).toContain('Dimmed')
@@ -3985,5 +3986,187 @@ describe('a joint report that states more than its filer\'s own line (backend fi
            ['a past day has another report\'s figure', { ...JOINT, stake_as_of: '2024-12-31' }]])('says nothing where %s', async (_, rel) => {
     const row = await show('owner', rel)
     expect(row.querySelector('.rel-item__name')?.textContent).toBe('Example Partners III, L.P.')
+  })
+})
+
+
+/** A holder's row in the company's list, in the holder's own, in the tree of all levels and on a person's page,
+ *  from one relationship; and what its menu says. */
+const HOLDER = { id: 'h', name: 'Example Manager LP', type: 'company' }, COMPANY = { id: 'c', name: 'Sample Software, Inc.', type: 'company' }
+type Side = 'owner' | 'subsidiary' | 'tree' | 'person'
+const SIDES: Side[] = ['owner', 'subsidiary', 'tree', 'person']
+
+const showHolding = async (of: Side, rel: Record<string, unknown>, more: { asOf?: string; ownership?: Record<string, unknown>; fold?: boolean } = {}) => {
+  vi.mocked(getSubsidiaryTree).mockResolvedValue({ data: { root_id: 'h', nodes: [{ entity: COMPANY, parent_id: 'h', depth: 1 }],
+    edges: [{ from_id: 'h', to_id: 'c', depth: 1, relationship: rel }], truncated: false } } as never)
+  vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+    person: { id: 'p', full_name: 'Jane Roe' }, positions: [], holdings: [{ entity: COMPANY, relationship: rel }] } } as never)
+  mockProfile.mockResolvedValue({ data: {
+    entity: of === 'owner' ? COMPANY : HOLDER, executives: [], ownership: more.ownership,
+    owners: of === 'owner' ? [{ owner: HOLDER, relationship: rel }] : [],
+    subsidiaries: of === 'owner' ? [] : [{ entity: COMPANY, relationship: rel }] } } as never)
+  render(of === 'person'
+    ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p', full_name: 'Jane Roe' } } as never} refreshKey={0} />
+    : <NodePanel node={of === 'owner' ? entityNode('c', COMPANY.name) : entityNode('h', HOLDER.name)} refreshKey={0} allLevels={of === 'tree'}
+                 asOf={more.asOf ?? null} />)
+  const name = of === 'owner' ? HOLDER.name : COMPANY.name
+  if (more.fold) await userEvent.click(await screen.findByRole('button', { name: /^Earlier reports/ }))
+  return (await screen.findByText(name, { selector: '.rel-item__name, .rel-item__name *' })).closest('.rel-item') as HTMLElement
+}
+const menuLines = (row: HTMLElement): Record<string, string> => {
+  const rel = row.closest('.rel-row') as HTMLElement
+  fireEvent.contextMenu(rel)
+  return Object.fromEntries([...rel.querySelectorAll('.action-menu__detail')].map(d => [d.querySelector('dt')?.textContent, d.querySelector('dd')?.textContent]))
+}
+/** Each link of the open menu with the address it opens. */
+const menuLinks = (): [string, string][] => {
+  const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+  const names = screen.getAllByRole('menuitem').map(i => i.textContent ?? '').filter(n => !/Report relationship|history/i.test(n))
+  const row = document.querySelector('.action-menu__list')!.closest('.rel-row') as HTMLElement
+  const links = names.map(name => {
+    if (!document.querySelector('.action-menu__list')) fireEvent.contextMenu(row)
+    open.mockClear()
+    fireEvent.click(screen.getByRole('menuitem', { name }))
+    return [name, String(open.mock.calls[0]?.[0])] as [string, string]
+  })
+  open.mockRestore()
+  return links
+}
+const LIST = 'https://www.sec.gov/its-list', REPORT = 'https://www.sec.gov/its-report'
+
+describe('the reports too old for today stand folded away (backend findings item 283)', () => {
+  // dimmed as the backend dims it: a 13G of February 2024 that nobody has restated since
+  const OLD = { stake_percent: 5.1, shares: 6_345_000, filing_type: '13G/A', event_date: '2023-12-31', source_date: '2024-02-14', source_url: REPORT,
+                stale: true, stale_reason: 'not_restated', stale_since: '2025-05-15' }
+  const fold = () => screen.queryByRole('button', { name: /^Earlier reports/ })
+  const nameOf = (of: Side) => of === 'owner' ? HOLDER.name : COMPANY.name
+
+  it.each(['owner', 'subsidiary', 'person'] as const)('one click shows them with their last percentage and its month: %s', async of => {
+    const row = await showHolding(of, OLD, { fold: true })
+    expect(row).toHaveClass('rel-item--stale')
+    expect(row.textContent).toContain('5.1%')
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Dec 2023$/)
+    expect(screen.getByText(/^The last percentages reported, each with its month\. Nothing newer confirms them/)).toBeInTheDocument()
+    expect(fold()).toHaveTextContent(/1$/)
+    await userEvent.click(fold()!)
+    expect(screen.queryByText(nameOf(of), { selector: '.rel-item__name, .rel-item__name *' })).toBeNull()
+  })
+
+  it.each(['owner', 'subsidiary', 'person'] as const)('closed at first, behind the others: %s', async of => {
+    const rows = [['Old Report', OLD], ['In Force', { stake_percent: 2, filing_type: '13G' }], ['Lapsed', { ...OLD, stake_percent: 1, stale_reason: 'lei_lapsed' }]] as const
+    const party = (name: string) => ({ id: name, name, type: 'company' })
+    vi.mocked(getPersonProfile).mockReset().mockResolvedValue({ data: {
+      person: { id: 'p', full_name: 'Jane Roe' }, positions: [], holdings: rows.map(([n, r]) => ({ entity: party(n), relationship: r })) } } as never)
+    mockProfile.mockResolvedValue({ data: {
+      entity: COMPANY, executives: [], owners: of === 'owner' ? rows.map(([n, r]) => ({ owner: party(n), relationship: r })) : [],
+      subsidiaries: of === 'owner' ? [] : rows.map(([n, r]) => ({ entity: party(n), relationship: r })) } } as never)
+    render(of === 'person' ? <NodePanel node={{ id: 'p', label: 'Jane Roe', nodeType: 'person', raw: { id: 'p' } } as never} refreshKey={0} />
+                           : <NodePanel node={entityNode('c', COMPANY.name)} refreshKey={0} />)
+    await screen.findByText('In Force')
+    const names = () => [...document.querySelectorAll('.rel-item__name')].map(n => n.textContent).filter(n => rows.some(([name]) => name === n))
+    expect(names()).toEqual(['In Force', 'Lapsed'])
+    expect(screen.queryByTestId('as-of-badge')).toBeNull()                     // their days are in the menu
+    await userEvent.click(fold()!)
+    expect(names()).toEqual(['In Force', 'Lapsed', 'Old Report'])
+  })
+
+  it('there is none where every report is in force', async () => {
+    await showHolding('owner', { ...OLD, stale: false })
+    expect(fold()).toBeNull()
+  })
+
+  it('how many of its shares were issued is in the menu alone: none of them is in a total', async () => {
+    const row = await showHolding('owner', { ...OLD, held: { pct: 0, shares: 0 } }, { fold: true })
+    expect(within(row).queryByTestId('held-badge')).toBeNull()
+    expect(menuLines(row)['Of which held']).toMatch(/^0% — 0 shares\./)
+  })
+
+  it('the day a report was filed stands for the day it is of', async () => {
+    const row = await showHolding('owner', { ...OLD, event_date: undefined }, { fold: true })
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Feb 2024$/)
+  })
+
+  it('the tree of all levels keeps the row in its place, for what hangs below it', async () => {
+    const row = await showHolding('tree', OLD)
+    expect(fold()).toBeNull()
+    expect(row).toHaveClass('rel-item--stale')
+    expect(within(row).getByTestId('as-of-badge')).toHaveTextContent(/^as of Dec 2023$/)
+  })
+
+  it.each(['owner', 'subsidiary'] as const)('a box picked in the graph opens them: %s', async of => {
+    const rel = OLD, id = of === 'owner' ? 'h' : 'c'
+    mockProfile.mockResolvedValue({ data: {
+      entity: of === 'owner' ? COMPANY : HOLDER, executives: [], owners: of === 'owner' ? [{ owner: HOLDER, relationship: rel }] : [],
+      subsidiaries: of === 'owner' ? [] : [{ entity: COMPANY, relationship: rel }] } } as never)
+    const node = of === 'owner' ? entityNode('c', COMPANY.name) : entityNode('h', HOLDER.name), onPickMiss = vi.fn()
+    const { rerender } = render(<NodePanel node={node} refreshKey={0} onNavigate={() => {}} onPickMiss={onPickMiss} />)
+    await screen.findByRole('button', { name: /^Earlier reports/ })
+    expect(document.querySelector(`[data-graph-focus="${id}"]`)).toBeNull()
+    rerender(<NodePanel node={node} refreshKey={0} onNavigate={() => {}} onPickMiss={onPickMiss} graphPickId={id} />)
+    await waitFor(() => expect(document.querySelector(`[data-graph-focus="${id}"]`)).toHaveClass('rel-item--graph-pick'))
+    expect(onPickMiss).not.toHaveBeenCalled()
+  })
+
+  // in force through 2024, and nobody's word for the end of 2025
+  it.each([['2024-12-31', false], ['2025-12-31', true]])('in the view of a past year only where it had run out by then: %s', async (asOf, folded) => {
+    await showHolding('owner', OLD, { asOf, fold: folded })
+    expect(fold() !== null).toBe(folded)
+  })
+})
+
+describe("a figure of the holder's own quarterly list (backend findings item 283)", () => {
+  // as `relAsRead` hands it over: the list's figure and count, and what the last report had said
+  const LISTED = { stake_percent: 29.99, ownership_type: 'controlling', stake_view: 'ownership', stake_basis: 'listed', listed_day: '2026-09-30',
+                   own_list_day: '2026-09-30', own_list_shares: 29_500_000, own_list_url: LIST, shares: 29_500_000,
+                   filed_percent: 42.9, filing_type: '13D/A', event_date: '2023-12-31', source_date: '2024-02-14', source_url: REPORT, source_id: 'sec-edgar',
+                   reported: { stake_percent: 42.9, shares: 39_900_000, shares_outstanding: 93_000_000, denominator_date: '2024-02-28' } }
+
+  it.each(SIDES)('the row says what month it is of, and on hover whose word it is and what the report said: %s', async of => {
+    const row = await showHolding(of, LISTED)
+    const badge = within(row).getByTestId('as-of-badge')
+    expect(badge).toHaveTextContent(/^as of Sep 2026$/)
+    expect(badge.title).toBe("From the holder's own quarterly list (Form 13F) of Sep 30, 2026. Its last ownership report is older. That report said 42.9%.")
+    expect(row.textContent).toContain('29.99%')
+    expect(row).not.toHaveClass('rel-item--stale')
+    expect(screen.queryByRole('button', { name: /^Earlier reports/ })).toBeNull()
+  })
+
+  it('the menu has both counts, each with its day, and no line that mixes them', async () => {
+    const said = menuLines(await showHolding('owner', LISTED))
+    expect(said['Ownership']).toBe('29.99%')
+    expect(said['Its own quarterly list']).toBe('29,500,000 shares on Sep 30, 2026 (Form 13F). The percentage above is of these.')
+    expect(said['Last ownership report']).toBe('42.9%, 39,900,000 shares, as of Dec 31, 2023, filed Feb 14, 2024')
+    for (const label of ['As filed', 'Shares', 'As of', 'Filed']) expect(said).not.toHaveProperty(label)
+  })
+
+  it.each([
+    ['a ceiling', { reported: { stake_percent: 5, stake_is_upper_bound: true, shares: null } }, 'less than 5%, as of Dec 31, 2023, filed Feb 14, 2024'],
+    ['one filed on its day', { event_date: '2024-02-14', reported: { stake_percent: 5 } }, '5%, filed Feb 14, 2024'],
+    ['one without a percentage', { reported: { stake_percent: null, shares: 1_000 } }, '1,000 shares, as of Dec 31, 2023, filed Feb 14, 2024'],
+  ])('the last report in words: %s', async (_, more, text) => {
+    const row = await showHolding('owner', { ...LISTED, ...more })
+    expect(menuLines(row)['Last ownership report']).toBe(text)
+    const was = more.reported.stake_percent
+    expect(within(row).getByTestId('as-of-badge').title.endsWith(was == null ? 'report is older.' : `That report said ${'stake_is_upper_bound' in more.reported ? '< ' : ''}5%.`)).toBe(true)
+  })
+
+  it('the menu opens the report, and the list', async () => {
+    menuLines(await showHolding('owner', LISTED))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('a list that only bears the report out is named in the menu, and the report stays as it is', async () => {
+    const row = await showHolding('owner', { stake_percent: 4.2, stake_view: 'ownership', stake_basis: 'filed', filed_percent: 4.2, shares: 1_000, own_list_day: '2026-09-30',
+                                             own_list_url: LIST, event_date: '2026-09-30', source_date: '2026-11-14', source_url: REPORT, source_id: 'sec-edgar' })
+    expect(within(row).queryByTestId('as-of-badge')).toBeNull()
+    const said = menuLines(row)
+    expect(said['Its own quarterly list']).toBe("The list of Sep 30, 2026 (Form 13F) still names these shares, so the holder's last report stands.")
+    expect([said['Shares'], said['As of'], said['Filed'], said['Last ownership report']]).toEqual(['1,000', 'Sep 30, 2026', 'Nov 14, 2026', undefined])
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('an address that is none of the web is no link', async () => {
+    menuLines(await showHolding('owner', { ...LISTED, own_list_url: 'javascript:alert(1)' }))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT]])
   })
 })

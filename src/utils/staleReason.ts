@@ -9,3 +9,14 @@ const KNOWN_REASONS = new Set(['13f_not_confirmed', 'ex21_not_listed', 'unconfir
 
 export const staleReasonKey = (reason: string | null | undefined): string =>
   `timeline.reason.${reason && KNOWN_REASONS.has(reason) ? reason : 'unknown'}`
+
+/** The reasons that say a report of a holding is too old to stand for today: nobody
+ *  says the shares are gone, and nobody that they are still there. Not a register's
+ *  lapsed record, a subsidiary missing from a newer list or a statement of Wikidata's:
+ *  those are of another kind. */
+const REPORT_RAN_OUT = new Set(['final_report', 'not_restated', 'table_outdated', '13f_not_confirmed'])
+
+/** Such a holding stands folded away under "Earlier reports" in a list of holders or
+ *  holdings (backend findings item 283). */
+export const isEarlierReport = (rel: { stale?: boolean | null; stale_reason?: string | null } | null | undefined): boolean =>
+  !!rel?.stale && REPORT_RAN_OUT.has(rel.stale_reason ?? '')

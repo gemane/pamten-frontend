@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FiFlag, FiMousePointer, FiTrendingUp } from 'react-icons/fi'
 import { BOX_KINDS, ENTITY_COLORS, boxLabel } from '../utils/entityColors'
 import { pinFill, type MapBasis } from '../utils/mapBasis'
+import { formatDate } from '../utils/dates'
 import CorroborationBadge from './CorroborationBadge'
 import OwnershipBadge, { VotingMarker } from './OwnershipBadge'
 import ReadingBadge from './ReadingBadge'
@@ -50,7 +51,7 @@ function Pins({ basis }: { basis: MapBasis }) {
  *  class), so it cannot look different from what it explains. Always open: a reader who came
  *  here wondering what a badge means should not have to find and click a toggle first. */
 export default function GraphHelp() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const nextYear = new Date().getFullYear() + 1
   return (
     <section className="graph-help">
@@ -106,6 +107,9 @@ export default function GraphHelp() {
         <HelpItem sample={<VotingMarker />}>{t('ownershipType.specialVotingHint')}</HelpItem>
         <HelpItem sample={<span className="nominee-badge">{t('panel.nominee')}</span>}>{t('panel.nomineeHint')}</HelpItem>
         <HelpItem sample={<OwnershipBadge type="minority" percent={5} upperBound />}>{t('coverage.help.ceiling')}</HelpItem>
+        <HelpItem sample={<span className="rel-item__asof">{t('panel.asOfMonth', { month: formatDate(`${nextYear - 2}-09`, i18n.language) })}</span>}>
+          {t('coverage.help.asOf', { earlier: t('panel.earlierReports') })}
+        </HelpItem>
         <HelpItem sample={<span className="counted-badge">{t('panel.notAdded')}</span>}>{t('coverage.help.notAdded')}</HelpItem>
         <HelpItem sample={<span className="held-badge">{t('panel.held', { pct: 6.2 })}</span>}>{t('coverage.help.held')}</HelpItem>
         <HelpItem sample={<span className="estimate-badge">{t('panel.estimate')}</span>}>{t('coverage.help.estimate')}</HelpItem>

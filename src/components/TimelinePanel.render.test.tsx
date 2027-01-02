@@ -333,6 +333,27 @@ describe('an end is a transition too', () => {
     expect(end).not.toHaveTextContent('no longer holds a reportable stake')
   })
 
+  it("a holding the holder's own list no longer names says so, with the list, and not that it was sold", async () => {
+    // backend findings item 283
+    const LIST = 'https://www.sec.gov/Archives/edgar/data/1/a-list-index.htm'
+    mockHistory.mockResolvedValue({ data: [
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-06-30', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_own_list', until_source_url: LIST, source_url: 'https://www.sec.gov/the-report',
+           party: { id: 'm', name: 'Example Manager LP' } }),
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-03-31', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_own_list', until_source_url: 'javascript:alert(1)', party: { id: 'n', name: 'Other Manager LP' } }),
+      ev({ kind: 'ownership_in', since: '2024-02-14', until: '2026-02-28', active: false, filing_type: '13G/A',
+           until_reason: 'not_in_issuer_table', until_source_url: LIST, party: { id: 'o', name: 'Third Manager LP' } }),
+    ] } as never)
+    render(<TimelinePanel entityId="x" />)
+    const [own, unsafe, table] = await screen.findAllByTestId('tl-ended')
+    expect(own).toHaveTextContent("By 2026-06-30 the holder's own quarterly list (Form 13F) no longer names these shares, which an earlier one did")
+    expect(own).not.toHaveTextContent('no longer holds a reportable stake')
+    expect(within(own).getByRole('link', { name: 'filing' })).toHaveAttribute('href', LIST)
+    expect(within(unsafe).queryByRole('link', { name: 'filing' })).toBeNull()
+    expect(within(table).queryByRole('link', { name: 'filing' })).toBeNull()        // as it was
+  })
+
   it('a holding that passed to the holder\'s estate says so, not that they sold', async () => {
     // findings item 341: Warren Buffett's 13D/A on Berkshire; his estate reports the shares since 2026-12-14
     mockHistory.mockResolvedValue({ data: [
