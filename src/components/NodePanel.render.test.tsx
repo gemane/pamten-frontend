@@ -22,7 +22,7 @@ vi.mock('./NodeFlags', () => ({ default: () => null }))
 vi.mock('./TimelinePanel', () => ({ default: () => null }))
 
 import { getFullProfile, getEntitySources, getPersonProfile, getPersonSources, getSubsidiaryTree, getMediaImage, getStakeHistory } from '../services/api'
-import { STAKE_FILTERS } from './GraphStakeFilter'
+import { DEFAULT_STAKE, STAKE_FILTERS } from './GraphStakeFilter'
 
 const mockProfile = vi.mocked(getFullProfile)
 const mockSources = vi.mocked(getEntitySources)
@@ -2391,6 +2391,11 @@ describe('the reading a row is in — ownership or voting power (findings item 1
     expect(said).not.toMatch(/more than/)
   })
 
+  it('voting power: what is owned may be the least there is', async () => {
+    const { row } = await panel({ ...VOTING, other_partial: true })
+    expect(menu(row)).toContain('Ownershipat least 75.17%')
+  })
+
   it('voting power of a one-class company says it is the ownership, and repeats nothing', async () => {
     const { row } = await panel({ stake_percent: 7.3, voting_power_pct: 7.3, stake_view: 'voting', stake_basis: 'ownership',
                                   filed_percent: 7.3, other_percent: 7.3 })
@@ -4169,4 +4174,87 @@ describe("a figure of the holder's own quarterly list (backend findings item 283
     menuLines(await showHolding('owner', { ...LISTED, own_list_url: 'javascript:alert(1)' }))
     expect(menuLinks()).toEqual([['sec.gov', REPORT]])
   })
+})
+
+describe('the least a holder has, and its shares of two classes (backend findings items 474 and 375)', () => {
+  // Capital World at Zillow: 13 % of Class A by its 13G, and the Class C its list names
+  const ZILLOW = { stake_percent: 8.09, stake_view: 'ownership', stake_basis: 'company', filed_percent: 13, share_class: 'Class A Common Stock', source_id: 'sec-edgar',
+                   filing_type: '13G/A', source_url: REPORT, shares: 5_379_613,
+                   classes: [{ name: 'Class A', pct: 13, shares: 5_379_613 },
+                             { name: 'Class C', pct: 7.2252, shares: 12_853_905, day: '2026-09-30', url: LIST }] }
+
+  it.each(SIDES)('the one line names both classes, and says how many of each and by what: %s', async of => {
+    const row = await showHolding(of, ZILLOW)
+    const badge = within(row).getByTestId('classes-badge')
+    expect(badge).toHaveTextContent(/^Class A \+ C$/)
+    expect(badge.title).toBe('13% of Class A (5,379,613 shares); 7.23% of Class C (12,853,905 shares) by its own quarterly list of Sep 30, 2026')
+  })
+
+  it('the menu says it too, and opens the list', async () => {
+    const said = menuLines(await showHolding('owner', ZILLOW))
+    expect(said['Ownership']).toBe('8.09% of the whole company')
+    expect(said['Share classes']).toBe('13% of Class A (5,379,613 shares); 7.23% of Class C (12,853,905 shares) by its own quarterly list of Sep 30, 2026')
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('one list that gives the count and a class is one link', async () => {
+    menuLines(await showHolding('owner', { ...ZILLOW, own_list_url: LIST, own_list_day: '2026-09-30' }))
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its own quarterly list (Form 13F)', LIST]])
+  })
+
+  it('the percentages have two decimals, and a part too small for them is there', async () => {
+    const said = (classes: unknown[]) => showHolding('owner', { ...ZILLOW, classes }).then(row => within(row).getByTestId('classes-badge').title)
+    expect(await said([{ name: 'Class A', pct: 23.3874, shares: 9_681_997 }, { name: 'Class C', pct: 0, shares: 0, day: '2026-09-30', url: LIST }]))
+      .toBe('23.39% of Class A (9,681,997 shares); 0% of Class C (0 shares) by its own quarterly list of Sep 30, 2026')
+    cleanup()
+    expect(await said([{ name: 'Class A', pct: 0.0034, shares: 1_400 }, { name: 'Class C', pct: 7.2252, shares: null }]))
+      .toBe('<0.01% of Class A (1,400 shares); 7.23% of Class C')
+  })
+
+  it('a second report is named as one, with its class on the link', async () => {
+    // John C. Malone at Liberty Live Holdings
+    const row = await showHolding('owner', { ...ZILLOW, stake_percent: 3.54, classes: [
+      { name: 'Series A', pct: 3.1, shares: 791_925 },
+      { name: 'Series B', pct: 97.4, shares: 2_465_003, day: '2025-12-15', url: 'https://www.sec.gov/on-series-b', form: '13D' }] })
+    const said = menuLines(row)
+    expect(said['Share classes']).toBe('3.1% of Series A (791,925 shares); 97.4% of Series B (2,465,003 shares) by its Schedule 13D as of Dec 15, 2025')
+    expect(menuLinks()).toEqual([['sec.gov', REPORT], ['Its report on Series B', 'https://www.sec.gov/on-series-b']])
+  })
+
+  it('shares the first count has too are said to be in it, and a class without a name or a percentage is said so', async () => {
+    const row = await showHolding('owner', { ...ZILLOW, classes: [
+      { name: null, pct: 5, shares: 100 }, { name: 'Class B', pct: null, shares: 40, day: '2025-12-15', url: REPORT, form: '13G/A', counted: true }] })
+    expect(within(row).getByTestId('classes-badge')).toHaveTextContent(/^one share class \+ Class B$/)
+    expect(menuLines(row)['Share classes']).toBe(
+      '5% of one share class (100 shares); Class B (40 shares) by its Schedule 13G/A as of Dec 15, 2025 (already in the first count)')
+  })
+
+  it.each(SIDES)('"at least" stands on the row in words, and in the menu: %s', async of => {
+    const row = await showHolding(of, { ...ZILLOW, stake_percent: 2.39, partial: true, classes: undefined })
+    expect(row.textContent).toContain('at least 2.39%')
+    expect(within(row).queryByTestId('classes-badge')).toBeNull()
+    expect(menuLines(row)['Ownership']).toBe('at least 2.39% of the whole company')
+  })
+
+  it("the menu of a list's figure says it as well", async () => {
+    const row = await showHolding('owner', { stake_percent: 6.06, stake_view: 'ownership', stake_basis: 'listed', listed_day: '2026-09-30', own_list_day: '2026-09-30',
+                                             shares: 9, partial: true, reported: {} })
+    expect(menuLines(row)['Ownership']).toBe('at least 6.06%')
+  })
+
+  // each holder's least; 0.84 % is below what the list shows unless asked for
+  it.each([['one', [2.39], {}, '1 holder has at least the percentage shown, so the total is a minimum.'],
+           ['those on the rows', [4.36, 2.39, 0.84], {}, '2 holders have at least the percentages shown, so the total is a minimum.'],
+           ['none on a row', [0.84], {}, null], ['none in the total', [2.39], { partial_owners: 0 }, null],
+           ['no total', [2.39], { disclosed_pct: null }, null]] as [string, number[], object, string | null][])(
+    'says of the total that it is a minimum, of the holders it lists: %s', async (_, least, more, text) => {
+      mockProfile.mockResolvedValue({ data: {
+        entity: COMPANY, executives: [], subsidiaries: [], ownership: { disclosed_pct: 18.09, partial_owners: least.length, ...more },
+        owners: [{ owner: HOLDER, relationship: { ...ZILLOW, stake_percent: 10.5 } }, ...least.map((stake_percent, i) => (
+          { owner: { id: `h${i}`, name: `Holder ${i} Example LP` }, relationship: { ...ZILLOW, stake_percent, partial: true } }))] } } as never)
+      render(<NodePanel node={entityNode('c', COMPANY.name)} refreshKey={0} stakeFilter={DEFAULT_STAKE} />)
+      await screen.findByText(HOLDER.name)
+      if (text) expect(screen.getByTestId('partial-note')).toHaveTextContent(text)
+      else expect(screen.queryByTestId('partial-note')).toBeNull()
+    })
 })

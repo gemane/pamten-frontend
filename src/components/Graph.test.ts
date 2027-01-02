@@ -862,6 +862,8 @@ describe('the lines beside the pointer', () => {
       .toEqual(['tooltip.type: controlling', 'tooltip.stake: 24.3%', 'tooltip.votingPower: 3%'])
     expect(line({ ofClass: { name: 'Class B' } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"Class B"}'])
     expect(line({ ofClass: { name: null } })).toEqual(['tooltip.stake: panel.classPart {"pct":24.3,"cls":"panel.oneClass"}'])
+    // … that it is the least the holder has (item 474)
+    expect(line({ partial: true, votingPowerPct: 3 })).toEqual(['tooltip.stake: ownershipType.atLeast {"pct":24.3}', 'tooltip.votingPower: 3%'])
     // … and whom a joint report states it for (item 385)
     expect(line({ others: 23 })).toEqual(['tooltip.stake: 24.3% (panel.withOthers {"count":23})'])
     expect(line({ others: null })).toEqual(['tooltip.stake: 24.3%'])

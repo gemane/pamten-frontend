@@ -269,6 +269,10 @@ export interface OwnsRelationship {
   merger?: MergerEstimate | null
   /** The share class `stake_percent` is of (`StakeReading.of_class`). */
   of_class?: { name: string | null } | null
+  /** `stake_percent` is the least the holder has (`StakeReading.partial`). */
+  partial?: boolean | null
+  /** What the holder has of each of the company's classes (`StakeReading.classes`). */
+  classes?: ClassHeld[] | null
   /** The day `stake_percent` is of, where it is not the report's: that of the
    *  holder's own quarterly list, whose count then stands in `shares`. What the
    *  report had said stands in `reported`. */
@@ -277,6 +281,8 @@ export interface OwnsRelationship {
   filed_percent?: number | null
   filed_type?: OwnershipType | null
   other_percent?: number | null
+  /** `other_percent` is the least the holder has, as `partial` says of `stake_percent` */
+  other_partial?: boolean | null
   other_basis?: string | null
   since?: string | null
   until?: string | null
@@ -449,6 +455,28 @@ interface StakeReading {
    *  part of the company (findings item 330): which one — "Class B", "Series A"
    *  — or null for "one of them". Only in the ownership reading. */
   of_class?: { name: string | null } | null
+  /** At least `pct`: nobody says how much the holder has of the company's other
+   *  class of shares (backend findings item 474), or its list is known to leave
+   *  out a part of what it reports. */
+  partial?: boolean
+  /** The company's classes the holder has shares of, where another source than its
+   *  statement names a second one: first the class the statement is about. Only in
+   *  the ownership reading. */
+  classes?: ClassHeld[]
+}
+
+/** What a holder has of one class of shares. The first row of a list is the class
+ *  its statement is about; the others say where they come from: its own quarterly
+ *  list of `day`, or another statement of its own (`form`, "13D/A"). `counted`:
+ *  the statement's count has these shares too. */
+export interface ClassHeld {
+  name: string | null
+  pct: number | null
+  shares: number | null
+  day?: string | null
+  url?: string | null
+  form?: string
+  counted?: boolean
 }
 
 /** The parts of an estimate across a share merger: the percentage recalculated
@@ -539,6 +567,8 @@ interface OwnershipSummary {
   /** The holders the reading's sum counts with the shares they hold rather
    *  than their filed percentage (`StakeReading.held`). */
   held_owners?: number
+  /** Holders who have at least what is shown (`StakeReading.partial`). */
+  partial_owners?: number
   /** The holders the reading's sum counts with an estimate across a share
    *  merger (`StakeReading.merger`). */
   merger_owners?: number
@@ -706,9 +736,12 @@ export interface EdgeData {
    *  line's label adds it (utils/lineLabels `withOtherReading`). */
   stakeView?: 'ownership' | 'voting' | null
   otherPct?: number | null
+  otherPartial?: boolean | null
   stakePct?: number | null
   /** the share class `stakePct` is of (`StakeReading.of_class`), on the line's tooltip */
   ofClass?: { name: string | null } | null
+  /** `stakePct` is the least the holder has (`StakeReading.partial`), there too */
+  partial?: boolean | null
   /** how many others the percentage is reported for (`othersInReport`), there too */
   others?: number | null
   /** Counts behind the stake, carried so the filter can compute an effective

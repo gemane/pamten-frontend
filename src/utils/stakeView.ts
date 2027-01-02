@@ -102,7 +102,10 @@ export function relAsRead<T extends OwnsRelationship>(rel: T | undefined | null,
     held: v.held ?? null,
     merger: v.merger ?? null,
     of_class: v.of_class ?? null,
+    partial: v.partial ?? null,
+    classes: v.classes ?? null,
     other_percent: shown(other, listed),
+    other_partial: other?.partial ?? null,
     other_basis: other?.basis ?? null,
     // In the voting reading the number shown IS the voting power: nothing
     // "votes more than it owns" beside it (the ⚡ marker, a second line). In the
@@ -205,7 +208,8 @@ export function isUpperBound(rel?: Pick<OwnsRelationship, 'stake_is_upper_bound'
     && (rel.stake_basis == null || rel.stake_basis === 'filed' || rel.stake_basis === 'ownership')
 }
 
-/** A percentage as text, with the "<" of a ceiling: "5%" or "< 5%". */
-export function percentText(percent: number, upperBound?: boolean | null): string {
-  return upperBound ? `< ${percent}%` : `${percent}%`
+/** A percentage as text, with the "<" of a ceiling and the "≥" of what is the least a
+ *  holder has: "5%", "< 5%" or "≥ 5%". */
+export function percentText(percent: number, upperBound?: boolean | null, atLeast?: boolean | null): string {
+  return `${upperBound ? '< ' : atLeast ? '≥ ' : ''}${percent}%`
 }

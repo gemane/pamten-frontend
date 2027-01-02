@@ -278,6 +278,34 @@ describe("a figure of the holder's own quarterly list", () => {
   })
 })
 
+// backend findings items 474 and 375: Capital World at Zillow, whose list of September 2026 names both classes
+describe('shares of more than one class', () => {
+  const CLASSES = [{ name: 'Class A', pct: 13, shares: 5_379_613 },
+                   { name: 'Class C', pct: 7.2252, shares: 12_853_905, day: '2026-09-30', url: 'https://www.sec.gov/a-list' }]
+  const ZILLOW: OwnsRelationship = {
+    stake_percent: 13, ownership_type: 'minority', share_class: 'Class A Common Stock', company_percent: 8.0851,
+    views: { ownership: { pct: 8.0851, basis: 'company', type: 'minority', classes: CLASSES }, voting: { pct: null, basis: null, type: 'minority' } },
+  }
+
+  it('the row has what the holder has of each, in the reading of what it owns', () => {
+    expect(relAsRead(ZILLOW, 'ownership').classes).toEqual(CLASSES)
+    expect(relAsRead(ZILLOW, 'voting').classes).toBeNull()
+  })
+
+  it('"at least" goes with the number it is of', () => {
+    const least = { ...ZILLOW, views: { ...ZILLOW.views!, ownership: { pct: 2.3854, basis: 'company', type: 'minority' as const, partial: true } } }
+    expect([relAsRead(least, 'ownership').stake_percent, relAsRead(least, 'ownership').partial]).toEqual([2.39, true])
+    expect([relAsRead(least, 'voting').partial, relAsRead(ZILLOW, 'ownership').partial]).toEqual([null, null])
+    // … and beside the votes, which name what is owned
+    expect([relAsRead(least, 'voting').other_percent, relAsRead(least, 'voting').other_partial]).toEqual([2.39, true])
+    expect([relAsRead(least, 'ownership').other_partial, relAsRead(ZILLOW, 'voting').other_partial]).toEqual([null, null])
+  })
+
+  it('is printed with its sign', () => {
+    expect([percentText(2.39, false, true), percentText(5, true, true), percentText(5, false, false), percentText(5)]).toEqual(['≥ 2.39%', '< 5%', '5%', '5%'])
+  })
+})
+
 // findings item 291: "Less than 5%" on a closing 13G/A
 describe('a percentage the filing states as a ceiling', () => {
   const UBS: OwnsRelationship = { stake_percent: 5, ownership_type: 'minority', stake_is_upper_bound: true }

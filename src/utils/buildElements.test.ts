@@ -274,6 +274,21 @@ describe('buildPersonProfileElements', () => {
     expect([label('ubs__owns__bidu'), label('ubs__owns__other')]).toEqual(['< 5%', '5%'])
   })
 
+  it('labels the edge "≥ 2.39%" where the holder has at least that, and tells the tooltip', () => {
+    // backend findings item 474
+    const p: PersonProfile = {
+      person: person('b', 'A Founder'), positions: [],
+      holdings: [{ entity: entity('z', 'Zillow'), relationship: { stake_percent: 2.39, partial: true, voting_power_pct: 50 } },
+                 { entity: entity('other', 'Other'), relationship: { stake_percent: 5 } },
+                 { entity: entity('votes', 'Votes'), relationship: { stake_percent: 50, stake_view: 'voting', other_percent: 2.39, other_partial: true } }],
+    }
+    const edge = (id: string) => edges(buildPersonProfileElements(p)).find(e => e.data.id === id)!.data as unknown as { label: string; partial: unknown; otherPartial: unknown }
+    expect([edge('b__owns__z').label, edge('b__owns__z').partial, edge('b__votes__z').partial]).toEqual(['≥ 2.39%', true, true])
+    expect([edge('b__owns__other').label, edge('b__owns__other').partial]).toEqual(['5%', null])
+    // in the voting reading the line adds what is owned: that it is the least goes with it
+    expect([edge('b__owns__votes').otherPartial, edge('b__owns__other').otherPartial]).toEqual([true, null])
+  })
+
   it('emits nothing but the person node when there are neither holdings nor positions', () => {
     const els = buildPersonProfileElements({ person: person('solo'), positions: [], holdings: [] })
     expect(nodes(els).map(e => e.data.id)).toEqual(['solo'])

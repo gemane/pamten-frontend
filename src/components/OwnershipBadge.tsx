@@ -16,6 +16,9 @@ interface OwnershipBadgeProps {
   /** The filing states the percentage as a ceiling — "Less than 5%" (findings
    *  item 291): shown "< 5%", with the reason on hover. */
   upperBound?: boolean | null
+  /** The holder has at least this much, and nobody says how much more (backend
+   *  findings item 474): shown in words, with the reason on hover. */
+  atLeast?: boolean | null
 }
 
 // The same tokens the graph draws the line with (styles/tokens.css).
@@ -54,7 +57,7 @@ export function VotingMarker() {
 // a number beats nothing.
 const PCT_DISPLAY_FLOOR = 0.001
 
-export default function OwnershipBadge({ type, percent, votingPct, shares, upperBound }: OwnershipBadgeProps) {
+export default function OwnershipBadge({ type, percent, votingPct, shares, upperBound, atLeast }: OwnershipBadgeProps) {
   const { t, i18n } = useTranslation()
   const pctShown = percent != null && (percent >= PCT_DISPLAY_FLOOR || shares == null)
   // 3,365,400 → "3.4M" — a badge is a glance, the exact figure is one press
@@ -79,10 +82,11 @@ export default function OwnershipBadge({ type, percent, votingPct, shares, upper
       {/* The kind's colour goes in as a property, not as the colour itself: the stylesheet
           then decides, and an out-of-date row can take the colour away. */}
       <span className="ownership-badge" style={{ '--ownership': color } as CSSProperties}
-            title={pctShown && upperBound ? t('ownershipType.upperBoundHint', { pct: percent }) : undefined}
+            title={!pctShown ? undefined : upperBound ? t('ownershipType.upperBoundHint', { pct: percent })
+              : atLeast ? t('ownershipType.atLeastHint', { pct: percent }) : undefined}
             data-upper-bound={pctShown && upperBound ? 'true' : undefined}>
         {label}
-        {pctShown ? ` · ${percentText(percent as number, upperBound)}`
+        {pctShown ? ` · ${atLeast && !upperBound ? t('ownershipType.atLeast', { pct: percent }) : percentText(percent as number, upperBound)}`
           : compactShares != null ? ` · ${t('ownershipType.sharesCompact', { n: compactShares })}` : ''}
       </span>
     </span>

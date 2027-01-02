@@ -36,7 +36,7 @@ import { displayName, entityLabel } from '../utils/displayName'
 import { namesakeCountries } from '../utils/namesakes'
 import { listedExecutives } from '../utils/executives'
 import { useGraphFocus, type GraphFocusMode } from '../hooks/useGraphFocus'
-import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate, OwnerEntry, HoldingEntry } from '../types'
+import type { CoFiler, NodeData, FullProfile, Person, Entity, Source, SubsidiaryEntry, OwnsRelationship, RoleRelationship, SubsidiaryTree, ReadFrom, StakeHistoryRow, Industry, IndustryLevel, IndustryStatement, VotingGroupEntry, RegisteredAddress, HeldShares, MergerEstimate, ClassHeld, OwnerEntry, HoldingEntry } from '../types'
 import { keepsEdge, effectiveStakePct, stakeFacts, stakePctAmong, ANY_STAKE, type StakeFilter } from './GraphStakeFilter'
 import type { StakeView } from '../utils/stakeView'
 import { asStated, classPart, classPartOnRow, heldPctLabel, isUpperBound, percentText, roundedPct, votesOf } from '../utils/stakeView'
@@ -1036,6 +1036,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
               <ReadingBadge rel={h.relationship} />
               <SecurityKindBadge rel={h.relationship} />
               <ClassPartBadge rel={h.relationship} />
+              <ClassesBadge rel={h.relationship} />
               <OthersInReport rel={h.relationship} badge />
               <ContradictionBadge rel={h.relationship} />
               <AsOfBadge rel={h.relationship} earlier={isFolded(h.entity, h.relationship, asOf)} />
@@ -1043,6 +1044,7 @@ function PersonView({ node, onNavigate, onShare, onReScrape, canReScrape = true,
                 type={h.relationship?.ownership_type}
                 percent={h.relationship?.stake_percent}
                 upperBound={isUpperBound(h.relationship)}
+                atLeast={h.relationship?.partial}
                 votingPct={h.relationship?.voting_power_pct}
                 shares={h.relationship?.shares}
               />
@@ -1141,8 +1143,12 @@ interface RelTarget {
   listedDay?: string | null
   reported?: OwnsRelationship['reported']
   listConfirms?: string | null
-  /** that list, to open */
-  ownListUrl?: string | null
+  /** the lists and further statements the figures stand on, to open */
+  ownSources?: { url: string; cls?: string }[]
+  /** `stake` is the least the holder has */
+  atLeast?: boolean
+  /** what the holder has of each of the company's classes */
+  classes?: ClassHeld[] | null
   /** The staleness mark: a community assertion nothing has confirmed for
    *  months. Dims the row — kept, never hidden. */
   stale?: boolean | null
@@ -1182,6 +1188,8 @@ interface RelTarget {
   /** what the statement says, where our percentage is its count over a newer total */
   stated?: { pct: number; another: boolean } | null
   otherPct?: number | null
+  /** … and it is the least the holder has */
+  otherAtLeast?: boolean
   filedDate?: string | null
   shares?: number | null
   sharesOutstanding?: number | null
@@ -1297,11 +1305,14 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     listedDay: rel?.listed_day,
     reported: rel?.reported,
     listConfirms: rel?.own_list_shares == null ? rel?.own_list_day : null,
-    ownListUrl: safeHref(rel?.own_list_url),
+    ownSources: ownSources(rel),
+    atLeast: !!rel?.partial,
+    classes: rel?.classes,
     merger: rel?.merger,
     filedPct: rel?.filed_percent,
     stated: asStated(rel),
     otherPct: rel?.other_percent,
+    otherAtLeast: !!rel?.other_partial,
     filedDate: rel?.source_date,
     shares: rel?.shares,
     sharesOutstanding: rel?.shares_outstanding,
@@ -1316,6 +1327,30 @@ function relFromOwns(rel: OwnsRelationship | undefined, ids: {
     stakeAsOf: rel?.stake_as_of,
     countedIn: ids.countedIn,
   }
+}
+
+/** What a row's figures stand on beside its own record: the holder's quarterly lists,
+ *  each once, and its other statements, named by the class they are about. */
+function ownSources(rel: OwnsRelationship | undefined): { url: string; cls?: string }[] {
+  const others = rel?.classes ?? []
+  const lists = [rel?.own_list_url, ...others.filter(c => !c.form).map(c => c.url)]
+  return [...[...new Set(lists)].map(url => ({ url })), ...others.filter(c => c.form).map(c => ({ url: c.url, cls: c.name ?? undefined }))]
+    .flatMap(s => { const url = safeHref(s.url); return url ? [{ ...s, url }] : [] })
+}
+
+/** "13% of Class A (5,379,613 shares), 7.23% of Class C (12,853,905 shares) by its
+ *  own quarterly list of Sep 30, 2026": what a holder has of each class. */
+function classesText(classes: ClassHeld[], t: TFunction, lang: string): string {
+  return classes.map(c => {
+    const cls = c.name ?? t('panel.oneClass')
+    const pct = c.pct == null ? null : c.shares == null ? roundedPct(c.pct) : heldPctLabel({ pct: c.pct, shares: c.shares })
+    const part = pct == null ? cls : t('panel.classPart', { pct, cls })
+    const what = c.shares == null ? part : t('menu.classShares', { part, shares: c.shares.toLocaleString(lang) })
+    if (!c.day) return what
+    const date = formatDate(c.day, lang)
+    return (c.form ? t('menu.classByReport', { what, form: c.form, date }) : t('menu.classByList', { what, date }))
+      + (c.counted ? ` ${t('menu.classCounted')}` : '')
+  }).join('; ')
 }
 
 /** "5.1%, 6,345,000 shares, as of Dec 31, 2023, filed Feb 14, 2024": the last report of a
@@ -1511,6 +1546,22 @@ function AsOfBadge({ rel, earlier = false }: { rel?: OwnsRelationship | null; ea
   )
 }
 
+/** "Class A + C" on the one line of a holder with shares of both (backend findings items
+ *  474 and 375), the word they share once: how much of each, and by which source, on
+ *  hover and in the row's menu. */
+function ClassesBadge({ rel }: { rel?: OwnsRelationship | null }) {
+  const { t, i18n } = useTranslation()
+  if (!rel?.classes?.length) return null
+  const names = rel.classes.map(c => c.name ?? t('panel.oneClass'))
+  const word = names[0].slice(0, names[0].indexOf(' ') + 1)
+  const shared = word && names.every(n => n.startsWith(word))
+  return (
+    <span className="security-kind-badge" data-testid="classes-badge" title={classesText(rel.classes, t, i18n.language)}>
+      {names.map((n, i) => shared && i ? n.slice(word.length) : n).join(' + ')}
+    </span>
+  )
+}
+
 /** "and 23 others" after the filer of a joint report that states more than the
  *  filer's own line (utils/coFilers, backend findings item 385): the percentage
  *  beside it is the report's. In the holder's own list the row bears the name of
@@ -1586,7 +1637,8 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       ? { label: t('menu.votingPower'),
           value: rel.stakeBasis === 'ownership' ? t('menu.votesAsOwned', { pct: rel.stake }) : `${rel.stake}%` }
       : { label: t(rel.stakeView ? 'menu.ownership' : 'menu.stake'),
-          value: rel.stakeBasis === 'company' ? t('menu.ofWholeCompany', { pct: rel.stake })
+          value: rel.stakeBasis === 'company' ? t(rel.atLeast ? 'menu.ofWholeCompanyAtLeast' : 'menu.ofWholeCompany', { pct: rel.stake })
+            : rel.atLeast ? t('ownershipType.atLeast', { pct: rel.stake })
             : rel.stakeBasis === 'merger' ? t('menu.estimated', { pct: rel.stake })
             : rel.stakeUpperBound ? t('menu.lessThan', { pct: rel.stake })
             : rel.ofClass ? t('panel.classPart', { pct: rel.stake, cls: rel.ofClass.name ?? t('panel.oneClass') }) : `${rel.stake}%` })
@@ -1597,6 +1649,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
     details.push({ label: t('menu.held'), wide: true,
                    value: t('menu.heldValue', { pct: heldPctLabel(rel.held), shares: rel.held.shares.toLocaleString() }) })
   }
+  if (rel.classes?.length) details.push({ label: t('menu.classes'), wide: true, value: classesText(rel.classes, t, i18n.language) })
   // The figure of the holder's own quarterly list, and what its last report had said:
   // two counts of two days, each in a sentence of its own.
   if (rel.listedDay && rel.shares != null) {
@@ -1618,7 +1671,7 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
   }
   // … the other reading, where it is another number …
   if (rel.stakeView === 'voting' && rel.otherPct != null && rel.otherPct !== rel.stake) {
-    details.push({ label: t('menu.ownership'), value: `${rel.otherPct}%` })
+    details.push({ label: t('menu.ownership'), value: rel.otherAtLeast ? t('ownershipType.atLeast', { pct: rel.otherPct }) : `${rel.otherPct}%` })
   }
   // … and what the source filed, where neither line above is that number:
   // "81.2 % of Class A" beside the 75.17 % of the company it comes to, "35.9 %"
@@ -1734,13 +1787,14 @@ function RelRow({ node, onNavigate, rel, focusId, unknownFor, children }: {
       icon: <FiExternalLink size={12} />,
       onSelect: () => window.open(rel.endSourceUrl as string, '_blank', 'noopener,noreferrer'),
     }] : []),
-    // The holder's own quarterly list, where the row's figure is its.
-    ...(rel.ownListUrl && rel.ownListUrl !== rel.sourceUrl ? [{
-      key: 'own-list',
-      label: t('menu.ownListSource'),
+    // The holder's own quarterly list, and its report on another class of shares,
+    // where a figure of the row is theirs.
+    ...(rel.ownSources ?? []).filter(s => s.url !== rel.sourceUrl).map(s => ({
+      key: `own-${s.url}`,
+      label: s.cls ? t('menu.reportOn', { cls: s.cls }) : t('menu.ownListSource'),
       icon: <FiExternalLink size={12} />,
-      onSelect: () => window.open(rel.ownListUrl as string, '_blank', 'noopener,noreferrer'),
-    }] : []),
+      onSelect: () => window.open(s.url, '_blank', 'noopener,noreferrer'),
+    })),
     // The filing the "counted in" mark was read from — the issuer's table or
     // the other holder's statement, which need not be this row's own source.
     ...(counted?.sourceUrl && counted.sourceUrl !== rel.sourceUrl ? [{
@@ -1845,13 +1899,14 @@ function SubsidiaryTreeList({ tree, onNavigate, sourceName, asOf = null }: {
             <CompanyName e={n.entity} place={places.get(n.entity.id)} />
             <SecurityKindBadge rel={rel} />
             <ClassPartBadge rel={rel} />
+            <ClassesBadge rel={rel} />
             <OthersInReport rel={rel} badge />
             <ContradictionBadge rel={rel} />
             {/* no fold in the tree: what hangs below such a holding would go with it */}
             <AsOfBadge rel={rel} earlier={isFolded(n.entity, rel, asOf)} />
             <WithBelow n={rel?.descendants} bound={tree.truncated}>
               <OwnershipBadge type={rel?.ownership_type} percent={rel?.stake_percent} shares={rel?.shares}
-                              upperBound={isUpperBound(rel)} />
+                              upperBound={isUpperBound(rel)} atLeast={rel?.partial} />
             </WithBelow>
           </RelRow>
         </div>
@@ -2041,6 +2096,9 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
   ))
   const ownersNow = ownersSorted.filter(o => !isFolded(o.owner, o.relationship, asOf))
   const ownersBefore = ownersSorted.filter(o => isFolded(o.owner, o.relationship, asOf))
+  // The rows that read "at least": the total counts more of them where the stake
+  // filter hides the small ones, and a sentence about those would name no row.
+  const partialShown = ownership?.partial_owners ? ownersNow.filter(o => o.relationship?.partial).length : 0
   const ownerRow = (o: OwnerEntry, i: number) => {
     const counted = countedInOf(o.relationship, o.owner?.id, ownerNames, ownership?.counted_in)
     return (
@@ -2077,6 +2135,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
       )}
       <SecurityKindBadge rel={o.relationship} />
       <ClassPartBadge rel={o.relationship} />
+      <ClassesBadge rel={o.relationship} />
       <ContradictionBadge rel={o.relationship} />
       {/* Shown as filed, added as held: without a word on the row the
           total reads as a mistake in the list (findings item 253). An earlier
@@ -2105,6 +2164,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
         type={o.relationship?.ownership_type}
         percent={o.relationship?.stake_percent}
         upperBound={isUpperBound(o.relationship)}
+        atLeast={o.relationship?.partial}
         shares={o.relationship?.shares}
         // Not on a voting group's own row: "this voting group votes more
         // than it owns" is what a voting group is. The bloc figure is in
@@ -2358,6 +2418,12 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
               {t('panel.countedInNote', { count: countedShown })}
             </div>
           )}
+          {/* In the total, where there is one, with the least they have. */}
+          {partialShown > 0 && ownership?.disclosed_pct != null && (
+            <div className="ownership-note" data-testid="partial-note">
+              {t('panel.partialNote', { count: partialShown })}
+            </div>
+          )}
           <EarlierReports count={ownersBefore.length} onOpenChange={onRowsChange}
                           openFor={!!graphPickId && ownersBefore.some(o => o.owner?.id === graphPickId)}>
             {ownersBefore.map(ownerRow)}
@@ -2440,6 +2506,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                     group's control is voting" says nothing. */}
                 <SecurityKindBadge rel={s.relationship} />
                 <ClassPartBadge rel={s.relationship} />
+                <ClassesBadge rel={s.relationship} />
                 <OthersInReport rel={s.relationship} badge />
                 <ContradictionBadge rel={s.relationship} />
                 <AsOfBadge rel={s.relationship} earlier={isFolded(s.entity, s.relationship, asOf)} />
@@ -2447,6 +2514,7 @@ function EntityOverview({ profile, sources, onExportPng, onExportSpreadsheet, on
                   <OwnershipBadge type={s.relationship?.ownership_type}
                                   percent={s.relationship?.stake_percent}
                                   upperBound={isUpperBound(s.relationship)}
+                                  atLeast={s.relationship?.partial}
                                   shares={s.relationship?.shares}
                                   votingPct={isGroup ? null : s.relationship?.voting_power_pct} />
                 </WithBelow>

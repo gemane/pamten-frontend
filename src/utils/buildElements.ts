@@ -160,16 +160,18 @@ function ownershipElements(
     els.push({ data: {
       id:             ownsId,
       source, target,
-      // "< 5%" where the filing states only a ceiling (findings item 291);
-      // "10% ?" where its share count contradicts the percentage (item 289)
+      // "< 5%" where the filing states only a ceiling (findings item 291), "≥ 2.39%"
+      // where the holder has at least that (item 474); "10% ?" where its share
+      // count contradicts the percentage (item 289)
       label:          stake != null
-        ? percentText(stake, isUpperBound(rel)) + (rel?.count_contradicts_percent ? ' ?' : '')
+        ? percentText(stake, isUpperBound(rel), rel?.partial) + (rel?.count_contradicts_percent ? ' ?' : '')
         : '',
       edgeType:       'owns',
       edgeDir:        dir,
       ownershipType:  rel?.ownership_type || '',
       stakePct:       stake ?? null,
       ofClass:        rel?.of_class ?? null,
+      partial:        rel?.partial ?? null,
       others:         othersInReport(rel),
       // Carried so the filter can compute an effective % for a below-floor
       // null stake (see effectiveStakePct); not displayed.
@@ -184,6 +186,7 @@ function ownershipElements(
       // owned; in the ownership reading the voting line below carries the vote.
       stakeView:      rel?.stake_view ?? null,
       otherPct:       rel?.other_percent ?? null,
+      otherPartial:   rel?.other_partial ?? null,
       directOrIndirect: rel?.direct_or_indirect ?? '',
       // What hangs below the company reached: the line's label adds it.
       descendants:      rel?.descendants ?? null,
@@ -208,6 +211,7 @@ function ownershipElements(
         votingPowerPct: vote,
         stakePct:       stake ?? null,
         ofClass:        rel?.of_class ?? null,
+        partial:        rel?.partial ?? null,
         others:         othersInReport(rel),
         ...tenureData(rel),
       } })

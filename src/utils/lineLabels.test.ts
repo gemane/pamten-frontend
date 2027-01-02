@@ -42,6 +42,12 @@ describe('withOtherReading — what is owned, on a line that shows the vote', ()
     expect(label(withOtherReading([voting({})], owns))).toBe('88% · owns 75.17%')
   })
 
+  it('says where that is the least the holder has', () => {
+    const least = (pct: number, atLeast?: boolean | null) => `owns ${atLeast ? '≥ ' : ''}${pct}%`
+    expect(label(withOtherReading([voting({ otherPartial: true })], least))).toBe('88% · owns ≥ 75.17%')
+    expect(label(withOtherReading([voting({})], least))).toBe('88% · owns 75.17%')
+  })
+
   it('says only the ownership where nobody states the vote', () => {
     expect(label(withOtherReading([voting({ label: '', stakePct: null, otherPct: 2.66 })], owns))).toBe('owns 2.66%')
   })

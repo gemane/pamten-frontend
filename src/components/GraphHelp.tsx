@@ -107,6 +107,7 @@ export default function GraphHelp() {
         <HelpItem sample={<VotingMarker />}>{t('ownershipType.specialVotingHint')}</HelpItem>
         <HelpItem sample={<span className="nominee-badge">{t('panel.nominee')}</span>}>{t('panel.nomineeHint')}</HelpItem>
         <HelpItem sample={<OwnershipBadge type="minority" percent={5} upperBound />}>{t('coverage.help.ceiling')}</HelpItem>
+        <HelpItem wide sample={<OwnershipBadge type="minority" percent={2.39} atLeast />}>{t('coverage.help.atLeast')}</HelpItem>
         <HelpItem sample={<span className="rel-item__asof">{t('panel.asOfMonth', { month: formatDate(`${nextYear - 2}-09`, i18n.language) })}</span>}>
           {t('coverage.help.asOf', { earlier: t('panel.earlierReports') })}
         </HelpItem>
@@ -116,6 +117,7 @@ export default function GraphHelp() {
         <HelpItem sample={<span className="security-kind-badge">{t('panel.securityKind.fund_series')}</span>}>{t('coverage.help.otherSecurity')}</HelpItem>
         <HelpItem sample={<span className="security-kind-badge">{t('panel.classPart', { pct: 54, cls: 'Class A' })}</span>}>{t('panel.classPartHint')}</HelpItem>
         <HelpItem sample={<span className="security-kind-badge">{t('panel.ofClass', { cls: 'Class B' })}</span>}>{t('panel.ofClassHint')}</HelpItem>
+        <HelpItem sample={<span className="security-kind-badge">Class A + C</span>}>{t('coverage.help.classes')}</HelpItem>
         <HelpItem wide sample={<>
           <span className="rel-item__place">{t('panel.andOthers', { count: 23 })}</span>
           <span className="security-kind-badge">{t('panel.withOthers', { count: 23 })}</span>

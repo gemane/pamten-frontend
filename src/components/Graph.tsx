@@ -972,14 +972,15 @@ export function nodeTooltip(d: NodeData, t: TFunction, language: string, canExpa
 
 /** The lines beside the pointer over a line: a role, or what kind of holding
  *  it is, its percentage in the reading shown and the votes. A percentage of
- *  one share class says of which, and one a filer reports for others too says
- *  so, as the panel's row does. */
+ *  one share class says of which, the least a holder has says that it is, and
+ *  one a filer reports for others too says so, as the panel's row does. */
 export function edgeTooltip(d: EdgeData, t: TFunction): string[] {
   if (d.edgeType === 'role') return [`${t('tooltip.role')}: ${d.label}`]
   const lines: string[] = []
   if (d.ownershipType)     lines.push(`${t('tooltip.type')}: ${d.ownershipType}`)
   if (d.stakePct != null) {
-    const pct = d.ofClass ? t('panel.classPart', { pct: d.stakePct, cls: d.ofClass.name ?? t('panel.oneClass') }) : `${d.stakePct}%`
+    const pct = d.ofClass ? t('panel.classPart', { pct: d.stakePct, cls: d.ofClass.name ?? t('panel.oneClass') })
+      : d.partial ? t('ownershipType.atLeast', { pct: d.stakePct }) : `${d.stakePct}%`
     lines.push(`${t('tooltip.stake')}: ${pct}${d.others ? ` (${t('panel.withOthers', { count: d.others })})` : ''}`)
   }
   if (d.votingPowerPct != null) lines.push(`${t('tooltip.votingPower')}: ${d.votingPowerPct}%`)
@@ -996,7 +997,7 @@ const Graph = forwardRef<GraphHandle, GraphProps>(function Graph(
   // ("Agrointegral Andina S.A.S. (Ecuador)") — before the layout measures them.
   // Names told apart, then each holding's line label completed with what hangs
   // below the company it reaches — the same wording as the panel's chip.
-  const otherReading = useCallback((pct: number) => t('graph.labelOwns', { pct }), [t])
+  const otherReading = useCallback((pct: number, atLeast?: boolean | null) => t('graph.labelOwns', { pct: atLeast ? `≥ ${pct}` : pct }), [t])
   const elements = useMemo(
     () => withLineLabels(withOtherReading(relabelNamesakes(rawElements, i18n.language), otherReading), belowLabel),
     [rawElements, i18n.language, belowLabel, otherReading])

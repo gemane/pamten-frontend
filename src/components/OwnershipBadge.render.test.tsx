@@ -23,6 +23,21 @@ describe('OwnershipBadge (render)', () => {
     expect(badge.getAttribute('data-upper-bound')).toBeNull()
   })
 
+  it('says of the least a holder has that it is that, in words', () => {
+    // backend findings item 474
+    render(<OwnershipBadge type="minority" percent={2.39} atLeast />)
+    const badge = screen.getByText('Minority · at least 2.39%')
+    expect(badge.getAttribute('title')).toMatch(/^At least this much\. No source says how much more the holder has/)
+    expect(badge.getAttribute('data-upper-bound')).toBeNull()
+  })
+
+  it('a ceiling stays one, and a badge without a percentage says nothing of either', () => {
+    const { rerender } = render(<OwnershipBadge type="minority" percent={5} upperBound atLeast />)
+    expect(screen.getByText('Minority · < 5%').getAttribute('title')).toMatch(/only a ceiling/)
+    rerender(<OwnershipBadge type="minority" percent={null} shares={12} atLeast />)
+    expect(screen.getByText('Minority · 12 shares').getAttribute('title')).toBeNull()
+  })
+
   it('falls back to the neutral "Owned" label for unknown/absent type', () => {
     render(<OwnershipBadge type="unknown" />)
     expect(screen.getByText('Owned')).toBeInTheDocument()
